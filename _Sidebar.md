@@ -4,9 +4,9 @@
 ### Core
 <hr />
 
-* [Bootstrap](./Bootstrap_Summary)
-  * [Reference](./Bootstrap_Reference)
-  * [Design](./Bootstrap_Design)
+* [Bootstrap](./Bootstrap-Summary)
+  * [Reference](./Bootstrap-Reference)
+  * [Design](./Bootstrap-Design)
 * Logging
 * Settings
 * Messaging
