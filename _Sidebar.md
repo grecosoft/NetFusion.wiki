@@ -5,6 +5,8 @@
 <hr />
 
 * [Bootstrap](./Bootstrap_Summary)
+  * [Reference](./Bootstrap_Reference)
+  * [Design](./Bootstrap_Design)
 * Logging
 * Settings
 * Messaging
