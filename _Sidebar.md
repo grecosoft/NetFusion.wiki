@@ -1,10 +1,10 @@
-## [NetFusion](./Home)
+## [NetFusion](./Home.md)
 <hr />
 
 ### Core
 <hr />
 
-* [Bootstrap](./bootstrap/Summary)
+* [Bootstrap](./bootstrap/Summary.md)
 * Logging
 * Settings
 * Messaging
