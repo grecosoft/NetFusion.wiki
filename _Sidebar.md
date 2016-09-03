@@ -1,3 +1,6 @@
+## NetFusion
+<hr />
+
 ### Core
 <hr />
 
@@ -7,7 +10,9 @@
 * Messaging
 * Domain
 
-## Infrastructure
+<hr />
+
+### Infrastructure
 <hr />
 
 * MongoDB
@@ -15,7 +20,9 @@
 * WebApi
 * EntityFramework
 
-## Integration
+<hr />
+
+### Integration
 <hr />
 
 * Logging.Serilog
