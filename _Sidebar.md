@@ -4,7 +4,7 @@
 ### Core
 <hr />
 
-* [Bootstrap](./bootstrap/Summary)
+* [Bootstrap](./Bootstrap_Summary)
 * Logging
 * Settings
 * Messaging
