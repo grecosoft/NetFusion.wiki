@@ -1,4 +1,4 @@
-## [NetFusion](./Home)
+## [NetFusion](./NetFusion)
 <hr />
 
 ### Core
@@ -7,7 +7,9 @@
 * [Bootstrap](./Bootstrap-Summary)
   * [Reference](./Bootstrap-Reference)
   * [Design](./Bootstrap-Design)
-* Logging
+* [Logging](./Logging-Summary)
+  * [Reference](./Logging-Reference)
+  * [Design](./Logging-Design)
 * Settings
 * Messaging
 * Domain
