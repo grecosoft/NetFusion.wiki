@@ -1,4 +1,4 @@
-## [NetFusion](./Home.md)
+## [NetFusion](./Home)
 <hr />
 
 ### Core
