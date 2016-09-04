@@ -70,3 +70,69 @@ namespace ExampleHost
 ```
 
 After adding the host manifest definition, the application will now bootstrap without error.  At this point, the WebApi host has an initialized NetFusion container.  However, host specific initialization code has not been invoked by the bootstrap process. A plug-in assembly, such as the application host, has initialization code executed during the bootstrap process by defining one or more plug-in modules.
+
+This example will add service component that can be injected into a WebApi controller.  Note:  An application host does not have to define a plug-in module if all the utilized components are defined within other referenced application or core plug-ins.
+
+* Define an example component as follows:
+
+```C#
+public interface ITestService
+{
+    string GetMessage(string request);
+}
+
+public class TestService : ITestService
+{
+    public string GetMessage(string request)
+    {
+        return request + " World!";
+    }
+}
+```
+
+* Create a plug-in module that will be invoked when the host plug-in is bootstrapped.  This module will register the service:
+
+```C#
+using Autofac;
+using ExampleHost.Services;
+using NetFusion.Bootstrap.Plugins;
+
+namespace ExampleHost.Modules
+{
+    public class ServiceModule : PluginModule
+    {
+        public override void RegisterComponents(ContainerBuilder builder)
+        {
+            builder.RegisterType<TestService>()
+                .As<ITestService>()
+                .InstancePerLifetimeScope();
+        }
+    }
+}
+```
+
+To test that the module was executed by the bootstrap process, add the following WebApi controller:
+
+```C#
+using System.Web.Http;
+
+namespace ExampleHost.Controllers
+{
+    [RoutePrefix("api/netfusion")]
+    public class TestController : ApiController
+    {
+        private readonly ITestService _testService;
+
+        public TestController(ITestService testService)
+        {
+            _testService = testService;
+        }
+
+        [HttpGet, Route("test/message/{value}")]
+        public string GetMessage(string value)
+        {
+            return _testService.GetMessage(value);
+        }
+    }
+}
+```
