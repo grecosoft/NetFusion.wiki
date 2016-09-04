@@ -13,6 +13,8 @@
 * Messaging
 * Domain
 
+<hr />
+
 ### Infrastructure
 <hr />
 
@@ -20,6 +22,8 @@
 * RabbitMQ
 * WebApi
 * EntityFramework
+
+<hr />
 
 ### Integration
 <hr />
