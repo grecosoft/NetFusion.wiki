@@ -47,3 +47,7 @@ namespace ExampleHost
     }
 }
 ```
+
+The application container must consist of one and only one application-host manifest.  If the application is executed, the following exception will result:
+
+![image](./img/bootstrap/Error-MissingHostManifest.png)
