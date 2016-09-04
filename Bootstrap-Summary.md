@@ -139,3 +139,8 @@ namespace ExampleHost.Controllers
 
 The Api route can be tested as follows showing that the container has been correctly bootstrapped:
 ![image](./img/bootstrap/Output-WebApiCall.png)
+
+**Next Steps**
+* <a href="./Bootstrap-Reference" target="">Configure Logging</a>
+* Create Application Plug-ins
+* Create Core Plug-ins
