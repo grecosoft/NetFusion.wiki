@@ -1,5 +1,4 @@
 ## [NetFusion](./Home)
-<hr />
 
 ### Core
 <hr />
