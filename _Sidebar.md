@@ -17,8 +17,8 @@
   * [Reference](./Messaging-Reference)
   * [Design](./Messaging-Design)
 * [Domain](./Domain-Summary)
-  * [Reference](./Reference-Reference)
-  * [Design](./Reference-Design)* 
+  * [Reference](./Domain-Reference)
+  * [Design](./Domain-Design) 
 <hr />
 
 ### Infrastructure
