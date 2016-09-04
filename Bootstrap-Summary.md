@@ -136,3 +136,6 @@ namespace ExampleHost.Controllers
     }
 }
 ```
+
+The Api route can be tested as follows showing that the container has been correctly bootstrapped:
+![image](./img/bootstrap/Output-WebApiCall.png)
