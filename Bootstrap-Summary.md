@@ -138,7 +138,7 @@ The Api route can be tested as follows showing that the container has been corre
 ![image](./img/bootstrap/Output-WebApiCall.png)
 
 **Next Steps**
-* [Different Menifest Types](./Boostrap-Reference#plug-in-menifests)
-* [Plug-in Modules](./Bootstrap-Reference#plug-in-modules)
+* [Different Manifest Types](./Boostrap-Reference#plug-in-manifests)
+* [Plug-in Modules](./Bootstrap-Reference#plug-in-modules
 * [Plug-in Configuration](./Bootstrap-Reference#plug-in-configuration)
 * [Configure Logging](./Logging-Summary)
