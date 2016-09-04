@@ -9,10 +9,41 @@ The end result of the bootstrap process is a constructed Autofac dependency-inje
 
 ## Setup
 The minimal bootstrap configuration for an application hose follows:
-
 * Add the following core Nuget packages to the host project:
   
   ![image](./img/bootstrap/Nuget-NetFusion.Bootstrap.png)
   ![image](./img/bootstrap/Nuget-NetFusion.Settings.png)
 
-* Within the host application, add the following code to bootstrap the application (this example is for an ASP.NET WebApi application host):
+* This example host is a WebApi application and can optionally utilize the NetFusion.WebApi plug-in functionality by installed the following Nuget package:
+
+  ![image](./img/bootstrap/Nuget-NetFusion.WebApi.png)
+  
+* Add the following bootstrap code to startup of the WebApi application:
+
+```C#
+using NetFusion.Bootstrap.Container;
+using NetFusion.WebApi.Configs;
+
+namespace ExampleHost
+{
+    public class WebApiApplication : System.Web.HttpApplication
+    {
+        protected void Application_Start()
+        {
+            AppContainer.Create("ExampleHost.dll")
+
+                .WithConfig((GeneralWebApiConfig config) => {
+
+                    config.UseHttpAttributeRoutes = true;
+                })
+                .Build()
+                .Start();
+        }
+
+        public void Application_End()
+        {
+            AppContainer.Instance.Dispose();
+        }
+    }
+}
+```
