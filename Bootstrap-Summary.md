@@ -51,3 +51,22 @@ namespace ExampleHost
 The application container must consist of one and only one application-host manifest.  If the application is executed, the following exception will result:
 
 ![image](./img/bootstrap/Error-MissingHostManifest.png)
+
+* Create a plug-in host manifest to identify the host application assembly:
+
+```C#
+using NetFusion.Bootstrap.Manifests;
+
+namespace ExampleHost
+{
+    public class Manifest : PluginManifestBase,
+        IAppHostPluginManifest
+    {
+        public string PluginId => "576b2a97000a7ed1176f1771";
+        public string Name => "Sample Web Host";
+        public string Description => "Example WebApi host.";
+    }
+}
+```
+
+After adding the host manifest definition, the application will now bootstrap without error.  At this point, the WebApi host has an initialized NetFusion container.  However, host specific initialization code has not been invoked by the bootstrap process. A plug-in assembly, such as the application host, has initialization code executed during the bootstrap process by defining one or more plug-in modules.
