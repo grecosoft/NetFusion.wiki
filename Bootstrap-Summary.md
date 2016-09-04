@@ -15,7 +15,7 @@ The minimal bootstrap configuration for an application host follows:
 
   ![image](./img/bootstrap/Nuget-NetFusion.WebApi.png)
   
-* Add the following bootstrap code to startup of the WebApi application:
+* Add the following bootstrap code to the startup of the WebApi application:
 
 ```C#
 using NetFusion.Bootstrap.Container;
@@ -138,6 +138,7 @@ The Api route can be tested as follows showing that the container has been corre
 ![image](./img/bootstrap/Output-WebApiCall.png)
 
 **Next Steps**
-* [Configure Loggin](./Logging-Summary)
-* [Create Application Plug-ins](./Bootstrap#application-manifest)
-* [Create Core Plug-ins](./Bootstrap#core-manifest)
+* [Different Menifest Types](./Boostrap-Reference#plug-in-menifests)
+* [Plug-in Modules](./Bootstrap-Reference#plug-in-modules)
+* [Plug-in Configuration](./Bootstrap-Reference#plug-in-configuration)
+* [Configure Logging](./Logging-Summary)
