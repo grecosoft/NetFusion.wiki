@@ -139,6 +139,6 @@ The Api route can be tested as follows showing that the container has been corre
 
 **Next Steps**
 * [Different Manifest Types](./Boostrap-Reference#plug-in-manifests)
-* [Plug-in Modules](./Bootstrap-Reference#plug-in-modules
+* [Plug-in Modules](./Bootstrap-Reference#plug-in-modules)
 * [Plug-in Configuration](./Bootstrap-Reference#plug-in-configuration)
 * [Configure Logging](./Logging-Summary)
