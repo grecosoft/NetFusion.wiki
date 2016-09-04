@@ -1,4 +1,5 @@
 ## [NetFusion](./Home)
+<hr />
 
 ### Core
 <hr />
@@ -9,10 +10,15 @@
 * [Logging](./Logging-Summary)
   * [Reference](./Logging-Reference)
   * [Design](./Logging-Design)
-* Settings
-* Messaging
-* Domain
-
+* [Settings](./Settings-Summary)
+  * [Reference](./Settings-Reference)
+  * [Design](./Settings-Design)
+* [Messaging](./Messaging-Summary)
+  * [Reference](./Messaging-Reference)
+  * [Design](./Messaging-Design)
+* [Domain](./Domain-Summary)
+  * [Reference](./Reference-Reference)
+  * [Design](./Reference-Design)* 
 <hr />
 
 ### Infrastructure
