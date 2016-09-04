@@ -1,20 +1,17 @@
 ## Overview
 The bootstrap process builds an application container composed from plug-in components.  
-A plug-is consists of classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.
-
-
-Plug-ins are .NET assemblies identified by containing a manifest definition.  Plug-in module implementations, invoked during the bootstrap process, are responsible for initializing a plug-in's functionality.
+A plug-in is an assembly containing a manifest class definition and consists of classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.
 
 The end result of the bootstrap process is a constructed Autofac dependency-injection container that can be used by the host application.
 
 ## Setup
-The minimal bootstrap configuration for an application hose follows:
+The minimal bootstrap configuration for an application host follows:
 * Add the following core Nuget packages to the host project:
   
   ![image](./img/bootstrap/Nuget-NetFusion.Bootstrap.png)
   ![image](./img/bootstrap/Nuget-NetFusion.Settings.png)
 
-* This example host is a WebApi application and can optionally utilize the NetFusion.WebApi plug-in functionality by installed the following Nuget package:
+* This example host is a WebApi application and can optionally utilize the NetFusion.WebApi plug-in functionality by installing the following Nuget package:
 
   ![image](./img/bootstrap/Nuget-NetFusion.WebApi.png)
   
@@ -69,9 +66,9 @@ namespace ExampleHost
 }
 ```
 
-After adding the host manifest definition, the application will now bootstrap without error.  At this point, the WebApi host has an initialized NetFusion container.  However, host specific initialization code has not been invoked by the bootstrap process. A plug-in assembly, such as the application host, has initialization code executed during the bootstrap process by defining one or more plug-in modules.
+After adding the host manifest definition, the application will now bootstrap without error.  At this point, the WebApi host has an initialized NetFusion container.  However, host specific initialization code has not been invoked by the bootstrap process. A plug-in assembly, such as the application host, defines one or more plug-in modules to have code executed during the bootstrap process.
 
-This example will add service component that can be injected into a WebApi controller.  Note:  An application host does not have to define a plug-in module if all the utilized components are defined within other referenced application or core plug-ins.
+This example will add a service component that can be injected into a WebApi controller.  Note:  An application host does not have to define a plug-in module if all the utilized components are defined within other referenced application or core plug-ins.
 
 * Define an example component as follows:
 
@@ -141,6 +138,6 @@ The Api route can be tested as follows showing that the container has been corre
 ![image](./img/bootstrap/Output-WebApiCall.png)
 
 **Next Steps**
-* [Configure Loggin](./Bootstrap-Reference#test-section)
-* Create Application Plug-ins
-* Create Core Plug-ins
+* [Configure Loggin](./Logging-Summary)
+* [Create Application Plug-ins](./Bootstrap#application-manifest)
+* [Create Core Plug-ins](./Bootstrap#core-manifest)
