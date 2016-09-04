@@ -141,6 +141,6 @@ The Api route can be tested as follows showing that the container has been corre
 ![image](./img/bootstrap/Output-WebApiCall.png)
 
 **Next Steps**
-* [Configure Loggin](./Bootstrap-Reference#test)
+* [Configure Loggin](./Bootstrap-Reference#test-section)
 * Create Application Plug-ins
 * Create Core Plug-ins
