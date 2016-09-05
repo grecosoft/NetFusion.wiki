@@ -20,9 +20,23 @@ The returned JSON can be viewed within Visual Studio as follows:
 The log can also be returned from a WebApi and rendered within the web browser using Angular:
 ![image](./img/logging/Composite-Log-ng.png)
 
+The following is an example from the MongoDB plug-in that logs the found mapping classes:
+```C#
+public override void Log(IDictionary<string, object> moduleLog)
+{
+    moduleLog["Entity Mappings"] = this.Mappings.Select(m => new
+    {
+        MappingType = m.GetType().AssemblyQualifiedName,
+        EntityType = m.EntityType.AssemblyQualifiedName,
+        CollectionName = m.CollectionName,
+        Descriminator = m.ClassMap.Discriminator,
+        KnownTypes = m.ClassMap.KnownTypes.Select( kt => kt.AssemblyQualifiedName)
+    });
+}
+```
 
 ## Execution Logging
-NetFusion provides a _IContainerLog_ interface that all plug-in modules and components can use for logging.  This interface decouples any logging from a specific logging library such as Serilog, NLog, or Log4Net.  The host application can specify an implementation that delegates to its logging library of choice.  
+NetFusion provides the _IContainerLog_ interface that all plug-in modules and components can use for logging.  This interface decouples any logging from a specific logging library such as Serilog, NLog, or Log4Net.  The host application can specify an implementation that delegates to its logging library of choice.  
 
 Since core plug-ins can be used by multiple applications, it is important that all log messages are made using the _IConainerLog_ interface.  However, for application specific plug-ins a specific logging library can be directly referenced and used to write log messages.
 
@@ -37,15 +51,12 @@ The application host specifies a logger implementation by specifying the _Logger
       config.SetLogger(new SampleLogger());
   })
   
-  .WithConfig((GeneralWebApiConfig config) => {
-  
-      config.UseHttpAttributeRoutes = true;
-  })
   .Build()
   .Start();
 ```
+If an _IContainerLog_ implementation is not provided by the host application, an instance of the _NullLogger_ class is used.  The _NullLogger_ is often used when running within LinqPad.
 
-If the _LogExceptions_ property is given a value of _true_(the default valu), the application container will log all exceptions before they are raised.  If this property is set to _false_ it is the responsibility of the host application to log the errors.  
+If the _LogExceptions_ property is given a value of _true_(the default value), the application container will log all exceptions before they are raised.  If this property is set to _false_, it is the responsibility of the host application to log the exceptions.  
 
 __Next Steps__
 * [Configure Serilog](./Logging-Serilog-Summary)
