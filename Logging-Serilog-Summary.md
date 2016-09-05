@@ -13,7 +13,7 @@ This example is also configuring additional Serilog-Enrichers contained within t
 * Serilog.Enrichers.Process
 * Serilog.Enrichers.Thread
 
-The following shows an application host configured required to use Serilog:
+The following shows an application host configured to use Serilog and Seq:
 
 ```C#
 protected void Application_Start()
@@ -64,7 +64,7 @@ private ILogger CreateLogger()
 }
 ```
 
-The NetFusion.Serilog plug-in also contains a custom Serilog-Enricher name _PluginEnricher_ that is being added in the above configuration.  When this enricher is specified, the following plug-in properties will be added to each log:
+The NetFusion.Serilog plug-in also contains a custom Serilog-Enricher named _PluginEnricher_ that is being added in the above configuration.  When this enricher is specified, the following plug-in properties will be added to each log:
 * PluginId
 * PluginName
 * PluginAssembly

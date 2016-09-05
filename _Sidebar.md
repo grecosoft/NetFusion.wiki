@@ -7,8 +7,6 @@
   * [Reference](./Bootstrap-Reference)
   * [Design](./Bootstrap-Design)
 * **[Logging](./Logging-Summary)**
-  * [Reference](./Logging-Reference)
-  * [Design](./Logging-Design)
 * **[Settings](./Settings-Summary)**
   * [Reference](./Settings-Reference)
   * [Design](./Settings-Design)
@@ -43,8 +41,6 @@
 <hr />
 
 * **[Logging.Serilog](./Logging-Serilog-Summary)**
-  * [Reference](./Logging-Serilog-Reference)
-  * [Design](./Logging-Serilog-Design)
 * **[Settings.MongoDB](./Settings-MongoDB-Summary)**
   * [Reference](./Settings-MongoDB-Reference)
   * [Design](./Settings-MongoDB-Design)
