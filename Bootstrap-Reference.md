@@ -62,7 +62,14 @@ internal class MessageBrokerModule : PluginModule
 
 The object instances populated for a module can also be stored within the dependency-injection container when one of the _IPluginModule_ interface methods discussed in Type Registration section is called.
 
+___Note:___ The concrete know-types from which instances are created is determined based on the type of plug-in containing the module.  Core plug-ins will create instances from types contain in all (core, application, host) plug-ins.  However, an application centric plug-in will only have instance created from concrete types contained within other application centric plug-in  This is by design since an application plug-ins never provide services to lower level core plug-ins.
+
 ### Module Initialization and Configuration
+Each plug-in can access information associated with their Context property.  The context property contains access to the following:
+* ___AppHost___: Reference to the plug-in representing the application host.
+* ___Plugin___:  Reference to the plug-in containing the module.
+* ___Logger___:  Reference to the logger that can be used to log module messages.
+
 After plug-ins have been composed, the following methods are invoked on the module:
 
 * __Initialize:__ This method is invoked first on all plug-in modules.  The module will often implement the following:
@@ -85,6 +92,7 @@ public override void Initialize()
           .ToArray();
 }
 ```
+This allows the plug-in module to initialize anything that might be needed by other plug-ins and can be accessed within their configuration and subsequent called module methods.
 
 * __Configure:__ This method is invoked after the initialize method on all modules.  Any code that is dependent on any initialization code should be executed in this method.
 
@@ -97,12 +105,16 @@ The methods in this section are invoked to allow the module to register types or
 
 * __RegisterComponents:__ This method is called next to allow types to be manually registered with the passed Autofac _ContainerBuilder_ instance.  
 
-* __ScanAllOtherPlugins:__ This method can be overridden to scan all types contained within all other plug-ins excluding types contained within the module's plug-in.  The method is passed and instance of the Autofac _TypeRegistration_ instance that can be queried for types to be registered with the dependency-injection container.  
+* __ScanAllOtherPlugins:__ This method can be overridden to scan all types contained within all other plug-ins excluding types contained within the module's plug-in.  The method is passed and instance of the Autofac _TypeRegistration_ instance that can be queried for types to be registered with the dependency-injection container.  <br /><br/>
 ___Note:___ The types contained within the _TypeRegistration_ are limited to types based on the type of plug-in.  For a core plug-in module, types from all other plug-ins (core, application, and host) can be queried.  Whereas for application and host plug-in types, only types contained within application centric plug-ins can be queried.  This is by design since an application centric plug-in, unlike a core plug-in, never provide services to lower level core plug-ins.
 
 * __ScanApplicationPlugins:__ This method is only invoked on core plug-in type modules and can be overridden when a module wants to limit it query to only types defined within an application centric plug-ins.
 
 
 ### Module Execution
+This is the last phase of the bootstrap process.  At this point, all plug-ins have been configured and the Autofac dependency-injection container has been built.  The following methods are called to allow each plug-in module to execute.  The methods are first called on all core plug-in modules then followed by the application centric and host plug-in modules.
+* __StartModule:__ This method is called on all modules.  This method should configure and start any runtime services provided by the plug-in.
+* __RunModule:__ After all modules are started, each module has the run method called.  This method should contain any logic that is dependent on any other plug-in module being started.  
+* __Log__ This method is passed a dictionary that can be populated with key/value pairs for information that should be logged.
 
 ## Plug-in Configuration
