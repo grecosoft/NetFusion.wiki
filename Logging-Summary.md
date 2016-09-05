@@ -6,8 +6,46 @@ Two types of logging can be utilized by a plug-in module:
 
 
 ## Composite Logging
+During the bootstrap process, each module can override the _Log_ method to provide detailed information about how the plug-in was initialized.  A dictionary containing a string/object pair is passed to which the module can add key/value pairs.
+
+After the container is bootstrapped, the composite log can be accessed via the _Log_ property.
+
+```C#
+var log = AppContainer.Instance.Log.ToIndentedJson();
+```
+
+The returned JSON can be viewed within Visual Studio as follows:
+![image](./img/logging/Composite-Log-vs.png)
+
+The log can also be returned from a WebApi and rendered within the web browser using Angular:
+![image](./img/logging/Composite-Log-ng.png)
+
 
 ## Execution Logging
-NetFusion provides a _IContainerLog_ interface that all plug-in modules and components can use for logging.  This interface decouples any logging from a specific logging library such as Serilog, NLog, or Log4Net.  The host application can specify an implementation of this interface delegating to its logging library of choice.  
+NetFusion provides a _IContainerLog_ interface that all plug-in modules and components can use for logging.  This interface decouples any logging from a specific logging library such as Serilog, NLog, or Log4Net.  The host application can specify an implementation that delegates to its logging library of choice.  
 
-Since core plug-ins can be use by multiple applications, it is important that all log messages are made using the IConainerLog interface.  However, for application specific plug-ins a specific logging library can be directly referenced and used to write log messages.
+Since core plug-ins can be used by multiple applications, it is important that all log messages are made using the _IConainerLog_ interface.  However, for application specific plug-ins a specific logging library can be directly referenced and used to write log messages.
+
+The application host specifies a logger implementation by specifying the _LoggerConfig_ configuration class and calling the _SetLogger_ method as follows:
+
+```C#
+ AppContainer.Create("ExampleHost.dll")
+
+  .WithConfig((LoggerConfig config) =>
+  {
+      config.LogExceptions = true;
+      config.SetLogger(new SampleLogger());
+  })
+  
+  .WithConfig((GeneralWebApiConfig config) => {
+  
+      config.UseHttpAttributeRoutes = true;
+  })
+  .Build()
+  .Start();
+```
+
+If the _LogExceptions_ property is given a value of _true_(the default valu), the application container will log all exceptions before they are raised.  If this property is set to _false_ it is the responsibility of the host application to log the errors.  
+
+__Next Steps__
+* [Configure Serilog](./Logging-Serilog-Summary)
