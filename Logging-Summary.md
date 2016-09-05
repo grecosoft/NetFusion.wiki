@@ -6,7 +6,7 @@ Two types of logging can be utilized by a plug-in module:
 
 
 ## Composite Logging
-During the bootstrap process, each module can override the _Log_ method to provide detailed information about how the plug-in was initialized.  A dictionary containing a string/object pair is passed to which the module can add key/value pairs.
+During the bootstrap process, each module can override the _Log_ method to provide detailed information about how the plug-in was initialized.  A dictionary containing string/object pairs is passed to each module that can be populated with log information.
 
 After the container is bootstrapped, the composite log can be accessed via the _Log_ property.
 
@@ -40,7 +40,7 @@ NetFusion provides the _IContainerLog_ interface that all plug-in modules and co
 
 Since core plug-ins can be used by multiple applications, it is important that all log messages are made using the _IConainerLog_ interface.  However, for application specific plug-ins a specific logging library can be directly referenced and used to write log messages.
 
-The application host specifies a logger implementation by specifying the _LoggerConfig_ configuration class and calling the _SetLogger_ method as follows:
+The application host configures a logger implementation by using the _LoggerConfig_ configuration class and calling the _SetLogger_ method as follows:
 
 ```C#
  AppContainer.Create("ExampleHost.dll")
