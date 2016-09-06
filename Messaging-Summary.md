@@ -9,16 +9,21 @@ The following are the steps for declaring, publishing, and subscribing to messag
 Once the Nuget package is installed, the plug-in needs to be configured.  The ___InProcessMessagePublisher___ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to the correct message consumers.  This is accomplished by adding the ___MessagingConfig___ to the container.  By default, the ___MessagingConfig___ automatically registers this publisher.   If only in-memory messaging is needed, the below is the minimal configuration.  The messaging plug-in module by default will add the ___InProcessMessagePublisher__ so specifying ___MessagingConfig___ configuration class isn't needed.
 
 ```C#
-AppContainer.Create("TestApp.exe")
+protected void Application_Start()
+{
+  AppContainer.Create("TestApp.exe")
     .Build()
     .Start();
+}
 ``` 
 
 
 If the in-memory implementation of message publishing isn't needed, it can be removed by calling the ___ClearMessagePublishers___ method before adding other publisher implementations.  The following is an example configuration where in-memory publishing is disabled and routing provided by the NetFusion.RabbitMQ plug-in is only used:
 
 ```C#
-AppContainer.Create("TestApp.exe")
+protected void Application_Start()
+{
+  AppContainer.Create("TestApp.exe")
     // Messaging Plug-in Configuration.
     .WithConfig((MessagingConfig config) =>
     {
@@ -27,33 +32,40 @@ AppContainer.Create("TestApp.exe")
     })
     .Build()
     .Start();
-  ```
+}
+```
 
 And the following is how both the in-memory publisher and the RabbitMQ publishers are configured:
 
 ```C#
-AppContainer.Create("TestApp.exe")
-  // Messaging Plug-in Configuration.
-  .WithConfig((MessagingConfig config) =>
-  {
-      config.AddMessagePublisherType<RabbitMqMessagePublisher>();
-  })
-  .Build()
-  .Start();
+protected void Application_Start()
+{
+  AppContainer.Create("TestApp.exe")
+    // Messaging Plug-in Configuration.
+    .WithConfig((MessagingConfig config) =>
+    {
+        config.AddMessagePublisherType<RabbitMqMessagePublisher>();
+    })
+    .Build()
+    .Start();
+}
 ```
 
 Or the ___InProcessMessagePublisher___ can be explicitly specified as follows:
 
 ```C#
-AppContainer.Create("TestApp.exe")
-  // Messaging Plug-in Configuration.
-  .WithConfig((MessagingConfig config) =>
-  {
-      config.AddMessagePublisherType<InProcessMessagePublisher>();
-      config.AddMessagePublisherType<RabbitMqMessagePublisher>();
-  })
-  .Build()
-  .Start();
+protected void Application_Start()
+{
+  AppContainer.Create("TestApp.exe")
+    // Messaging Plug-in Configuration.
+    .WithConfig((MessagingConfig config) =>
+    {
+        config.AddMessagePublisherType<InProcessMessagePublisher>();
+        config.AddMessagePublisherType<RabbitMqMessagePublisher>();
+    })
+    .Build()
+    .Start();
+}
 ```
 
 ## Message Types
