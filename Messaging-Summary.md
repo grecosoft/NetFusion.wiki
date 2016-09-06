@@ -8,31 +8,30 @@ The following are the steps for declaring, publishing, and subscribing to messag
 
 Once the Nuget package is installed, the plug-in needs to be configured.  The ___InProcessMessagePublisher___ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to the correct message consumers.  This is accomplished by adding the ___MessagingConfig___ to the container.  By default, the ___MessagingConfig___ automatically registers this publisher.   If only in-memory messaging is needed, the below is the minimal configuration.  The messaging plug-in module by default will add the ___InProcessMessagePublisher__ so specifying ___MessagingConfig___ configuration class isn't needed.
 
-
 ```C#
-AppContainer.Create("TestApp.exe")
-    .Build()
-    .Start();
+  AppContainer.Create("TestApp.exe")
+      .Build()
+      .Start();
 ``` 
 
 
 If the in-memory implementation of message publishing isn't needed, it can be removed by calling the ___ClearMessagePublishers___ method before adding other publisher implementations.  The following is an example configuration where in-memory publishing is disabled and routing provided by the NetFusion.RabbitMQ plug-in is only used:
 
 ```C#
-AppContainer.Create("TestApp.exe")
-    // Messaging Plug-in Configuration.
-    .WithConfig((MessagingConfig config) =>
-    {
-        config.ClearMessagePublishers();
-        config.AddMessagePublisherType<RabbitMqMessagePublisher>();
-    })
-    .Build()
-    .Start();
-```
+  AppContainer.Create("TestApp.exe")
+      // Messaging Plug-in Configuration.
+      .WithConfig((MessagingConfig config) =>
+      {
+          config.ClearMessagePublishers();
+          config.AddMessagePublisherType<RabbitMqMessagePublisher>();
+      })
+      .Build()
+      .Start();
+  ```
 
 And the following is how both the in-memory publisher and the RabbitMQ publishers are configured:
 ```C#
-AppContainer.Create("TestApp.exe")
+  AppContainer.Create("TestApp.exe")
     // Messaging Plug-in Configuration.
     .WithConfig((MessagingConfig config) =>
     {
@@ -44,7 +43,7 @@ AppContainer.Create("TestApp.exe")
 
 Or the ___InProcessMessagePublisher___ can be explicitly specified as follows:
 ```C#
-AppContainer.Create("TestApp.exe")
+  AppContainer.Create("TestApp.exe")
     // Messaging Plug-in Configuration.
     .WithConfig((MessagingConfig config) =>
     {
@@ -158,7 +157,10 @@ public class CustomerService : IMessageConsumer
     public StatusResult OnCommand(ChangeEmailStatusCommand cmd)
     {
         Console.WriteLine(cmd.ToIndentedJson());
-        return new StatusResult { IsUpdated = false, StatusMessage = "Invalid Email Address." };
+        return new StatusResult { 
+          IsUpdated = false, 
+          StatusMessage = "Invalid Email Address."
+        };
     }
 }
 ```
@@ -192,8 +194,15 @@ public void OnHighAlert([IncludeDerivedMessages] HighAlertEvent evt)
 // Example Publisher:
 public async Task PublishDerivedEvent()
 {
-    var systemAlert = new SystemDownEvent { ErrorCode = "S234324", SystemName = "SN-345345" };
-    var connAlert = new ConnectionDownEvent { ErrorCode = "C345345", IpAddress = "454.554.333.594" };
+    var systemAlert = new SystemDownEvent { 
+      ErrorCode = "S234324", 
+      SystemName = "SN-345345" 
+    };
+    
+    var connAlert = new ConnectionDownEvent { 
+      ErrorCode = "C345345", 
+      IpAddress = "454.554.333.594" 
+    };
 
     var systemAlertTask = _messagingSrv.PublishAsync(systemAlert);
     var connAlertTask = _messagingSrv.PublishAsync(connAlert);
@@ -211,7 +220,10 @@ public async Task<StatusResult> OnCommand(ChangeEmailStatusCommand cmd)
     Console.WriteLine(cmd.ToIndentedJson());
 
     await Task.Delay(3000);
-    return new StatusResult { IsUpdated = false, StatusMessage = "Invalid Email Address." };
+    return new StatusResult { 
+      IsUpdated = false,
+      StatusMessage = "Invalid Email Address." 
+    };
 }
 ```
 
