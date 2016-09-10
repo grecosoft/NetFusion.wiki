@@ -26,7 +26,7 @@ AppContainer.Create("ExampleHost.dll")
 ```
 
 ## Define Domain-Event
-The same ___DomainEvent___ and ___Command___ derived ___IMessage___ types used when publishing in-process messages are used when publishing to RabbitMQ.  Note that Command type messages are only used when publishing RPC style of queues.
+The same ___DomainEvent___ and ___Command___ derived ___IMessage___ types used when publishing in-process messages are used when publishing to RabbitMQ.  Note that Command type messages are only used when publishing RPC style messages.
 
 ```C#
 public class Car
@@ -49,7 +49,7 @@ public class IssueWarranty : DomainEvent
         this.Make = car.Make;
         this.VIN = car.VIN;
         
-        this.SetRouteKey(car.Make, car.Model, "");
+        this.SetRouteKey(car.Make, car.Model);
     }
 }    
 ```
@@ -115,7 +115,7 @@ Note that three queues were also defined for the exchange.  These queues will be
 The base classes provide a very thin layer on top of the RabbitMQ client API and set the most common default values for the properties used to configure queues and exchanges.  A derived exchange has full control and can alter any of the default values.  
 
 ## Publish Domain-Event
-The service used to publish in-process messages is used to publish messages to RabbitMQ.  The following is an example of publishing and instance of the above domain-event:
+The same service used to publish in-process messages is used to publish messages to RabbitMQ.  The following is an example of publishing and instance of the above domain-event:
 
 ```C#
 [RoutePrefix("api/netfusion")]
@@ -140,7 +140,7 @@ public class TestController : ApiController
 After the above code is executed, the delivered messages can be seen in the queues.  Since a consumer to the queue has not been coded yet, the messages will remain in the queue since it is configured to be durable.
 
 ### External Queue Settings
-When designing an application the type of exchange and queues are something that are determined and usually doesn't change.  However, bindings for a queue can change and can also be specified within the application host's broker configuration file as follows:
+When designing an application the type of exchange and queues are something that are determined and usually do not change.  However, bindings for a queue can change and can also be specified within the application host's broker configuration file as follows:
 
 ```JSON
 {
@@ -163,15 +163,15 @@ When designing an application the type of exchange and queues are something that
 }
 ```
 
-In the above configuration, all messages matching the specified route keys will be delivered to the specified queue.  The specified queue must have been first created by being associated with an exchange.  The specified route keys in the configuration file will override those specified in code.
+In the above configuration, all messages matching the specified route keys will be delivered to the specified queue.  The specified route keys in the configuration file will override those specified in code.
  
 
 ## Define Consumer
-Defined a consumer for a Rabbit queue is very similar to subscribing to an in-process published message.  The message handler for a queue delivered messages is coded the same as an in-process message handler.  The only difference is that the method is not marked with the ___InProcessAttribute___ but with one of the following broker based attributes:
+The message handler for a queue delivered messages is coded the same as an in-process message handler.  The only difference is that the method is not marked with the ___InProcessAttribute___ but with one of the following broker based attributes:
 
 * ___JoinQueueAttribute:___ This attribute will subscribe a message handler method to an existing queue.  What this does is bind a consumer to the queue that dispatches the message to the handler when a messages is received.  If there are more than one consumer bound to the queue (usually message handlers for different host processes), they are called round-robin.  If a host application wants a method handler invoked for each message that is delivered to a queue, the handler should be tagged with ___AddQueueAttribute___.
 
-* ___AddQueueAttribute:___ This attribute works similar to the ___JoinQueueAttribute___ but a new queue is created.  The newly created queue then has a consumer created that is bound to the queue and dispatches messages to the associated message handler method.  Since a new exclusive queue is created, the message handler method will be dispatched for every message that arrives in the queue.  By default, the ___AddQueueAttribute___ creates an dynamically named exclusive queue that is auto-deleted.  If the messages delivered to the queue must always be received, the attribute also allows a named durable queue to be created that will persist.
+* ___AddQueueAttribute:___ This attribute works similar to the ___JoinQueueAttribute___ but a new queue is created.  The newly created queue has a consumer created that is bound and dispatches messages to the associated message handler method.  Since a new exclusive queue is created, the message handler method will be dispatched for every message that arrives in the queue.  By default, the ___AddQueueAttribute___ creates an dynamically named exclusive queue that is auto-deleted.  If the messages delivered to the queue must always be received, the attribute also allows a named durable queue to be created that will persist.
 
 * ___AddFanoutQueueAttribute:___ This is similar to the ___AddQueueAttribute___ but creates a queue configured explicitly for the fanout message exchange pattern.  See the RabbitMQ reference section for more information.
 
