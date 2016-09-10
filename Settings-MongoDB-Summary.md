@@ -60,8 +60,8 @@ The above settings can also be specified within the application's configuration 
 </configuration>
 ```
 
-Any or all of the settings can be specified within the application's configuration file.  For any settings not specified, the default values specified in code for the ___MongoAppSettingsConfig___ class are used.  Note that the configuration section is added to the container using the ___WithConfigSection___ container configuration method.
+Any or all of the settings can be specified within the application's configuration file.  For any setting not specified, the default value set in code by the ___MongoAppSettingsConfig___ class is used.  Note that the configuration section is added to the container using the ___WithConfigSection___ container method.
 
-Each setting class is stored as a document in MongoDB.  To define a new settings class to be stored in MongoDB, only the class needs to be declared.  This plug-in's module automatically handles configuring the needed MongoDB client mappings and known types.  The following is an example of a settings class document in MongoDB.  Note that settings can be associated with an optional environment and computer.  If no environment is specified, the settings apply to all environments.
+Each setting class is stored as a document.  To define a new settings class that will be stored in MongoDB, only the class needs to be declared.  This plug-in module automatically handles configuring the needed MongoDB client mappings and known types.  The following is an example of a settings class document in MongoDB.  Note that settings can be associated with an optional environment and/or computer.  If no environment is specified, the settings apply to all environments.
 
 ![image](./img/settings-mongo/Mongo-ConfigSettings.png)

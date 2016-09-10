@@ -1,7 +1,7 @@
 # Settings Overview
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  Setting initializer strategies determine how a given settings object is loaded.  
 
-For example, the MongoDB plugin defines the ***MongoSettings*** class from which application specific database configurations derive.
+For example, the MongoDB plug-in defines the ***MongoSettings*** class from which application specific database configurations derive.
 
 ```C#
 
@@ -41,7 +41,7 @@ public abstract class MongoSettings : AppSettings,
 }
 ```
 
-The following is an example of a derived settings class used to specify properties of a specific database.
+The following is a derived database settings class containing a database's specific properties.
 
 ```C#
 
@@ -65,14 +65,13 @@ Using the ***InvoiceDb*** settings class above, the settings are loaded when the
 The following sections will also show how to store these settings external to the application.
 
 # Setup
-The base application settings implementation is within the NetFusion.Settings assembly and its corresponding Nuget package is installed as follows:
-
+The core application settings implementation can be installed using the following Nuget package:
 
 ![image](./img/settings/Nuget-NetFusion.Settings.png)
 
 Application specific settings are defined as follows:
 
-1. Define an ***AppSettings*** derived class that specifies the settings properties (InvoiceDb).
+1. Define an ***AppSettings*** derived class specifying the setting's properties (InvoiceDb).
 
 2. Access the settings by injecting them into a component.
 
@@ -80,11 +79,11 @@ Application specific settings are defined as follows:
   SomeConstructor (IMongoDbClient<InvoiceDb> invoiceDb) { ... }
 ```
 
-If you look at the return settings variable in the debugger, you will see that it has the values provided in the code above.  The default specified code values were used since the ___IsInitializationRequired___ is specified as False and no ***IAppSettingsInitializer*** strategy instances were declared or specified as part of the bootstrap process.  
+If you look at the return settings variable in the debugger, you will see that it has the values specified in code.  The values specified in code are used when  ___IsInitializationRequired___ is False and no ***IAppSettingsInitializer*** strategy classes  were declared or specified as part of the bootstrap process.  
 
-This is usually not what is intended and setting the ___IsInitializationRequired___ property to True (the default value) will result in an exception being raised if no ***IAppSettingsInitializer*** can be found to iniialize the settings.
+This is usually not what is intended and setting the ___IsInitializationRequired___ property to True (the default value) will result in an exception being raised if no ***IAppSettingsInitializer*** can be found to initialize the settings.
 
-There can be two types of setting initialization strategies:
+There are two types of setting initialization strategies:
 
 * ___Setting Sepecific___
 : These are initializers that implement the ***IAppSettingsInitializer*** for a specific setting type.  There can be only one setting initializer for a specific setting type.  If more than one is found, an exception will be thrown during the bootstrap process.  Only the application plug-in types are searched for this type of initializer.  The following would be an example:  
@@ -96,11 +95,7 @@ There can be two types of setting initialization strategies:
     protected override IAppSettings OnConfigure(TestSettings2 settings)
     {
       settings.Value1 *= 2;
-      settings.Value2 *= 2;
-    
-      // Initialize the values as above or return a new initialized
-      // instance of the class.  If the initializer cannot satify the
-      // request, it should return null.
+      settings.Value2 *= 4;
     
       return settings;
     }
@@ -110,12 +105,11 @@ There can be two types of setting initialization strategies:
 * ___Generic Initializer___
 : This type of settings initializer is implemented as an open-generic type and can be used to load any type of application setting.  Such examples are as follows:
 
-
   * ___FileSettingsInitializer___
-  : loads from a local file path.  Can be good for development to override global team settings.
+  : Loads settings from a local file path contained within a JSON document.  This strategy can be used during development to override global team settings.
 
   * ___MongoSettingsInitializer___
-  : loads from a central MongoDB collection.
+  : Loads from a central MongoDB collection  Each setting is contained within a document.
 
 Generic initializers are configured as follows:
 
@@ -142,22 +136,40 @@ The setting initializers are processed as follows:
 
 1.  If there is a settings specific initializer, it will first be executed.
   
-2.  if there is no settings specific initializer or if it could not satisfy the request, the registered open-generic settings initializers are tested.
+2.  if there is no settings specific initializer or existed but could not satisfy the request, the registered open-generic settings initializers are tested.
   
-3.  Each generic settings initializer is tried and execution stops after finding the first instance that can satisfy the request.
+3.  Each open-generic settings initializer is tried and execution stops after finding the first instance that can satisfy the request.
   
-4.  If no setting initializers are found that could satisfy the request, the setting's ___IsInitializationRequired___ property is checked.  This value defaults to True so uninitialized settings are not used in error.  If this property is overridden to be False, the object with its property values set in code will be returned.  If the property has the default value of True, an exception is thrown.
+4.  If no setting initializers are found that could satisfy the request, the setting's ___IsInitializationRequired___ property is checked.  This value defaults to True so uninitialized settings are not used unintentionally.  If this property is overridden to be False, the object will contain the values set in code.  If the property has the default value of True, an exception is thrown.
+
+A setting initializer must complete one of the following:
+* Initialize the passed setting object's properties.
+* Return a new initialized setting object instance.
+* Return null if the initialization strategy can't satisfy the request.
 
 For the majority of application settings, the values should be stored external to the application so they can be easily maintained.  It is important to note that application settings are not initialized as part of the bootstrap process.  Only the information needed to populate them is determined during the bootstrap process.  
 
-The NetFusion.Settings plugin scans for all ***IAppSettings*** derived classes and registers them in the dependency injection container as singletons.  Application settings are loaded on demand when requested for the first time and remain in memory.  
+The NetFusion.Settings plug-in scans for all ***IAppSettings*** derived classes and registers them in the dependency injection container as singletons.  Application settings are loaded on demand when requested for the first time and remain in memory.  
 
 
 ## File Settings Initializer
-The ***FileSettingsInitializer*** locates a JSON file with the same name as the settings class within the host’s Configs directory.  The file must be located in a subdirectory corresponding to the configured application’s environment.  The following is an example:
-![image](./img/settings/ConfigFiles.png)
+The ***FileSettingsInitializer*** initializes a settings object from a JSON file with the same name as the setting's class.  The file must be contained within a Configs directory located at the root of the project.  The files contained within this directory must have the copy property set so they are copied to the application's execution directory. 
 
-Also, a developer can specify their settings within a directory consisting of their computer's name.  This directory then has child directories for each environment containing the configuration files.  This is useful if a developer wants to override a teams global settings during development.
+Environment specific files can be located within subdirectories with the name of the corresponding environment.  The environment specific sub directory must be named one of the following:
+* Dev
+* Test
+* Prod
+
+A settings file is resolved as follows:
+1. First checks if there is a Configs sub directory matching the computer's name.  If so, a sub directory named after the configured environment is located.  If an environment specific directory is found, it is searched for a file with the same name as the settings class.  If found, the settings class is populated.
+2. If not found, the search continues in the parent directory named the same as the computer.
+3. If no computer specific file is found, the search continues within the parent Configs directory.
+4. The Config directory is searched for a sub directory matching the current configured environment.  If an environment specific directory is found, it is searched for a file named the same as the settings class.  If such a JSON file is found, it will be used.
+5. Lastly, the files within the Configs directory are searched for one matching the settings class.  If found, the settings class is populated from the file.
+
+The following is an example:
+
+![image](./img/settings/ConfigFiles.png)
 
 Each configuration file is a JSON document matching the schema of the associated configuration class:
 ```JSON

@@ -1,8 +1,8 @@
 Two types of logging can be utilized by a plug-in module:
 
-* __Composite Logging:__ Composite logging is part of the plug-in architecture and allows a plug-in module to provide detailed information about its configuration.  This log is represented as a nested dictionary structure and can be serialized to JSON.  The composite log shows very detailed information of how the application container was built from its plug-ins.
+* __Composite Logging:__ Composite logging is part of the plug-in architecture and allows a plug-in module to provide detailed information about its configuration.  This log is represented as a nested dictionary structure and can be serialized to JSON.  The composite log shows detailed information of how the application container was built from its plug-ins.
 
-* __Execution Logging:__ Execution logging allows a plug-in module or its contained components to log messages to the application's log file.  
+* __Execution Logging:__ Execution logging allows a plug-in module or its contained components to log messages to the application's log.  
 
 
 ## Composite Logging
@@ -17,7 +17,7 @@ var log = AppContainer.Instance.Log.ToIndentedJson();
 The returned JSON can be viewed within Visual Studio as follows:
 ![image](./img/logging/Composite-Log-vs.png)
 
-The log can also be returned from a WebApi and rendered within the web browser using Angular:
+The log can also be returned from a WebApi and rendered within the web browser using Angular or similar client framework:
 ![image](./img/logging/Composite-Log-ng.png)
 
 The following is an example from the MongoDB plug-in that logs the found mapping classes:

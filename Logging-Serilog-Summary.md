@@ -2,7 +2,7 @@ NetFusion provides a plug-in for Serilog containing an implementation of the _IC
 
 ![image](./img/serilog/Nuget-NetFusion.Logging.Serilog.png)
 
-This example also uses the Serilog Seq-Sink that can be installed using the following Nuget package:
+This example also uses Seq and can be installed using the following Nuget package:
 * Serilog.Sinks.Seq
 
 Using the Serilog.Sinks.Seq Nuget package also requires installing the Seq Server and can be downloaded here: <a href="https://getseq.net/Download">Seq Download</a>
@@ -68,6 +68,7 @@ The NetFusion.Serilog plug-in also contains a custom Serilog-Enricher named _Plu
 * PluginId
 * PluginName
 * PluginAssembly
+* ContextClrType
 
 The above plug-in properties will be logged for all log entries made using a logger with a specified context.  The following shows an example service component using a logger with a specified context to write a log message:
 ```C#
