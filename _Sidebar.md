@@ -9,13 +9,11 @@
 * **[Logging](./Logging-Summary)**
 * **[Settings](./Settings-Summary)**
   * [Reference](./Settings-Reference)
-  * [Design](./Settings-Design)
 * **[Messaging](./Messaging-Summary)**
   * [Reference](./Messaging-Reference)
   * [Design](./Messaging-Design)
 * **[Domain](./Domain-Summary)**
   * [Reference](./Domain-Reference)
-  * [Design](./Domain-Design) 
   
 <hr />
 
@@ -24,16 +22,13 @@
 
 * **[MongoDB](./MongoDB-Summary)**
   * [Reference](./MongoDB-Reference)
-  * [Design](./MongoDB-Design)
 * **[RabbitMQ](./RabbitMQ-Summary)**
   * [Reference](./RabbitMQ-Reference)
   * [Design](./RabbitMQ-Design)
 * **[WebApi](./WebApi-Summary)**
   * [Reference](./WebApi-Reference)
-  * [Design](./WebApi-Design)
 * **[EntityFramework](./EntityFramework-Summary)**
   * [Reference](./EntityFramework-Reference)
-  * [Design](./EntityFramework-Design)
 
 <hr />
 
@@ -43,10 +38,8 @@
 * **[Logging.Serilog](./Logging-Serilog-Summary)**
 * **[Settings.MongoDB](./Settings-MongoDB-Summary)**
   * [Reference](./Settings-MongoDB-Reference)
-  * [Design](./Settings-MongoDB-Design)
 * **[Domain.Roslyn](./Domain-Roslyn-Summary)**
   * [Reference](./Domain-Roslyn-Reference)
-  * [Design](./Domain-Roslyn-Design)
 * **[Integration](./Integration-Summary)**
   * [Reference](./Integration-Reference)
   * [Design](./Integration-Design)
