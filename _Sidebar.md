@@ -42,4 +42,3 @@
   * [Reference](./Domain-Roslyn-Reference)
 * **[Integration](./Integration-Summary)**
   * [Reference](./Integration-Reference)
-  * [Design](./Integration-Design)
