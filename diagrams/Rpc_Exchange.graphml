@@ -202,31 +202,6 @@ Value<y:LabelModel>
     <node id="n11">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="171.79999999999995" width="723.6666666666666" x="-308.63333333333327" y="154.9000000000002"/>
-          <y:Fill hasColor="false" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="left" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="158.3623046875" modelName="custom" textColor="#000000" visible="true" width="708.23828125" x="7.714192708333314" y="6.718847656249977">- RPC Messages are sent asynchronously but await a reply from consumer.
-- CorrelationID is assigned to the message for which a Task is associated.
-- The consumer exposes queues on which they will receive RPC style messages to which the publisher binds.
-- The publisher marks command message with attribute to specify the consumer queue to which it should be sent.
-- The Publisher creates a auto-generated named queue on which the consumer should send the reply.
-- If reply is not received after a configurable amount of time, the task is canceled.
-- When reply is received, the RPC Client finds the pending task based on the correlation value.  
-- The RPC client then resolves the task using the response message.  
-- The awaiting client code continues.<y:LabelModel>
-              <y:SmartNodeLabelModel distance="4.0"/>
-            </y:LabelModel>
-            <y:ModelParameter>
-              <y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="0.0" nodeRatioX="0.0" nodeRatioY="0.0" offsetX="0.0" offsetY="0.0" upX="0.0" upY="-1.0"/>
-            </y:ModelParameter>
-          </y:NodeLabel>
-          <y:Shape type="rectangle"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="n12">
-      <data key="d6">
-        <y:ShapeNode>
           <y:Geometry height="30.0" width="30.0" x="-174.09999999999985" y="-61.434145"/>
           <y:Fill color="#FF0000" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
@@ -311,7 +286,7 @@ Value<y:LabelModel>
         </y:PolyLineEdge>
       </data>
     </edge>
-    <edge id="e7" source="n12" target="n3">
+    <edge id="e7" source="n11" target="n3">
       <data key="d10">
         <y:PolyLineEdge>
           <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/>

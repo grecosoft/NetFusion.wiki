@@ -175,21 +175,6 @@ RouteKey="Honda"<y:LabelModel>
     <node id="n9">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="98.0" width="382.5" x="-65.0" y="42.19195422677694"/>
-          <y:Fill hasColor="false" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="left" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="89.7568359375" modelName="internal" modelPosition="c" textColor="#000000" visible="true" width="376.763671875" x="2.8681640625" y="4.12158203125">- Message contains route key value.
-- Queues are bound to exchange by route key.
-- Multiple keys can be bound to single queue.
-- Exchange routes messages to queues matching route key.
-- Message sent round-robin to all bound queue consumers.</y:NodeLabel>
-          <y:Shape type="rectangle"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="n10">
-      <data key="d6">
-        <y:ShapeNode>
           <y:Geometry height="30.0" width="30.0" x="-3.0" y="-254.434145"/>
           <y:Fill color="#FF0000" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
@@ -284,7 +269,7 @@ RouteKey="Honda"<y:LabelModel>
         </y:PolyLineEdge>
       </data>
     </edge>
-    <edge id="e8" source="n10" target="n0">
+    <edge id="e8" source="n9" target="n0">
       <data key="d10">
         <y:PolyLineEdge>
           <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/>

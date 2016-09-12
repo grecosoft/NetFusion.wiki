@@ -244,20 +244,6 @@ RouteKey="Audi.A3.2016"<y:LabelModel>
     <node id="n13">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="76.0" width="446.5" x="-467.5" y="91.69195422677694"/>
-          <y:Fill hasColor="false" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="left" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="72.60546875" modelName="internal" modelPosition="c" textColor="#000000" visible="true" width="424.2392578125" x="11.13037109375" y="1.697265625">- Message contains period delimited route key.
-- Queues are bound to exchange by route key.
-- Exchange routes messages to queues matching route key pattern.
-- Message sent round-robin to all bound queue consumers.</y:NodeLabel>
-          <y:Shape type="rectangle"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="n14">
-      <data key="d6">
-        <y:ShapeNode>
           <y:Geometry height="30.0" width="30.0" x="-351.0" y="-224.83414499999998"/>
           <y:Fill color="#FF0000" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
@@ -392,7 +378,7 @@ RouteKey="Audi.A3.2016"<y:LabelModel>
         </y:PolyLineEdge>
       </data>
     </edge>
-    <edge id="e12" source="n14" target="n0">
+    <edge id="e12" source="n13" target="n0">
       <data key="d10">
         <y:PolyLineEdge>
           <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/>
