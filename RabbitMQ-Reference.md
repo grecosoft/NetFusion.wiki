@@ -79,6 +79,9 @@ The following provides information about each exchange type and some examples of
 ### Direct Exchanges
 The direct exchange uses the route-key to determine which queues should receive the message.  When a queue is bound to an exchange, it can specify route key values.  When messages are published to a direct exchange, the publisher specifies a route-key value.  The exchange will deliver the message to all queues that have a binding with the specified route key-value.  A given queue can be bound more than once to an exchange - each binding using a different route-key.
 
+
+![image](./img/rabbitmq/Direct_Exchange.png)
+
 #### Message
 ```C#
 public class ExampleDirectEvent : DomainEvent
@@ -167,6 +170,8 @@ public class ExampleDirectService : IMessageConsumer
 The same as a direct exchange.  However, the route key value is a filter and not just a value.  The route-key used to specify a queue to exchange binding consists of a filter with '.' delimited values:  A.B.*
 
 When a message is posted, the message will only be delivered to the queue if one of its binding filter values match the posted message's route-key value.
+
+![image](./img/rabbitmq/Topic_Exchange.png)
 
 #### Message
 ```C#
@@ -301,6 +306,8 @@ public class ExampleTopicService : IMessageConsumer
 
 * The messages will be lost if no queue is bound to the exchange yet.  For most publish/subscribe scenarios this is the desired behavior.
 
+![image](./img/rabbitmq/Fanout_Exchange.png)
+
 #### Message
 ```C#
 public class ExampleFanoutEvent : DomainEvent
@@ -402,6 +409,8 @@ Used to distribute tasks published to the queue to multiple consumers in a round
 
 * If all the workers are busy, your queue can fill up. You will want to keep an eye on that, and maybe add more workers, or have some other strategy.
 
+![image](./img/rabbitmq/WorkQueue_Exchange.png)
+
 #### Message
 ```C#
 public class ExampleWorkQueueEvent : DomainEvent
@@ -480,7 +489,9 @@ There are two ways to implement the RPC message pattern:
 
 * Each made request by the consumer specifies a new queue on which the publisher awaits the response.  This is the easier implementation but is not ideal since it requires a new queue per each request.  The advantage is that there will never be more than one response message on the reply queue so the publisher knows the reply is to their request. 
 
-* The second option is to define just one reply queue for each corresponding consumer queue.  This is the option that NetFusion.RabbitMQ implements.  This approach is more preferment but requires additional code to coordinate the request with its associated response message.  The reply messages will not be received in the order sent so a correlation value must be used to associate a reply with its originating request.  In addition, the publisher must be allowed to continue asynchronously when awaiting the reply.  <br /><br />This approach has been implemented by NetFusion by creating a .NET TaskCompletionSource instance for each pending request.  A GUID is used as a correlation value and the task will be canceled if a reply is not received in a specified amount of time.  When the reply is received, the corresponding TaskCompletionSource is determined and resolved using the received response message.  This will cause the client to stop awaiting and continue with the received reply.     
+* The second option is to define just one reply queue for each corresponding consumer queue.  This is the option that NetFusion.RabbitMQ implements.  This approach is more preferment but requires additional code to coordinate the request with its associated response message.  The reply messages will not be received in the order sent so a correlation value must be used to associate a reply with its originating request.  In addition, the publisher must be allowed to continue asynchronously when awaiting the reply.  <br /><br />This approach has been implemented by NetFusion by creating a .NET TaskCompletionSource instance for each pending request.  A GUID is used as a correlation value and the task will be canceled if a reply is not received in a specified amount of time.  When the reply is received, the corresponding TaskCompletionSource is determined and resolved using the received response message.  This will cause the client to stop awaiting and continue with the received reply.    
+
+![image](./img/rabbitmq/Rpc_Exchange.png)
 
 #### Message
 ```C#
