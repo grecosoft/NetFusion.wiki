@@ -46,7 +46,7 @@ Exchange<y:LabelModel>
     <node id="n2">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="48.0" width="160.0" x="380.7999999999999" y="-23.638505721652876"/>
+          <y:Geometry height="48.0" width="160.0" x="195.99999999999994" y="-70.434145"/>
           <y:Fill color="#99CCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="21.1513671875" modelName="custom" textColor="#000000" visible="true" width="147.951171875" x="6.0244140625" y="13.42431640625">Consumer RPC Queue<y:LabelModel>
@@ -63,7 +63,7 @@ Exchange<y:LabelModel>
     <node id="n3">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="48.0" width="187.0" x="-293.5245359226129" y="14.861494278347124"/>
+          <y:Geometry height="48.0" width="187.0" x="-252.59999999999985" y="14.861494278347124"/>
           <y:Fill color="#CCFFFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="38.302734375" modelName="custom" textColor="#000000" visible="true" width="112.171875" x="37.4140625" y="4.8486328125">Message
@@ -81,7 +81,7 @@ Correlation Value<y:LabelModel>
     <node id="n4">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="30.0" width="30.0" x="669.5622679613066" y="-11.638505721652876"/>
+          <y:Geometry height="30.0" width="30.0" x="447.5622679613066" y="-59.138505721652876"/>
           <y:Fill color="#00CCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="21.1513671875" modelName="custom" textColor="#000000" visible="true" width="21.896484375" x="4.0517578125" y="4.42431640625">C1<y:LabelModel>
@@ -168,7 +168,7 @@ Value<y:LabelModel>
     <node id="n9">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="48.0" width="160.0" x="380.7999999999999" y="76.36149427834712"/>
+          <y:Geometry height="48.0" width="160.0" x="195.99999999999994" y="92.86149427834712"/>
           <y:Fill color="#99CCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="21.1513671875" modelName="custom" textColor="#000000" visible="true" width="147.9716796875" x="6.01416015625" y="13.42431640625">Publisher Reply Queue<y:LabelModel>
@@ -185,7 +185,7 @@ Value<y:LabelModel>
     <node id="n10">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="30.0" width="142.79999999999995" x="613.1622679613065" y="80.36149427834712"/>
+          <y:Geometry height="30.0" width="142.79999999999995" x="391.1622679613065" y="32.861494278347124"/>
           <y:Fill color="#FFCC00" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="21.1513671875" modelName="custom" textColor="#000000" visible="true" width="129.275390625" x="6.762304687499977" y="4.42431640625">Message Consumer<y:LabelModel>
@@ -202,7 +202,7 @@ Value<y:LabelModel>
     <node id="n11">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="171.79999999999995" width="723.6666666666666" x="-372.86666666666673" y="121.90000000000018"/>
+          <y:Geometry height="171.79999999999995" width="723.6666666666666" x="-330.63333333333327" y="340.9000000000002"/>
           <y:Fill hasColor="false" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel alignment="left" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="158.3623046875" modelName="custom" textColor="#000000" visible="true" width="708.23828125" x="7.714192708333314" y="6.718847656250006">- RPC Messages are sent asynchronously but await a reply from consumer.
@@ -227,7 +227,7 @@ Value<y:LabelModel>
     <node id="n12">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="30.0" width="30.0" x="-215.02453592261293" y="-61.434145"/>
+          <y:Geometry height="30.0" width="30.0" x="-174.09999999999985" y="-61.434145"/>
           <y:Fill color="#FF0000" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="21.1513671875" modelName="custom" textColor="#000000" visible="true" width="13.337890625" x="8.3310546875" y="4.42431640625">P<y:LabelModel>
