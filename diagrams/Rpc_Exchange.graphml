@@ -202,10 +202,10 @@ Value<y:LabelModel>
     <node id="n11">
       <data key="d6">
         <y:ShapeNode>
-          <y:Geometry height="171.79999999999995" width="723.6666666666666" x="-330.63333333333327" y="340.9000000000002"/>
+          <y:Geometry height="171.79999999999995" width="723.6666666666666" x="-308.63333333333327" y="154.9000000000002"/>
           <y:Fill hasColor="false" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="left" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="158.3623046875" modelName="custom" textColor="#000000" visible="true" width="708.23828125" x="7.714192708333314" y="6.718847656250006">- RPC Messages are sent asynchronously but await a reply from consumer.
+          <y:NodeLabel alignment="left" autoSizePolicy="content" fontFamily="Dialog" fontSize="14" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="158.3623046875" modelName="custom" textColor="#000000" visible="true" width="708.23828125" x="7.714192708333314" y="6.718847656249977">- RPC Messages are sent asynchronously but await a reply from consumer.
 - CorrelationID is assigned to the message for which a Task is associated.
 - The consumer exposes queues on which they will receive RPC style messages to which the publisher binds.
 - The publisher marks command message with attribute to specify the consumer queue to which it should be sent.
