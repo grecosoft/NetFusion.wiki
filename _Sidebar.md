@@ -36,7 +36,6 @@
 
 * **[Logging.Serilog](./Logging-Serilog-Summary)**
 * **[Settings.MongoDB](./Settings-MongoDB-Summary)**
-  * [Reference](./Settings-MongoDB-Reference)
 * **[Domain.Roslyn](./Domain-Roslyn-Summary)**
 * **[Integration](./Integration-Summary)**
   * [Reference](./Integration-Reference)
