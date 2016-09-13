@@ -13,7 +13,6 @@
   * [Reference](./Messaging-Reference)
   * [Design](./Messaging-Design)
 * **[Domain](./Domain-Summary)**
-  * [Reference](./Domain-Reference)
   
 <hr />
 
@@ -39,6 +38,5 @@
 * **[Settings.MongoDB](./Settings-MongoDB-Summary)**
   * [Reference](./Settings-MongoDB-Reference)
 * **[Domain.Roslyn](./Domain-Roslyn-Summary)**
-  * [Reference](./Domain-Roslyn-Reference)
 * **[Integration](./Integration-Summary)**
   * [Reference](./Integration-Reference)
