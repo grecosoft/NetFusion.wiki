@@ -8,7 +8,6 @@
   * [Design](./Bootstrap-Design)
 * **[Logging](./Logging-Summary)**
 * **[Settings](./Settings-Summary)**
-  * [Reference](./Settings-Reference)
 * **[Messaging](./Messaging-Summary)**
   * [Reference](./Messaging-Reference)
   * [Design](./Messaging-Design)
