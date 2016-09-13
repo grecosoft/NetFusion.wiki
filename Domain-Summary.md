@@ -9,30 +9,30 @@ An attributed entity conforms to the ___IAttributedEntity___ interface.  The ent
 
 ```C#
 public class Alert : IAttributedEntity
+{
+    // Attributed Entity
+    private IEntityAttributes _attributes;
+
+    public Alert()
     {
-        // Attributed Entity
-        private IEntityAttributes _attributes;
-
-        public Alert()
-        {
-            _attributes = new EntityAttributes();
-        }
-
-        public IEntityAttributes Attributes => _attributes;
-
-        public IDictionary<string, object> AttributeValues
-        {
-            get { return _attributes.GetValues(); }
-            set { _attributes.SetValues(value); }
-        }
-
-        // ===
-
-        public string AlertId { get; set; }
-        public DateTime OccurredOn { get; set; }
-        public string Message { get; set; }
-        public DateTime? AcknowledgedOn { get; set; }
+        _attributes = new EntityAttributes();
     }
+
+    public IEntityAttributes Attributes => _attributes;
+
+    public IDictionary<string, object> AttributeValues
+    {
+        get { return _attributes.GetValues(); }
+        set { _attributes.SetValues(value); }
+    }
+
+    // ===
+
+    public string AlertId { get; set; }
+    public DateTime OccurredOn { get; set; }
+    public string Message { get; set; }
+    public DateTime? AcknowledgedOn { get; set; }
+}
 ```
 
 Runtime properties can be set on an attributed entity by accessing the Attributes.Values property.  The Values property implements the .NET dynamic runtime by returning an instance of  ___EntityAttributes___ which implements the .NET ___DynamicObject___ class.  
