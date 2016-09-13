@@ -19,14 +19,12 @@
 <hr />
 
 * **[MongoDB](./MongoDB-Summary)**
-  * [Reference](./MongoDB-Reference)
 * **[RabbitMQ](./RabbitMQ-Summary)**
   * [Reference](./RabbitMQ-Reference)
   * [Design](./RabbitMQ-Design)
 * **[WebApi](./WebApi-Summary)**
   * [Reference](./WebApi-Reference)
 * **[EntityFramework](./EntityFramework-Summary)**
-  * [Reference](./EntityFramework-Reference)
 
 <hr />
 
