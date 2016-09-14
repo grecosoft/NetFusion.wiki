@@ -6,6 +6,7 @@
 * **[Bootstrap](./Bootstrap-Summary)**
   * [Reference](./Bootstrap-Reference)
   * [Design](./Bootstrap-Design)
+  * [LinkPad](../tree/master/samples/LinqPad/ContainerSetup)
 * **[Logging](./Logging-Summary)**
 * **[Settings](./Settings-Summary)**
 * **[Messaging](./Messaging-Summary)**
