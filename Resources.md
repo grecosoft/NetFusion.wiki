@@ -12,6 +12,6 @@
 
 ## EntityFramework
 
-## Logging.Serilog
+## Serilog
 
-## Domain.Roslyn
+## Roslyn
