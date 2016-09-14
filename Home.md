@@ -24,6 +24,8 @@ Provides a consistent methodology for unit-testing the application container and
 
 * While a plug-in design is ideal for implementing an “onion architecture” this is not a requirement. 
 
+![image](./img/NetFusion_Component_Arch.png)
+
 ## Plug-In Summary
 NetFusion currently has plug-ins written for the following:
 
@@ -55,3 +57,8 @@ NetFusion currently has plug-ins written for the following:
 * ___NetFusion.Domain.Roslyn:___ Allows scripts defined at runtime to be executed against a domain-entity.  If the domain-entity is based on an attributed-entity provided by the NetFusion.Domain plug-in, new calculated values can be added at runtime by the executing scripts.
 
 * ___NetFusion.Integration:___ This plug-in will be divided in the future but currently contains technology specific implementations for interfaces defined within other plug-ins.  For example, there are repositories that can be used to save RabbitMQ exchanges and domain-entity scripts to MongoDB.
+
+## Reference Architecture
+
+![image](./img/NetFusion_RefArch.png)
+
