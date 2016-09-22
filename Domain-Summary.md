@@ -1,4 +1,4 @@
-This plug-in contains implementations that can be added to domain-entities to extend their behaviors.  These behaviors are added to a domain-entity by delegating to base implementations.  This allows multiple behaviors to be added without requiring inheritance.
+This plug-in contains implementations that can be used to extend the behaviors of domain-entities.  These behaviors are added to a domain-entity by delegating to base implementations.  This allows multiple behaviors to be added without requiring inheritance.
 
 ## Attributed Entities
 Allows dynamic properties to be associated with a domain-entity.  Based on the serialization used, these properties can also be persisted to storage.  The dynamic properties added to a static defined domain-entity should be used for adding additional properties and calculated values that are not known until runtime.  While the properties can be of any type, limiting to simple property types will make the entity easier persist and maintain overtime.
