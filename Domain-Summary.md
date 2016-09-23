@@ -58,7 +58,7 @@ The following shows the attributed entity persisted to MongoDB:
 
 ![image](./img/domain/MongoDB_AttributedType.png)
 
-The following is an example of reading instances of the persisted attributed entities:
+Below is an example of reading instances of the persisted attributed entities:
 
 ```C#
 [HttpGet, Route("attributed/entities")]
@@ -68,7 +68,7 @@ public async Task<IEnumerable<Alert>> GetAttributedEnties(Alert alert)
 }
 ```
 
-The following is the results from the above WebApi call.  As shown in the returned results, dynamic properties can be added overtime to attributed entities: 
+The following are the results from the above WebApi call.  As shown in the returned results, dynamic properties can be added overtime to attributed entities: 
 
 ![image](./img/domain/MongoDB_Results.png)
 
