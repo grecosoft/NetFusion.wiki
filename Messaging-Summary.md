@@ -6,7 +6,7 @@ The following are the steps for declaring, publishing, and subscribing to messag
 
 ![image](./img/messaging/Nuget-NetFusion.Messaging.png)
 
-Once the Nuget package is installed, the plug-in needs to be configured.  The ___InProcessMessagePublisher___ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to the correct message consumers.  This is accomplished by adding ___MessagingConfig___ to the container.  By default, the ___MessagingConfig___ automatically registers this publisher.   If only in-memory messaging is needed, the below is the minimal configuration.  The messaging plug-in module by default will add the ___InProcessMessagePublisher__ so specifying ___MessagingConfig___ configuration class is not necessary.
+Once the Nuget package is installed, the plug-in needs to be configured.  The ___InProcessMessagePublisher___ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to the correct message consumers.  This is accomplished by adding ___MessagingConfig___ to the container.  By default, the ___MessagingConfig___ automatically registers this publisher.   If only in-memory messaging is needed, the below is the minimal configuration.  The messaging plug-in module by default will add the ___InProcessMessagePublisher___ so specifying ___MessagingConfig___ configuration class is not necessary.
 
 ```C#
 protected void Application_Start()
@@ -106,7 +106,7 @@ public class ChangeEmailStatusCommand : Command<StatusResult>
 The publisher declares the event classes and their associated properties.  When possible, it is best to make commands and event classes immutable.  The ___IMessagingService___ is used to publish messages to enlisted subscribers.  Following is an example of publishing an event:
 
 ```C#
-public async Task PublishSampleEvent()
+public Task PublishSampleEvent()
 {
     var customer = new Customer
     {
@@ -117,7 +117,7 @@ public async Task PublishSampleEvent()
     };
 
     var newCustomer = new NewCustomerEvent(customer);
-    await _messagingSrv.PublishAsync(newCustomer);
+    return _messagingSrv.PublishAsync(newCustomer);
 }
 
 public async Task<StatusResult> PublishSampleCommand()
@@ -135,7 +135,7 @@ public async Task<StatusResult> PublishSampleCommand()
 }
 ```
 
-Note that the publish methods are all asynchronous.  The event-handler methods declared by consumers can be either synchronous or asynchronous.  For domain-events that have multiple event-handlers, the handlers can be a combination of both synchronous and asynchronous methods.  
+Note that the publish methods are all asynchronous.  The event-handler methods declared by consumers can be either synchronous or asynchronous.  For domain-events that have multiple event-handlers, the handlers can be a combination of both synchronous and asynchronous methods.  This allows for a method to be altered without having to change any of the calling code.
 
 
 ## Consumers
@@ -189,7 +189,7 @@ public void OnHighAlert([IncludeDerivedMessages] HighAlertEvent evt)
 }
 
 // Example Publisher:
-public async Task PublishDerivedEvent()
+public Task PublishDerivedEvent()
 {
     var systemAlert = new SystemDownEvent { 
       ErrorCode = "S234324", 
@@ -203,7 +203,7 @@ public async Task PublishDerivedEvent()
 
     var systemAlertTask = _messagingSrv.PublishAsync(systemAlert);
     var connAlertTask = _messagingSrv.PublishAsync(connAlert);
-    await Task.WhenAll(systemAlertTask, connAlertTask);
+    return Task.WhenAll(systemAlertTask, connAlertTask);
 }
 ```
 

@@ -76,7 +76,10 @@ Application specific settings are defined as follows:
 2. Access the settings by injecting them into a component.
 
 ```C#
-  SomeConstructor (IMongoDbClient<InvoiceDb> invoiceDb) { ... }
+  public SomeConstructor (IMongoDbClient<InvoiceDb> invoiceDb)
+  {
+ 
+  }
 ```
 
 If you look at the return settings variable in the debugger, you will see that it has the values specified in code.  The values specified in code are used when  ___IsInitializationRequired___ is False and no ***IAppSettingsInitializer*** strategy classes  were declared or specified as part of the bootstrap process.  
@@ -161,10 +164,15 @@ Environment specific files can be located within subdirectories with the name of
 * Prod
 
 A settings file is resolved as follows:
+
 1. First checks if there is a Configs sub directory matching the computer's name.  If so, a sub directory named after the configured environment is located.  If an environment specific directory is found, it is searched for a file with the same name as the settings class.  If found, the settings class is populated.
+
 2. If not found, the search continues in the parent directory named the same as the computer.
+
 3. If no computer specific file is found, the search continues within the parent Configs directory.
+
 4. The Config directory is searched for a sub directory matching the current configured environment.  If an environment specific directory is found, it is searched for a file named the same as the settings class.  If such a JSON file is found, it will be used.
+
 5. Lastly, the files within the Configs directory are searched for one matching the settings class.  If found, the settings class is populated from the file.
 
 The following is an example:
@@ -198,4 +206,56 @@ Each configuration file is a JSON document matching the schema of the associated
     }
   ]
 } 
+```
+
+The settings classes can also contain validation logic that is applied after and instance is created and populated.  The following show an example of an application settings class containing validation:
+
+``` C#
+    /// <summary>
+    /// Application settings specifying the connections for each broker 
+    /// used by the host application.
+    /// </summary>
+    public class BrokerSettings : AppSettings,
+        IObjectValidation
+    {
+        /// <summary>
+        /// List of broker connections populated by host application.
+        /// </summary>
+        public IEnumerable<BrokerConnection> Connections { get; set; }
+
+        public BrokerSettings()
+        {
+            this.Connections = new List<BrokerConnection>();
+        }
+
+        /// <summary>
+        /// The number of milliseconds between attempts to reconnect to the broker.
+        public int ConnectionRetryDelayMs { get; set; } = 3000;
+
+        /// <summary>
+        /// The number of times a connection attempt should be tried
+        /// after waiting for the specified delay.
+        /// </summary>
+        public int NumConnectionRetries { get; set; } = 10;
+
+        /// <summary>
+        /// Validates the configuration object after it's state is loaded.
+        /// </summary>
+        /// <returns>The result of the validation.</returns>
+        public override ObjectValidator ValidateObject()
+        {
+            var valResult = base.ValidateObject();
+
+            valResult.Guard(this.ConnectionRetryDelayMs > 0, "Connection Retry Delay must be Greater than 0.",  ValidationLevelTypes.Error);
+            valResult.Guard(this.NumConnectionRetries > 0, "Number Connection Retries must be Greater than 0.", ValidationLevelTypes.Error);
+
+            if (valResult.IsValid)
+            {
+                IEnumerable<ObjectValidator> connValResults = this.Connections.Select(c => c.ValidateObject());
+                valResult.AddChildValidations(connValResults);
+            }
+
+            return valResult;
+        }
+    }
 ```
