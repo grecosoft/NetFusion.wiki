@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+  
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class MessageBroker
+   </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class MessageBroker
+   ">
+    <meta name="generator" content="docfx 2.5.4.0">
+    
+    <link rel="shortcut icon" href="../favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix">
+    <div id="wrapper">
+      <header>
+        
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+        
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content">
+              
+              
+              <h1 id="NetFusion_RabbitMQ_Core_MessageBroker" data-uid="NetFusion.RabbitMQ.Core.MessageBroker">Class MessageBroker
+              </h1>
+              <div class="markdown level0 summary"><p sourcefile="api/NetFusion.RabbitMQ.Core.MessageBroker.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Coordinates the create of exchanges, queues, and consumers
+by delegating to the corresponding initialization classes.</p>
+</div>
+              <div class="markdown level0 conceptual"></div>
+              <div class="inheritance">
+                <h5>Inheritance</h5>
+                  <div class="level0"><span class="xref">System.Object</span></div>
+                  <div class="level1"><span class="xref">MessageBroker</span></div>
+              </div>
+              <div class="inheritedMembers">
+                <h5>Inherited Members</h5>
+                <div>
+                  <span class="xref">System.Object.ToString()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.ReferenceEquals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetHashCode()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetType()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.MemberwiseClone()</span>
+                </div>
+              </div>
+              <h6><strong>Namespace</strong>:NetFusion.RabbitMQ.Core</h6>
+              <h6><strong>Assembly</strong>:NetFusion.RabbitMQ.dll</h6>
+              <h5 id="NetFusion_RabbitMQ_Core_MessageBroker_syntax">Syntax</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public class MessageBroker : IDisposable, IMessageBroker</code></pre>
+              </div>
+              <h3 id="constructors">Constructors
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker__ctor_NetFusion_Bootstrap_Logging_IContainerLogger_NetFusion_Messaging_Modules_IMessagingModule_NetFusion_RabbitMQ_Core_IBrokerMetaRepository_NetFusion_Domain_Scripting_IEntityScriptingService_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.%23ctor(NetFusion.Bootstrap.Logging.IContainerLogger%2CNetFusion.Messaging.Modules.IMessagingModule%2CNetFusion.RabbitMQ.Core.IBrokerMetaRepository%2CNetFusion.Domain.Scripting.IEntityScriptingService)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L32">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker__ctor_NetFusion_Bootstrap_Logging_IContainerLogger_NetFusion_Messaging_Modules_IMessagingModule_NetFusion_RabbitMQ_Core_IBrokerMetaRepository_NetFusion_Domain_Scripting_IEntityScriptingService_" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.#ctor(NetFusion.Bootstrap.Logging.IContainerLogger,NetFusion.Messaging.Modules.IMessagingModule,NetFusion.RabbitMQ.Core.IBrokerMetaRepository,NetFusion.Domain.Scripting.IEntityScriptingService)">MessageBroker(IContainerLogger, IMessagingModule, IBrokerMetaRepository, IEntityScriptingService)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public MessageBroker(IContainerLogger logger, IMessagingModule messagingModule, IBrokerMetaRepository exchangeRep, IEntityScriptingService scriptingSrv)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Logging.IContainerLogger.html#NetFusion_Bootstrap_Logging_IContainerLogger">IContainerLogger</a></td>
+                    <td><em>logger</em></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.Modules.IMessagingModule.html#NetFusion_Messaging_Modules_IMessagingModule">IMessagingModule</a></td>
+                    <td><em>messagingModule</em></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.RabbitMQ.Core.IBrokerMetaRepository.html#NetFusion_RabbitMQ_Core_IBrokerMetaRepository">IBrokerMetaRepository</a></td>
+                    <td><em>exchangeRep</em></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Domain.Scripting.IEntityScriptingService.html#NetFusion_Domain_Scripting_IEntityScriptingService">IEntityScriptingService</a></td>
+                    <td><em>scriptingSrv</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 id="methods">Methods
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker_BindConsumers_System_Collections_Generic_IEnumerable_NetFusion_RabbitMQ_Core_MessageConsumer__.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.BindConsumers(System.Collections.Generic.IEnumerable%7BNetFusion.RabbitMQ.Core.MessageConsumer%7D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L136">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker_BindConsumers_System_Collections_Generic_IEnumerable_NetFusion_RabbitMQ_Core_MessageConsumer__" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.BindConsumers(System.Collections.Generic.IEnumerable{NetFusion.RabbitMQ.Core.MessageConsumer})">BindConsumers(IEnumerable&lt;MessageConsumer&gt;)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void BindConsumers(IEnumerable&lt;MessageConsumer&gt; messageConsumers)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Collections.Generic.IEnumerable</span>&lt;<a class="xref" href="NetFusion.RabbitMQ.Core.MessageConsumer.html#NetFusion_RabbitMQ_Core_MessageConsumer">MessageConsumer</a>&gt;</td>
+                    <td><em>messageConsumers</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.IMessageBroker.html#NetFusion_RabbitMQ_Core_IMessageBroker_BindConsumers_System_Collections_Generic_IEnumerable_NetFusion_RabbitMQ_Core_MessageConsumer__">IMessageBroker.BindConsumers(IEnumerable&lt;MessageConsumer&gt;)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker_ConfigureBroker.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.ConfigureBroker%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L129">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker_ConfigureBroker" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.ConfigureBroker">ConfigureBroker()</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void ConfigureBroker()</code></pre>
+              </div>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.IMessageBroker.html#NetFusion_RabbitMQ_Core_IMessageBroker_ConfigureBroker">IMessageBroker.ConfigureBroker()</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker_Dispose.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.Dispose%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L97">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker_Dispose" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.Dispose">Dispose()</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void Dispose()</code></pre>
+              </div>
+              <h5 class="implements">Implements</h5>
+                  <div><span class="xref">System.IDisposable.Dispose()</span></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker_Dispose_System_Boolean_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.Dispose(System.Boolean)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L103">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker_Dispose_System_Boolean_" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.Dispose(System.Boolean)">Dispose(Boolean)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">protected void Dispose(bool dispose)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td><em>dispose</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker_Initialize_NetFusion_RabbitMQ_Core_MessageBrokerSetup_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.Initialize(NetFusion.RabbitMQ.Core.MessageBrokerSetup)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L58">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker_Initialize_NetFusion_RabbitMQ_Core_MessageBrokerSetup_" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.Initialize(NetFusion.RabbitMQ.Core.MessageBrokerSetup)">Initialize(MessageBrokerSetup)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void Initialize(MessageBrokerSetup brokerSetup)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.RabbitMQ.Core.MessageBrokerSetup.html#NetFusion_RabbitMQ_Core_MessageBrokerSetup">MessageBrokerSetup</a></td>
+                    <td><em>brokerSetup</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.IMessageBroker.html#NetFusion_RabbitMQ_Core_IMessageBroker_Initialize_NetFusion_RabbitMQ_Core_MessageBrokerSetup_">IMessageBroker.Initialize(MessageBrokerSetup)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker_IsExchangeMessage_NetFusion_Messaging_IMessage_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.IsExchangeMessage(NetFusion.Messaging.IMessage)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L148">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker_IsExchangeMessage_NetFusion_Messaging_IMessage_" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.IsExchangeMessage(NetFusion.Messaging.IMessage)">IsExchangeMessage(IMessage)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public bool IsExchangeMessage(IMessage message)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.IMessage.html#NetFusion_Messaging_IMessage">IMessage</a></td>
+                    <td><em>message</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.IMessageBroker.html#NetFusion_RabbitMQ_Core_IMessageBroker_IsExchangeMessage_NetFusion_Messaging_IMessage_">IMessageBroker.IsExchangeMessage(IMessage)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker_IsRpcCommand_NetFusion_Messaging_IMessage_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.IsRpcCommand(NetFusion.Messaging.IMessage)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L158">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker_IsRpcCommand_NetFusion_Messaging_IMessage_" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.IsRpcCommand(NetFusion.Messaging.IMessage)">IsRpcCommand(IMessage)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public bool IsRpcCommand(IMessage message)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.IMessage.html#NetFusion_Messaging_IMessage">IMessage</a></td>
+                    <td><em>message</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.IMessageBroker.html#NetFusion_RabbitMQ_Core_IMessageBroker_IsRpcCommand_NetFusion_Messaging_IMessage_">IMessageBroker.IsRpcCommand(IMessage)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker_PublishToExchange_NetFusion_Messaging_IMessage_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.PublishToExchange(NetFusion.Messaging.IMessage)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L153">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker_PublishToExchange_NetFusion_Messaging_IMessage_" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.PublishToExchange(NetFusion.Messaging.IMessage)">PublishToExchange(IMessage)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public Task PublishToExchange(IMessage message)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.IMessage.html#NetFusion_Messaging_IMessage">IMessage</a></td>
+                    <td><em>message</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Threading.Tasks.Task</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.IMessageBroker.html#NetFusion_RabbitMQ_Core_IMessageBroker_PublishToExchange_NetFusion_Messaging_IMessage_">IMessageBroker.PublishToExchange(IMessage)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker_PublishToRpcConsumer_NetFusion_Messaging_IMessage_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker.PublishToRpcConsumer(NetFusion.Messaging.IMessage)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L163">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_MessageBroker_PublishToRpcConsumer_NetFusion_Messaging_IMessage_" data-uid="NetFusion.RabbitMQ.Core.MessageBroker.PublishToRpcConsumer(NetFusion.Messaging.IMessage)">PublishToRpcConsumer(IMessage)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public Task PublishToRpcConsumer(IMessage message)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.IMessage.html#NetFusion_Messaging_IMessage">IMessage</a></td>
+                    <td><em>message</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Threading.Tasks.Task</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.IMessageBroker.html#NetFusion_RabbitMQ_Core_IMessageBroker_PublishToRpcConsumer_NetFusion_Messaging_IMessage_">IMessageBroker.PublishToRpcConsumer(IMessage)</a></div>
+              <h3 id="extensionmethods">Extension Methods</h3>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToDictionary_System_Object_">ObjectExtensions.ToDictionary()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToIndentedJson_System_Object_">ObjectExtensions.ToIndentedJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToJson_System_Object_">ObjectExtensions.ToJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ReflectionExtensions.html#NetFusion_Common_Extensions_ReflectionExtensions_GetAttribute__1_System_Object_">ReflectionExtensions.GetAttribute&lt;T&gt;()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.SetExtensions.html#NetFusion_Common_Extensions_SetExtensions_InSet__1___0___0___">SetExtensions.InSet&lt;MessageBroker&gt;(MessageBroker[])</a>
+              </div>
+            </article>
+          </div>
+          
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_MessageBroker.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.MessageBroker%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Improve this Doc</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/MessageBroker.cs/#L22" class="contribution-link">View Source</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+              <!-- <p><a class="back-to-top" href="#top">Back to top</a><p> -->
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+            
+            <span>Copyright © 2015-2016 Microsoft<br>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    
+    <script type="text/javascript" src="../styles/docfx.vendor.js"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

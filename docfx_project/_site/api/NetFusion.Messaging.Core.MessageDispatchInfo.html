@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+  
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class MessageDispatchInfo
+   </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class MessageDispatchInfo
+   ">
+    <meta name="generator" content="docfx 2.5.4.0">
+    
+    <link rel="shortcut icon" href="../favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix">
+    <div id="wrapper">
+      <header>
+        
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+        
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content">
+              
+              
+              <h1 id="NetFusion_Messaging_Core_MessageDispatchInfo" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo">Class MessageDispatchInfo
+              </h1>
+              <div class="markdown level0 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="6">Contains information used to invoke message handlers for a given message type at runtime.
+This information is gathered by the plug-in module during the bootstrap process.  Other
+plug-ins requiring the publishing of messages (i.e. NetFusion.RabbitMQ) can also access 
+this information.  Other plug-ins can use metadata attributes specific to their plug-in 
+to filter the consumer handlers that should be invoked.</p>
+</div>
+              <div class="markdown level0 conceptual"></div>
+              <div class="inheritance">
+                <h5>Inheritance</h5>
+                  <div class="level0"><span class="xref">System.Object</span></div>
+                  <div class="level1"><span class="xref">MessageDispatchInfo</span></div>
+              </div>
+              <div class="inheritedMembers">
+                <h5>Inherited Members</h5>
+                <div>
+                  <span class="xref">System.Object.ToString()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.ReferenceEquals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetHashCode()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetType()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.MemberwiseClone()</span>
+                </div>
+              </div>
+              <h6><strong>Namespace</strong>:NetFusion.Messaging.Core</h6>
+              <h6><strong>Assembly</strong>:NetFusion.Messaging.dll</h6>
+              <h5 id="NetFusion_Messaging_Core_MessageDispatchInfo_syntax">Syntax</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public class MessageDispatchInfo</code></pre>
+              </div>
+              <h3 id="properties">Properties
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_ConsumerType.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.ConsumerType%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L31">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_ConsumerType" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.ConsumerType">ConsumerType</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="3">The component containing the method that can handle the message. All types
+implementing the IMessageConsumer are scanned for message hander methods.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public Type ConsumerType { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Type</span></td>
+                    <td><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="1" sourceendlinenumber="1">Message consumer runtime type.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_DispatchRules.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.DispatchRules%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L81">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_DispatchRules" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.DispatchRules">DispatchRules</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Rule instances associated with the message handler.  The message
+handler will only be called if the message meets the rule criteria.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IMessageDispatchRule[] DispatchRules { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.Rules.IMessageDispatchRule.html#NetFusion_Messaging_Rules_IMessageDispatchRule">IMessageDispatchRule</a>[]</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_DispatchRuleTypes.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.DispatchRuleTypes%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L75">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_DispatchRuleTypes" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.DispatchRuleTypes">DispatchRuleTypes</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="4">The type of the dispatch rules associated with the message handler.
+These are simple predicates based on the properties of the message
+that determines if the message handler should be invoked.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public Type[] DispatchRuleTypes { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Type</span>[]</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_IncludeDerivedTypes.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.IncludeDerivedTypes%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L42">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_IncludeDerivedTypes" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.IncludeDerivedTypes">IncludeDerivedTypes</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Indicates if the message handler should be called for derived message types.
+This is determined if a message handler method&#39;s message parameter is 
+decorated with the IncludeDerivedMessages attribute.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public bool IncludeDerivedTypes { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Returns True if method should be called for derived message types.
+By default, this is false. </p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_Invoker.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.Invoker%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L68">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_Invoker" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.Invoker">Invoker</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Delegate used to invoke the message handler.  This is created from the
+reflected information and provides near statically compiled execution
+performance.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public MulticastDelegate Invoker { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.MulticastDelegate</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_IsAsync.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.IsAsync%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L54">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_IsAsync" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.IsAsync">IsAsync</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="2">Indicates that the handler is an asynchronous method.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public bool IsAsync { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_IsInProcessHandler.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.IsInProcessHandler%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L61">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_IsInProcessHandler" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.IsInProcessHandler">IsInProcessHandler</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Indicates that the handler is marked with the InProcessHandler attribute.
+This indicates that the handler will be used by the InProcessMessagePublisher
+and will not be published to another process using a messaging technology.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public bool IsInProcessHandler { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_MessageHandlerMethod.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.MessageHandlerMethod%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L49">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_MessageHandlerMethod" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.MessageHandlerMethod">MessageHandlerMethod</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="3">The consumer&#39;s message handler method to be called at runtime when the
+message is published.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public MethodInfo MessageHandlerMethod { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Reflection.MethodInfo</span></td>
+                    <td><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="1" sourceendlinenumber="1">Method handler runtime method information.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_MessageType.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.MessageType%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L24">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_MessageType" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.MessageType">MessageType</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="2">The type of the message.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public Type MessageType { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Type</span></td>
+                    <td><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="1" sourceendlinenumber="1">Runtime type of the message.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_Predicate.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.Predicate%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L94">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_Predicate" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.Predicate">Predicate</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Identifies an externally stored script that is executed against the
+associated message handler to determine if the message matches the
+criteria.  If the message has matching criteria, the handler is called.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public ScriptPredicate Predicate { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Domain.Scripting.ScriptPredicate.html#NetFusion_Domain_Scripting_ScriptPredicate">ScriptPredicate</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_RuleApplyType.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.RuleApplyType%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L87">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_RuleApplyType" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.RuleApplyType">RuleApplyType</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Determines if all or any of the rules must evaluate to true for the
+message handler to be called.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public RuleApplyTypes RuleApplyType { get; set; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.Rules.RuleApplyTypes.html#NetFusion_Messaging_Rules_RuleApplyTypes">RuleApplyTypes</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 id="methods">Methods
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_Dispatch_NetFusion_Messaging_IMessage_NetFusion_Messaging_IMessageConsumer_.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.Dispatch(NetFusion.Messaging.IMessage%2CNetFusion.Messaging.IMessageConsumer)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L123">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_Dispatch_NetFusion_Messaging_IMessage_NetFusion_Messaging_IMessageConsumer_" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.Dispatch(NetFusion.Messaging.IMessage,NetFusion.Messaging.IMessageConsumer)">Dispatch(IMessage, IMessageConsumer)</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="5">Dispatches a message to the specified consumer.  The implementation
+normalizes the calling for synchronous and asynchronous message handlers.
+This allows the method handler to be re-factored to one or the other 
+without having to change any of the calling code.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public Task&lt;object&gt; Dispatch(IMessage message, IMessageConsumer consumer)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.IMessage.html#NetFusion_Messaging_IMessage">IMessage</a></td>
+                    <td><em>message</em></td>
+                    <td><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="1" sourceendlinenumber="1">The message to be dispatched.</p>
+</td>
+                  </tr>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.IMessageConsumer.html#NetFusion_Messaging_IMessageConsumer">IMessageConsumer</a></td>
+                    <td><em>consumer</em></td>
+                    <td><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="1" sourceendlinenumber="1">Instance of the consumer to have message dispatched.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Threading.Tasks.Task</span>&lt;<span class="xref">System.Object</span>&gt;</td>
+                    <td><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="1" sourceendlinenumber="1">The response as a future result.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo_IsMatch_NetFusion_Messaging_IMessage_.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo.IsMatch(NetFusion.Messaging.IMessage)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L102">View Source</a>
+              </span>
+              <h4 id="NetFusion_Messaging_Core_MessageDispatchInfo_IsMatch_NetFusion_Messaging_IMessage_" data-uid="NetFusion.Messaging.Core.MessageDispatchInfo.IsMatch(NetFusion.Messaging.IMessage)">IsMatch(IMessage)</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Determines if the message handler applies based on the assigned dispatcher
+rules and the dispatcher rule type.  </p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public bool IsMatch(IMessage message)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Messaging.IMessage.html#NetFusion_Messaging_IMessage">IMessage</a></td>
+                    <td><em>message</em></td>
+                    <td><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="1" sourceendlinenumber="1">The message</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td><p sourcefile="api/NetFusion.Messaging.Core.MessageDispatchInfo.yml" sourcestartlinenumber="1" sourceendlinenumber="1">Returns True if the event handler should be called.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 id="extensionmethods">Extension Methods</h3>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToDictionary_System_Object_">ObjectExtensions.ToDictionary()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToIndentedJson_System_Object_">ObjectExtensions.ToIndentedJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToJson_System_Object_">ObjectExtensions.ToJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ReflectionExtensions.html#NetFusion_Common_Extensions_ReflectionExtensions_GetAttribute__1_System_Object_">ReflectionExtensions.GetAttribute&lt;T&gt;()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.SetExtensions.html#NetFusion_Common_Extensions_SetExtensions_InSet__1___0___0___">SetExtensions.InSet&lt;MessageDispatchInfo&gt;(MessageDispatchInfo[])</a>
+              </div>
+            </article>
+          </div>
+          
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging_Core_MessageDispatchInfo.md&amp;value=---%0Auid%3A%20NetFusion.Messaging.Core.MessageDispatchInfo%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Improve this Doc</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Messaging/Core/MessageDispatchInfo.cs/#L18" class="contribution-link">View Source</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+              <!-- <p><a class="back-to-top" href="#top">Back to top</a><p> -->
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+            
+            <span>Copyright © 2015-2016 Microsoft<br>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    
+    <script type="text/javascript" src="../styles/docfx.vendor.js"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

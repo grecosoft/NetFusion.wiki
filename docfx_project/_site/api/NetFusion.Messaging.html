@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+  
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Namespace NetFusion.Messaging
+   </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Namespace NetFusion.Messaging
+   ">
+    <meta name="generator" content="docfx 2.5.4.0">
+    
+    <link rel="shortcut icon" href="../favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix">
+    <div id="wrapper">
+      <header>
+        
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+        
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content">
+              
+              <h1 id="NetFusion_Messaging" data-uid="NetFusion.Messaging">Namespace NetFusion.Messaging
+              </h1>
+              <div class="markdown level0 summary"></div>
+              <div class="markdown level0 conceptual"></div>
+              <div class="markdown level0 remarks"></div>
+                <h3 id="classes">Classes
+              </h3>
+                  <h4><a class="xref" href="NetFusion.Messaging.Command.html#NetFusion_Messaging_Command">Command</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.Command.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Default implementation representing message that can have one and only
+one consumer handler.  The handling consumer can associate a result after
+processing the message.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.Command-1.html#NetFusion_Messaging_Command_1">Command&lt;TResult&gt;</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.Command-1.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Default implementation representing a message that can have one and only one 
+consumer handler.  The handling consumer can associate a result after processing 
+the message.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.DomainEvent.html#NetFusion_Messaging_DomainEvent">DomainEvent</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.DomainEvent.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Base domain-event that can be published to notify application
+component consumers of an occurrence.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.IncludeDerivedMessagesAttribute.html#NetFusion_Messaging_IncludeDerivedMessagesAttribute">IncludeDerivedMessagesAttribute</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.IncludeDerivedMessagesAttribute.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Used to specify that message handler method, declared as a base message type,
+should be called when derived messages are published.  This allows a single
+handler to be invoked for a several derived message types.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.InProcessHandlerAttribute.html#NetFusion_Messaging_InProcessHandlerAttribute">InProcessHandlerAttribute</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.InProcessHandlerAttribute.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Used to specify that a consumer&#39;s event handler method should be
+invoked by the InProcessMessagePublisher.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.MessageDispatchException.html#NetFusion_Messaging_MessageDispatchException">MessageDispatchException</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.MessageDispatchException.yml" sourcestartlinenumber="2" sourceendlinenumber="2">An exception that is thrown when there is an exception dispatching a message.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.MessagingManifest.html#NetFusion_Messaging_MessagingManifest">MessagingManifest</a></h4>
+                  <section></section>
+                  <h4><a class="xref" href="NetFusion.Messaging.PublisherException.html#NetFusion_Messaging_PublisherException">PublisherException</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.PublisherException.yml" sourcestartlinenumber="2" sourceendlinenumber="3">An exception that is raised when there is an error publishing 
+a message to one or more registered message publishers.</p>
+</section>
+                <h3 id="interfaces">Interfaces
+              </h3>
+                  <h4><a class="xref" href="NetFusion.Messaging.ICommand.html#NetFusion_Messaging_ICommand">ICommand</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.ICommand.yml" sourcestartlinenumber="2" sourceendlinenumber="5">Represents a message that can have one and only one consumer 
+and handler.  The handling consumer can associate a result
+after processing the message.  This type of message tells
+the consumer to take an action.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.ICommand-1.html#NetFusion_Messaging_ICommand_1">ICommand&lt;TResult&gt;</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.ICommand-1.yml" sourcestartlinenumber="2" sourceendlinenumber="5">Represents a message that can have one and only one consumer 
+and handler.  The handling consumer can associate a result
+after processing the message.  This type of message tells
+the consumer to take an action.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.IDomainEvent.html#NetFusion_Messaging_IDomainEvent">IDomainEvent</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.IDomainEvent.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Identifies a type as a message that is used to notify
+consumers that and event has occurred. </p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.IEventSource.html#NetFusion_Messaging_IEventSource">IEventSource</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.IEventSource.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Implemented by an entity that can have associated
+domain events.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.IMessage.html#NetFusion_Messaging_IMessage">IMessage</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.IMessage.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Interface representing communication between a 
+publisher and consumer.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.IMessageConsumer.html#NetFusion_Messaging_IMessageConsumer">IMessageConsumer</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.IMessageConsumer.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Identifies a type as a message consumer that should be
+searched when messages are published.  This search happens 
+during the bootstrapping of the plug-in.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.Messaging.IMessagingService.html#NetFusion_Messaging_IMessagingService">IMessagingService</a></h4>
+                  <section><p sourcefile="api/NetFusion.Messaging.IMessagingService.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Service containing methods to publish messages to all registered
+message dispatchers for delivery to their corresponding consumers.</p>
+</section>
+            </article>
+          </div>
+          
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Messaging.md&amp;value=---%0Auid%3A%20NetFusion.Messaging%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Improve this Doc</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+              <!-- <p><a class="back-to-top" href="#top">Back to top</a><p> -->
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+            
+            <span>Copyright © 2015-2016 Microsoft<br>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    
+    <script type="text/javascript" src="../styles/docfx.vendor.js"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+  
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class AppContainer
+   </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class AppContainer
+   ">
+    <meta name="generator" content="docfx 2.5.4.0">
+    
+    <link rel="shortcut icon" href="../favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix">
+    <div id="wrapper">
+      <header>
+        
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+        
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content">
+              
+              
+              <h1 id="NetFusion_Bootstrap_Container_AppContainer" data-uid="NetFusion.Bootstrap.Container.AppContainer">Class AppContainer
+              </h1>
+              <div class="markdown level0 summary"><p sourcefile="api/NetFusion.Bootstrap.Container.AppContainer.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Responsible for bootstrapping an application composed from plug-in components.<br>After the application container is created, services registered by the plug-in 
+modules, can be accessed using the configured Autofac dependency injection container. </p>
+</div>
+              <div class="markdown level0 conceptual"></div>
+              <div class="inheritance">
+                <h5>Inheritance</h5>
+                  <div class="level0"><span class="xref">System.Object</span></div>
+                  <div class="level1"><span class="xref">AppContainer</span></div>
+              </div>
+              <div class="inheritedMembers">
+                <h5>Inherited Members</h5>
+                <div>
+                  <span class="xref">System.Object.ToString()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.ReferenceEquals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetHashCode()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetType()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.MemberwiseClone()</span>
+                </div>
+              </div>
+              <h6><strong>Namespace</strong>:NetFusion.Bootstrap.Container</h6>
+              <h6><strong>Assembly</strong>:NetFusion.Bootstrap.dll</h6>
+              <h5 id="NetFusion_Bootstrap_Container_AppContainer_syntax">Syntax</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public class AppContainer : IAppContainer, IDisposable, IComposite, IBuiltContainer</code></pre>
+              </div>
+              <h3 id="properties">Properties
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Instance.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Instance%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L72">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Instance" data-uid="NetFusion.Bootstrap.Container.AppContainer.Instance">Instance</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public static IAppContainer Instance { get; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer">IAppContainer</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Log.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Log%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L63">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Log" data-uid="NetFusion.Bootstrap.Container.AppContainer.Log">Log</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IDictionary&lt;string, object&gt; Log { get; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Collections.Generic.IDictionary</span>&lt;<span class="xref">System.String</span>, <span class="xref">System.Object</span>&gt;</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer_Log">IAppContainer.Log</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Logger.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Logger%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L81">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Logger" data-uid="NetFusion.Bootstrap.Container.AppContainer.Logger">Logger</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IContainerLogger Logger { get; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Logging.IContainerLogger.html#NetFusion_Bootstrap_Logging_IContainerLogger">IContainerLogger</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer_Logger">IAppContainer.Logger</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Services.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Services%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L91">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Services" data-uid="NetFusion.Bootstrap.Container.AppContainer.Services">Services</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IContainer Services { get; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">Autofac.IContainer</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer_Services">IAppContainer.Services</a></div>
+              <h3 id="methods">Methods
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Build.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Build%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L210">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Build" data-uid="NetFusion.Bootstrap.Container.AppContainer.Build">Build()</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IBuiltContainer Build()</code></pre>
+              </div>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.IBuiltContainer.html#NetFusion_Bootstrap_Container_IBuiltContainer">IBuiltContainer</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer_Build">IAppContainer.Build()</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Create_NetFusion_Bootstrap_Container_ITypeResolver_.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Create(NetFusion.Bootstrap.Container.ITypeResolver)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L139">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Create_NetFusion_Bootstrap_Container_ITypeResolver_" data-uid="NetFusion.Bootstrap.Container.AppContainer.Create(NetFusion.Bootstrap.Container.ITypeResolver)">Create(ITypeResolver)</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Bootstrap.Container.AppContainer.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Creates an application container using the types provided by the 
+specified type resolver.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public static IAppContainer Create(ITypeResolver typeResolver)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.ITypeResolver.html#NetFusion_Bootstrap_Container_ITypeResolver">ITypeResolver</a></td>
+                    <td><em>typeResolver</em></td>
+                    <td><p sourcefile="api/NetFusion.Bootstrap.Container.AppContainer.yml" sourcestartlinenumber="1" sourceendlinenumber="1">Reference to a custom type resolver.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer">IAppContainer</a></td>
+                    <td><p sourcefile="api/NetFusion.Bootstrap.Container.AppContainer.yml" sourcestartlinenumber="1" sourceendlinenumber="1">Configured application container.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Create_System_String___.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Create(System.String%5B%5D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L118">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Create_System_String___" data-uid="NetFusion.Bootstrap.Container.AppContainer.Create(System.String[])">Create(String[])</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.Bootstrap.Container.AppContainer.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Creates an application container using assemblies containing plug-ins
+from the host&#39;s execution directory matching the specific search patterns.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public static IAppContainer Create(params string[] searchPatterns)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.String</span>[]</td>
+                    <td><em>searchPatterns</em></td>
+                    <td><p sourcefile="api/NetFusion.Bootstrap.Container.AppContainer.yml" sourcestartlinenumber="1" sourceendlinenumber="2">The search patterns used to specify the 
+assemblies that should be searched for plug-ins.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer">IAppContainer</a></td>
+                    <td><p sourcefile="api/NetFusion.Bootstrap.Container.AppContainer.yml" sourcestartlinenumber="1" sourceendlinenumber="1">Configured application container.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Dispose.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Dispose%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L299">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Dispose" data-uid="NetFusion.Bootstrap.Container.AppContainer.Dispose">Dispose()</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void Dispose()</code></pre>
+              </div>
+              <h5 class="implements">Implements</h5>
+                  <div><span class="xref">System.IDisposable.Dispose()</span></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Dispose_System_Boolean_.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Dispose(System.Boolean)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L305">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Dispose_System_Boolean_" data-uid="NetFusion.Bootstrap.Container.AppContainer.Dispose(System.Boolean)">Dispose(Boolean)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">protected virtual void Dispose(bool disposing)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td><em>disposing</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_GetPluginForType_System_Type_.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.GetPluginForType(System.Type)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L103">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_GetPluginForType_System_Type_" data-uid="NetFusion.Bootstrap.Container.AppContainer.GetPluginForType(System.Type)">GetPluginForType(Type)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public Plugin GetPluginForType(Type type)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Type</span></td>
+                    <td><em>type</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Plugins.Plugin.html#NetFusion_Bootstrap_Plugins_Plugin">Plugin</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IComposite.html#NetFusion_Bootstrap_Container_IComposite_GetPluginForType_System_Type_">IComposite.GetPluginForType(Type)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Start.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Start%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L244">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Start" data-uid="NetFusion.Bootstrap.Container.AppContainer.Start">Start()</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void Start()</code></pre>
+              </div>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IBuiltContainer.html#NetFusion_Bootstrap_Container_IBuiltContainer_Start">IBuiltContainer.Start()</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_Stop.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.Stop%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L272">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_Stop" data-uid="NetFusion.Bootstrap.Container.AppContainer.Stop">Stop()</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void Stop()</code></pre>
+              </div>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer_Stop">IAppContainer.Stop()</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_WithConfig_NetFusion_Bootstrap_Container_IContainerConfig_.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.WithConfig(NetFusion.Bootstrap.Container.IContainerConfig)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L151">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_WithConfig_NetFusion_Bootstrap_Container_IContainerConfig_" data-uid="NetFusion.Bootstrap.Container.AppContainer.WithConfig(NetFusion.Bootstrap.Container.IContainerConfig)">WithConfig(IContainerConfig)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IAppContainer WithConfig(IContainerConfig config)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.IContainerConfig.html#NetFusion_Bootstrap_Container_IContainerConfig">IContainerConfig</a></td>
+                    <td><em>config</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer">IAppContainer</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer_WithConfig_NetFusion_Bootstrap_Container_IContainerConfig_">IAppContainer.WithConfig(IContainerConfig)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_WithConfig__1.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.WithConfig%60%601%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L171">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_WithConfig__1" data-uid="NetFusion.Bootstrap.Container.AppContainer.WithConfig``1">WithConfig&lt;T&gt;()</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IAppContainer WithConfig&lt;T&gt;()where T : IContainerConfig, new ()</code></pre>
+              </div>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer">IAppContainer</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="typeParameters">Type Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><em>T</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer_WithConfig__1">IAppContainer.WithConfig&lt;T&gt;()</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_WithConfig__1_System_Action___0__.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.WithConfig%60%601(System.Action%7B%60%600%7D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L178">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_WithConfig__1_System_Action___0__" data-uid="NetFusion.Bootstrap.Container.AppContainer.WithConfig``1(System.Action{``0})">WithConfig&lt;T&gt;(Action&lt;T&gt;)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IAppContainer WithConfig&lt;T&gt;(Action&lt;T&gt; configAction)where T : IContainerConfig, new ()</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Action</span>&lt;T&gt;</td>
+                    <td><em>configAction</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer">IAppContainer</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="typeParameters">Type Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><em>T</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer_WithConfig__1_System_Action___0__">IAppContainer.WithConfig&lt;T&gt;(Action&lt;T&gt;)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_WithConfigSection_System_String___.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.WithConfigSection(System.String%5B%5D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L190">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_WithConfigSection_System_String___" data-uid="NetFusion.Bootstrap.Container.AppContainer.WithConfigSection(System.String[])">WithConfigSection(String[])</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IAppContainer WithConfigSection(params string[] sectionNames)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.String</span>[]</td>
+                    <td><em>sectionNames</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer">IAppContainer</a></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IAppContainer.html#NetFusion_Bootstrap_Container_IAppContainer_WithConfigSection_System_String___">IAppContainer.WithConfigSection(String[])</a></div>
+              <h3 id="eii">Explicit Interface Implementations
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer_NetFusion_Bootstrap_Container_IComposite_Plugins.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer.NetFusion%23Bootstrap%23Container%23IComposite%23Plugins%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L101">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_AppContainer_NetFusion_Bootstrap_Container_IComposite_Plugins" data-uid="NetFusion.Bootstrap.Container.AppContainer.NetFusion#Bootstrap#Container#IComposite#Plugins">IComposite.Plugins</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">IEnumerable&lt;Plugin&gt; IComposite.Plugins { get; }</code></pre>
+              </div>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Collections.Generic.IEnumerable</span>&lt;<a class="xref" href="NetFusion.Bootstrap.Plugins.Plugin.html#NetFusion_Bootstrap_Plugins_Plugin">Plugin</a>&gt;</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.IComposite.html#NetFusion_Bootstrap_Container_IComposite_Plugins">IComposite.Plugins</a></div>
+              <h3 id="extensionmethods">Extension Methods</h3>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToDictionary_System_Object_">ObjectExtensions.ToDictionary()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToIndentedJson_System_Object_">ObjectExtensions.ToIndentedJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToJson_System_Object_">ObjectExtensions.ToJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ReflectionExtensions.html#NetFusion_Common_Extensions_ReflectionExtensions_GetAttribute__1_System_Object_">ReflectionExtensions.GetAttribute&lt;T&gt;()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.SetExtensions.html#NetFusion_Common_Extensions_SetExtensions_InSet__1___0___0___">SetExtensions.InSet&lt;AppContainer&gt;(AppContainer[])</a>
+              </div>
+            </article>
+          </div>
+          
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_AppContainer.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.AppContainer%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Improve this Doc</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/AppContainer.cs/#L20" class="contribution-link">View Source</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+              <!-- <p><a class="back-to-top" href="#top">Back to top</a><p> -->
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+            
+            <span>Copyright © 2015-2016 Microsoft<br>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    
+    <script type="text/javascript" src="../styles/docfx.vendor.js"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

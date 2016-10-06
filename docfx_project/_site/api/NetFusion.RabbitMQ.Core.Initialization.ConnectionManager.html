@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+  
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class ConnectionManager
+   </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class ConnectionManager
+   ">
+    <meta name="generator" content="docfx 2.5.4.0">
+    
+    <link rel="shortcut icon" href="../favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix">
+    <div id="wrapper">
+      <header>
+        
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+        
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content">
+              
+              
+              <h1 id="NetFusion_RabbitMQ_Core_Initialization_ConnectionManager" data-uid="NetFusion.RabbitMQ.Core.Initialization.ConnectionManager">Class ConnectionManager
+              </h1>
+              <div class="markdown level0 summary"><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Encapsulates the logic for connecting to the message broker and
+creating channels for publishing and consumed queues.</p>
+</div>
+              <div class="markdown level0 conceptual"></div>
+              <div class="inheritance">
+                <h5>Inheritance</h5>
+                  <div class="level0"><span class="xref">System.Object</span></div>
+                  <div class="level1"><span class="xref">ConnectionManager</span></div>
+              </div>
+              <div class="inheritedMembers">
+                <h5>Inherited Members</h5>
+                <div>
+                  <span class="xref">System.Object.ToString()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.ReferenceEquals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetHashCode()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetType()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.MemberwiseClone()</span>
+                </div>
+              </div>
+              <h6><strong>Namespace</strong>:NetFusion.RabbitMQ.Core.Initialization</h6>
+              <h6><strong>Assembly</strong>:NetFusion.RabbitMQ.dll</h6>
+              <h5 id="NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_syntax">Syntax</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public class ConnectionManager : IConnectionManager</code></pre>
+              </div>
+              <h3 id="constructors">Constructors
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_Initialization_ConnectionManager__ctor_NetFusion_Bootstrap_Logging_IContainerLogger_NetFusion_RabbitMQ_Configs_BrokerSettings_System_Collections_Generic_IDictionary_System_String_System_Object__.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.%23ctor(NetFusion.Bootstrap.Logging.IContainerLogger%2CNetFusion.RabbitMQ.Configs.BrokerSettings%2CSystem.Collections.Generic.IDictionary%7BSystem.String%2CSystem.Object%7D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/Initialization/ConnectionManager.cs/#L25">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_Initialization_ConnectionManager__ctor_NetFusion_Bootstrap_Logging_IContainerLogger_NetFusion_RabbitMQ_Configs_BrokerSettings_System_Collections_Generic_IDictionary_System_String_System_Object__" data-uid="NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.#ctor(NetFusion.Bootstrap.Logging.IContainerLogger,NetFusion.RabbitMQ.Configs.BrokerSettings,System.Collections.Generic.IDictionary{System.String,System.Object})">ConnectionManager(IContainerLogger, BrokerSettings, IDictionary&lt;String, Object&gt;)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public ConnectionManager(IContainerLogger logger, BrokerSettings brokerSettings, IDictionary&lt;string, object&gt; clientProperties)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Logging.IContainerLogger.html#NetFusion_Bootstrap_Logging_IContainerLogger">IContainerLogger</a></td>
+                    <td><em>logger</em></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.RabbitMQ.Configs.BrokerSettings.html#NetFusion_RabbitMQ_Configs_BrokerSettings">BrokerSettings</a></td>
+                    <td><em>brokerSettings</em></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><span class="xref">System.Collections.Generic.IDictionary</span>&lt;<span class="xref">System.String</span>, <span class="xref">System.Object</span>&gt;</td>
+                    <td><em>clientProperties</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 id="methods">Methods
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_ConnectToBroker_NetFusion_RabbitMQ_Configs_BrokerConnection_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.ConnectToBroker(NetFusion.RabbitMQ.Configs.BrokerConnection)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/Initialization/ConnectionManager.cs/#L72">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_ConnectToBroker_NetFusion_RabbitMQ_Configs_BrokerConnection_" data-uid="NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.ConnectToBroker(NetFusion.RabbitMQ.Configs.BrokerConnection)">ConnectToBroker(BrokerConnection)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">protected virtual void ConnectToBroker(BrokerConnection brokerConn)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.RabbitMQ.Configs.BrokerConnection.html#NetFusion_RabbitMQ_Configs_BrokerConnection">BrokerConnection</a></td>
+                    <td><em>brokerConn</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_CreateChannel_System_String_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.CreateChannel(System.String)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/Initialization/ConnectionManager.cs/#L132">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_CreateChannel_System_String_" data-uid="NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.CreateChannel(System.String)">CreateChannel(String)</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="2" sourceendlinenumber="2">Creates a new channel on the specified broker.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IModel CreateChannel(string brokerName)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.String</span></td>
+                    <td><em>brokerName</em></td>
+                    <td><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="1" sourceendlinenumber="1">The broker to create channel.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">RabbitMQ.Client.IModel</span></td>
+                    <td><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="1" sourceendlinenumber="1">The created connection channel.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.Initialization.IConnectionManager.html#NetFusion_RabbitMQ_Core_Initialization_IConnectionManager_CreateChannel_System_String_">IConnectionManager.CreateChannel(String)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_EstablishBrockerConnections.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.EstablishBrockerConnections%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/Initialization/ConnectionManager.cs/#L64">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_EstablishBrockerConnections" data-uid="NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.EstablishBrockerConnections">EstablishBrockerConnections()</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="2" sourceendlinenumber="2">Creates connections to all configured brokers.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void EstablishBrockerConnections()</code></pre>
+              </div>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.Initialization.IConnectionManager.html#NetFusion_RabbitMQ_Core_Initialization_IConnectionManager_EstablishBrockerConnections">IConnectionManager.EstablishBrockerConnections()</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_IsBrokerConnected_System_String_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.IsBrokerConnected(System.String)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/Initialization/ConnectionManager.cs/#L178">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_IsBrokerConnected_System_String_" data-uid="NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.IsBrokerConnected(System.String)">IsBrokerConnected(String)</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="2" sourceendlinenumber="2">Determines if there is currently an open connection to the broker.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public bool IsBrokerConnected(string brokerName)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.String</span></td>
+                    <td><em>brokerName</em></td>
+                    <td><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="1" sourceendlinenumber="1">The name of the broker.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="1" sourceendlinenumber="1">True if connection is open.  Otherwise, False.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.Initialization.IConnectionManager.html#NetFusion_RabbitMQ_Core_Initialization_IConnectionManager_IsBrokerConnected_System_String_">IConnectionManager.IsBrokerConnected(String)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_IsUnexpectedShutdown_RabbitMQ_Client_ShutdownEventArgs_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.IsUnexpectedShutdown(RabbitMQ.Client.ShutdownEventArgs)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/Initialization/ConnectionManager.cs/#L191">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_IsUnexpectedShutdown_RabbitMQ_Client_ShutdownEventArgs_" data-uid="NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.IsUnexpectedShutdown(RabbitMQ.Client.ShutdownEventArgs)">IsUnexpectedShutdown(ShutdownEventArgs)</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="2" sourceendlinenumber="2">Determines if the shutdown event represents one that was not expected.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public bool IsUnexpectedShutdown(ShutdownEventArgs shutdownEvent)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">RabbitMQ.Client.ShutdownEventArgs</span></td>
+                    <td><em>shutdownEvent</em></td>
+                    <td><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="1" sourceendlinenumber="1">The event to test.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Boolean</span></td>
+                    <td><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="1" sourceendlinenumber="1">True if unexpected.  Otherwise, False.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.Initialization.IConnectionManager.html#NetFusion_RabbitMQ_Core_Initialization_IConnectionManager_IsUnexpectedShutdown_RabbitMQ_Client_ShutdownEventArgs_">IConnectionManager.IsUnexpectedShutdown(ShutdownEventArgs)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_ReconnectToBroker_System_String_.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.ReconnectToBroker(System.String)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/Initialization/ConnectionManager.cs/#L161">View Source</a>
+              </span>
+              <h4 id="NetFusion_RabbitMQ_Core_Initialization_ConnectionManager_ReconnectToBroker_System_String_" data-uid="NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.ReconnectToBroker(System.String)">ReconnectToBroker(String)</h4>
+              <div class="markdown level1 summary"><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="2" sourceendlinenumber="2">Reestablishes the connection to the broker if not open.</p>
+</div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void ReconnectToBroker(string brokerName)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.String</span></td>
+                    <td><em>brokerName</em></td>
+                    <td><p sourcefile="api/NetFusion.RabbitMQ.Core.Initialization.ConnectionManager.yml" sourcestartlinenumber="1" sourceendlinenumber="1">The name of the broker.</p>
+</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.RabbitMQ.Core.Initialization.IConnectionManager.html#NetFusion_RabbitMQ_Core_Initialization_IConnectionManager_ReconnectToBroker_System_String_">IConnectionManager.ReconnectToBroker(String)</a></div>
+              <h3 id="extensionmethods">Extension Methods</h3>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToDictionary_System_Object_">ObjectExtensions.ToDictionary()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToIndentedJson_System_Object_">ObjectExtensions.ToIndentedJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToJson_System_Object_">ObjectExtensions.ToJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ReflectionExtensions.html#NetFusion_Common_Extensions_ReflectionExtensions_GetAttribute__1_System_Object_">ReflectionExtensions.GetAttribute&lt;T&gt;()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.SetExtensions.html#NetFusion_Common_Extensions_SetExtensions_InSet__1___0___0___">SetExtensions.InSet&lt;ConnectionManager&gt;(ConnectionManager[])</a>
+              </div>
+            </article>
+          </div>
+          
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_Initialization_ConnectionManager.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.Initialization.ConnectionManager%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Improve this Doc</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.RabbitMQ/Core/Initialization/ConnectionManager.cs/#L17" class="contribution-link">View Source</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+              <!-- <p><a class="back-to-top" href="#top">Back to top</a><p> -->
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+            
+            <span>Copyright © 2015-2016 Microsoft<br>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    
+    <script type="text/javascript" src="../styles/docfx.vendor.js"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+  
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class TypeResolver
+   </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class TypeResolver
+   ">
+    <meta name="generator" content="docfx 2.5.4.0">
+    
+    <link rel="shortcut icon" href="../favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix">
+    <div id="wrapper">
+      <header>
+        
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+        
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content">
+              
+              
+              <h1 id="NetFusion_Bootstrap_Container_TypeResolver" data-uid="NetFusion.Bootstrap.Container.TypeResolver">Class TypeResolver
+              </h1>
+              <div class="markdown level0 summary"><p sourcefile="api/NetFusion.Bootstrap.Container.TypeResolver.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Implements the discovery of assemblies containing manifests
+that represent plug-ins.  Also responsible for loading a 
+plug-ins types and modules.  </p>
+<p sourcefile="api/NetFusion.Bootstrap.Container.TypeResolver.yml" sourcestartlinenumber="6" sourceendlinenumber="7">Having this component load the plug-in types decouples the AppContainer 
+from .NET assemblies and makes the design loosely coupled and easy to unit-test.</p>
+</div>
+              <div class="markdown level0 conceptual"></div>
+              <div class="inheritance">
+                <h5>Inheritance</h5>
+                  <div class="level0"><span class="xref">System.Object</span></div>
+                  <div class="level1"><span class="xref">TypeResolver</span></div>
+              </div>
+              <div class="inheritedMembers">
+                <h5>Inherited Members</h5>
+                <div>
+                  <span class="xref">System.Object.ToString()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.Equals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.ReferenceEquals(System.Object, System.Object)</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetHashCode()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.GetType()</span>
+                </div>
+                <div>
+                  <span class="xref">System.Object.MemberwiseClone()</span>
+                </div>
+              </div>
+              <h6><strong>Namespace</strong>:NetFusion.Bootstrap.Container</h6>
+              <h6><strong>Assembly</strong>:NetFusion.Bootstrap.dll</h6>
+              <h5 id="NetFusion_Bootstrap_Container_TypeResolver_syntax">Syntax</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public class TypeResolver : ITypeResolver</code></pre>
+              </div>
+              <h3 id="constructors">Constructors
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver__ctor.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.%23ctor%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L28">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver__ctor" data-uid="NetFusion.Bootstrap.Container.TypeResolver.#ctor">TypeResolver()</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">protected TypeResolver()</code></pre>
+              </div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver__ctor_System_String___.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.%23ctor(System.String%5B%5D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L33">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver__ctor_System_String___" data-uid="NetFusion.Bootstrap.Container.TypeResolver.#ctor(System.String[])">TypeResolver(String[])</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public TypeResolver(string[] searchPatterns)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.String</span>[]</td>
+                    <td><em>searchPatterns</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 id="properties">Properties
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver_SearchPatterns.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.SearchPatterns%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L39">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver_SearchPatterns" data-uid="NetFusion.Bootstrap.Container.TypeResolver.SearchPatterns">SearchPatterns</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public string[] SearchPatterns { get; }</code></pre>
+              </div>
+              <h5 class="propertyValue">Property Value</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.String</span>[]</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.ITypeResolver.html#NetFusion_Bootstrap_Container_ITypeResolver_SearchPatterns">ITypeResolver.SearchPatterns</a></div>
+              <h3 id="methods">Methods
+              </h3>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver_GetResourceAsText_NetFusion_Bootstrap_Plugins_Plugin_System_String_.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.GetResourceAsText(NetFusion.Bootstrap.Plugins.Plugin%2CSystem.String)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L205">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver_GetResourceAsText_NetFusion_Bootstrap_Plugins_Plugin_System_String_" data-uid="NetFusion.Bootstrap.Container.TypeResolver.GetResourceAsText(NetFusion.Bootstrap.Plugins.Plugin,System.String)">GetResourceAsText(Plugin, String)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public string GetResourceAsText(Plugin plugin, string resourceName)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Plugins.Plugin.html#NetFusion_Bootstrap_Plugins_Plugin">Plugin</a></td>
+                    <td><em>plugin</em></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><span class="xref">System.String</span></td>
+                    <td><em>resourceName</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.String</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver_LoadAssemblies_System_Collections_Generic_IEnumerable_System_Reflection_AssemblyName__.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.LoadAssemblies(System.Collections.Generic.IEnumerable%7BSystem.Reflection.AssemblyName%7D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L120">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver_LoadAssemblies_System_Collections_Generic_IEnumerable_System_Reflection_AssemblyName__" data-uid="NetFusion.Bootstrap.Container.TypeResolver.LoadAssemblies(System.Collections.Generic.IEnumerable{System.Reflection.AssemblyName})">LoadAssemblies(IEnumerable&lt;AssemblyName&gt;)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">protected IEnumerable&lt;Assembly&gt; LoadAssemblies(IEnumerable&lt;AssemblyName&gt; assemblyNames)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Collections.Generic.IEnumerable</span>&lt;<span class="xref">System.Reflection.AssemblyName</span>&gt;</td>
+                    <td><em>assemblyNames</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Collections.Generic.IEnumerable</span>&lt;<span class="xref">System.Reflection.Assembly</span>&gt;</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver_ProbeForMatchingAssemblyNames_System_IO_DirectoryInfo_System_String___.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.ProbeForMatchingAssemblyNames(System.IO.DirectoryInfo%2CSystem.String%5B%5D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L90">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver_ProbeForMatchingAssemblyNames_System_IO_DirectoryInfo_System_String___" data-uid="NetFusion.Bootstrap.Container.TypeResolver.ProbeForMatchingAssemblyNames(System.IO.DirectoryInfo,System.String[])">ProbeForMatchingAssemblyNames(DirectoryInfo, String[])</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">protected AssemblyName[] ProbeForMatchingAssemblyNames(DirectoryInfo probeDirectory, string[] searchPatterns)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.IO.DirectoryInfo</span></td>
+                    <td><em>probeDirectory</em></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><span class="xref">System.String</span>[]</td>
+                    <td><em>searchPatterns</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Reflection.AssemblyName</span>[]</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver_SetDiscoverTypes_NetFusion_Bootstrap_Plugins_IPluginModule_System_Collections_Generic_IEnumerable_NetFusion_Bootstrap_Plugins_PluginType__.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.SetDiscoverTypes(NetFusion.Bootstrap.Plugins.IPluginModule%2CSystem.Collections.Generic.IEnumerable%7BNetFusion.Bootstrap.Plugins.PluginType%7D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L172">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver_SetDiscoverTypes_NetFusion_Bootstrap_Plugins_IPluginModule_System_Collections_Generic_IEnumerable_NetFusion_Bootstrap_Plugins_PluginType__" data-uid="NetFusion.Bootstrap.Container.TypeResolver.SetDiscoverTypes(NetFusion.Bootstrap.Plugins.IPluginModule,System.Collections.Generic.IEnumerable{NetFusion.Bootstrap.Plugins.PluginType})">SetDiscoverTypes(IPluginModule, IEnumerable&lt;PluginType&gt;)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public IEnumerable&lt;Type&gt; SetDiscoverTypes(IPluginModule forModule, IEnumerable&lt;PluginType&gt; fromPluginTypes)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Plugins.IPluginModule.html#NetFusion_Bootstrap_Plugins_IPluginModule">IPluginModule</a></td>
+                    <td><em>forModule</em></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><span class="xref">System.Collections.Generic.IEnumerable</span>&lt;<a class="xref" href="NetFusion.Bootstrap.Plugins.PluginType.html#NetFusion_Bootstrap_Plugins_PluginType">PluginType</a>&gt;</td>
+                    <td><em>fromPluginTypes</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="returns">Returns</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="xref">System.Collections.Generic.IEnumerable</span>&lt;<span class="xref">System.Type</span>&gt;</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.ITypeResolver.html#NetFusion_Bootstrap_Container_ITypeResolver_SetDiscoverTypes_NetFusion_Bootstrap_Plugins_IPluginModule_System_Collections_Generic_IEnumerable_NetFusion_Bootstrap_Plugins_PluginType__">ITypeResolver.SetDiscoverTypes(IPluginModule, IEnumerable&lt;PluginType&gt;)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver_SetManifests_NetFusion_Bootstrap_Container_ManifestRegistry_.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.SetManifests(NetFusion.Bootstrap.Container.ManifestRegistry)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L44">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver_SetManifests_NetFusion_Bootstrap_Container_ManifestRegistry_" data-uid="NetFusion.Bootstrap.Container.TypeResolver.SetManifests(NetFusion.Bootstrap.Container.ManifestRegistry)">SetManifests(ManifestRegistry)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public virtual void SetManifests(ManifestRegistry registry)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.ManifestRegistry.html#NetFusion_Bootstrap_Container_ManifestRegistry">ManifestRegistry</a></td>
+                    <td><em>registry</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.ITypeResolver.html#NetFusion_Bootstrap_Container_ITypeResolver_SetManifests_NetFusion_Bootstrap_Container_ManifestRegistry_">ITypeResolver.SetManifests(ManifestRegistry)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver_SetManifestTypes_NetFusion_Bootstrap_Container_ManifestRegistry_System_Reflection_Assembly___.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.SetManifestTypes(NetFusion.Bootstrap.Container.ManifestRegistry%2CSystem.Reflection.Assembly%5B%5D)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L71">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver_SetManifestTypes_NetFusion_Bootstrap_Container_ManifestRegistry_System_Reflection_Assembly___" data-uid="NetFusion.Bootstrap.Container.TypeResolver.SetManifestTypes(NetFusion.Bootstrap.Container.ManifestRegistry,System.Reflection.Assembly[])">SetManifestTypes(ManifestRegistry, Assembly[])</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">protected void SetManifestTypes(ManifestRegistry registry, Assembly[] pluginAssemblies)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Container.ManifestRegistry.html#NetFusion_Bootstrap_Container_ManifestRegistry">ManifestRegistry</a></td>
+                    <td><em>registry</em></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><span class="xref">System.Reflection.Assembly</span>[]</td>
+                    <td><em>pluginAssemblies</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver_SetPluginModules_NetFusion_Bootstrap_Plugins_Plugin_.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.SetPluginModules(NetFusion.Bootstrap.Plugins.Plugin)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L157">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver_SetPluginModules_NetFusion_Bootstrap_Plugins_Plugin_" data-uid="NetFusion.Bootstrap.Container.TypeResolver.SetPluginModules(NetFusion.Bootstrap.Plugins.Plugin)">SetPluginModules(Plugin)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public void SetPluginModules(Plugin plugin)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Plugins.Plugin.html#NetFusion_Bootstrap_Plugins_Plugin">Plugin</a></td>
+                    <td><em>plugin</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.ITypeResolver.html#NetFusion_Bootstrap_Container_ITypeResolver_SetPluginModules_NetFusion_Bootstrap_Plugins_Plugin_">ITypeResolver.SetPluginModules(Plugin)</a></div>
+              <span class="small pull-right mobile-hide">
+                <span class="divider">|</span>
+                <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver_SetPluginTypes_NetFusion_Bootstrap_Plugins_Plugin_.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver.SetPluginTypes(NetFusion.Bootstrap.Plugins.Plugin)%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Improve this Doc</a>
+              </span>
+              <span class="small pull-right mobile-hide">
+                <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L147">View Source</a>
+              </span>
+              <h4 id="NetFusion_Bootstrap_Container_TypeResolver_SetPluginTypes_NetFusion_Bootstrap_Plugins_Plugin_" data-uid="NetFusion.Bootstrap.Container.TypeResolver.SetPluginTypes(NetFusion.Bootstrap.Plugins.Plugin)">SetPluginTypes(Plugin)</h4>
+              <div class="markdown level1 summary"></div>
+              <div class="markdown level1 conceptual"></div>
+              <h5 class="decalaration">Declaration</h5>
+              <div class="codewrapper">
+                <pre><code class="lang-csharp hljs">public virtual void SetPluginTypes(Plugin plugin)</code></pre>
+              </div>
+              <h5 class="parameters">Parameters</h5>
+              <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a class="xref" href="NetFusion.Bootstrap.Plugins.Plugin.html#NetFusion_Bootstrap_Plugins_Plugin">Plugin</a></td>
+                    <td><em>plugin</em></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h5 class="implements">Implements</h5>
+                  <div><a class="xref" href="NetFusion.Bootstrap.Container.ITypeResolver.html#NetFusion_Bootstrap_Container_ITypeResolver_SetPluginTypes_NetFusion_Bootstrap_Plugins_Plugin_">ITypeResolver.SetPluginTypes(Plugin)</a></div>
+              <h3 id="extensionmethods">Extension Methods</h3>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToDictionary_System_Object_">ObjectExtensions.ToDictionary()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToIndentedJson_System_Object_">ObjectExtensions.ToIndentedJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ObjectExtensions.html#NetFusion_Common_Extensions_ObjectExtensions_ToJson_System_Object_">ObjectExtensions.ToJson()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.ReflectionExtensions.html#NetFusion_Common_Extensions_ReflectionExtensions_GetAttribute__1_System_Object_">ReflectionExtensions.GetAttribute&lt;T&gt;()</a>
+              </div>
+              <div>
+                  <a class="xref" href="NetFusion.Common.Extensions.SetExtensions.html#NetFusion_Common_Extensions_SetExtensions_InSet__1___0___0___">SetExtensions.InSet&lt;TypeResolver&gt;(TypeResolver[])</a>
+              </div>
+            </article>
+          </div>
+          
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_Bootstrap_Container_TypeResolver.md&amp;value=---%0Auid%3A%20NetFusion.Bootstrap.Container.TypeResolver%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Improve this Doc</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion/blob/master/src/NetFusion/NetFusion.Bootstrap/Container/TypeResolver.cs/#L24" class="contribution-link">View Source</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+              <!-- <p><a class="back-to-top" href="#top">Back to top</a><p> -->
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+            
+            <span>Copyright © 2015-2016 Microsoft<br>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    
+    <script type="text/javascript" src="../styles/docfx.vendor.js"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

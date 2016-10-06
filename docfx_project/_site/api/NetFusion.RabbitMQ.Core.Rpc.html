@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+  
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Namespace NetFusion.RabbitMQ.Core.Rpc
+   </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Namespace NetFusion.RabbitMQ.Core.Rpc
+   ">
+    <meta name="generator" content="docfx 2.5.4.0">
+    
+    <link rel="shortcut icon" href="../favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix">
+    <div id="wrapper">
+      <header>
+        
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+        
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content">
+              
+              <h1 id="NetFusion_RabbitMQ_Core_Rpc" data-uid="NetFusion.RabbitMQ.Core.Rpc">Namespace NetFusion.RabbitMQ.Core.Rpc
+              </h1>
+              <div class="markdown level0 summary"></div>
+              <div class="markdown level0 conceptual"></div>
+              <div class="markdown level0 remarks"></div>
+                <h3 id="classes">Classes
+              </h3>
+                  <h4><a class="xref" href="NetFusion.RabbitMQ.Core.Rpc.RpcClient.html#NetFusion_RabbitMQ_Core_Rpc_RpcClient">RpcClient</a></h4>
+                  <section><p sourcefile="api/NetFusion.RabbitMQ.Core.Rpc.RpcClient.yml" sourcestartlinenumber="2" sourceendlinenumber="5">Responsible for making RPC requests and returning the response when
+received on the reply queue.  The response is correlated with the
+made request.  If the response is not received within a specific 
+amount of time, the pending request is canceled.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.RabbitMQ.Core.Rpc.RpcMessagePublisher.html#NetFusion_RabbitMQ_Core_Rpc_RpcMessagePublisher">RpcMessagePublisher</a></h4>
+                  <section><p sourcefile="api/NetFusion.RabbitMQ.Core.Rpc.RpcMessagePublisher.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Aggregates a configured RPC broker client and the queue that should be
+used to make RPC style requests.  Also contains an instance of the client
+that makes the actual request to the consumer. </p>
+</section>
+                  <h4><a class="xref" href="NetFusion.RabbitMQ.Core.Rpc.RpcPendingRequest.html#NetFusion_RabbitMQ_Core_Rpc_RpcPendingRequest">RpcPendingRequest</a></h4>
+                  <section><p sourcefile="api/NetFusion.RabbitMQ.Core.Rpc.RpcPendingRequest.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Represents a pending RPC style message that is awaiting a response
+to be placed in a specified replay queue.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.RabbitMQ.Core.Rpc.RpcProperties.html#NetFusion_RabbitMQ_Core_Rpc_RpcProperties">RpcProperties</a></h4>
+                  <section><p sourcefile="api/NetFusion.RabbitMQ.Core.Rpc.RpcProperties.yml" sourcestartlinenumber="2" sourceendlinenumber="2">Properties associated with a RPC style request.</p>
+</section>
+                  <h4><a class="xref" href="NetFusion.RabbitMQ.Core.Rpc.RpcReplyException.html#NetFusion_RabbitMQ_Core_Rpc_RpcReplyException">RpcReplyException</a></h4>
+                  <section><p sourcefile="api/NetFusion.RabbitMQ.Core.Rpc.RpcReplyException.yml" sourcestartlinenumber="2" sourceendlinenumber="3">Exception that is thrown if the RPC reply contains an 
+serialized exception.</p>
+</section>
+                <h3 id="interfaces">Interfaces
+              </h3>
+                  <h4><a class="xref" href="NetFusion.RabbitMQ.Core.Rpc.IRpcClient.html#NetFusion_RabbitMQ_Core_Rpc_IRpcClient">IRpcClient</a></h4>
+                  <section><p sourcefile="api/NetFusion.RabbitMQ.Core.Rpc.IRpcClient.yml" sourcestartlinenumber="2" sourceendlinenumber="4">Implements message based RPC calls that are published to a consumer&#39;s
+queue.  The consumer responds by publishing the response on a queue
+specified by the initiating publisher.</p>
+</section>
+            </article>
+          </div>
+          
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/grecosoft/NetFusion.wiki/new/master/docfx_project/apispec/new?filename=NetFusion_RabbitMQ_Core_Rpc.md&amp;value=---%0Auid%3A%20NetFusion.RabbitMQ.Core.Rpc%0Asummary%3A%20'*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax'%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Improve this Doc</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+              <!-- <p><a class="back-to-top" href="#top">Back to top</a><p> -->
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+            
+            <span>Copyright © 2015-2016 Microsoft<br>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    
+    <script type="text/javascript" src="../styles/docfx.vendor.js"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>
