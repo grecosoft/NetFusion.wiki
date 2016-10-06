@@ -1,10 +1,12 @@
 # MongoDB Setting Overview
 The NetFusion.Settings.MongoDB assembly provides an implementation of an application settings initializer that will load settings stored in MongoDB.  The ___MongoSettingsInitializer___ can be used along with the ___FileSettingsInitializer___ so developers can override global settings stored in MongoDB.  For this scenario, the ___FileSettingsInitializer___ must be registered before the ___MongoSettingsInitializer___ during setup.
 
-##Setup
+## Setup
 Install the following NetFusion plugin:
 
 ![image](./img/settings-mongo/Nuget-NetFusion.Settings.MongoDB.png)
+
+The host application is configured as follows:
 
 ```C#
   

@@ -28,7 +28,7 @@ Provides a consistent methodology for unit-testing the application container and
 
 * While a plug-in design is ideal for implementing an “onion architecture” this is not a requirement. 
 
-  ![image](./img/NetFusion_Component_Arch.png)
+![image](./img/NetFusion_Component_Arch.png)
 
 ## Plug-In Summary
 NetFusion currently has plug-ins written for the following:
@@ -64,5 +64,5 @@ NetFusion currently has plug-ins written for the following:
 
 ## Reference Architecture
 
-  ![image](./img/NetFusion_RefArch.png)
+![image](./img/NetFusion_RefArch.png)
 

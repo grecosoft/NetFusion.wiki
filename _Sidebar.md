@@ -29,7 +29,6 @@
   * [Resources](./Resources#MongoDB)
 * **[RabbitMQ](./RabbitMQ-Summary)**
   * [Reference](./RabbitMQ-Reference)
-  * [Design](./RabbitMQ-Design)
   * [LinkPad](../tree/master/samples/LinqPad/RabbitMQ)
   * [Resources](./Resources#RabbitMQ)
 * **[WebApi](./WebApi-Summary)**

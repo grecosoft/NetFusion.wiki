@@ -6,7 +6,7 @@ Two types of logging can be utilized by a plug-in module:
 
 
 ## Composite Logging
-During the bootstrap process, each module can override the _Log_ method to provide detailed information about how the plug-in was initialized.  A dictionary containing string/object pairs is passed to each module that can be populated with log information.
+During the bootstrap process, each module can override the _Log_ method to provide detailed information about how the plug-in was initialized.  A dictionary containing string/object pairs is passed to each module to be populated with log information.
 
 After the container is bootstrapped, the composite log can be accessed via the _Log_ property.
 
@@ -17,7 +17,8 @@ var log = AppContainer.Instance.Log.ToIndentedJson();
 The returned JSON can be viewed within Visual Studio as follows:
 ![image](./img/logging/Composite-Log-vs.png)
 
-The log can also be returned from a WebApi and rendered within the web browser using Angular or similar client framework:
+The log can also be returned from a Web Api and rendered within the web browser using Angular or similar client framework:
+
 ![image](./img/logging/Composite-Log-ng.png)
 
 The following is an example from the MongoDB plug-in that logs the found mapping classes:
@@ -56,7 +57,7 @@ The application host configures a logger implementation by using the _LoggerConf
 ```
 If an _IContainerLog_ implementation is not provided by the host application, an instance of the _NullLogger_ class is used.  The _NullLogger_ is often used when running within LinqPad.
 
-If the _LogExceptions_ property is given a value of _true_(the default value), the application container will log all exceptions before they are raised.  If this property is set to _false_, it is the responsibility of the host application to log the exceptions.  
+If the _LogExceptions_ property is given a value of _true_ (the default value), the application container will log all exceptions before they are raised.  If this property is set to _false_, it is the responsibility of the host application to log the exceptions.  
 
 __Next Steps__
 * [Configure Serilog](./Logging-Serilog-Summary)

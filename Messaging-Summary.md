@@ -2,7 +2,7 @@ The NetFusion.Messaging plug-in provides a technology independent in-memory impl
 
 # Setup
 
-The following are the steps for declaring, publishing, and subscribing to messages.  First, the NetFusion.Messaging Nuget package needs to be installed:
+The following are the steps for declaring, publishing, and subscribing to message queues.  First, the NetFusion.Messaging Nuget package needs to be installed:
 
 ![image](./img/messaging/Nuget-NetFusion.Messaging.png)
 
@@ -162,7 +162,9 @@ public class CustomerService : IMessageConsumer
 }
 ```
 
-The NetFusion.Messaging plug-in automatically registers all message consumers with the dependency-injection container.  Consumer event handlers can also be invoked for a base domain-event type.  By default, the event handler has to match the published event's type exactly.  However, the ___IncludeDerivedMessagesAttribute___ can be specified on the event handler of a base event type and it will be called for all derived event types:
+The second event handler in the above code example handles a published command message.  Since the ChangeEmailStatusCommand has a return type of StatusResult, the method handler can return a response and it will automatically be assigned as the commands result.
+
+The NetFusion.Messaging plug-in automatically registers all message consumers with the dependency-injection container.  Consumer event handlers can also be invoked for a base domain-event type.  By default, the event handler has to match the published event's type exactly.  However, if the ___IncludeDerivedMessages___  atribute is specified on the event handler's parameter of a base event type it will be called for all derived event types:
 
 ```C#
 // Derived Event Definitions:

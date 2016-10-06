@@ -41,16 +41,19 @@ The following is an example of declaring and setting properties at runtime:
 
 ```C#
 [HttpPost, Route("attributed/entity")]
-public async Task AddAttributedEntity(Alert alert)
+public Task AddAttributedEntity(Alert alert)
 {
     alert.OccurredOn = DateTime.UtcNow;
+    alert.Message = "Test Message";
+    
+    // Dynamic attribute properties:
     alert.Attributes.Values.Computer = Environment.MachineName;
     alert.Attributes.Values.OsVersion = Environment.OSVersion.ToString();
     alert.Attributes.Values.IsActive = true;
     alert.Attributes.Values.Duration = 100;
     alert.Attributes.Values.InvalidValues = new int[] { 100, 200 };
 
-    await _alertRep.AddAlert(alert);    
+    return _alertRep.AddAlert(alert);    
 }
 ```
 
@@ -62,9 +65,9 @@ Below is an example of reading instances of the persisted attributed entities:
 
 ```C#
 [HttpGet, Route("attributed/entities")]
-public async Task<IEnumerable<Alert>> GetAttributedEnties(Alert alert)
+public Task<IEnumerable<Alert>> GetAttributedEnties(Alert alert)
 {
-    return await _alertRep.GetAllAlerts();
+    return _alertRep.GetAllAlerts();
 }
 ```
 
@@ -72,7 +75,7 @@ The following are the results from the above WebApi call.  As shown in the retur
 
 ![image](./img/domain/MongoDB_Results.png)
 
-The _Attributes_ property also provides methods that can be used to work with dynamic properties in code:
+The _Attributes_ property also provides methods used to work with dynamic properties in code:
 
 ```C#
 public interface IEntityAttributes

@@ -70,7 +70,7 @@ The NetFusion.Serilog plug-in also contains a custom Serilog-Enricher named _Plu
 * PluginAssembly
 * ContextClrType
 
-The above plug-in properties will be logged for all log entries made using a logger with a specified context.  The following shows an example service component using a logger with a specified context to write a log message:
+The above plug-in properties will be logged for all log entries made using a logger with a context based on a plug-in type.  The following shows an example service component using a logger with a specified context to write a log message:
 ```C#
 public class TestService : ITestService
 {
