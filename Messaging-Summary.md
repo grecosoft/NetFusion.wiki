@@ -229,6 +229,4 @@ public async Task<StatusResult> OnCommand(ChangeEmailStatusCommand cmd)
 If there are multiple event handlers for a domain-event they can be a combination of both synchronous and asynchronous.
 
 __Next Steps__
-* [Event Handler Rules]()
-* [RabbitMQ Integration]()
-* [Creating Publishers]()
+* [RabbitMQ Integration](./RabbitMQ-Summary)
