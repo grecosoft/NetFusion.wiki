@@ -1,5 +1,5 @@
 # NetFusion - Composite Architecture 
-![image](./img/NetFusion_Plug.jpg)
+![image](https://raw.githubusercontent.com/wiki/grecosoft/NetFusion/img/NetFusion_Plug.jpg)
 
 [![Build status](https://ci.appveyor.com/api/projects/status/8k6l6lvmuulk2y94?svg=true)](https://ci.appveyor.com/project/grecosoft/netfusion)
 
