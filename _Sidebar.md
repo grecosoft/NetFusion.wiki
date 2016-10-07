@@ -11,8 +11,6 @@
 * **[Settings](./Settings-Summary)**
   * [LinkPad](../tree/master/samples/LinqPad/Settings)
 * **[Messaging](./Messaging-Summary)**
-  * [Reference](./Messaging-Reference)
-  * [Design](./Messaging-Design)
   * [LinkPad](../tree/master/samples/LinqPad/Messaging)
   * [Resources](./Resources#Messaging)
 * **[Domain](./Domain-Summary)**
