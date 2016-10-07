@@ -261,6 +261,6 @@ The settings classes can also contain validation logic that is applied after and
 ```
 
 **Next Steps**
-* [MongoDB Settings Storage](./Bootstrap-Reference#plug-in-manifests)
+* [MongoDB Settings Storage](./Settings-MongoDB-Summary)
 
 
