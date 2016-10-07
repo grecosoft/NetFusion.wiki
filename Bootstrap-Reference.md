@@ -146,4 +146,3 @@ AppContainer.Create("ExampleHost.dll")
 __Next Steps__
 * [Configure Logging](./Logging-Summary)
 * [Configure Settings](./Settings-Summary)
-* 
