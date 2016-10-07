@@ -200,7 +200,9 @@ public class WarrantyService : IMessageConsumer
 Since the ___JoinQueueAttribute___ attribute was specified, the host application will be called round-robin when there are multiple running hosts.  After the consuming host is executed, any messages in the queue will be dispatched to the consuming message handlers.
 
 Note that a host can be both a publisher and consumer at the same time.
+
 __Next Steps__
+
 * [Serialization](./RabbitMQ-Reference#serialization)
 * [Exchange Predicates](./RabbitMQ-Reference#exchange-predicates)
 * [Exchange Recovery](./RabbitMQ-Reference#exchange-recovery)<br/><br/>
