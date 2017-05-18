@@ -3,21 +3,19 @@
 [Source Documentation](https://grecosoft.github.io/docs/netfusion/source/api/NetFusion.Bootstrap.Container.html)
 
 ### Core
+  * [LinkPad Samples](../tree/master/samples/LinqPad/Core)
 <hr />
 
 * **[Bootstrap](./Bootstrap-Summary)**
   * [Reference](./Bootstrap-Reference)
   * [Resources](./Resources#Bootstrap)
-  * [LinkPad](../tree/master/samples/LinqPad/ContainerSetup)
-  * [Tutorial](./Bootstrap-Totorial)
+  * [Tutorial](./Bootstrap-Tutorial)
 * **[Logging](./Logging-Summary)**
 * **[Settings](./Settings-Summary)**
-  * [LinkPad](../tree/master/samples/LinqPad/Settings)
-  * [Tutorial](./Settings-Totorial)
+  * [Tutorial](./Settings-Tutorial)
 * **[Messaging](./Messaging-Summary)**
   * [Resources](./Resources#Messaging)
-  * [LinkPad](../tree/master/samples/LinqPad/Messaging)
-  * [Tutorial](./Bootstrap-Totorial)
+  * [Tutorial](./Bootstrap-Tutorial)
 
 ### Domain
 <hr />
