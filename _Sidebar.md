@@ -22,7 +22,7 @@
 <hr />
 
 * **[Domain](./Domain-Summary)**
-  * [Tutorial](./Logging-Tutorial)
+  * [Tutorial](./Domain-Tutorial)
   
 <hr />
 
