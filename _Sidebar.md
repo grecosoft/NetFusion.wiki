@@ -1,6 +1,7 @@
 ## [NetFusion](./Home)
 
-[Source Documentation](https://grecosoft.github.io/docs/netfusion/source/api/NetFusion.Bootstrap.Container.html)
+* [Source Documentation](https://grecosoft.github.io/docs/netfusion/source/api/NetFusion.Bootstrap.Container.html)
+* [Resources](./Resources#Bootstrap)
 
 ### Core
   * [LinkPad Samples](../tree/master/samples/LinqPad/Core)
@@ -8,42 +9,42 @@
 
 * **[Bootstrap](./Bootstrap-Summary)**
   * [Reference](./Bootstrap-Reference)
-  * [Resources](./Resources#Bootstrap)
   * [Tutorial](./Bootstrap-Tutorial)
 * **[Logging](./Logging-Summary)**
+  * [Tutorial](./Logging-Tutorial)
 * **[Settings](./Settings-Summary)**
   * [Tutorial](./Settings-Tutorial)
 * **[Messaging](./Messaging-Summary)**
-  * [Resources](./Resources#Messaging)
   * [Tutorial](./Bootstrap-Tutorial)
 
 ### Domain
+  * [LinkPad Samples](../tree/master/samples/LinqPad/Domain)
 <hr />
 
 * **[Domain](./Domain-Summary)**
-  * [Resources](./Resources#Domain)
+  * [Tutorial](./Logging-Tutorial)
   
 <hr />
 
 ### Infrastructure
+  * [LinkPad Samples](../tree/master/samples/LinqPad/Infrastructure)
 <hr />
 
 * **[MongoDB](./MongoDB-Summary)**
-  * [LinkPad](../tree/master/samples/LinqPad/MongoDB)
-  * [Resources](./Resources#MongoDB)
+  * [Tutorial](./MongoDB-Tutorial)
 * **[RabbitMQ](./RabbitMQ-Summary)**
   * [Reference](./RabbitMQ-Reference)
-  * [LinkPad](../tree/master/samples/LinqPad/RabbitMQ)
-  * [Resources](./Resources#RabbitMQ)
+  * [Tutorial](./RabbitMQ-Tutorial)
 * **[WebApi](./WebApi-Summary)**
   * [Reference](./WebApi-Reference)
-  * [Resources](./Resources#WebApi)
+  * [Tutorial](./WebApi-Tutorial)
 * **[EntityFramework](./EntityFramework-Summary)**
-  * [Resources](./Resources#EntityFramework)
+  * [Tutorial](./EntityFramework-Tutorial)
 
 <hr />
 
 ### Integration
+  * [LinkPad Samples](../tree/master/samples/LinqPad/Integration)
 <hr />
 
 * **[Logging.Serilog](./Logging-Serilog-Summary)**
