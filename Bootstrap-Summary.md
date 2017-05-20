@@ -199,4 +199,3 @@ The Api route can be tested showing that the container has been correctly bootst
 * [Plug-in Configuration](./Bootstrap-Reference#plug-in-configuration)
 * [Configure Logging](./Logging-Summary)
 * [Configure Settings](./Settings-Summary)
-* 
