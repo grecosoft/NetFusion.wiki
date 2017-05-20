@@ -11,41 +11,93 @@ The following is the minimal bootstrap configuration for an application host:
   ![image](./img/bootstrap/Nuget-NetFusion.Bootstrap.png)
   ![image](./img/bootstrap/Nuget-NetFusion.Settings.png)
 
-* The documentation is based on a WebApi host that requires the following Nuget package: 
-
-  ![image](./img/bootstrap/Nuget-NetFusion.WebApi.png)
-  
-* Add the following bootstrap code at the startup of the WebApi application:
+* Create a file named AppContainerSetup to contain the AppContainer bootstrap code.  The code in this class definition will be called from the web application's Startup class.
 
 ```C#
+using Autofac.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Configuration;
 using NetFusion.Bootstrap.Container;
-using NetFusion.WebApi.Configs;
+using NetFusion.Bootstrap.Plugins;
 
-namespace ExampleHost
+namespace WebApiHost.Bootstrap
 {
-    public class WebApiApplication : System.Web.HttpApplication
+    public static class AppContainerSetup
     {
-        protected void Application_Start()
+        public static void Bootstrap(IServiceCollection services)
         {
-            AppContainer.Create("ExampleHost.dll")
+            var typeResolver = new TypeResolver("WebApiHost","Demo.*");
+          
+            AppContainer.Create(typeResolver)
 
-                .WithConfig((GeneralWebApiConfig config) => {
+                .WithConfig((EnviromentConfig envConfig) => {
 
-                    config.UseHttpAttributeRoutes = true;
+                    envConfig.UseDefaultConfiguration();
                 })
+
+                .WithConfig((AutofacRegistrationConfig config) =>
+                {
+                    config.Build = builder =>
+                    {
+                        builder.Populate(services);
+                    };
+                })
+
                 .Build()
                 .Start();
-        }
-
-        public void Application_End()
-        {
-            AppContainer.Instance.Dispose();
         }
     }
 }
 ```
 
-The assemblies containing plug-ins must be located within the application host's executable directory.  The _Create_ method accepts one or more patterns used to specify which assemblies should be scanned for plug-ins.
+Note that the above is the minimal bootstrap code for a functioning web application.  Documentation for other plug-ins will add additional Plug-In specific configurations when needed.
+
+* Add the following bootstrap code at the Startup class of the WebApi application:
+
+```C#
+using System;
+using Autofac.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Container;
+
+namespace WebApiHost.Bootstrap
+{
+    public class Startup
+    {
+        public IConfigurationRoot Configuration { get; }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public IServiceProvider ConfigureServices(IServiceCollection services)
+        {
+            // Add framework services.
+            services.AddMvc();
+
+            AppContainerSetup.Bootstrap(services);
+            return new AutofacServiceProvider(AppContainer.Instance.Services);
+        }
+
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env, IApplicationLifetime applicationLifetime, ILoggerFactory loggerFactory)
+        {
+            applicationLifetime.ApplicationStopping.Register(OnShutdown);
+
+            app.UseMvc();
+        }
+
+        private void OnShutdown()
+        {
+            AppContainer.Instance.Stop();
+        }
+    }
+}
+```
+
+The assemblies containing plug-ins must be located within the application host's executable directory.  The constructor of the TypeResolver accepts one or more patterns used to specify which assemblies should be scanned for plug-ins.  Note that a pattern matching any NetFusion associated plug-in is automatically added by the container.
 
 The application container must consist of one and only one application-host manifest.  If the application is executed, the following exception will result:
 
@@ -139,9 +191,12 @@ namespace ExampleHost.Controllers
 The Api route can be tested showing that the container has been correctly bootstrapped:
 ![image](./img/bootstrap/Output-WebApiCall.png)
 
+<hr />
+
 **Next Steps**
 * [Different Manifest Types](./Bootstrap-Reference#plug-in-manifests)
 * [Plug-in Modules](./Bootstrap-Reference#plug-in-modules)
 * [Plug-in Configuration](./Bootstrap-Reference#plug-in-configuration)
 * [Configure Logging](./Logging-Summary)
 * [Configure Settings](./Settings-Summary)
+* 

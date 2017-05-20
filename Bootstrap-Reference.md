@@ -66,11 +66,18 @@ ___Note:___ _The concrete know-types from which instances are created is determi
 
 ### Module Initialization and Configuration
 Each plug-in module can access information associated with their plug-in by accessing the _Context_ property.  The context property contains access to the following:
+
 * ___AppHost___: Reference to the plug-in representing the application host.
 * ___Plugin___:  Reference to the plug-in containing the module.
 * ___Logger___:  Reference to the logger that can be used to log module messages. 
+* ___AllPluginTypes___: The plug-in types that can be accessed by the module limited to
+the set based on its type of plug-in.
+* ___AllAppPluginTypes___:  The plug-in types limited to just those associated with application
+centric plug-ins.  If the module is within an application centric plug-in,
+then this list will be the same as AllPluginTypes.
 
-The _Context_ property also contains properties for obtaining plug-in types.  After plug-ins have been composed, the following methods are invoked on the module:
+
+After plug-ins have been composed, the following methods are invoked on the module:
 
 * __Initialize:__ This method is invoked first on all plug-in modules.  The module will often implement the following:
   * Lookup needed configurations.
@@ -91,7 +98,7 @@ public override void Initialize()
         .ToArray();
 }
 ```
-This allows the plug-in module to initialize anything that might be needed by other plug-ins.  Other plug-ins can be assured that all modules have been initialized before their configuration and subsequent module methods are called.
+This allows the plug-in module to initialize anything that might be needed by other plug-ins.  Other plug-ins can be assured that all modules have been initialized before their configure and subsequent module methods are called.
 
 * __Configure:__ This method is invoked after all modules have been initialized.  Any code dependent on another plug-in module being initialized should be executed here.
 
@@ -107,7 +114,7 @@ The methods in this section are invoked to allow the module to register types or
 * __ScanAllOtherPlugins:__ This method can be overridden to scan all types contained within other plug-ins excluding types contained within the module's plug-in.  The method is passed an Autofac _TypeRegistration_ instance that can be queried for types to be registered with the dependency-injection container.  <br /><br/>
 ___Note:___ _The types contained within the __TypeRegistration__ are limited based on the type of plug-in.  For a core plug-in module, types from all other plug-ins (core, application, and host) can be queried.  However for application and host plug-in types, only types contained within other application centric plug-ins can be queried.  This is by design since an application centric plug-in, unlike a core plug-in, never provides common infrastructure services that all plug-ins can depend._
 
-* __ScanApplicationPlugins:__ This method is only invoked on core plug-in type modules and can be overridden when a module wants to limit it query to only types defined within application centric plug-ins.
+* __ScanApplicationPlugins:__ This method is only invoked on core plug-in type modules and can be overridden when a module wants to limit its query to only types defined within application centric plug-ins.
 
 ### Module Execution
 This is the last phase of the bootstrap process.  At this point, all plug-ins have been configured and the Autofac dependency-injection container has been built.  The following methods are called to allow each plug-in module to execute.  The methods are first called on all core plug-in modules then followed by the application centric and host plug-in modules.
@@ -132,14 +139,17 @@ If the host application didn't provide a configuration, a default instance will 
 The host application can specify a configuration by using one of the defined _WithConfig_ methods:
 
 ```C#
-AppContainer.Create("ExampleHost.dll")
+var typeResolver = new TypeResolver("WebApiHost","Demo.*");
+          
+AppContainer.Create(typeResolver)
 
-  .WithConfig((GeneralWebApiConfig config) => {
+    .WithConfig((MessagingConfig config) =>
+    {
+      config.AddMessagePublisher<RabbitMqMessagePublisher>();
+    })
 
-      config.UseHttpAttributeRoutes = true;
-  })
-  .Build()
-  .Start();
+    .Build()
+    .Start();
   
 ```
 

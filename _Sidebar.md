@@ -7,7 +7,7 @@
   * [LinkPad Samples](../tree/master/samples/LinqPad/Core)
 <hr />
 
-* **[Bootstrap](./Bootstrap-Summary)**
+* **[Bootstrapping](./Bootstrap-Summary)**
   * [Reference](./Bootstrap-Reference)
   * [Tutorial](./Bootstrap-Tutorial)
 * **[Logging](./Logging-Summary)**
