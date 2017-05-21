@@ -44,3 +44,217 @@ The following tutorial will create a WebApi application with the minimal require
 ### Bootstrapping NetFusion
 The following will add the minimal required code to provide a minimal NetFusion bootstrap configuration.  The configuration will be verified and extended as specific plug-ins are added.
         
+1. Add the minimal NetFusion Nuget packages:
+    * Change the current directory to ./src/WebApiHost
+    * Type in the following commands to add the needed NuGet packages:
+    
+      * $ dotnet add package Autofac.Extensions.DependencyInjection
+      * $ dotnet add package NetFusion.Common
+      * $ dotnet add package NetFusion.Base
+      * $ dotnet add package NetFusion.Bootstrap
+      
+2. Create an application-host manifest code file to identify the plug-in representing the host process (in this case the Webapi application).
+
+  * This is used by the bootstrap process to identify the host plug-in.
+  * Enter the following code:
+
+```C#
+using NetFusion.Bootstrap.Manifests;
+
+namespace WebApiHost
+{
+    public class HostManifest : PluginManifestBase,
+        IAppHostPluginManifest
+    {
+        public string PluginId => "55b93b110a947288d20ff2992b";
+        public string Name => "Example WebApi Host";
+        public string Description => "Test WebApi host application with REST based routes.";
+    }
+}
+```
+
+2. Next, provide the following NetFusion container configuration:
+  
+  * Create a file named AppContainerSetup and add the following code:
+
+```C#
+  using Autofac.Extensions.DependencyInjection;
+  using Microsoft.Extensions.DependencyInjection;
+  using NetFusion.Bootstrap.Configuration;
+  using NetFusion.Bootstrap.Container;
+
+  namespace WebApiHost
+  {
+      public static class AppContainerSetup
+      {
+          public static void Bootstrap(IServiceCollection services)
+          {
+              var typeResolver = new TypeResolver("WebApiHost");
+
+              AppContainer.Create(typeResolver)
+
+                  .WithConfig((EnviromentConfig envConfig) => {
+
+                      envConfig.UseDefaultConfiguration();
+                  })
+
+                  .WithConfig((AutofacRegistrationConfig config) =>
+                  {
+                      config.Build = builder =>
+                      {
+                          builder.Populate(services);
+                      };
+                  })
+
+                  .Build()
+                  .Start();
+          }
+
+      }
+  }
+  ```
+  
+3. Replace the contents of the Startup.cs file with the following code:
+
+```C#
+using System;
+using Autofac.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Container;
+
+namespace WebApiHost.Bootstrap
+{
+    public class Startup
+    {
+        public Startup(IHostingEnvironment env)
+        {
+            
+        }
+
+        public IConfigurationRoot Configuration { get; }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public IServiceProvider ConfigureServices(IServiceCollection services)
+        {
+            // Add framework services.
+            services.AddMvc();
+
+            AppContainerSetup.Bootstrap(services);
+            return new AutofacServiceProvider(AppContainer.Instance.Services);
+        }
+
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env, IApplicationLifetime applicationLifetime, ILoggerFactory loggerFactory)
+        {
+            applicationLifetime.ApplicationStopping.Register(OnShutdown);
+
+            app.UseMvc();
+        }
+
+        private void OnShutdown()
+        {
+            AppContainer.Instance.Stop();
+        }
+    }
+}
+```
+   
+    
+4. Test the application by typing:
+    * Navigate to the StarterApp directory.
+    * $ dotnet run --project ./src/WebApiHost/WebApiHost.csproj
+    * $ curl http://localhost:5000/api/values
+    
+At this point the minimal configuration has been completed.  NetFusion has been bootstrapped and it has discovered the host application.  If you were to comment out the HostMenifest class, you will receive an error that the host application could not be found.  Now that NetFusion is being bootstrapped additional plug-ins contained in NuGet packages can be installed and utilized.
+
+### Create Additional Projects
+Create the following additional project assemblies needed for the remainder of the tutorial examples:
+
+1. Navigate to the StarterApp directory and execute the following:
+
+  * $ mkdir ./src/Demo.Proxy
+  * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Proxy
+  * $ dotnet sln add ./src/Demo.Proxy/Demo.Proxy.csproj
+
+  This assembly will contain models and commands utilized by the WebApi application host to communicate with the needed application services.
+
+  * $ mkdir ./src/Demo.Domain
+  * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Domain
+  * $ dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj
+
+  This assembly will contain domain entities, commands, domain events, and repository contracts.  The majority of the application's business logic is contained within this assembly.
+
+
+  * $ mkdir ./src/Demo.Infrastructure
+  * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Infrastructure
+  * $ dotnet sln add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj
+
+  This assembly will contain message handlers, application services and repository implementations.
+
+2.  To each of the above newly created projects, add the following nuget references:
+  * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Common
+  * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Base
+  * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Bootstrap
+
+
+  * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Common
+  * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Base
+  * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Bootstrap
+
+
+  * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Common
+  * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Base
+  * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Bootstrap
+
+3. Withing the StarterApp directory containing the solution file type the following to restore ad build the solution:
+  * $ dotnet restore
+  * $ dotnet build
+
+4. Add a plug-in manifest to each of the newly created projects similar to the following:
+
+```C#
+    public class Manifest : PluginManifestBase,
+        IAppComponentPluginManifest
+    {
+            public string PluginId => "55b93b110a947244d20ff2992b";
+            public string Name => "Demo Application Plug-in Component";
+            public string Description => ".";
+    }
+```
+
+5. Update the following line in the bootstrap configuration so the newly added demo projects are scanned for plug-in components:
+
+```C#
+var typeResolver = new TypeResolver("WebApiHost","Demo.*");
+```
+
+___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code is being used.___
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
