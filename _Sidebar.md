@@ -55,3 +55,9 @@
   * [Resources](./Resources#Roslyn)
 * **[Integration](./Integration-Summary)**
   * [Reference](./Integration-Reference)
+
+### Tolling
+<hr />
+
+* [Visual Studio Code](./Tools-VisualStudioCode)
+* [Visual Studio (MacOS)](./Tools-VisualStudioMac)

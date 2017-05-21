@@ -199,6 +199,7 @@ Create the following additional project assemblies needed for the remainder of t
   This assembly will contain message handlers, application services and repository implementations.
 
 2.  To each of the above newly created projects, add the following nuget references:
+
   * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Common
   * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Base
   * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Bootstrap
