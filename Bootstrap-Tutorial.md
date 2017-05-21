@@ -179,12 +179,14 @@ Create the following additional project assemblies needed for the remainder of t
   * $ mkdir ./src/Demo.Proxy
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Proxy
   * $ dotnet sln add ./src/Demo.Proxy/Demo.Proxy.csproj
+  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Proxy/Demo.Proxy.csproj
 
   This assembly will contain models and commands utilized by the WebApi application host to communicate with the needed application services.
 
   * $ mkdir ./src/Demo.Domain
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Domain
   * $ dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj
+  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 
   This assembly will contain domain entities, commands, domain events, and repository contracts.  The majority of the application's business logic is contained within this assembly.
 
@@ -192,6 +194,7 @@ Create the following additional project assemblies needed for the remainder of t
   * $ mkdir ./src/Demo.Infrastructure
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Infrastructure
   * $ dotnet sln add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj
+  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Infrastructure/Demo.Infrastructure..csproj
 
   This assembly will contain message handlers, application services and repository implementations.
 
@@ -220,9 +223,25 @@ Create the following additional project assemblies needed for the remainder of t
     public class Manifest : PluginManifestBase,
         IAppComponentPluginManifest
     {
-            public string PluginId => "55b93b110a947244d20ff2992b";
-            public string Name => "Demo Application Plug-in Component";
-            public string Description => ".";
+            public string PluginId => "8374628461356";
+            public string Name => "Api Application Component";
+            public string Description => "The plugin containing the public API.";
+    }
+    
+    public class Manifest : PluginManifestBase,
+        IAppComponentPluginManifest
+    {
+            public string PluginId => "6543985764822";
+            public string Name => "Application Domain Model";
+            public string Description => "The plugin containering the application model.";
+    }
+    
+    public class Manifest : PluginManifestBase,
+        IAppComponentPluginManifest
+    {
+            public string PluginId => "52333413153";
+            public string Name => "Infrastructure Application Component";
+            public string Description => "The plugin containing the application infrastructure.";
     }
 ```
 
@@ -231,6 +250,21 @@ Create the following additional project assemblies needed for the remainder of t
 ```C#
 var typeResolver = new TypeResolver("WebApiHost","Demo.*");
 ```
+
+6. The application structure and plug-ins representing the components of the application have been created.  All future plug-in tutorials will be demonstrated by adding code to these components.  A separate tutorial will discuss logging but the following controller can be added to retrieve a detailed log of how the application is composed:
+
+7. Next, execute the following to restore, build, and run the application:
+  * Change to the StarterApp directory.
+  * $ dotnet restore
+  * $ dotnet build
+  * $ dotnet run --project ./src/WebHostApi/WebHostApi.csproj
+
+  Invoke the composite log controller by executing the following:
+  * $ curl http://localhost:5000/api/compositelog > log.json
+  * Open a Web browser an navigate to:  http://jsonviewer.stack.hu
+  * Copy the contents of the log.json to the input text box.  This will prove a visual representation of how the application has been composed.  As additional core plug-ins are added to implement application functionality, this log will show details about each used plug-in and its contained modules. 
+  
+   ![image](./img/bootstrap/CompositeLog.png)
 
 ___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code is being used.___
 
