@@ -56,7 +56,7 @@
 * **[Integration](./Integration-Summary)**
   * [Reference](./Integration-Reference)
 
-### Tolling
+### Tooling
 <hr />
 
 * [Visual Studio Code](./Tools-VisualStudioCode)
