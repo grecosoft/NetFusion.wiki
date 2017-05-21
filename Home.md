@@ -1,12 +1,23 @@
 # NetFusion - Composite Architecture 
 ![image](https://raw.githubusercontent.com/wiki/grecosoft/NetFusion/img/NetFusion_Plug.jpg)
 
-![image](./img/DotNetCore.png)
+<hr/>
+
+Supports .Net Core!
+
+![image](https://raw.githubusercontent.com/wiki/grecosoft/NetFusion/img/DotNetCore.png)
+
+Also supports Full Windows .Net Framework
+
+<hr/>
+
 
 [![Build status](https://ci.appveyor.com/api/projects/status/8k6l6lvmuulk2y94?svg=true)](https://ci.appveyor.com/project/grecosoft/netfusion)
 
 
 [Source Documentation](https://grecosoft.github.io/docs/netfusion/source/api/NetFusion.Bootstrap.Container.html)
+
+<hr/>
 
 
 ## Goals
@@ -39,11 +50,11 @@ NetFusion currently has plug-ins written for the following:
 ### Core Plug-in NuGet Packages
 * ___NetFusion.Bootstrap:___ Implements a bootstrap process that builds an application from multiple plug-in assemblies.  The end result of the bootstrap process is a configured Autofac dependency-injection container.  This core assembly provides a well defined structure and process for constructing the dependency-injection container.  Also implemented is detailed logging that shows how the application was composed.
 
-* ___NetFusion.Settings:___ Implements application settings that can be injected into components.  This plug-in doesn't dictate where the settings are loaded from but just the process.  This plug-in includes a strategy for loading plug-in settings from the file system.  The NetFusion.Settings.MongoDB plug-in provides a strategy for loading settings stored in MongoDB.  Multiple setting population strategies can be specified.
+* ___NetFusion.Settings:___ Implements application settings that can be injected into components.  This plug-in is based on Microsoft's new Configuration Extensions implementation.
 
-* ___NetFusion.Logging:___ This plug-in allows an application to post its composite log to a REST endpoint hosted by a web application.  The web application can then display how the application was composed.
+* ___NetFusion.Domain:___ Contains implementations of core domain-entity patterns.  This project contains the concept of an attributed entity based on the .NET dynamic data type.  This extends a domain entity and allows arbitrary properties to be added at runtime and evaluated at runtime with Roslyn based scripts.  Also included are optional patterns for defining domain-entity factories, behaviors, and reference value types.
 
-* ___NetFusion.Domain:___ Provides domain-entity centric behaviors that can optional be used by domain-entities.  Currently, this plug-in provides a method for dynamically adding runtime properties of a domain-entity.
+* ___NetFusion.Domain.Messaging:___ Contains message type definitions for Commands and Domain-Events for reference by an application's domain model definitions.  The types contained within this project keeps the application's domain model decoupled from any specific messaging implementations.
 
 * ___NetFusion.Messaging:___ This plug-in provides a base implementation that allows for publishing and subscribing to messages within components contained within a given host's process.  The implementation does not depend on any specific type of messaging technology but provides extension points that can be used to route published messages.  For example, the NetFusion.RabbitMQ plug-in extends the base in-process messaging by monitoring for published events having an associated exchange.  
 
@@ -52,20 +63,11 @@ NetFusion currently has plug-ins written for the following:
 
 * ___NetFusion.RabbitMQ:___ Allows for the easy configuration of exchanges and consumers by extending the base messaging plug-in implementation.
 
-* ___NetFusion.WebApi:___ Provides common bootstrap code required for web applications based on the Autofac dependency-injection container.
-
 * ___NetFusion.EntityFramework:___ Plug-in that allows an EntityFramework client to be injected into a component for a given database.  Also provides for the automatic registration of mapping classes.
 
 ### Integration Plug-in NuGet Packages
-* ___NetFusion.Logging.Serilog:___ Plug-in containing a log implementation based on Serilog that can be added to the container.  All core plug-ins log using a non-technology specific log interface that delegates to a specific implementation configured during the bootstrap process.
-
-* ___NetFusion.Settings.MongoDB:___ This plug-in provides a strategy that can be used to load application settings stored in a MongoDB collection.
+* ___NetFusion.Logging.Serilog:___ Plug-in containing a log implementation based on Serilog that can be added to the container.  All core plug-ins log using Microsoft's logging abstractions that delegate to a specific implementation configured during the bootstrap process.
 
 * ___NetFusion.Domain.Roslyn:___ Allows scripts defined at runtime to be executed against a domain-entity.  If the domain-entity is based on an attributed-entity provided by the NetFusion.Domain plug-in, new calculated values can be added at runtime by the executing scripts.
 
-* ___NetFusion.Integration:___ This plug-in will be divided in the future but currently contains technology specific implementations for interfaces defined within other plug-ins.  For example, there are repositories that can be used to save RabbitMQ exchanges and domain-entity scripts to MongoDB.
-
-## Reference Architecture
-
-![image](https://raw.githubusercontent.com/wiki/grecosoft/NetFusion/img/NetFusion_ComponentRefArch.png)
 
