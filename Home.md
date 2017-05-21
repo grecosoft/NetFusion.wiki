@@ -1,7 +1,7 @@
 # NetFusion - Composite Architecture 
 ![image](https://raw.githubusercontent.com/wiki/grecosoft/NetFusion/img/NetFusion_Plug.jpg)
 
- ![image](./img/DotNetCore.png)
+![image](./img/DotNetCore.png)
 
 [![Build status](https://ci.appveyor.com/api/projects/status/8k6l6lvmuulk2y94?svg=true)](https://ci.appveyor.com/project/grecosoft/netfusion)
 
