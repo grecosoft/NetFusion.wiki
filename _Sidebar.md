@@ -35,9 +35,9 @@
 * **[RabbitMQ](./RabbitMQ-Summary)**
   * [Reference](./RabbitMQ-Reference)
   * [Tutorial](./RabbitMQ-Tutorial)
-* **[WebApi](./WebApi-Summary)**
-  * [Reference](./WebApi-Reference)
-  * [Tutorial](./WebApi-Tutorial)
+* **[Web.Mvc](./WebMvc-Summary)**
+  * [Reference](./WebMvc-Reference)
+  * [Tutorial](./WebMvc-Tutorial)
 * **[EntityFramework](./EntityFramework-Summary)**
   * [Tutorial](./EntityFramework-Tutorial)
 
@@ -48,13 +48,9 @@
 <hr />
 
 * **[Logging.Serilog](./Logging-Serilog-Summary)**
-  * [Resources](./Resources#Serilog)
-* **[Settings.MongoDB](./Settings-MongoDB-Summary)**
-  * [LinkPad](../tree/master/samples/LinqPad/Settings)
 * **[Domain.Roslyn](./Domain-Roslyn-Summary)**
-  * [Resources](./Resources#Roslyn)
-* **[Integration](./Integration-Summary)**
-  * [Reference](./Integration-Reference)
+* **[Domain.MongoDB](./Domain-MongoDB-Summary)**
+* **[RabbitMQ.MongoDB](./RabbitMQ-MongoDB-Summary)**
 
 ### Tooling
 <hr />
