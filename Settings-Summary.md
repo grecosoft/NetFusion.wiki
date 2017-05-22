@@ -125,6 +125,7 @@ public static class AppContainerSetup
             .Build()
             .Start();
     }
+}
 ```
 
 The default configuration will also search environment variables when loading application settings.  The host application can disable this by setting the EnvironmentConfg AddEnvironmentVariables property to false.
