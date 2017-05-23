@@ -52,7 +52,7 @@ public static class AppContainerSetup
 3.  Add a file named appsettings.json to the root directory of the Demo.WebApiHost project.  
 
 4.  Add the following content to the file:
-5. 
+
 ```JSON
 {
   "application": {
