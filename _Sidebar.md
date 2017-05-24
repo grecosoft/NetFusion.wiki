@@ -15,7 +15,7 @@
 * **[Settings](./Settings-Summary)**
   * [Tutorial](./Settings-Tutorial)
 * **[Messaging](./Messaging-Summary)**
-  * [Tutorial](./Bootstrap-Tutorial)
+  * [Tutorial](./Messaging-Tutorial)
 
 ### Domain
   * [LinkPad Samples](../tree/master/samples/LinqPad/Domain)
