@@ -7,14 +7,16 @@ This tutorial provided code examples for the following types of exchange/queue c
 * Fanout
 * RPC
 
-The NetFusion.RabbitMQ plugin defines a message publisher that is invoked when a message is published.  When a is message sent, the publisher determines if there is an exchange associated with the type of message.  If an exchange is found, the publisher will send the message to the queue.  Once the message is sent to the exchange, RabbitMQ determines if the message meets the criteria of any of the queues defined for the exchange.  The message is then placed in all matching queues and delivered to subscribed consumers based on the type of queue.
+The NetFusion.RabbitMQ plugin defines a message publisher that is invoked when a message is published.  When a message sent, the publisher determines if there is an exchange associated with the type of message.  If an exchange is found, the publisher will send the message to the exchange.  Once the message is sent to the exchange, RabbitMQ determines if the message meets the criteria for any of the defined queues.  The message is then placed in all applicable queues and delivered to consumers based on the type of queue.
+
+*Note that defining exchanges, publishing, and subscribing to message only requires a few lines of code.  The next two sections are lengthy and describe creating example commands, models, ports, domain events, and consumers to provide a comprehensive example.  These areas can be skipped if you already have an application.  However, review the required NuGet packages and configurations for the hosts.*
 
 ## Updating WebApiHost
 Complete the following to configure RabbitMQ support for the existing WebApiHost application.
 
 ### NuGet Packages
 
-* Navigate to the StarterApp directory and add the following NuGet packages to the WebApiHost project:
+* Navigate to the StarterApp directory and add the following NuGet packages:
 * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.RabbitMQ
 * $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.RabbitMQ
 
@@ -40,33 +42,31 @@ Add the following configuration within the "netfusion" parent configuration.
     }
 ```
 
-Since the WebApiHost application will be declaring exchanges to which it will publish domain events, the RabbitMqMessagePublisher needs to be registered within the bootstrap configuration.  After the publisher is registered, it will be invoked when messages are published.  The implementation determines if there is an exchange meeting the criteria of the message, and if found, publishes the message to the exchange.  When the NetFusion.RabbitMQ plugin is added to the host application the plugin, as part of the bootstrap process, will create all needed exchanges on the broker.  If the host application is also acting as a message consumer, the plugin will subscribe each message handler to it associated queue.
+Since the WebApiHost application will be declaring exchanges and queues to publish domain events, the RabbitMqMessagePublisher needs to be registered within the bootstrap configuration.  After the publisher is registered, it will be invoked when messages are published.  The implementation determines if there is an exchange meeting the criteria of the message, and if found, publishes the message to the exchange.  When the NetFusion.RabbitMQ plugin is added to the host application, the plugin as part of the bootstrap process, will create all needed exchanges and queues on the broker.  If the host application is also acting as a message consumer, the plugin will subscribe each message handler to its associated queue.
 
 ```C#
 	.WithConfig((MessagingConfig config) => {
-        config.AddMessageEnricher<MachineNameEnricher>();
         config.AddMessagePublisher<RabbitMqMessagePublisher>();
 })
 ```
 
 ### Messages
+To make this example complete, the WebApi controller will publish a command handled by a port service component.  After handling the command, the port will publish a domain event to notify all message-bus subscribed consumers.  
 
-To make this example complete, the WebApi controller will publish a command to be handled by a port service component.  The port will handle the command and also publish a domain event to notify all message-bus subscribed consumers.  
-
-Define the follow models within the Model directory of the Domain.Port project:
+Define the following models within the Model directory of the Domain.Port project:
 
 ```C#
 using System;
 namespace Demo.Proxy.Models
 {
-    public class PurchaseItem
-    {
+	public class PurchaseItem
+	{
 		public DateTime PurchaseDate { get; set; }
 		public decimal PurchasePrice { get; set; }
-        public decimal ListPrice { get; set; }
+		public decimal ListPrice { get; set; }
 		public string FirstName { get; set; }
 		public string LastName { get; set; }
-    }
+	}
 }
 
 namespace Demo.Proxy.Models
@@ -98,7 +98,7 @@ namespace Demo.Proxy.Models
     {
 		public string AgentNumber { get; set; }
 		public string FirstName { get; set; }
-        public string LastName { get; set; }
+    	public string LastName { get; set; }
     }
 }
 
@@ -153,7 +153,7 @@ namespace Demo.Proxy.Commands
 }
 ```
 
-Define the following port to handle the publish command.  This port declares a message handlers that will be extended by the examples and will publish domain events to the service bus.  Place the following class definition in the Ports directory of the Demo.Infrastructure directory:
+Define the following port to handle the published command.  This port declares message handlers that will be extended by the examples to publish domain events to the service bus.  Place the following class definition in the Ports directory of the Demo.Infrastructure directory:
 
 ```C#
 using System;
@@ -211,14 +211,16 @@ namespace WebApiHost.Controllers
         }
 
         [HttpPost("house")]
-        public Task<OrderConfirmation> PurchaseHouse([FromBody]OrderSubmission<HousePurchase> order)
+        public Task<OrderConfirmation> PurchaseHouse(
+        		[FromBody]OrderSubmission<HousePurchase> order)
         {
             var command = new PurchaseOrder<HousePurchase>(order.SalesPerson, order.Item);
             return MessagingSrv.PublishAsync(command);
         }
 
 		[HttpPost("auto")]
-		public Task<OrderConfirmation> PurchaseAuto([FromBody]OrderSubmission<HousePurchase> order)
+		public Task<OrderConfirmation> PurchaseAuto(
+				[FromBody]OrderSubmission<HousePurchase> order)
 		{
 			var command = new PurchaseOrder<HousePurchase>(order.SalesPerson, order.Item);
 			return MessagingSrv.PublishAsync(command);
@@ -228,7 +230,7 @@ namespace WebApiHost.Controllers
 ```
 
 ## Consumer
-Since this tutorial will be publishing domain events to queues to be handled by external consumers, there needs to be another process running that will subscribe to the queues.  This section provides the steps to create a new console application host that will act as the subscriber.  As each exchange is demonstrated below, the corresponding consumer code will also be provided.  Create a new console application as follows: 
+Since this tutorial will be publishing domain events, there needs to be another process running that will subscribe to the queues.  This section provides the steps to create a new console application host that will act as the subscriber.  As each exchange is demonstrated below, the corresponding consumer code will also be provided.  Create a new console application as follows: 
 
 * Navigate to the following directory:  StarterApp/src
 * $ mkdir Consumer
@@ -246,7 +248,7 @@ Since this tutorial will be publishing domain events to queues to be handled by 
 * $ dotnet add ./src/Consumer/Consumer.csproj package NetFusion.RabbitMQ
 * $ dotnet add ./src/Consumer/Consumer.csproj package Autofac.Extensions.DependencyInjection	
 
-Next, create an appsettings.json file and add the following configuration:
+Next, create an appsettings.json file containing following configuration:
 
 ```JSON
 {
@@ -276,7 +278,8 @@ Next, create an appsettings.json file and add the following configuration:
 }
 ```
 
-Bootstrap NetFusion by adding the AppContainerSetup class and updating the existing Program class. This bootstraps code is identical to what is used in a web application such as the WebApiHost project.  The only difference is the assembly pattern passed to the TypeResolver.
+Bootstrap NetFusion by adding the AppContainerSetup class and updating the existing Program class. This bootstrap code is identical to what is used in a web application such as the WebApiHost project.  The only difference is the assembly pattern passed to the TypeResolver.
+Normally consumer service components will subscribe to exchanges.  However, to keep the consumer code brief, the services will be added directly to the host.
 
 ```C#
 using NetFusion.Bootstrap.Configuration;
@@ -311,10 +314,10 @@ namespace Consumer
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Waiting for Messages");
-            Console.WriteLine("Press Ctrl-C to Quit");
+        		Console.WriteLine("Waiting for Messages");
+      			Console.WriteLine("Press Ctrl-C to Quit");
 
-			AppContainerSetup.Bootstrap();
+				AppContainerSetup.Bootstrap();
         }
     }
 }
@@ -337,19 +340,10 @@ namespace Consumer
 }
 ```
 
-Restore and build the consumer and verify that it executes.
-
-## Direct Exchange
-This example shows how to declare a direct exchange.  The route-key of the message is used to determine to which queues associated with the exchange the message should be published.  Queue definitions indicate which messages match their criteria by specifying a route-key value with the queue.  If the route-key of the message matches the route-key of the queue, the message is delivered to the queue.  When a message is delivered to the queue, it is sent round-robin to a subscribed consumer.
-
-## Topic Exchange
-A topic exchange is similar to a direct exchange but the route-key is defined as a period separated value.  Exchanges on a queue specify a period separated pattern used to determine if the message route-key matches.  If the message's route key matches, the message is delivered to the queue.  When a message is delivered to the queue, it is sent round-robin to a subscribed consumer.
-
-## Fanout Exchange
-A fanout exchange does not have an associated route-key and only a defined name.  When a message is sent to a fanout exchange, the message is placed within its associated queue.  When a message is delivered to the queue, it is sent to all subscribed consumers.  In addition, NetFusion allows a consumer to add a fanout exchange to any other type of defined queue.  When a fanout exchange is added to an existing queue, message are delivered route-robin as normal but all declared to all fanout associated queues.
+Restore and build the consumer and verify its execution.
 
 ## Work Queue Exchange
-Work queues also deliver messages route-robin to all subscribed consumers.  Messages are delivered to all defined queues with a name matching the route-key of the message.  In this example, a command for a PurchaseOrder for a house will be published.  The command handler within the port will determine if difference between the purchase and list price is over or under a given value.  If the difference is over or under a given value, a domain event will be published to the message bus to a work queue with a name matching one of the following VericationType enumerated values:
+Work queues also deliver messages route-robin to all subscribed consumers.  Messages are delivered to the queue with a name matching the route-key of the message.  In this example, a PurchaseOrder command for a house will be published.  The command handler within the port will determine the difference between the purchase and list price.  If the difference is over or under a given value, a domain event will be published to the message bus work queue with a name matching one of the following VericationType enumerated values:
 
 * LowPriceVerification
 * HighPriceVerification
@@ -358,7 +352,7 @@ Information associated with the sales associate and purchase will be added to th
 
 ### Publisher
 
-* Create a directory named Events within the Demo.Proxy project then add the following enumeration:
+* Create a directory named Events within the Demo.Domain project then add the following enumeration:
 
 ```C#
 namespace Demo.Domain.Events
@@ -404,7 +398,7 @@ namespace Demo.Domain.Events
 }
 ```
 
-Next, implement the message handler within port so it determines the difference between the purchase and list price and publishes an event using the string value of the VerificationType enumerated value.
+Implement the message handler within the port to determines the difference between the purchase and list price.  If the difference is over or under a given amount publish an event using the string value of the VerificationType enumerated value.
 
 ```C#
 using System;
@@ -483,9 +477,543 @@ namespace Demo.Infrastructure.Ports
 
 Publish a test message from PostMan and verify the the message is delivered to the corresponding queue.  Since the consumer has not been implemented yet, the message will remain in the queue.
 
-![IMAGE](./img/rabbitmq/Tutorial-RabbitMQ_Admin-WorkQueue.png)
+![IMAGE](./img/tutorial/Tutorial-RabbitMQ_Admin-WorkQueue.png)
 
 ### Consumer
+The following will subscribe the consumer to the created queues named after the VerificationType enumerated values.  The method for subscribing to an external message bus event is nearly identical to subscribing to an in-process message.  
+
+By default, NetFusion publishes all messages serialized as JSON.  For internal hosts that are part of the same overall system, the domain events can be placed in the Proxy project and shared.  For this example, a domain event matching the structure of the domain event within the Demo.Domain project will be created in the consumer project.
+
+Add the following class definition to the Events directory of the Consumer project.
+
+```C#
+using NetFusion.Domain.Messaging;
+
+namespace Consumer
+{
+	public class SaleVerification : DomainEvent
+	{
+        public string ConfirmationId { get; set; }
+        public string SalesAgentId { get; set; }
+        public decimal SalesPrice { get; set; }
+        public decimal ListPrice { get; set; }
+		public string Description { get; set; }
+	}
+}
+```
+
+Add the following service component a the Services directory of the Consumer project. 
+
+```C#
+using System;
+using NetFusion.Common.Extensions;
+using NetFusion.Domain.Messaging;
+using NetFusion.Messaging;
+using NetFusion.RabbitMQ.Consumers;
+
+namespace Consumer.Services
+{
+    [Broker("StarterAppBroker")]
+    public class PriceVerificationService : IMessageConsumer
+    {
+        [JoinQueue("HIGHPRICEVERIFICATION")]
+        public void WhenHighPriceVerification(SaleVerification verification)
+        {
+            Console.WriteLine("High Price Verification");
+            Console.WriteLine(verification.ToIndentedJson());
+
+            verification.SetAcknowledged();
+        }
+
+		[JoinQueue("LOWPRICEVERIFICATION")]
+		public void WhenLowPriceVerification(SaleVerification verification)
+		{
+            Console.WriteLine("Loe Price Verification");
+            Console.WriteLine(verification.ToIndentedJson());
+
+            verification.SetAcknowledged();
+		}
+    }
+}
+```
+
+This service component will subscribe to the two queues published to by the WebApiHost application.  The subscription code is similar to a in-process consumer by uses a different set of attributes:
+
+* The service component must implement the IMessageConsumer marker interface.
+* The service component must be decorated with the Broker attribute specifying the name of the broker configured within the application's configuration.
+* The message handler method subscribes to a Work Queue by specifying the JoinQueue attribute specifying the name of the queue.
+
+If the consumer is able to successfully handle the received message, the SetAcknowledged method must be called on the passed message.  If not, the message remains in the queue and will be sent to another subscribed consumer.
+
+## Direct Exchange
+This example shows how to declare a direct exchange.  The route-key of the message is used to determine the queues, associated with the exchange, the message should be published.  Queue definitions indicate which messages match their criteria by specifying one or more route-key values.  If the route-key of the message matches a route-key of the queue, the message is delivered to the queue.  When a message is delivered to the queue, it is sent round-robin to subscribed consumers.  This might seem to be the same as a WorkQueue but these are the differences:
+
+* A WorkQueue technically does not have an exchange.  The message is delivered directly to the queue.
+* For a WorkQueue if a message is published having a route-key not matching a queue an exception is raised.
+* If a message is published to a direct exchange and the route-key of the message does not match a route-key of any defined queue, the message is simply discarded.
+* When declaring a direct exchange, you can bind multiple queues to the exchange.  Each bound queue specifics route-keys indicating the messages it should receive.
+
+### Publisher
+This example will define an exchange having queues associated with different regions of the United States.  This example also shows how to store the route-keys external to the exchange definition.  
+
+An exchange will be defined so when a message is published with its route-key equal to the state of the sold house, it will be routed to either the NorthEast or SouthEast queues.  The exchange will be named PropertySalesTax and the domain event will be named FilePropertyTax.
+
+Add the following domain-event class definition to the Events directory of the Demo.Domain project:
+
+```C#
+using NetFusion.Domain.Messaging;
+
+namespace Demo.Domain.Events
+{
+    public class FilePropertyTax : DomainEvent
+    {
+		public string ConfirmationId { get; }
+        public string State { get; }
+   		public decimal SalesPrice { get; }
+		public decimal ListPrice { get; }
+
+        public FilePropertyTax(
+	        string confirmationId,
+			string state,
+			decimal salesPrice,
+			decimal listPrice)
+        {
+            this.ConfirmationId = confirmationId;
+            this.State = state;
+            this.SalesPrice = salesPrice;
+            this.ListPrice = listPrice;
+
+            this.SetRouteKey(state);
+        }
+    }
+}
+```
+
+Also add the following exchange definition to the Demo.Infrastructure Exchanges directory:
+
+```C#
+using Demo.Domain.Events;
+using NetFusion.RabbitMQ.Exchanges;
+
+namespace Demo.Infrastructure.Exchanges
+{
+    public class PropertyTaxExchange : DirectExchange<FilePropertyTax>
+    {
+        protected override void OnDeclareExchange()
+        {
+			Settings.BrokerName = "StarterAppBroker";
+			Settings.ExchangeName = "PropertyTaxExchange";
+
+            QueueDeclare("NorthEast", config => {
+                config.RouteKeys = new [] {"CT"};
+            });
+
+			QueueDeclare("SouthEast", config => {
+				config.RouteKeys = new[] { "GA", "FL" };
+			});
+        }
+    }
+}
+```
+
+The route-keys (in this case state abbreviations) for the NorthEast queue will be stored in the application's configuration and will override those specified within code.  Update the RabbitMQ configuration within the WebApiHost project to be the following:
+
+```JSON
+"rabbitMQ": {
+	"connections": [
+	  {
+	    "BrokerName": "StarterAppBroker",
+	    "HostName": "localhost",
+	    "UserName": "papillon",
+	    "Password": "bestdog",
+	
+	    "QueueProperties": [
+	      {
+	        "QueueName": "NorthEast",
+	        "RouteKeys": [ "CT", "MA", "ME", "VT", "NH"]
+	      }
+	    ]
+	  }
+	]
+}
+```
+
+Update the PurchasingPort class within the Demo.Infrastructure to publish an instance of the FilePropertyTask domain event:
+
+```C#
+using System;
+using System.Threading.Tasks;
+using Demo.Domain.Events;
+using Demo.Proxy.Commands;
+using Demo.Proxy.Models;
+using NetFusion.Messaging;
+
+namespace Demo.Infrastructure.Ports
+{
+    public class PurchasingPort : IMessageConsumer
+    {
+        private const decimal PaidOverLimit = 50000;
+        private const decimal PaidUnderLimit = 30000;
+
+        private IMessagingService MessagingSrv { get; }
+
+        public PurchasingPort(IMessagingService messagingSrv)
+        {
+            this.MessagingSrv = messagingSrv;
+        }
+
+        [InProcessHandler]
+        public async Task<OrderConfirmation> When(PurchaseOrder<HousePurchase> order)
+        {
+            var confirm = new OrderConfirmation { 
+                ConfirmationId = Guid.NewGuid().ToString(),
+                DateAvailable = DateTime.UtcNow
+            };
+
+            await CheckPrice(confirm.ConfirmationId, 
+                             order.AgentNumber, order.Item);
+
+            await FilePropertyTaxes(confirm.ConfirmationId, order.Item);
+
+            return confirm;
+        }
+
+        private Task FilePropertyTaxes(string confirmationId, HousePurchase item)
+        {
+            var fileTaxesEvt = new FilePropertyTax(
+                confirmationId, 
+                item.State, 
+                item.PurchasePrice,
+                item.ListPrice);
+
+            return MessagingSrv.PublishAsync(fileTaxesEvt);
+        }
+    }
+}
+```
+
+### Consumer
+The consumer will be updated to subscribe to the NorthEast.  The consumer's event handler will be invoked when a message is published for a state in the North East.  Add the following domain event to the Events directory of the Consumer project:
+
+```C#
+using NetFusion.Domain.Messaging;
+
+namespace Consumer.Events
+{
+    public class FilePropertyTax : DomainEvent
+	{
+        public string ConfirmationId { get; set; }
+        public string State { get; set; }
+        public decimal SalesPrice { get; set; }
+        public decimal ListPrice { get; set; }
+	}
+}
+```
+
+Next add the following message handler so that it joins the NorthEast queue:
+
+```C#
+using System;
+using Consumer.Events;
+using NetFusion.Common.Extensions;
+using NetFusion.Domain.Messaging;
+using NetFusion.Messaging;
+using NetFusion.RabbitMQ.Consumers;
+
+namespace Consumer.Services
+{
+    [Broker("StarterAppBroker")]
+    public class PropertyTaxService : IMessageConsumer
+    {
+        [JoinQueue("NorthEast", "PropertyTaxExchange")]
+        public void WhenNortEastTaxes(FilePropertyTax propertyTax)
+        {
+            Console.WriteLine("File Property Taxes-North East");
+            Console.WriteLine(propertyTax.ToIndentedJson());
+
+            propertyTax.SetAcknowledged();
+        }
+
+		[AddQueue("NorthWest", "PropertyTaxExchange", 
+        	IsDurable = true, IsNoAck = false, IsExclusive = false)]
+		public void WhenNorthWestTaxes(FilePropertyTax propertyTax)
+		{
+				Console.WriteLine("File Property Taxes-North West");
+				Console.WriteLine(propertyTax.ToIndentedJson());
+				
+				propertyTax.SetAcknowledged();
+		}
+    }
+}
+```
+
+Often the publisher will be the application responsible for defining the queues and the route-keys corresponding to each queue.  However there will be cases where a given consumer would like to create a queue associated with a specific route-key.  This example will show the consumer creating a new queue on the exchange named NorthWest to which it will subscribe.  This is good for when the publisher does not know the requirements for every possible consumer.  The subscribing method can be seen in the code above.  The states (route-keys) associated with the NorthWest queue are also stored in the application's configuration file as follows:
+
+```JSON
+"rabbitMQ": {
+    "connections": [
+      {
+        "BrokerName": "StarterAppBroker",
+        "HostName": "localhost",
+        "UserName": "papillon",
+        "Password": "bestdog",
+
+        "QueueProperties": [
+          {
+            "QueueName": "NorthWest",
+            "RouteKeys": [ "CA", "WA" ]
+          }
+        ]
+      }
+    ]
+  }
+```
+
+## Topic Exchange
+A topic exchange is similar to a direct exchange but the route-key is defined as a period separated value.  Queues defined on the exchange specify a period separated patterns used to determine if a message's route-key matches.  If the message's route key matches, the message is delivered to the queue.  When a message is delivered to the queue, it is sent round-robin to subscribed consumers.  A queue can specify one or more route-key value patterns.
+
+### Publisher
+This example will publish a domain event with a period separate value containing values associated with an automobile sale.  The route-key specified on the message by the publisher will consist of the following:  
+
+- make.model.year
+
+First declare the following domain event within the Events directory of the Demo.Infrastructure project:
+
+```C#
+using NetFusion.Domain.Messaging;
+
+namespace Demo.Domain.Events
+{
+    public class AutoSales : DomainEvent
+    {
+        public string Make { get; }
+        public string Model { get; }
+        public string Vin { get; }
+        public int Year { get; }
+
+        public AutoSales(
+            string make,
+            string model,
+            string vin,
+            int year)
+        {
+            this.Make = make;
+            this.Model = model;
+            this.Vin = vin;
+            this.Year = year;
+
+            this.SetRouteKey(make, model, year);
+        }
+    }
+}
+```
+
+Declare the following Topic exchange within the Exchanges directory of the Domain.Infrastructure project:
+
+```C#
+using Demo.Domain.Events;
+using NetFusion.RabbitMQ.Exchanges;
+
+namespace Demo.Infrastructure.Exchanges
+{
+    public class AutoSalesExchange : TopicExchange<AutoSales>
+    {
+        protected override void OnDeclareExchange()
+        {
+			Settings.BrokerName = "StarterAppBroker";
+			Settings.ExchangeName = "AutoSalesExchange";
+
+            QueueDeclare("VW_SALES", config => {
+                config.RouteKeys = new[] 
+                { 
+                    "VW.*.2017",
+                    "AUDI.A4.2017",
+                    "PORSCHE.*.*"
+                };
+            });
+
+            QueueDeclare("TOYOTA_SALES", config => {
+                config.RouteKeys = new[] {
+	                "TOYOTA.*.2017",
+	                "LEXUS.*.*"
+                };
+            });
+        }
+    }
+}
+```
+
+Update the PurchasingPort to contain the following method.  This method will publish an AutoSales domain event with the route-key value specified above.
+
+```C#
+[InProcessHandler]
+public async Task<OrderConfirmation> When(PurchaseOrder<AutoPurchase> order)
+{
+    var autoSale = new AutoSales(
+        order.Item.Model,
+        order.Item.Model,
+        order.Item.Vin,
+        order.Item.Year);
+
+    await MessagingSrv.PublishAsync(autoSale);
+
+    return new OrderConfirmation
+    {
+        ConfirmationId = Guid.NewGuid().ToString(),
+        DateAvailable = DateTime.Now.AddDays(2),
+        Message = order.GetRouteKey()
+    };
+}
+```
+
+Build and run the WebApiHost application and post a test message using PostMan to validate the proper routing of messages.  Next, the consumer will be updated to subscribe to the queues.
+
+![IMAGE](./img/tutorial/Tutorial-RabbitMQ_Admin-Topic.png)
+
+### Consumer
+Next, a service will be added to the consumer application that will subscribe to these two queues.  Add the following event and service to the Consumer project.  
+
+```C#
+using NetFusion.Domain.Messaging;
+
+namespace Consumer
+{
+	public class AutoSales : DomainEvent
+	{
+        public string Make { get; set; }
+        public string Model { get; set; }
+        public string Vin { get; set; }
+        public int Year { get; set; }
+	}
+}
+```
+
+```C#
+using System;
+using NetFusion.Common.Extensions;
+using NetFusion.Domain.Messaging;
+using NetFusion.Messaging;
+using NetFusion.RabbitMQ.Consumers;
+
+namespace Consumer.Services
+{
+    [Broker("StarterAppBroker")]
+    public class AutoSalesService : IMessageConsumer
+    {
+        [JoinQueue("VW_SALES", "AutoSalesExchange")]
+        public void WhenVolkswagenSale(AutoSales autoSale)
+        {
+			Console.WriteLine("VW Auto Sales");
+			Console.WriteLine(autoSale.ToIndentedJson());
+
+			autoSale.SetAcknowledged();
+        }
+
+        [JoinQueue("TOYOTA_SALES", "AutoSalesExchange")]
+        public void WhenToyotaSale(AutoSales autoSale)
+        {
+			Console.WriteLine("Toyota Auto Sales");
+			Console.WriteLine(autoSale.ToIndentedJson());
+
+			autoSale.SetAcknowledged();   
+        }
+    }
+}
+```
+
+After the consumer is built and executed, the message will be removed from the queue.
+
+The Consumer can also add additional queues as needed.  For example, add the following method to the AutoSalesService:
+
+```C#
+[AddQueue("GM_SALES", "AutoSalesExchange", 
+          IsDurable = true, IsNoAck = false, 
+          IsExclusive = false)]
+public void WhenChevy(AutoSales autoSale)
+{
+	Console.WriteLine("GM Auto Sales");
+	Console.WriteLine(autoSale.ToIndentedJson());
+
+	autoSale.SetAcknowledged();
+}
+```
+
+Also add the following to the Consumer project's configuration file to define the route-keys external to the code:
+
+```C#
+"rabbitMQ": {
+	"connections": [
+	  {
+	    "BrokerName": "StarterAppBroker",
+	    "HostName": "localhost",
+	    "UserName": "papillon",
+	    "Password": "bestdog",
+	
+	    "QueueProperties": [
+	      {
+	        "QueueName": "GM_SALES",
+	        "RouteKeys": ["CHEVY.*.*", "BUICK.*.2017"]
+	      }
+	    ]
+	  }
+	]
+}
+```
+
+## Fanout Exchange
+A fanout queue is typically used when a consumer wants to be notified of all new events after connecting to the message bus.  The consumer will not be delivered messages posted while offline.  When a message is published to this type of exchange, all connected consumers are delivered the message.  This is different from all other exchange type where messages are delivered round-robin. 
+
+The other exchange types are usually configured to be durable so messages are guaranteed to be processed by one consumer.  A fanout exchange can be used in addition to one of these durable exchanges to send related notifications.
+
+### Publisher
+This example will declare a fanout exchange for the SalesVerification domain event declared in a prior example.  The domain event will be sent to the message bus if the VerificationType is determined to have a value of HighPriceValidation.  This message could be used to notify connected users that such a domain event has occurred.  The application would have been delivered the associated message via a durable exchange for processing.
+
+Create the following exchange within the Domo.Infrastructure directory:
+using Demo.Domain.Events;
+using NetFusion.RabbitMQ.Exchanges;
+
+namespace Demo.Infrastructure.Exchanges
+{
+    public class PriceOverageDetected : FanoutExchange<SaleVerification>
+    {
+        protected override void OnDeclareExchange()
+        {
+			Settings.BrokerName = "StarterAppBroker";
+			Settings.ExchangeName = "PriceOverageNotification";
+        }
+
+        protected override bool Matches(SaleVerification message)
+        {
+            return message.VerificationType == VerificationType.HighPriceVerification;
+        }
+    }
+}
+
+Since the SalesVerification domain event is already being published and the check to determine if the message should be send to the exchange is coded directly within the exchange definition, no additional changed are required.
+
+### Consumer
+Add a service to the Consumer project called NotificationService:
+
+```C#
+using System;
+using NetFusion.Common.Extensions;
+using NetFusion.Messaging;
+using NetFusion.RabbitMQ.Consumers;
+
+namespace Consumer.Services
+{
+    [Broker("StarterAppBroker")]
+    public class NotificationService : IMessageConsumer
+    {
+		[AddFanoutQueue("PriceOverageNotification")]
+		public void WhenPriceOverageNotification(SaleVerification verification)
+		{
+			Console.WriteLine("Price Overage Notification");
+            Console.WriteLine(verification.ToIndentedJson());
+		}
+    }
+}
+```
 
 ## RPC Exchange
 An RPC exchange is different from the above exchanges.  For the above exchanges, a message is delivered to a queue asynchronously and waits for the next available consumer that can process the message.  After the message is delivered to the queue, the calling publisher resumes with it current processing.  However, for a RPC exchange, the message is delivered and the consumer and the calling publisher waits for a result.  NetFusion implements this by using a correlation Id value that is used to determine to which request the result corresponds.  When the consumer is processing the message, NetFusion allows the publisher to continue asynchronously and await for the future result.
