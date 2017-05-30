@@ -1,6 +1,10 @@
 The NetFusion.Entityframework plug-in provides bootstrapping of the DBContext consistent with the other plug-ins.  This plug-in is based on the Core version of Entity Framework.  As with all other plug-ins, this plug-in is based on the Microsoft's Configuration Extensions and provides an easy way to configure a context and its associated mappings.
 
-Each DBContext has a corresponding configuration in the application's configuration as follows:
+The following NuGet package should be added to the host application and to any infrastructure projects using Entity Framework:
+ 
+  * NetFusion.EntityFramework
+
+Each DBContext has a corresponding settings in the application's configuration as follows:
 
 ```JSON
 {
@@ -13,7 +17,7 @@ Each DBContext has a corresponding configuration in the application's configurat
           {
             "contextName": "ContactDbContext",
             "connectionString": "Data Source=localhost;Initial Catalog=Test;
-            User ID=papillion;Password=bestdog;Persist Security Info=False; 			  MultipleActiveResultSets=True"
+            User ID=papillion;Password=bestdog;Persist Security Info=False;MultipleActiveResultSets=True"
           }
         ]   
       }
@@ -75,7 +79,7 @@ public class AddressRepository : IAddressRepository
 
 After the context is injected, a database set can be referenced by calling the Set method.  Once the set method is referenced all the available Entity Framework methods can be accessed as normal.  For a detailed description of the context and the set classes the online documentation can be referenced:  [Entity Framework Core](https://docs.microsoft.com/en-us/ef/core/)
 
-When creating an instance of a DBContext for the first time Entity Framework will invoke the OnModelCreating method.  The Plug-In provides a default implementation for this method by locating all EntityTypeMapping derived classes and invoking the AddMappings method.  A derived mapping class can contain one or more table mappings.  Only the mapping classes contained within the same or child namespace of the defined context class will be added.  The following is an example mapping class:
+When creating an instance of a DBContext for the first time Entity Framework will invoke the OnModelCreating method.  The Plug-In provides a default implementation for this method by locating all EntityTypeMapping derived classes and invoking the AddMappings method.  A derived mapping class can contain one or more table mappings.  Only the mapping classes contained within the same or child name space of the defined context class will be added.  The following is an example mapping class:
 
 ```C#
 public class ContactMappings : EntityTypeMapping
@@ -91,14 +95,62 @@ public class ContactMappings : EntityTypeMapping
 }
 ```
 
-If manual mapping configuration is desired, the above default behavior can be disabled by setting the AutoRegisterTypeMappings property of the EntityFrameworkConfig configuration class to false during the bootstrap process as follows:
+Such mapping classes help keep the derived EnitityDbContext from being bloated when larger mappings are required.  If manual mapping configuration is desired, the above default behavior can be disabled by setting the AutoRegisterTypeMappings property of the EntityFrameworkConfig configuration class to false during the bootstrap process as follows:
 
 ```C#
+.WithConfig((EntityFrameworkConfig config) => {
+    config.AutoRegisterTypeMappings = false;
+})
 ```
+
 If registration of type mapping classes is disabled, the mappings must be specified by overriding the OnModelCreating method of the derived EntityDbContext class.
 
-Also, auto registration can remain enabled and both forms of registration can be used.  If both types of registration are to be used for the same context, the OnModelCreating method should first invoke the base method to invoke the auto registration.  After the base method is invoked, manual mappings can be specified.
+```C#
+using Demo.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using NetFusion.EntityFramework;
 
+namespace Demo.Infrastructure.Repositories.Customers
+{
+    public class CustomerDbContext : EntityDbContext
+    {
+    public CustomerDbContext(string connectionString, IEntityTypeMapping[] mappings)
+            : base(connectionString, mappings)
+        {
 
--- Add the NetFusion.Entityframework NuGet package to the Demo.Infrastructure project.
---
+    }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        { 
+            modelBuilder.Entity<Customer>();
+        }
+    }
+}
+```
+
+Also, auto registration can remain enabled and both forms of registration can be used.  If both types of registration are to be used for the same context, the OnModelCreating method should first call the base method to invoke the auto registration.  After the base method is invoked, manual mappings can be specified.
+
+```C#
+using Demo.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using NetFusion.EntityFramework;
+
+namespace Demo.Infrastructure.Repositories.Customers
+{
+    public class CustomerDbContext : EntityDbContext
+    {
+    public CustomerDbContext(string connectionString, IEntityTypeMapping[] mappings)
+            : base(connectionString, mappings)
+        {
+
+    }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<Customer>();
+        }
+    }
+}
+```
+
