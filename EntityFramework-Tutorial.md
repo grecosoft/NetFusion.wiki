@@ -1,10 +1,8 @@
-
-#Entity Framework Tutorial
 This tutorial shows the use of the NetFusion.EntityFramework package.  A summary of using this plugin can be found here: [Entity Framework Summary](./EntityFramework-Tutorial).  The summary provides all the needed information for using this plugin.  This tutorial will provide a more complete example.
 
 Note:  This example assumes a SQL Server database is being used.  If you are running on Linux or MacOS, you can point to an instance running on a Windows server.
 
-##Configuration
+## Configuration
 Add the following NuGet packages:
 
 * Navigate to the StarterApp directory.
@@ -25,7 +23,7 @@ Add the following configuration to the appsettings.json file specifying the data
   }
 ```
 
-##Entity Framework Based Repository
+## Entity Framework Based Repository
 The following will add a repository based on Entity Framework.  This example will be kept simple and will only manage one database table.  Create a database table in SQL Server as follows:
 
 ```SQL
@@ -152,7 +150,7 @@ namespace Demo.Infrastructure.Repositories.Customers.Mappings
 
 Note if the mapping is simple as the above, the mapping class can be eliminated and placed in an override of the OnModelCreating method within the derived EntityDbContext class.  See the summary documentation for details.
 
-##Example Calling Code
+## Example Calling Code
 The following provides an example of invoking the above repository from a Web Api controller.  The controller will provide a methods to add customer resource and to list all resources.  To keep the controller decoupled from the application service code, the controller will publish a commands that will be handled by a port service-component.
 
 * Add a model to the Demo.Proxy project to represent the customer resource.  Within the Models directory, add the following class:
