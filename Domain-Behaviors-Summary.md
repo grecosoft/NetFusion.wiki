@@ -25,7 +25,22 @@ At runtime, a consumer can check if a domain entity supports a given behavior an
 Provided extension methods that check if the domain entity supports a given behavior and if so, delegates to a corresponding method on the behavior.  This allows common behaviors to be easily accessed.
 
 # Usage 
-This section will discuss how to configure and use behaviors at runtime.
+This section will discuss how to configure and use behaviors at runtime.  The folowing NuGet package should be installed to the project containing the behavior contacts and implementations.  Since behaviors are close related to domain entities, it suggested they be placed within the project containing domain entities.  The below code assumes the solution for the tutorial examples is being used.  Otherwise, adjust the instructions based on your projects structure.
+
+* Navigate to the StartApp directory and add the following NuGet package to the demo.domain project.
+* $ dotnet ./src/Demo.Domain/Demo.Domain.csproj add package NetFusion.Domain
+
+Within the project containing the domain entities (in this case Demo.Domain) create the following three domain entities:
+
+```C#
+```
+
+```C#
+```
+
+```C#
+```
+
 
 ### Behavior Declaration
 
