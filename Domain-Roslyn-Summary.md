@@ -1,92 +1,256 @@
 The Domain.Roslyn assembly provides an implementation for executing scripts at runtime against a domain entity.  The domain entity can be an instance of a static class or an entity implementing the ___IAttributedEntity___ interface.  If the domain-entity supports the ___IAttributed___ interface, newly calculated properties can be dynamically added at runtime.
 
 ## Script Evaluation
-Service components can apply a script against a domain-entity by using the ___IEntityScriptingService___ interface implementation.  The NetFusion.Roslyn plug-in provides an implementation of this interface by delegating to Roslyn.  The implementation was designed to allow simple runtime evaluations of both static and dynamic properties.  By default, the NetFusion.Domain plug-in registers a null implementation for this interface.  
+Service components can apply a script against a domain-entity by using the ___IEntityScriptingService___ interface implementation.  The NetFusion.Domain.Roslyn plug-in provides an implementation of this interface by delegating to Roslyn.  The implementation was designed to allow simple runtime evaluations of both static and dynamic properties.  By default, the NetFusion.Domain plug-in registers a null implementation for this interface.  
 
-The NetFusion.Domain plug-in also defines a repository interface that can be implemented to read and save domain-entity scripts.  A MongoDB implementation of this interface is provided within the NetFusion.Integration plug-in.  Assuming that the MongoDB based repository is being used, a script can be stored as follows:
+The NetFusion.Domain plug-in also defines a repository interface that can be implemented to read and save domain-entity scripts.  A MongoDB implementation of this interface is provided within the NetFusion.Domain.MongoDB plug-in.  
 
+The code examples will start with an in memory implementation of this repository interface.  If you have been following to the tutorials, add the NetFusion.Domain.Roslyn NuGet package to the Domain.Infrastructure project:
 
-![image](./img/domain/MongoDb_ScriptMeta.png)
+* Navigate to the StarterApp directory.
+* $ dotnet add ./src/Demo.Infrastructure/Domain.Infrastructure.csproj package NetFusion.Demo.Roslyn
+* $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Domain
 
-The data model used to store and retrieve entity script metadata is: ___NetFusion.Domain.Scripting.EntityScript___.  This class has the following properties:
-* __Id__: The primary key used to identify the script.
-* __Name__: The name of the script.  The name should not contain any spaces and must be unique per _EntityType_.
-* ___EntityType___: The assembly qualified name of the entity associated with the script.
-* ___InitialAttributes___: The dynamic entity attributes and their initial values that should be used if not set before the script is executed.
-* ___ImportedAssemblies___: The assembles that can be accessed by the script.
-* ___ImportedNamespaces___: The name-spaces that can be referenced by the script.
-* ___Expressions___: The ordered expressions to be executed against the entity.  Each expression model has the following properties:
-  * ___AttributeName___: The name of the dynamic property that will be set to the result of the expression.
-  * ___Expression___: The expression to evaluate against the domain-entity.  If the ___AttributeName___ is specified, the result of the expression will be assigned to the specified attribute name.  If the domain-entity does not have a dynamic property with the specified name, it is added and assigned the result of the expression.
-  * __Sequence__: The order in which the expressions should be executed.
+This example will create a student domain entity for illustration.  The class also supports the IAttributedEntity interface allowing a set of dynamic properties to be associated with the domain entity.  Add the following class to the Entities directory of the Demo.Domain project:
 
-  
+```C#
+using NetFusion.Domain.Entities;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Demo.Domain.Entities
+{
+    public class Student : IAttributedEntity
+    {
+        private IEntityAttributes _attributes;
+        private List<int> _scores = new List<int>();
+
+        public string FirstName { get; }
+        public string LastName { get; }
+        public int[] Scores => _scores.ToArray();
+
+        public bool Passing { get; set; }
+
+        public Student(string firstName, string lastName, int[] scores)
+        {
+            _attributes = new EntityAttributes();
+
+            this.FirstName = firstName;
+            this.LastName = lastName;
+            _scores.AddRange(scores);
+        }
+
+        public IEntityAttributes Attributes => _attributes;
+
+        public IDictionary<string, object> AttributeValues
+        {
+            get { return _attributes.GetValues(); }
+            set { _attributes.SetValues(value); }
+        }
+
+        public void AddScore(int score)
+        {
+            _scores.Add(score);
+        }
+    }
+}
+```
+
+Implementing the IAttributedEntity interface is not a requirement for evaluating Roslyn expressions against the domain entity at runtime.  If the IAttributedEntity interface is not implemented, new properties corresponding to an evaluated expression's result can't be added.  However, properties defined on the class can be updated by the expressions.
+
+Next, an in memory repository responsible for returning a list of expressions for the above domain entity will be defined.  A later example will show storing the expressions external to the application within MongoDB.
+
+Within the Demo.Domain project, add the following class containing in-memory scripts to the Scripts directory:
+
+```C#
+using Demo.Domain.Entities;
+using NetFusion.Domain.Scripting;
+using System.Collections.Generic;
+
+namespace Demo.Domain.Scripts
+{
+    public static class StudentScripts
+    {
+        public static EntityScript[] GetScripts(bool setIdentityValue = true)
+        {
+            var scoreScriptExpressions = new List<EntityExpression>
+            {
+                new EntityExpression("Entity.Scores.Min()", 0, "MinScore"),
+                new EntityExpression("Entity.Scores.Max()", 1, "MaxScore"),
+                new EntityExpression("Entity.Scores.Sum()/Entity.Scores.Count()", 2, "AverageScore"),
+                new EntityExpression("_.MaxScore - _.MinScore", 3, "Difference"),
+                new EntityExpression("Entity.Passing = _.AverageScore >= _.PassingScore", 4)
+            };
+
+            var displayScriptExpressions = new List<EntityExpression>
+            {
+                new EntityExpression("$\"{Entity.FirstName} - {Entity.LastName}\"", 0, "DisplayName")
+            };
+
+            var displayScript = new EntityScript(
+                setIdentityValue ? "38F9560F-A8E4-4A64-81A6-77C66FA927C9" : null,
+                "default",
+                typeof(Student).AssemblyQualifiedName,
+                displayScriptExpressions.AsReadOnly());
+
+            displayScript.ImportedNamespaces.Add("System");
+
+            var calcScript = new EntityScript(
+                setIdentityValue ? "B83FD639-4AAC-4CBC-AA17-645DEAC4147B" : null,
+                "scoreCalcs",
+                typeof(Student).AssemblyQualifiedName,
+                scoreScriptExpressions.AsReadOnly());
+
+            calcScript.InitialAttributes["PassingScore"] = 70;
+
+            calcScript.ImportedNamespaces.Add("System");
+            calcScript.ImportedNamespaces.Add("System.Linq");
+
+            return new[] { calcScript, displayScript };
+        }
+    }
+}
+```
+
+Within the Repositories directory of the Demo.Infrastructure project, add the following class.
+
+```C#
+using Demo.Domain.Scripts;
+using NetFusion.Domain.Scripting;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Demo.Infrastructure.Repositories
+{
+    public class EntityScriptMetaRepository : IEntityScriptMetaRepository
+    {
+        public Task<IEnumerable<EntityScript>> ReadAll()
+        {
+            EntityScript[] entityScripts = StudentScripts.GetScripts();
+            return Task.FromResult(entityScripts.AsEnumerable());
+        }
+
+        public Task<string> SaveAsync(EntityScript script)
+        {
+            throw new NotImplementedException();
+        }
+    }
+}
+```
+
+The above class implements a repository returning the list of in-memory scripts.
+
+If you have been following the tutorial examples, this repository will automatically be used since the RepositoryModule registers all repository classes by convention.  Otherwise, create a NetFusion PluginModule and register the above repository for the implementation of IEntityScriptMetaRepository.
+
  Note the following:
  * Within an expression, dynamic attribute domain-entity values are referenced using the "_." syntax.
  * A static domain-entity property is referenced using the "Entity." syntax.
- * A dynamically calculated attribute can be referenced in a subsequent expressions.
- * If the result of the expression is to update a static property on the domain entity, the AttributeName is not specified, and the expression contains the assignment.
+ * A dynamically calculated attribute can be referenced in subsequent expressions (based on Sequence value).
+ * If the result of the expression is to update a static property on the domain entity, the AttributeName is not specified, and the expression contains the assignment:  "Entity.Passing = _.AverageScore > 70"
+ * For dynamic values that are used in the expressions but might not be specified, such as PassingScore above, a default value can be specified using the InitialAttributes property.  If the dynamic property is not specified on the domain entity, then the InitialAttributes default value is used. 
 
- Each of the above items can be seen in the following script. This example is being executed in LinqPad and reads the script metadata directly from memory by implementing the ___IEntityScriptMetaRepository___. The following shows the manually coded repository containing the script.  Once the script is tested in memory, it can be persisted to the database.
- 
- ```C#
- // Mock repository returning domain entity scripts,
-public class MockEntityScriptMetaRepository : IEntityScriptMetaRepository
-{
-  public Task<IEnumerable<EntityScript>> ReadAll()
-  {
-    var scriptOneExpressions = new List<EntityExpression> 
-    {
-      new EntityExpression("(_.MinValue + _.MaxValue) - Math.Min(100, 5)", 0, attributeName: "Sum"),
-      new EntityExpression("_.Sum  - 100", 1, attributeName: "Sum2"),
-      new EntityExpression("Entity.ItemName = _.Sum2.ToString() + \" Final Result\"", 3)
-    };
-    
-    var scriptOne = new EntityScript(
-      "1", 
-      "TestScript1", 
-      typeof(DynamicDomainEntity).AssemblyQualifiedName, 
-      scriptOneExpressions.AsReadOnly());
-      
-    scriptOne.ImportedNamespaces.Add("System");
-    
-    scriptOne.InitialAttributes["MinValue"] = 10;
-    scriptOne.InitialAttributes["MaxValue"] = 100;
-
-    var scripts = new List<EntityScript>
-    {
-      scriptOne
-    };
-
-    return Task.FromResult(scripts.AsEnumerable());
-  }
-}
- ```
- 
- A script is applied to an entity by using the ___IEntityScriptingService___ service implementation.  The default implementation completes the following:
+A script is applied to an entity by using the ___IEntityScriptingService___ service implementation.  The default implementation completes the following:
  * Loads all of the entity script metadata from the registered repository instance.
  * When a script is first accessed, it is compiled and cached for future use.
  * Executes a script with a specified name against the entity.  If a script name is not specified, the script named "default" is applied.  If a script name is specified, it is executed after first running the "default" named script if present.  A default script can contain common calculations used by multiple other scripts.
 
- The following shows executing the above script specified in memory:
- 
- ```C#
-void Main()
+The following shows executing the above script specified in memory:
+
+For a more complete example, add the following Command and Models to the Demo.Proxy project:
+
+```C#
+using Demo.Proxy.Models;
+using NetFusion.Domain.Messaging;
+using System.Collections.Generic;
+
+namespace Demo.Proxy.Commands
 {
-    var entityOne = new DynamicDomainEntity();
-    
-    var entityScriptingSrv = AppContainer.Instance.Services.Resolve<IEntityScriptingService>();
-    var futureResult = entityScriptingSrv.Execute(entityOne, "TestScript1");
-    futureResult.Wait();
-    entityOne.Dump();
+    public class StudentCalc : Command<IDictionary<string, object>>
+    {
+        public StudentInfo Student { get; }
+
+        public StudentCalc(StudentInfo student)
+        {
+            this.Student = student;
+        }
+    }
 }
- ```
 
-The result of executing the script is as follows in LinqPad:
+namespace Demo.Proxy.Models
+{
+    public class StudentInfo
+    {
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public int[] Scores { get; set; }
+        public int? PassingScore { get; set; }
+    }
+}
+```
 
-![image](./img/domain/LinqPad_ScriptResults.png)
+Next add the following controller to the WebApiHost project to publish and instance of the above command:
 
-This service exposes the following methods used to execute scripts:
+``` C#
+namespace WebApiHost.Controllers
+{
+    [Route("api/[controller]")]
+    public class StudentController : Controller
+    {
+        private IMessagingService MessageSrv { get; }
+
+        public StudentController(IMessagingService messageSrv)
+        {
+            this.MessageSrv = messageSrv;
+        }
+
+        [HttpPost("apply/calcs")]
+        public Task<IDictionary<string, object>> ApplyCalcs([FromBody]StudentInfo student)
+        {
+            var command = new StudentCalc(student);
+            return MessageSrv.PublishAsync(command);
+        }
+    }
+}
+```
+
+Lastly, add the StudentCalcPort class the the Ports directory of the Demo.Infrastructure project.  This port will create an instance of the student domain entity and apply a specified script:
+
+``` C#
+namespace Demo.Infrastructure.Ports
+{
+    public class StudentCalcPort : IMessageConsumer
+    {
+        private IEntityScriptingService EntityScriptingSrv { get; }
+
+        public StudentCalcPort(IEntityScriptingService entityScriptingSrv)
+        {
+            this.EntityScriptingSrv = entityScriptingSrv;
+        }
+
+        [InProcessHandler]
+        public async Task<IDictionary<string, object>> When(StudentCalc command)
+        {
+            // Create instance of the domain entity:
+            var student = new Student(
+                command.Student.FirstName, 
+                command.Student.LastName, 
+                command.Student.Scores);
+
+            student.Attributes.Values.PassingScore = command.Student.PassingScore;
+
+            await this.EntityScriptingSrv.ExecuteAsync(student, "scoreCalcs");
+
+            var resultModel = new Dictionary<string, object>(student.AttributeValues);
+            resultModel["Passing"] = student.Passing;
+            return resultModel;
+        }
+    }
+}
+```
+
+As shown in the above port, the IEntityScriptingService is used to execute a script against a domain entity.  This service exposes the following methods used to execute scripts:
  
  ```C#
   /// <summary>
