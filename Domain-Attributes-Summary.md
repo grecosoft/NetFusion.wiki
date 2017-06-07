@@ -5,37 +5,77 @@ Allows dynamic properties to be associated with a domain-entity.  Based on the s
 
 The base ___DomainEvent___ and ___Command___ message types are both attributed entities.  This allows the NetFusion.RabbitMQ plug-in to attach implementation specific values without having statically typed properties.
 
-An attributed entity conforms to the ___IAttributedEntity___ interface.  The entity can implement this interface by delegating to an instance of the ___EntityAttributes___ class.  Following is an example:
+An attributed entity conforms to the ___IAttributedEntity___ interface.  The entity can implement this interface by delegating to an instance of the ___EntityAttributes___ class.  
+
+If you are within the tutorial solution, complete the following steps to create an attributed domain entity.
+
+* Navigate to the StarterApp directory.
+* dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Domain
+* Add the following domain entity to the Entities directory:
+
+Create an attributed entity by completing the following steps.  
 
 ```C#
-public class Alert : IAttributedEntity
+using System;
+using System.Collections.Generic;
+using NetFusion.Domain.Entities;
+
+namespace Demo.Domain.Entities
 {
-    // Attributed Entity
-    private IEntityAttributes _attributes;
-
-    public Alert()
+    public class SensorData : IAttributedEntity
     {
-        _attributes = new EntityAttributes();
+        private IEntityAttributes _attributes;
+
+		public string SensorId { get; }
+		public DateTime OccurredOn { get; }
+
+        public SensorData(string sensorId, DateTime dateRead)
+        {
+            _attributes = new EntityAttributes();
+
+            this.SensorId = sensorId;
+            this.OccurredOn = dateRead;
+        }
+
+		public IEntityAttributes Attributes => _attributes;
+
+		public IDictionary<string, object> AttributeValues
+		{
+			get { return _attributes.GetValues(); }
+			set { _attributes.SetValues(value); }
+		}
     }
-
-    public IEntityAttributes Attributes => _attributes;
-
-    public IDictionary<string, object> AttributeValues
-    {
-        get { return _attributes.GetValues(); }
-        set { _attributes.SetValues(value); }
-    }
-
-    // ===
-
-    public string AlertId { get; set; }
-    public DateTime OccurredOn { get; set; }
-    public string Message { get; set; }
-    public DateTime? AcknowledgedOn { get; set; }
 }
+```
+For a more extensive example the following steps will create a Web API controller method accepting a dictionary of values not known until runtime.  The command message handler will add these supplied values to the above domain entity with some calculated properties.  The domain entity will then be persisted and loaded from MongoDb. 
+
+* Add the following command and model to the corresponding directories of the Demo.Proxy project:
+
+```C#
+```
+
+* Next, add the following controller to the WebApiHost project:
+
+```C#
+```
+
+A port message handler will contain logic demonstrating adding properties at runtime to the attributed entity.  Add the following class to the Ports directory of the Demo.Infrastructure project:
+
+```C#
 ```
 
 Runtime properties can be set on an attributed entity by accessing the Attributes.Values property.  The Values property implements the .NET dynamic runtime by returning an instance of  ___EntityAttributes___ which implements the .NET ___DynamicObject___ class.  
+
+* Next, create a Repository to persist the attributed entity to MongoDB. Add the following mapping file to the 
+
+
+
+
+
+
+
+
+
 
 The following is an example of declaring and setting properties at runtime:
 
@@ -165,5 +205,3 @@ public interface IEntityAttributes
 }
 ```
 
-**Next Steps**
-* [Domain-Entity Scripts](./Domain-Roslyn-Summary)
