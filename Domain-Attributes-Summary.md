@@ -49,71 +49,182 @@ namespace Demo.Domain.Entities
 ```
 For a more extensive example the following steps will create a Web API controller method accepting a dictionary of values not known until runtime.  The command message handler will add these supplied values to the above domain entity with some calculated properties.  The domain entity will then be persisted and loaded from MongoDb. 
 
-* Add the following command and model to the corresponding directories of the Demo.Proxy project:
+* Add the following command to the corresponding directory of the Demo.Proxy project:
 
 ```C#
+using System.Collections.Generic;
+using NetFusion.Domain.Messaging;
+
+namespace Demo.Proxy.Commands
+{
+    public class SensorDataReceived : Command<string>
+    {
+        public string SensorId { get; }
+        public IDictionary<string, object> Inputs { get; }
+
+        public SensorDataReceived(string sensorId, 
+            IDictionary<string, object> inputs)
+        {
+            this.SensorId = sensorId;
+            this.Inputs = inputs;
+        }
+    }
+}
 ```
 
 * Next, add the following controller to the WebApiHost project:
 
 ```C#
+namespace WebApiHost.Controllers
+{
+    [Route("api/[controller]")]
+    public class SensorController : Controller
+    {
+        private IMessagingService MessagingSrv { get; }
+        private ISensorDataRepository SensorDataRep { get; }
+
+        public SensorController(
+            IMessagingService messagingSrv,
+            ISensorDataRepository sensorDataRep)
+        {
+            this.MessagingSrv = messagingSrv;
+            this.SensorDataRep = sensorDataRep;
+        }
+
+        [HttpPost("{sensorId}")]
+        public Task<string> DataReceived(string sensorId, 
+            [FromBody]IDictionary<string, object> inputs)
+        {
+            var command = new SensorDataReceived(sensorId, inputs);
+            return MessagingSrv.PublishAsync(command);
+        }
+
+        [HttpGet("{sensorId}")]
+        public Task<SensorData[]> ListReadings(string sensorId)
+        {
+            return SensorDataRep.List(sensorId);
+        }
+    }
+}
 ```
 
 A port message handler will contain logic demonstrating adding properties at runtime to the attributed entity.  Add the following class to the Ports directory of the Demo.Infrastructure project:
 
 ```C#
+namespace Demo.Infrastructure.Ports
+{
+    public class SensorInputPort : IMessageConsumer
+    {
+        private ISensorDataRepository SensorDataRep { get; }
+        
+        public SensorInputPort(ISensorDataRepository sensorDataRep)
+        {
+            this.SensorDataRep = sensorDataRep;
+        }
+
+        [InProcessHandler]
+        public Task<string> When(SensorDataReceived input)
+        {
+            var sensorData = new SensorData(input.SensorId, DateTime.UtcNow);
+            sensorData.Attributes.SetValues(input.Inputs);
+
+            if (sensorData.Attributes.Contains("Value1"))
+            {
+                sensorData.Attributes.Values.Value2 = sensorData.Attributes.Values.Value1 + 100;
+            }
+
+            return SensorDataRep.Add(sensorData);
+        }
+    }
+}
 ```
 
 Runtime properties can be set on an attributed entity by accessing the Attributes.Values property.  The Values property implements the .NET dynamic runtime by returning an instance of  ___EntityAttributes___ which implements the .NET ___DynamicObject___ class.  
 
-* Next, create a Repository to persist the attributed entity to MongoDB. Add the following mapping file to the 
-
-
-
-
-
-
-
-
-
-
-The following is an example of declaring and setting properties at runtime:
+* Next, create a Repository to persist the attributed entity to MongoDB. Add the following mapping file to the following directory of the Demo.Infrastructure project: /Repositories/Sensors/Mappings:
 
 ```C#
-[HttpPost, Route("attributed/entity")]
-public Task AddAttributedEntity(Alert alert)
+namespace Demo.Infrastructure.Repositories.Sensors.Mappings
 {
-    alert.OccurredOn = DateTime.UtcNow;
-    alert.Message = "Test Message";
-    
-    // Dynamic attribute properties:
-    alert.Attributes.Values.Computer = Environment.MachineName;
-    alert.Attributes.Values.OsVersion = Environment.OSVersion.ToString();
-    alert.Attributes.Values.IsActive = true;
-    alert.Attributes.Values.Duration = 100;
-    alert.Attributes.Values.InvalidValues = new int[] { 100, 200 };
-
-    return _alertRep.AddAlert(alert);    
+    public class SensorDataMap : EntityClassMap<SensorData>
+    {
+        public SensorDataMap()
+        {
+            AutoMap();
+            MapStringPropertyToObjectId(m => m.SensorDataId);
+            CollectionName = "readings";
+        }
+    }
 }
 ```
+
+* Then place the following repository in the parent folder:
+
+```C#
+namespace Demo.Infrastructure.Repositories.Sensors
+{
+    public class SensorDataRepository : ISensorDataRepository
+    {
+        private IMongoCollection<SensorData> SensorDataColl { get; }
+
+        public SensorDataRepository(IMongoDbClient<SensorDB> mongoClient) 
+        {
+            this.SensorDataColl = mongoClient.GetCollection<SensorData>();
+        }
+
+        public async Task<string> Add(SensorData data)
+        {
+            await SensorDataColl.InsertOneAsync(data);
+            return data.SensorId;
+        }
+
+        public async Task<SensorData[]> List(string sensorId)
+        {
+            var results = await SensorDataColl.Find(d => d.SensorId == sensorId)
+                                        .ToListAsync();
+
+            return results.ToArray();
+        }
+    }
+}
+```
+
+* Also add the following MongoDB setting class to represent the database and the associated configuration to the appsettings.json file of the WebApiHost project:
+
+```C#
+namespace Demo.Infrastructure.Repositories.Sensors
+{
+    [ConfigurationSection("starterApp:sensorDB")]
+    public class SensorDB : MongoSettings
+    {
+       
+    }
+}
+```
+
+```JSON
+{
+  "netfusion": {
+  
+      "plugins": {
+  
+        "mongoDB": {
+          "starterApp": {
+            
+            "sensorDB": {
+                "MongoUrl": "mongodb://localhost:27017",
+                "Databasename": "sensor-data"
+              }
+          }
+        }
+      }
+    }
+}
+```
+
 
 The following shows the attributed entity persisted to MongoDB:
 
-![image](./img/domain/MongoDB_AttributedType.png)
-
-Below is an example of reading instances of the persisted attributed entities:
-
-```C#
-[HttpGet, Route("attributed/entities")]
-public Task<IEnumerable<Alert>> GetAttributedEnties(Alert alert)
-{
-    return _alertRep.GetAllAlerts();
-}
-```
-
-The following are the results from the above WebApi call.  As shown in the returned results, dynamic properties can be added overtime to attributed entities: 
-
-![image](./img/domain/MongoDB_Results.png)
 
 The _Attributes_ property also provides methods used to work with dynamic properties in code:
 
