@@ -11,7 +11,6 @@
   * [Reference](./Bootstrap-Reference)
   * [Tutorial](./Bootstrap-Tutorial)
 * **[Logging](./Logging-Summary)**
-  * [Tutorial](./Logging-Tutorial)
 * **[Settings](./Settings-Summary)**
   * [Tutorial](./Settings-Tutorial)
 * **[Messaging](./Messaging-Summary)**
@@ -39,7 +38,6 @@
   * [Tutorial](./RabbitMQ-Tutorial)
 * **[Web.Mvc](./WebMvc-Summary)**
   * [Reference](./WebMvc-Reference)
-  * [Tutorial](./WebMvc-Tutorial)
 * **[EntityFramework](./EntityFramework-Summary)**
   * [Tutorial](./EntityFramework-Tutorial)
 

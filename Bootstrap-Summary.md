@@ -4,12 +4,16 @@ A plug-in is an assembly containing a manifest class definition and classes base
 
 The end result of the bootstrap process is a constructed Autofac dependency-injection container that can be used by the host application.
 
+  ![image](./img/bootstrap/Nuget-NetFusion.Bootstrap.png)
+
 ## Setup
 The following is the minimal bootstrap configuration for an application host:
 * Add the following core Nuget packages to the host project:
   
-  ![image](./img/bootstrap/Nuget-NetFusion.Bootstrap.png)
-  ![image](./img/bootstrap/Nuget-NetFusion.Settings.png)
+    * Autofac.Extensions.DependencyInjection
+    * NetFusion.Common
+    * NetFusion.Base
+    * NetFusion.Bootstrap
 
 * Create a file named AppContainerSetup to contain the AppContainer bootstrap code.  The code in this class definition will be called from the web application's Startup class.
 
@@ -53,7 +57,7 @@ namespace WebApiHost.Bootstrap
 
 Note that the above is the minimal bootstrap code for a functioning web application.  Documentation for other plug-ins will add additional Plug-In specific configurations when needed.
 
-* Add the following bootstrap code at the Startup class of the WebApi application:
+* Add the following bootstrap code to the __Startup__ class of the WebApi application:
 
 ```C#
 using System;

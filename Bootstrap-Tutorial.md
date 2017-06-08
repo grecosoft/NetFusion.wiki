@@ -1,4 +1,4 @@
-The following tutorial will create a WebApi application with the minimal required bootstrap configuration.  Since NetFusion is built on netstandard and supports both .net core and net461, the tutorial can be coded on Windows, MacOS, and Linux operating systems.  While Visual Studio for Windows and MacOS can be used, the tutorial be executed on Linux using the shell and Visual Studio Code. If Visual Studio is being used on Windows or MacOS, the shell commands can be ignored with the equivalent commands being executed by the IDE.
+The following tutorial will create a WebApi application with the minimal required bootstrap configuration.  Since NetFusion is built on netstandard and supports both .net core and net461, the tutorial can be coded on Windows, MacOS, or Linux operating systems.  While Visual Studio for Windows and MacOS can be used, the tutorial was written on Linux using the shell and Visual Studio Code. If Visual Studio is being used on Windows or MacOS, the shell commands can be ignored with the equivalent commands being executed by the IDE.
 
 ### Application Structure
 1. Create new application directory structure:
@@ -14,6 +14,7 @@ The following tutorial will create a WebApi application with the minimal require
 3.  Create a new WebApi project:
     * $ cd src
     * $ dotnet new webapi --name WebApiHost
+    * $ cd ..
     
 4. Add the new project to the solution:
     * $ dotnet sln add ./src/WebApiHost/WebApiHost.csproj
@@ -39,10 +40,10 @@ The following tutorial will create a WebApi application with the minimal require
     * Open a new command shell and type the following:
     * $ curl http://localhost:5000/api/values
 
-    A JSON string containing an array with two elements should be returned.0
+    A JSON string containing an array with two elements should be returned.
     
 ### Bootstrapping NetFusion
-The following will add the minimal required code to provide a minimal NetFusion bootstrap configuration.  The configuration will be verified and extended as specific plug-ins are added.
+The following will add the required code to provide a minimal NetFusion bootstrap configuration.  The configuration will be verified and extended as specific plug-ins are added.
         
 1. Add the minimal NetFusion Nuget packages:
     * Change the current directory to ./src/WebApiHost
@@ -66,7 +67,7 @@ namespace WebApiHost
     public class HostManifest : PluginManifestBase,
         IAppHostPluginManifest
     {
-        public string PluginId => "55b93b110a947288d20ff2992b";
+        public string PluginId => "{C43F7283-4F2D-4F63-A3E5-A53E4FD7861C}";
         public string Name => "Example WebApi Host";
         public string Description => "Test WebApi host application with REST based routes.";
     }
@@ -75,7 +76,7 @@ namespace WebApiHost
 
 2. Next, provide the following NetFusion container configuration:
   
-  * Create a file named AppContainerSetup and add the following code:
+  * Create a file named __AppContainerSetup__ and add the following code:
 
 ```C#
   using Autofac.Extensions.DependencyInjection;
@@ -169,7 +170,7 @@ namespace WebApiHost.Bootstrap
     * $ dotnet run --project ./src/WebApiHost/WebApiHost.csproj
     * $ curl http://localhost:5000/api/values
     
-At this point the minimal configuration has been completed.  NetFusion has been bootstrapped and it has discovered the host application.  If you were to comment out the HostMenifest class, you will receive an error that the host application could not be found.  Now that NetFusion is being bootstrapped additional plug-ins contained in NuGet packages can be installed and utilized.
+At this point the minimal configuration has been completed.  NetFusion has been bootstrapped and has discovered the host application.  If you were to comment out the HostMenifest class, you will receive an error that the host application could not be found.  Now that NetFusion is being bootstrapped, additional plug-ins contained in NuGet packages can be installed and utilized.
 
 ### Create Additional Projects
 Create the following additional project assemblies needed for the remainder of the tutorial examples:
@@ -190,7 +191,6 @@ Create the following additional project assemblies needed for the remainder of t
 
   This assembly will contain domain entities, commands, domain events, and repository contracts.  The majority of the application's business logic is contained within this assembly.
 
-
   * $ mkdir ./src/Demo.Infrastructure
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Infrastructure
   * $ dotnet sln add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj
@@ -200,19 +200,20 @@ Create the following additional project assemblies needed for the remainder of t
 
 2.  To each of the above newly created projects, add the following nuget references:
 
-  * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Common
-  * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Base
-  * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Bootstrap
+    * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Common
+    * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Base
+    * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Bootstrap
+    <br />
+ 
+    * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Common
+    * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Base
+    * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Bootstrap
+    <br />
 
+    * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Common
+    * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Base
+    * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Bootstrap
 
-  * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Common
-  * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Base
-  * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Bootstrap
-
-
-  * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Common
-  * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Base
-  * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Bootstrap
 
 3. Withing the StarterApp directory containing the solution file type the following to restore ad build the solution:
   * $ dotnet restore
@@ -224,7 +225,7 @@ Create the following additional project assemblies needed for the remainder of t
     public class Manifest : PluginManifestBase,
         IAppComponentPluginManifest
     {
-            public string PluginId => "8374628461356";
+            public string PluginId => "{D9CC0D85-DB91-47A9-8CEB-E4B65791E7D9}";
             public string Name => "Api Application Component";
             public string Description => "The plugin containing the public API.";
     }
@@ -232,7 +233,7 @@ Create the following additional project assemblies needed for the remainder of t
     public class Manifest : PluginManifestBase,
         IAppComponentPluginManifest
     {
-            public string PluginId => "6543985764822";
+            public string PluginId => "{1E394149-3188-4F6C-A310-AF2345695334}";
             public string Name => "Application Domain Model";
             public string Description => "The plugin containering the application model.";
     }
@@ -240,7 +241,7 @@ Create the following additional project assemblies needed for the remainder of t
     public class Manifest : PluginManifestBase,
         IAppComponentPluginManifest
     {
-            public string PluginId => "52333413153";
+            public string PluginId => "{5EAB03FB-BC2D-4EBB-A6AF-E2690241D413}";
             public string Name => "Infrastructure Application Component";
             public string Description => "The plugin containing the application infrastructure.";
     }
@@ -263,7 +264,7 @@ var typeResolver = new TypeResolver("WebApiHost","Demo.*");
   Invoke the composite log controller by executing the following:
   * $ curl http://localhost:5000/api/compositelog > log.json
   * Open a Web browser an navigate to:  http://jsonviewer.stack.hu
-  * Copy the contents of the log.json to the input text box.  This will prove a visual representation of how the application has been composed.  As additional core plug-ins are added to implement application functionality, this log will show details about each used plug-in and its contained modules. 
+  * Copy the contents of the log.json to the input text box.  This will provide a visual representation of how the application has been composed.  As additional core plug-ins are added to implement functionality, this log will show details about each used plug-in and its contained modules. 
   
    ![image](./img/bootstrap/CompositeLog.png)
 
