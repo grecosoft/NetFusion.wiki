@@ -1,3 +1,5 @@
+# Logging - Serilog Integration
+
 NetFusion provides a plug-in for Serilog containing an implementation of the _IContainerLogger_ interface to write logs.  This plug-in can be installed using the following Nuget package:
 
 ![image](./img/serilog/Nuget-NetFusion.Logging.Serilog.png)

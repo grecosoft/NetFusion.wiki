@@ -1,4 +1,4 @@
-# Domain - MongoDB Integration Plugin
+# Domain - MongoDB Integration
 The NetFusion.Domain.MongoDB plugin provides implementations for interfaces defined with in the NetFusion.Domain assembly.  Each implementation stores metadata needed by the NetFusion.Domain plugin within MongoDB.  Other databases can be supported by providing implementations based on other database technologies.
 
 ## Scripting Metadata

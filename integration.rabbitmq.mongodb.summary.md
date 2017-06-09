@@ -1,4 +1,4 @@
-# RabbitMQ - MongoDB Integration Plugin
+# RabbitMQ - MongoDB Integration
 The NetFusion.RabbitMQ.MongoDB plugin provides implementations for interfaces defined with in the NetFusion.RabbitMQ assembly.  Each implementation stores metadata needed by the NetFusion.RabbitMQ plugin within MongoDB.  Other databases can be supported by providing implementations of these interfaces based on other database technologies.
 
 ## Broker Configuration Metadata
@@ -54,5 +54,3 @@ namespace Demo.Infrastructure.Repositories
 ```
 
 Assuming there are exchanges defined the metadata will be written to the database when the application host bootstraps.  Below shows the document containing the metadata:
-
-![IMAGE](./img/rabbitmq/Mongo-ExchangeMetadata.png)
