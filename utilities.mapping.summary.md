@@ -1,4 +1,6 @@
-# Mapping Utility
+# Mapping - Summary
+
+## Overview
 
 The NetFusion.Utilities.Mapping project and its associated NuGet package contain an implementation to help structure code responsible for mappings objects.  This is a common occurrence at the public API and service boundaries where a publicly exposed model is mapped to internal aggregates and domain entities.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional name spaces and code distracting from the core business logic.
 

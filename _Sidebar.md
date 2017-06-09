@@ -10,7 +10,7 @@
 * **[Bootstrapping](./core.bootstrap.summary)**
   * [Reference](./core.bootstrap.reference)
   * [Tutorial](./core.bootstrap.tutorial)
-* **[Logging](./Logging-Summary)**
+* **[Logging](./core.logging.summary)**
 * **[Settings](./core.settings.summary)**
   * [Tutorial](./core.settings.tutorial)
 * **[Messaging](./core.messaging.summary)**
@@ -46,20 +46,20 @@
 ### Utilities
 <hr />
 
-* **[Validation](./Utilities-Validation-Summary)**
-* **[Mapping](./Utilities-Mapping-Summary)**
+* **[Validation](./utilities.validation.summary)**
+* **[Mapping](./utilities.mapping.summary)**
 
 ### Integration
   * [LinkPad Samples](../tree/master/samples/LinqPad/Integration)
 <hr />
 
-* **[Logging.Serilog](./Logging-Serilog-Summary)**
-* **[Domain.Roslyn](./Domain-Roslyn-Summary)**
-* **[Domain.MongoDB](./Domain-MongoDB-Summary)**
-* **[RabbitMQ.MongoDB](./RabbitMQ-MongoDB-Summary)**
+* **[Logging.Serilog](./integration.logging.serilog.summary)**
+* **[Domain.Roslyn](./integration.domain.roslyn.summary)**
+* **[Domain.MongoDB](./integration.domain.mongodb.summary)**
+* **[RabbitMQ.MongoDB](./integration.rabbitmq.mongodb.summary)**
 
-### Tooling
+### Tools
 <hr />
 
-* [Visual Studio Code](./Tools-VisualStudioCode)
-* [Visual Studio (MacOS)](./Tools-VisualStudioMac)
+* [Visual Studio Code](./tools.vs-code.summary)
+* [Visual Studio (MacOS)](./tools.vs-mac.summary)
