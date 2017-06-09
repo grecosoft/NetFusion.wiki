@@ -1,6 +1,8 @@
-The NetFusion.MongoDb plug-in allows an instance of the ___IMongoDbClient___ implementation to be injected into a component for a given database settings class.  The following is an example of the client being injected into a repository:
+# MongoDB - Summary
 
 ## Database Client
+
+The NetFusion.MongoDb plug-in allows an instance of the ___IMongoDbClient___ implementation to be injected into a component for a given database settings class.  The following is an example of the client being injected into a repository:
 
 ```C#
 public class ExampleRepository : IExampleRepository
@@ -74,11 +76,13 @@ public class CustomerMapping : EntityClassMap<Customer>
 ```
 
 This allows the collection to be referenced simply as:
+
 ```C#
 _customerColl = _refArchDb.GetCollection<Customer>();
 ```
 
 and not by the following:
+
 ```C#
 _customerColl = _refArchDb.GetCollection<Customer>("RefArch.Customers");
 ```

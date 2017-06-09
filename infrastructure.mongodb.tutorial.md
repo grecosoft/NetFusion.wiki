@@ -1,6 +1,8 @@
+# MongoDB - Tutorial
 
-#MongoDB Tutorial
 This tutorial will show configuring and accessing a MongoDB database.  An application infrastructure component such as a repository can access a MongoDB database by injecting the IMongoDbClient interface.  The IMongoDbClient interface accepts a generic parameter representing the database.  
+
+## Configuration
 
 1. Add the NetFusion.MongoDB NuGet package to the Demo.Infrastructure project by typing the following:
 	* Navigate to the StartApp directory.
@@ -44,7 +46,9 @@ As with any other type of application setting, the class definition can be decor
 }
 ```
 
-4.  Define a class representing the model stored within the database.  For this example, the class will be placed in the Demo.Domain component and mapped directly to a MongoDB collection.  Add the following class to directory named Entities:
+## Data Model
+
+1.  Define a class representing the model stored within the database.  For this example, the class will be placed in the Demo.Domain component and mapped directly to a MongoDB collection.  Add the following class to directory named Entities:
 
 ```C#
 namespace Demo.Domain.Entities
@@ -59,7 +63,7 @@ namespace Demo.Domain.Entities
 }
 ```
 
-5. Next, the above entity needs to be mapped to a MongoDB collection.  The mapping class is an infrastructure concern and should be placed in the Demo.Infrastructure project.  Within the Repositories directory created in step 2, create a child Mappings directory and add the following mapping class:
+2. Next, the above entity needs to be mapped to a MongoDB collection.  The mapping class is an infrastructure concern and should be placed in the Demo.Infrastructure project.  Within the Repositories directory created in step 2, create a child Mappings directory and add the following mapping class:
 
 ```C#
 using System;
@@ -80,11 +84,14 @@ namespace Demo.Infrastructure.Repositories.Mappings
 }
 ```
 
-4.  Reference the Demo.Domain project from the Demo.Infrastructure project by using the IDE or typing the following:
+## Repository
+
+1.  Reference the Demo.Domain project from the Demo.Infrastructure project by using the IDE or typing the following:
+
 	* Change to the StarterApp directoy
 	* $ dotnet add ./src/Demo.Infrastructure.Demo.Infrastructure.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 
-5. Since a repository usually returns domain entities, add the following repository contract to the Repositories folder of the Demo.Domain project:
+2. Since a repository usually returns domain entities, add the following repository contract to the Repositories folder of the Demo.Domain project:
 
 ```C#
 using System.Threading.Tasks;
@@ -100,7 +107,7 @@ namespace Demo.Domain.Repositories
 }
 ```
 
-6.  Next, inject the IMongoDbClient interface into the repository for the needed database and reference the collection to be updated and queried.  Within the Repositories directory of the Demo.Infrastructure project, add the following repository class:
+3.  Next, inject the IMongoDbClient interface into the repository for the needed database and reference the collection to be updated and queried.  Within the Repositories directory of the Demo.Infrastructure project, add the following repository class:
 
 ```C#
 using System.Linq;
@@ -139,7 +146,7 @@ namespace Domain.Infrastructure.Repositories
 }
 ```
 
-7.  To register the repository with the dependency-injection container.  Add the following convention based plug-in module to the Modules directory of the Demo.Infrastructure project.
+4.  To register the repository with the dependency-injection container.  Add the following convention based plug-in module to the Modules directory of the Demo.Infrastructure project.
 
 ```C#
 using Autofac;
@@ -161,12 +168,14 @@ namespace Demo.Infrastructure.Repositories
 }
 ```
 
-8.  Execute the following to add the needed project and package references:
+## Consuming Repository
+
+1. Execute the following to add the needed project and package references:
 	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.MongoDB
 
 
-8.  The last step is to inject the repository.  This tutorial will inject the IStateInfoRepostory interface directly into a controller.  Add the following controller to the WebApiHost project:
+2. The last step is to inject the repository.  This tutorial will inject the IStateInfoRepostory interface directly into a controller.  Add the following controller to the WebApiHost project:
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
@@ -201,7 +210,7 @@ namespace WebApiHost.Controllers
 }
 ```
 
-9.  Test the execution of the repository:
+3. Test the execution of the repository:
 
-![IMAGE](./img/tutorial/MongoDB-Post.png)
-![IMAGE](./img/tutorial/MongoDB-Get.png)
+![IMAGE](./img/infrastructure/mongodb/tutorial/MongoDB-Post.png)
+![IMAGE](./img/infrastructure/mongodb/tutorial/MongoDB-Get.png)

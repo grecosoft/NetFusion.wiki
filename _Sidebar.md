@@ -31,8 +31,8 @@
   * [LinkPad Samples](../tree/master/samples/LinqPad/Infrastructure)
 <hr />
 
-* **[MongoDB](./MongoDB-Summary)**
-  * [Tutorial](./MongoDB-Tutorial)
+* **[MongoDB](./infrastructure.mongodb.summary)**
+  * [Tutorial](./infrastructure.mongodb.tutorial)
 * **[RabbitMQ](./RabbitMQ-Summary)**
   * [Reference](./RabbitMQ-Reference)
   * [Tutorial](./RabbitMQ-Tutorial)
