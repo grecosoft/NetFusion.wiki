@@ -4,7 +4,7 @@ A plug-in is an assembly containing a manifest class definition and classes base
 
 The end result of the bootstrap process is a constructed Autofac dependency-injection container that can be used by the host application.
 
-  ![image](./img/bootstrap/Nuget-NetFusion.Bootstrap.png)
+  ![image](./img/core/bootstrap/summary/NetFusion.Bootstrap.png)
 
 ## Setup
 The following is the minimal bootstrap configuration for an application host:
@@ -105,7 +105,7 @@ The assemblies containing plug-ins must be located within the application host's
 
 The application container must consist of one and only one application-host manifest.  If the application is executed, the following exception will result:
 
-![image](./img/bootstrap/Error-MissingHostManifest.png)
+![image](./img/core/bootstrap/summary/MissingHostManifest.png)
 
 * Create a manifest to identify the host application:
 
@@ -193,7 +193,7 @@ namespace ExampleHost.Controllers
 ```
 
 The Api route can be tested showing that the container has been correctly bootstrapped:
-![image](./img/bootstrap/Output-WebApiCall.png)
+![image](./img/core/bootstrap/summary/TestWebApiCall.png)
 
 <hr />
 

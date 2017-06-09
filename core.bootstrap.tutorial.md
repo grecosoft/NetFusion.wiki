@@ -253,7 +253,30 @@ Create the following additional project assemblies needed for the remainder of t
 var typeResolver = new TypeResolver("WebApiHost","Demo.*");
 ```
 
-6. The application structure and plug-ins representing the components of the application have been created.  All future plug-in tutorials will be demonstrated by adding code to these components.  A separate tutorial will discuss logging but the following controller can be added to retrieve a detailed log of how the application is composed:
+6. The application structure and plug-ins representing the components of the application have been created.  All future plug-in tutorials will be demonstrated by adding code to these components.  A separate tutorial will discuss logging but a controller can be added to retrieve a detailed log of how the application is composed.  Add the following controller to the WebApiHost project:
+
+```C#
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using NetFusion.Bootstrap.Container;
+using NetFusion.Common.Extensions;
+
+namespace WebApiHost.Controllers
+{
+    [Route("api/[controller]")]
+    public class CompositeLogController : Controller
+    {
+        [HttpGet]
+        public string Get()
+        {
+            return AppContainer.Instance.Log.ToIndentedJson();
+        }
+    }
+}
+```
 
 7. Next, execute the following to restore, build, and run the application:
   * Change to the StarterApp directory.
@@ -261,12 +284,13 @@ var typeResolver = new TypeResolver("WebApiHost","Demo.*");
   * $ dotnet build
   * $ dotnet run --project ./src/WebHostApi/WebHostApi.csproj
 
-  Invoke the composite log controller by executing the following:
+Invoke the composite log controller by executing the following:
+
   * $ curl http://localhost:5000/api/compositelog > log.json
   * Open a Web browser an navigate to:  http://jsonviewer.stack.hu
   * Copy the contents of the log.json to the input text box.  This will provide a visual representation of how the application has been composed.  As additional core plug-ins are added to implement functionality, this log will show details about each used plug-in and its contained modules. 
   
-   ![image](./img/bootstrap/CompositeLog.png)
+   ![image](./img/core/bootstrap/tutorial/CompositeLog.png)
 
 ___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code is being used.___
 
