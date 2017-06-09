@@ -11,8 +11,8 @@
   * [Reference](./core.bootstrap.reference)
   * [Tutorial](./core.bootstrap.tutorial)
 * **[Logging](./Logging-Summary)**
-* **[Settings](./Settings-Summary)**
-  * [Tutorial](./Settings-Tutorial)
+* **[Settings](./core.settings.summary)**
+  * [Tutorial](./core.settings.tutorial)
 * **[Messaging](./Messaging-Summary)**
   * [Tutorial](./Messaging-Tutorial)
 

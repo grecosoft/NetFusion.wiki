@@ -1,10 +1,14 @@
-# Settings Overview
+# Settings Summary
+
+## Overview
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  NetFusion is based on Microsoft's [Configuration Extensions](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/configuration) and provides the following extensions:
 
 * The NetFusion.Settings plugin discover all IAppSettings class definitions representing application settings from all plugins.  The settings plug-in also registers the setting classes in the dependency-injection container and loads them by delegating to Microsoft's Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
 * The NetFusion.Settings plugin also defines a base class named AppSettings providing a default implementation of IAppSettings from which application specific settings can derive.
 
 The following will illustrate application plugin settings by discussing the settings class defined by the NetFusion.MongoDB plugin.
+
+  ![image](./img/core/settings/summary/NetFusion.Settings.png)
 
 ## Settings Class Definition
 All application settings are declared by implementing the IAppSettings interface or deriving from the base AppSetting class.  Following is an abbreviated example of the settings class defined by the MongoDB plugin for storing a given database settings:
