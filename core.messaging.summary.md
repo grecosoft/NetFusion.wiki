@@ -1,10 +1,12 @@
+# Messaging - Summary
+## Overview
 The NetFusion.Messaging plug-in provides a technology independent in-memory implementation for publishing and subscribing to messages.  The implementation can be extended to support more advanced messaging patterns.  This base messaging plug-in provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies while providing a consistent service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
 
-# Setup
+![image](./img/core/messaging/summary/NetFusion.Messaging.png)
+
+## Setup
 
 The following are the steps for declaring, publishing, and subscribing to message queues.  First, the NetFusion.Messaging Nuget package needs to be installed:
-
-![image](./img/messaging/Nuget-NetFusion.Messaging.png)
 
 Once the Nuget package is installed, the plug-in needs to be configured.  The ___InProcessMessagePublisher___ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to the correct message consumers.  This is accomplished by adding ___MessagingConfig___ to the container.  By default, the ___MessagingConfig___ automatically registers this publisher.   If only in-memory messaging is needed, the below is the minimal configuration.  The messaging plug-in module by default will add the ___InProcessMessagePublisher___ so specifying ___MessagingConfig___ configuration class is not necessary.
 
@@ -102,7 +104,7 @@ public class ChangeEmailStatusCommand : Command<StatusResult>
 * ___Domain-Event Source___
 :  A domain-event source is not a type of message but any domain-entity implementing the IEventSource interface.  This interface defines an enumeration of IDomainEvents.  When a domain-entity implementing the IEventSource interface is published, the list of associated domain-events are published to subscribers.  
 
-## Publisher
+## Publishers
 The publisher declares the event classes and their associated properties.  When possible, it is best to make commands and event classes immutable.  The ___IMessagingService___ is used to publish messages to enlisted subscribers.  Following is an example of publishing an event:
 
 ```C#

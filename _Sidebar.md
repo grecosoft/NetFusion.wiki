@@ -13,8 +13,8 @@
 * **[Logging](./Logging-Summary)**
 * **[Settings](./core.settings.summary)**
   * [Tutorial](./core.settings.tutorial)
-* **[Messaging](./Messaging-Summary)**
-  * [Tutorial](./Messaging-Tutorial)
+* **[Messaging](./core.messaging.summary)**
+  * [Tutorial](./core.messaging.tutorial)
 
 ### Domain
   * [LinkPad Samples](../tree/master/samples/LinqPad/Domain)

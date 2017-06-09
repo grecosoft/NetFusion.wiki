@@ -1,4 +1,5 @@
-# Messaging
+# Messaging - Tutorial
+
 This tutorial provides information on publishing in-process messages to consumers.  In-process messages provide a way of decoupling the publisher from the consumer.  This tutorial discusses delivering messages to consumers that are in the same process as the publisher.  The NetFusion.RabbitMQ plugin implements publishing messages to out of process message consumers subscribing to a central message bus.
 
 ## Message Publishing
