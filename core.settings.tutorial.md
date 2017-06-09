@@ -1,5 +1,5 @@
 
-#Settings Tutorial
+#Settings - Tutorial
 This tutorial will define an application settings class that is loaded from the application's configuration file.
 
 Depending on the scope of an application setting class it can either be defined within a domain or infrastructure component.  This example will define the application settings class within the domain component.  For demonstration purposes, the application setting will be returned directly from a Web Api controller.
