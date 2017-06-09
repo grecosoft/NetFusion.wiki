@@ -1,3 +1,5 @@
+# Bootstrap - Reference
+
 ## Plug-in Manifests
 The bootstrap process builds an application container composed from plug-in components.  
 A plug-in is an assembly containing a manifest class definition.  There are three types of manifests that can be used to define plug-ins:

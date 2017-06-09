@@ -1,6 +1,7 @@
+# Bootstrap - Tutorial
 The following tutorial will create a WebApi application with the minimal required bootstrap configuration.  Since NetFusion is built on netstandard and supports both .net core and net461, the tutorial can be coded on Windows, MacOS, or Linux operating systems.  While Visual Studio for Windows and MacOS can be used, the tutorial was written on Linux using the shell and Visual Studio Code. If Visual Studio is being used on Windows or MacOS, the shell commands can be ignored with the equivalent commands being executed by the IDE.
 
-### Application Structure
+## Application Structure
 1. Create new application directory structure:
 
     * $ mkdir StarterApp
@@ -74,7 +75,7 @@ namespace WebApiHost
 }
 ```
 
-2. Next, provide the following NetFusion container configuration:
+3. Next, provide the following NetFusion container configuration:
   
   * Create a file named __AppContainerSetup__ and add the following code:
 
@@ -115,7 +116,7 @@ namespace WebApiHost
   }
   ```
   
-3. Replace the contents of the Startup.cs file with the following code:
+4. Replace the contents of the Startup.cs file with the following code:
 
 ```C#
 using System;
@@ -165,14 +166,14 @@ namespace WebApiHost.Bootstrap
 ```
    
     
-4. Test the application by typing:
+5. Test the application by typing:
     * Navigate to the StarterApp directory.
     * $ dotnet run --project ./src/WebApiHost/WebApiHost.csproj
     * $ curl http://localhost:5000/api/values
     
 At this point the minimal configuration has been completed.  NetFusion has been bootstrapped and has discovered the host application.  If you were to comment out the HostMenifest class, you will receive an error that the host application could not be found.  Now that NetFusion is being bootstrapped, additional plug-ins contained in NuGet packages can be installed and utilized.
 
-### Create Additional Projects
+## Create Additional Projects
 Create the following additional project assemblies needed for the remainder of the tutorial examples:
 
 1. Navigate to the StarterApp directory and execute the following:
