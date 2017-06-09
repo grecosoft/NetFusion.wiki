@@ -105,8 +105,8 @@ Note that any component can be an message consumer by implementing the IMessageC
 
 To test the above code, add the following controller to the WebApiHost project.  The following project and packages also need to be added to the WebApiHost project:
 
-	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Proxy/Demo.Proxy.csproj
-	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Messaging
+* $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Proxy/Demo.Proxy.csproj
+* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Messaging
 
 ```C#
 using System.Threading.Tasks;
