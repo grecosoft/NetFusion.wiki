@@ -3,6 +3,8 @@
 * [Source Documentation](https://grecosoft.github.io/docs/netfusion/source/api/NetFusion.Bootstrap.Container.html)
 * [Resources](./Resources#Bootstrap)
 
+[test](./testdir/test.md)
+
 ### Core
   * [LinkPad Samples](../tree/master/samples/LinqPad/Core)
 <hr />
