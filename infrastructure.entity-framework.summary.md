@@ -1,3 +1,6 @@
+# Entity Framework - Summary
+
+## Overview
 The NetFusion.Entityframework plug-in provides bootstrapping of the DBContext consistent with the other plug-ins.  This plug-in is based on the Core version of Entity Framework.  As with all other plug-ins, this plug-in is based on the Microsoft's Configuration Extensions and provides an easy way to configure a context and its associated mappings.
 
 The following NuGet package should be added to the host application and to any infrastructure projects using Entity Framework:

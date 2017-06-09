@@ -33,13 +33,13 @@
 
 * **[MongoDB](./infrastructure.mongodb.summary)**
   * [Tutorial](./infrastructure.mongodb.tutorial)
-* **[RabbitMQ](./RabbitMQ-Summary)**
-  * [Reference](./RabbitMQ-Reference)
-  * [Tutorial](./RabbitMQ-Tutorial)
-* **[Web.Mvc](./WebMvc-Summary)**
-  * [Reference](./WebMvc-Reference)
-* **[EntityFramework](./EntityFramework-Summary)**
-  * [Tutorial](./EntityFramework-Tutorial)
+* **[RabbitMQ](./infrastructure.rabbitmq.summary)**
+  * [Reference](./infrastructure.rabbitmq.reference)
+  * [Tutorial](./infrastructure.rabbitmq.tutorial)
+* **[Web.Mvc](./infrastructure.web-mvc.summary)**
+  * [Reference](./infrastructure.web-mvc.reference)
+* **[EntityFramework](./infrastructure.entity-framework.summary)**
+  * [Tutorial](./infrastructure.entity-framework.tutorial)
 
 <hr />
 

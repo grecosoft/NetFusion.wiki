@@ -1,7 +1,9 @@
-# Setup
+# RabbitMQ - Summary
+
+## Overview
 The NetFusion.RabbitMQ plug-in extends the base NetFusion.Messaging plug-in to publish messages to RabbitMQ brokers.  The NetFusion.RabbitMQ plug-in can be installed using the follow Nuget package:
 
-![image](./img/rabbitmq/Nuget-NetFusion.RabbitMQ.png)
+![image](./img/infrastructure/rabbitmq/summary/NetFusion.RabbitMQ.png)
 
 After the plug-in is installed, the ___RabbitMqMessagePublisher___ must be registered during container configuration:
 ```C#
@@ -102,8 +104,8 @@ public class WarrantyExchange : TopicExchange<IssueWarranty>
 
 After the application host defining the above exchange is started, the following will have been created on the RabbitMQ broker:
 
-![image](./img/rabbitmq/Topic-Exchanges.png)
-![image](./img/rabbitmq/Topic-Queues.png)
+![image](./img/infrastructure/rabbitmq/summary/Topic-Exchanges.png)
+![image](./img/infrastructure/rabbitmq/summary/Topic-Queues.png)
 
 Note that three queues were also defined for the exchange.  These queues will be created when the exchange is created.  If these queues were created by the consumer and not the publisher, any messages published before the consumer is started would be lost.  The following types of exchanges are supported by deriving from the following base classes:
   * TopicExchange
@@ -200,14 +202,3 @@ public class WarrantyService : IMessageConsumer
 Since the ___JoinQueueAttribute___ attribute was specified, the host application will be called round-robin when there are multiple running hosts.  After the consuming host is executed, any messages in the queue will be dispatched to the consuming message handlers.
 
 Note that a host can be both a publisher and consumer at the same time.
-
-__Next Steps__
-
-* [Serialization](./RabbitMQ-Reference#serialization)
-* [Exchange Predicates](./RabbitMQ-Reference#exchange-predicates)
-* [Exchange Recovery](./RabbitMQ-Reference#exchange-recovery)<br/><br/>
-* [Topic Exchanges](./RabbitMQ-Reference#topic-exchanges)
-* [Direct Exchanges](./RabbitMQ-Reference#direct-exchanges)
-* [Fanout Exchanges](./RabbitMQ-Reference#fanout-exchanges)
-* [Work Queue Exchanges](./RabbitMQ-Reference#work-queue-exchanges)
-* [RPC Exchanges](./RabbitMQ-Reference#rpc-exchanges)

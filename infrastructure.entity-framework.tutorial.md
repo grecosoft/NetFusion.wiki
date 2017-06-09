@@ -1,3 +1,5 @@
+# Entity Framework - Tutorial
+
 This tutorial shows the use of the NetFusion.EntityFramework package.  A summary of using this plugin can be found here: [Entity Framework Summary](./EntityFramework-Tutorial).  The summary provides all the needed information for using this plugin.  This tutorial will provide a more complete example.
 
 Note:  This example assumes a SQL Server database is being used.  If you are running on Linux or MacOS, you can point to an instance running on a Windows server.
@@ -315,8 +317,8 @@ namespace Demo.Infrastructure.Ports
 
 Test the above example by posting to the above controller as follows:
 
-![IMAGE](./img/tutorial/EntityFramework-post.png)
+![IMAGE](./img/infrastructure/entity-framework/tutorial/test-http-post.png)
 
 Then verify the data by making a get request to the controller:
 
-![IMAGE](./img/tutorial/EntityFramework-get.png)
+![IMAGE](./img/infrastructure/entity-framework/tutorial/test-http-get.png)

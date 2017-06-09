@@ -1,4 +1,5 @@
-# RabbitMQ
+# RabbitMQ - Tutorial
+
 This tutorial provided code examples for the following types of exchange/queue configurations:
 
 * Direct
@@ -478,7 +479,7 @@ namespace Demo.Infrastructure.Ports
 
 Publish a test message from PostMan and verify the the message is delivered to the corresponding queue.  Since the consumer has not been implemented yet, the message will remain in the queue.
 
-![IMAGE](./img/tutorial/Tutorial-RabbitMQ_Admin-WorkQueue.png)
+![IMAGE](./img/infrastructure/rabbitmq/tutorial/Admin-WorkQueue.png)
 
 ### Consumer
 The following will subscribe the consumer to the created queues named after the VerificationType enumerated values.  The method for subscribing to an external message bus event is nearly identical to subscribing to an in-process message.  
@@ -869,7 +870,7 @@ public async Task<OrderConfirmation> When(PurchaseOrder<AutoPurchase> order)
 
 Build and run the WebApiHost application and post a test message using PostMan to validate the proper routing of messages.  Next, the consumer will be updated to subscribe to the queues.
 
-![IMAGE](./img/tutorial/Tutorial-RabbitMQ_Admin-Topic.png)
+![IMAGE](./img/infrastructure/rabbitmq/tutorial/Admin-Topic.png)
 
 ### Consumer
 A service will be added to the consumer application that will subscribe to these two queues.  Add the following event and service to the Consumer project.  
