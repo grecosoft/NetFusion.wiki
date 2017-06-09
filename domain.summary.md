@@ -1,3 +1,4 @@
+# Domain - Summary
 The NetFusion.Domain NuGet package contains entity related implementations.  The use of types contained within this assembly are optional by the consuming application.  
 
 Types contained within this plug-in are mostly used when modeling business applications. The majority of the classes are based on Domain Driven Design techniques and will be added to in future versions.

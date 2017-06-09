@@ -1,4 +1,6 @@
-# Overview
+# Domain - Behaviors
+
+## Overview
 Domain entity behaviors provide a method for associating a class with a domain entity used to encapsulate a set of related behaviors.  Behaviors help prevent domain entities from becoming bloated overtime as business requirements change.  
 
 Behaviors can be used when modeling domain entities to group a set of related behaviors.  This keeps the domain entity small and focused on core behaviors and validation.  
@@ -13,10 +15,10 @@ Often applications will place all their business logic with in services and mode
 
 Unlike domain-services, that are stateless and provide functionality related to one or more domain entities, a behavior can contain state and provide additional functionality to its associated domain entity.
 
-## Creation
+### Creation
 Domain entities having related behaviors are created using a factory.  An entity's associated behaviors are only instantiated on their first uses.  Once created, the same behavior instance is returned on subsequent calls. 
 
-## Runtime Behavior Checking
+### Runtime Behavior Checking
 At runtime, a consumer can check if a domain entity supports a given behavior and vary its logic.  Some plugins such as:
 
 * NetFusion.Utilities.Validation

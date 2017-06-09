@@ -20,10 +20,10 @@
   * [LinkPad Samples](../tree/master/samples/LinqPad/Domain)
 <hr />
 
-* **[Domain](./Domain-Summary)**
-  * [Attributes](./Domain-Attributes-Summary)
-  * [Behaviors](./Domain-Behaviors-Summary)
-  * [Reference Types](./Domain-ReferenceTypes-Summary)
+* **[Domain](./domain.summary)**
+  * [Attributes](./domain.attributes.summary)
+  * [Behaviors](./domain.behaviors.summary)
+  * [Reference Types](./domain.reference-types.summary)
   
 <hr />
 
