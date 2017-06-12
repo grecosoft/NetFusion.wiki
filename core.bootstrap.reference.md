@@ -47,7 +47,7 @@ internal class MessageBrokerModule : PluginModule
 ```
 
 ### Module Composition
-Composition allows a plug-in module to automatically instantiate concrete classes based on interfaced and abstract types defined within its plug-in.  These object instances can be used to implement the plug-in's runtime behaviors. 
+Composition allows a plug-in module to automatically instantiate concrete classes based on interface and abstract types defined within its plug-in.  These object instances can be used to implement the plug-in's runtime behaviors. 
 
 **Known Type:**  An interface or abstract class defined within a plug-in assembly deriving from the _IKnownPluginType_ marker interface.  Other plug-ins define concrete types implementing specific requirements for another plug-in's known types.  Plug-ins integrate with one another by providing concrete implementations based on the another plug-in's known type definitions. 
 
@@ -77,7 +77,6 @@ a set based on its type of plug-in.
 * ___AllAppPluginTypes___:  The plug-in types limited to just those associated with application
 centric plug-ins.  If the module is within an application centric plug-in,
 then this list will be the same as AllPluginTypes.
-
 
 After plug-ins have been composed, the following methods are invoked on each module:
 
@@ -125,7 +124,6 @@ This is the last phase of the bootstrap process.  At this point, all plug-ins ha
 * ___RunModule:___ After all modules are started, each module has the run method called.  This method should contain any logic that is dependent on other plug-in modules being started.  
 * ___Log___ This method is passed a dictionary that can be populated with key/value pairs containing information that should be logged.
 * ___StopModule:___ This method should cleanly stop any runtime services provided by the plug-in. Plug-in modules are stopped in the opposite order from which they were started.
-
 
 ## Plug-in Configuration
 When the host application bootstraps the application container, plug-in configurations can be specified.  These configurations can be used by the associated plug-in module during initialization.  A plug-in configuration is defined by deriving a class from the __IContainerConfig__ interface.  A plug-in module can reference their associated configurations using the Context property:

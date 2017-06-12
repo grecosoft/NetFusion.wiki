@@ -50,10 +50,10 @@ The following will add the required code to provide a minimal NetFusion bootstra
     * Change the current directory to ./src/WebApiHost
     * Type in the following commands to add the needed NuGet packages:
     
-      * $ dotnet add package Autofac.Extensions.DependencyInjection
       * $ dotnet add package NetFusion.Common
       * $ dotnet add package NetFusion.Base
       * $ dotnet add package NetFusion.Bootstrap
+      * $ dotnet add package Autofac.Extensions.DependencyInjection
       
 2. Create an application-host manifest code file to identify the plug-in representing the host process (in this case the Webapi application).
 

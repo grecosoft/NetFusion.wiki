@@ -1,5 +1,4 @@
-
-#Settings - Tutorial
+# Settings - Tutorial
 This tutorial will define an application settings class that is loaded from the application's configuration file.
 
 Depending on the scope of an application setting class it can either be defined within a domain or infrastructure component.  This example will define the application settings class within the domain component.  For demonstration purposes, the application setting will be returned directly from a Web Api controller.
@@ -9,7 +8,7 @@ Depending on the scope of an application setting class it can either be defined 
 * Change the current directory to the StarterApp tutorial directory.
 * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Settings
 
-2.  Define a class containing the properties associated with the application settings.  This tutorial will use the following class definition added to a Configs directory of the Domo.Domain project.
+2.  Define a class containing the properties associated with the application settings.  This tutorial will use the following class definition added to a _Configs_ directory of the _Domo.Domain_ project.
 
 ```C#
 using NetFusion.Settings;
@@ -27,7 +26,7 @@ namespace Demo.Domain.Configs
 }
 ```
 
-Verify that the following is specified within the AppContainer bootstrap code.  This configures the AppContainer to use a set of default conventions.  See the NetFusion.Settings summary documentation for these conventions.  One convention is a file named appsettings.json will be searched to load an application settings class.
+Verify that the following is specified within the __AppContainer__ bootstrap code.  This configures the __AppContainer__ to use a set of default conventions.  See the NetFusion Settings summary documentation for these conventions.  One convention is a file named appsettings.json will be searched to load an application settings class.
 
 ```C#
 public static class AppContainerSetup
@@ -49,7 +48,7 @@ public static class AppContainerSetup
 }
 ```
 
-3.  Add a file named appsettings.json to the root directory of the Demo.WebApiHost project.  
+3.  Add a file named _appsettings.json_ to the root directory of the _Demo.WebApiHost_ project.  
 
 4.  Add the following content to the file:
 
@@ -66,12 +65,12 @@ public static class AppContainerSetup
 }
 ```
 
-Any of the interfaces defined by Microsoft's configuration extensions can be injected into a component and used to load the application settings class.  However, the NetFusion.Settings plugin extends this base implementation and will directly register all derived IAppSetting classes within the container.  This allows the settings class to be injected directly into the requiring component.  When the settings are loaded, the location within the settings store is needed.  This is a colon separated value specifying a path.  The ConfigurationSection attribute can be used to specify the location directly on the application settings class.
+Any of the interfaces defined by Microsoft's configuration extensions can be injected into a component and used to load the application settings class.  However, the NetFusion Settings plug-in extends this base implementation and will directly register all derived __IAppSettings__ classes within the container.  This allows the settings class to be injected directly into the requiring component.  When the settings are loaded, the location within the settings store is needed.  This is a colon separated value specifying a path.  The __ConfigurationSection__ attribute is be used to specify the location directly on the application settings class.
 
-5.  Verify that the ConfigurationSection attribute is specified on the ApplicationInfo settings class:
+5.  Verify that the __ConfigurationSection__ attribute is specified on the __ApplicationInfo__ settings class:
 	* [ConfigurationSection("application:information")]
 
-6. Lastly, define a component into which the settings can be injected.  For this tutorial, the settings will be injected into a Web Api controller.  Add the following controller to the WebApiHost project:
+6. Lastly, define a component into which the settings can be injected.  For this tutorial, the settings will be injected into a Web Api controller.  Add the following controller to the _WebApiHost_ project:
 
 ```C#
 using Microsoft.AspNetCore.Mvc;

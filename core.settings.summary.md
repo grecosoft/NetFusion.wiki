@@ -3,15 +3,15 @@
 ## Overview
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  NetFusion is based on Microsoft's [Configuration Extensions](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/configuration) and provides the following extensions:
 
-* The NetFusion.Settings plugin discover all IAppSettings class definitions representing application settings from all plugins.  The settings plug-in also registers the setting classes in the dependency-injection container and loads them by delegating to Microsoft's Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
-* The NetFusion.Settings plugin also defines a base class named AppSettings providing a default implementation of IAppSettings from which application specific settings can derive.
+* The NetFusion.Settings plug-in discovers all __IAppSettings__ class definitions representing application settings from all plug-ins.  The settings plug-in also registers the setting classes in the dependency-injection container and loads them by delegating to Microsoft's Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
+* The NetFusion.Settings plug-in also defines a base class named __AppSettings__ providing a default implementation of __IAppSettings__ from which application specific settings can derive.
 
-The following will illustrate application plugin settings by discussing the settings class defined by the NetFusion.MongoDB plugin.
+The following will illustrate application plug-in settings by discussing the settings class defined by the NetFusion.MongoDB plugin.
 
   ![image](./img/core/settings/summary/NetFusion.Settings.png)
 
 ## Settings Class Definition
-All application settings are declared by implementing the IAppSettings interface or deriving from the base AppSetting class.  Following is an abbreviated example of the settings class defined by the MongoDB plugin for storing a given database settings:
+All application settings are declared by implementing the __IAppSettings__ interface or deriving from the base __AppSettings__ class.  Following is an abbreviated example of the settings class defined by the MongoDB plugin for storing a given database settings:
 
 ```C#
 namespace NetFusion.MongoDB.Configs
@@ -34,13 +34,13 @@ namespace NetFusion.MongoDB.Configs
 ```
 Note the following about the above settings class definition:
 
-* The class derives from AppSettings
-* The class is decorated with the ConfigurationSection attribute.
+* The class derives from __AppSettings__
+* The class is decorated with the __ConfigurationSection__ attribute.
 * Properties can be decorated with validation attributes.
 
-The ConfigurationSection attribute is not part the Microsoft's Configuration Extensions and is defined by the NetFusion.Settings plugin.  This attribute is used to specify the location within the configuration store where the configuration should be loaded.  The value specified by the attribute is passed to the IConfiguration GetSection method defined by Microsoft's configuration implementation.
+The __ConfigurationSection__ attribute is not part the Microsoft's Configuration Extensions and is defined by the NetFusion.Settings plug-in.  This attribute is used to specify the location within the configuration store where the configuration should be loaded.  The value specified by the attribute is passed to the __IConfiguration__ ___GetSection___ method defined by Microsoft's configuration implementation.
 
-The MongoSettings class is abstract and concrete implementations are provided by other plugins needing to access a MongoDB database.  The following is an example of a derived database settings class:
+The __MongoSettings__ class is abstract and concrete implementations are provided by other plug-ins needing to access a MongoDB database.  The following is an example of a derived database settings class:
 
 ```C#
 namespace Demo.Infrastructure.Repositories
@@ -52,7 +52,7 @@ namespace Demo.Infrastructure.Repositories
      }
  }
 ```
-The plug-in defining the derived database settings class can add additional property values specific to its needs.  When loading an application setting class, NetFusion will validate any properties marked with validation attributes.  The location strings specified by the ConfigurationSection attribute are combined based on the inheritance hierarchy.  For example, the GeographicDB settings would be loaded from the following location:  "netfusion:plugins:mongoDB:starterApp:geographicDB".  Using a JSON configuration store, the setting could be specified as follows:
+The plug-in defining the derived database settings class can add additional property values specific to its needs.  When loading an application setting class, NetFusion will validate any properties marked with validation attributes.  The location strings specified by the __ConfigurationSection__ attribute are combined based on the inheritance hierarchy.  For example, the GeographicDB settings would be loaded from the following location:  "netfusion:plugins:mongoDB:starterApp:geographicDB".  Using a JSON configuration store, the setting could be specified as follows:
 
 ```JSON
 {
@@ -74,7 +74,7 @@ The plug-in defining the derived database settings class can add additional prop
 }
 ```
 
-During the bootstrap process, the AppContainer registers the interfaces defined by the Microsoft Configuration Extensions.  Any of these registered services can be injected and used by application components.  The details of these interfaces and their use are described in Microsoft's documentation.
+During the bootstrap process, the __AppContainer__ registers the interfaces defined by the Microsoft Configuration Extensions.  Any of these registered services can be injected and used by application components.  The details of these interfaces and their use are described in [Microsoft's documentation](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/configuration)
 
 ```C#
 private void RegisterConfigSettings(Autofac.ContainerBuilder builder)
@@ -92,7 +92,7 @@ private void RegisterConfigSettings(Autofac.ContainerBuilder builder)
 }
 ```
 
-Since the NetFusion can be used by both Web and Console applications, the AppContainer adds the above registrations so they are available to both types of application hosts.  When using the NetFusion AppContainer from within the Web application, the following line of code should not be specified since the AppContainer completes the registration.
+Since the NetFusion can be used by both Web and Console applications, the __AppContainer__ adds the above registrations so they are available to both types of application hosts.  When using the NetFusion __AppContainer__ from within the Web application, the following line of code should not be specified since the __AppContainer__ completes the registration.
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
@@ -110,7 +110,7 @@ NetFusion defines a default configuration that will locate settings from the fol
 * appsettings.{environment}.json
 * appsettings.json
 
-The host application can specify that this default configuration should be used by providing the below EnvironmentConfig container configuration.  The bootstrap code should execute the UseDefaultConfiguration() as shown below.  If this configuration is not specified, the AppContainer will create an uninitialized ConfigurationBuilder instance.
+The host application can specify that this default configuration should be used by providing the below __EnvironmentConfig__ container configuration.  The bootstrap code should execute the ___UseDefaultConfiguration()___ as shown below.  If this configuration is not specified, the AppContainer will create an uninitialized __ConfigurationBuilder__ instance.
 
 ```C#
 public static class AppContainerSetup
@@ -132,5 +132,5 @@ public static class AppContainerSetup
 }
 ```
 
-The default configuration will also search environment variables when loading application settings.  The host application can disable this by setting the EnvironmentConfg AddEnvironmentVariables property to false.
+The default configuration will also search environment variables when loading application settings.  The host application can disable this by setting the __EnvironmentConfg__ ___AddEnvironmentVariables___ property to false.
 

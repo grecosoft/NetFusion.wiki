@@ -1,6 +1,6 @@
 # MongoDB - Tutorial
 
-This tutorial will show configuring and accessing a MongoDB database.  An application infrastructure component such as a repository can access a MongoDB database by injecting the IMongoDbClient interface.  The IMongoDbClient interface accepts a generic parameter representing the database.  
+This tutorial will show configuring and accessing a MongoDB database.  An application infrastructure component such as a repository can access a MongoDB database by injecting the __IMongoDbClient__ interface.  The __IMongoDbClient__ interface accepts a generic parameter representing the database.  
 
 ## Configuration
 
@@ -8,7 +8,7 @@ This tutorial will show configuring and accessing a MongoDB database.  An applic
 	* Navigate to the StartApp directory.
 	* dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.MongoDB
 
-2. Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a Repositories directory within the Demo.Infrastructure project:
+2. Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a "Repositories" directory within the Demo.Infrastructure project:
 
 ```C#
  using NetFusion.MongoDB.Configs;
@@ -24,7 +24,7 @@ This tutorial will show configuring and accessing a MongoDB database.  An applic
  }
 ```
 
-As with any other type of application setting, the class definition can be decorated with the ConfigurationSection attribute to specify the location of the settings within the configuration store.  
+As with any other type of application setting, the class definition can be decorated with the __ConfigurationSection__ attribute to specify the location of the settings within the configuration store.  
 
 3. Add the following the WebApiHost appsettings.json file to specify the database connection:
 
@@ -48,7 +48,7 @@ As with any other type of application setting, the class definition can be decor
 
 ## Data Model
 
-1.  Define a class representing the model stored within the database.  For this example, the class will be placed in the Demo.Domain component and mapped directly to a MongoDB collection.  Add the following class to directory named Entities:
+1.  Define a class representing the model stored within the database.  For this example, the class will be placed in the Demo.Domain component and mapped directly to a MongoDB collection.  Add the following class to directory named "Entities":
 
 ```C#
 namespace Demo.Domain.Entities
@@ -63,7 +63,7 @@ namespace Demo.Domain.Entities
 }
 ```
 
-2. Next, the above entity needs to be mapped to a MongoDB collection.  The mapping class is an infrastructure concern and should be placed in the Demo.Infrastructure project.  Within the Repositories directory created in step 2, create a child Mappings directory and add the following mapping class:
+2. Next, the above entity needs to be mapped to a MongoDB collection.  The mapping class is an infrastructure concern and should be placed in the Demo.Infrastructure project.  Within the "Repositories" directory created, create a child "Mappings" directory and add the following mapping class:
 
 ```C#
 using System;
@@ -91,7 +91,7 @@ namespace Demo.Infrastructure.Repositories.Mappings
 	* Change to the StarterApp directoy
 	* $ dotnet add ./src/Demo.Infrastructure.Demo.Infrastructure.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 
-2. Since a repository usually returns domain entities, add the following repository contract to the Repositories folder of the Demo.Domain project:
+2. Since a repository usually returns domain entities, add the following repository contract to the "Repositories" directory of the Demo.Domain project:
 
 ```C#
 using System.Threading.Tasks;
@@ -101,13 +101,13 @@ namespace Demo.Domain.Repositories
 {
 	public interface IStateInfoRepository
 	{
-        Task<string> Add(StateInfo stateInfo);
-		Task<StateInfo> Read(string state);
+    Task<string> Add(StateInfo stateInfo);
+    Task<StateInfo> Read(string state);
 	}
 }
 ```
 
-3.  Next, inject the IMongoDbClient interface into the repository for the needed database and reference the collection to be updated and queried.  Within the Repositories directory of the Demo.Infrastructure project, add the following repository class:
+3.  Next, inject the __IMongoDbClient__ interface into the repository for the needed database and reference the collection to be updated and queried.  Within the "Repositories" directory of the Demo.Infrastructure project, add the following repository class:
 
 ```C#
 using System.Linq;
@@ -146,7 +146,7 @@ namespace Domain.Infrastructure.Repositories
 }
 ```
 
-4.  To register the repository with the dependency-injection container.  Add the following convention based plug-in module to the Modules directory of the Demo.Infrastructure project.
+4.  To register the repository with the dependency-injection container.  Add the following convention based plug-in module to the "Modules" directory of the Demo.Infrastructure project.
 
 ```C#
 using Autofac;
@@ -170,12 +170,12 @@ namespace Demo.Infrastructure.Repositories
 
 ## Consuming Repository
 
-1. Execute the following to add the needed project and package references:
+1. Execute the following to add the needed project and package references to the host application:
 	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.MongoDB
 
 
-2. The last step is to inject the repository.  This tutorial will inject the IStateInfoRepostory interface directly into a controller.  Add the following controller to the WebApiHost project:
+2. The last step is to inject the repository.  This tutorial will inject the __IStateInfoRepostory__ interface directly into a controller.  Add the following controller to the WebApiHost project:
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
@@ -213,4 +213,5 @@ namespace WebApiHost.Controllers
 3. Test the execution of the repository:
 
 ![IMAGE](./img/infrastructure/mongodb/tutorial/MongoDB-Post.png)
+
 ![IMAGE](./img/infrastructure/mongodb/tutorial/MongoDB-Get.png)

@@ -2,7 +2,7 @@
 
 ## Overview
 The bootstrap process builds an application container composed from plug-in components.  
-A plug-in is an assembly containing a manifest class definition and classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.
+A plug-in is an assembly containing a plug-in manifest definition containing classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.
 
 The end result of the bootstrap process is a constructed Autofac dependency-injection container that can be used by the host application.
 
@@ -12,10 +12,10 @@ The end result of the bootstrap process is a constructed Autofac dependency-inje
 The following is the minimal bootstrap configuration for an application host:
 * Add the following core Nuget packages to the host project:
   
-    * Autofac.Extensions.DependencyInjection
     * NetFusion.Common
     * NetFusion.Base
     * NetFusion.Bootstrap
+    * Autofac.Extensions.DependencyInjection
 
 * Create a file named AppContainerSetup to contain the AppContainer bootstrap code.  The code in this class definition will be called from the web application's Startup class.
 
@@ -57,7 +57,7 @@ namespace WebApiHost.Bootstrap
 }
 ```
 
-Note that the above is the minimal bootstrap code for a functioning web application.  Documentation for other plug-ins will add additional Plug-In specific configurations when needed.
+Note that the above is the minimal bootstrap code for a functioning web application.  Documentation for other plug-ins will add additional plug-in specific configurations when needed.
 
 * Add the following bootstrap code to the __Startup__ class of the WebApi application:
 
@@ -119,7 +119,7 @@ namespace ExampleHost
     public class Manifest : PluginManifestBase,
         IAppHostPluginManifest
     {
-        public string PluginId => "576b2a97000a7ed1176f1771";
+        public string PluginId => "{5C491AC3-31AB-44EC-B508-30E1ED2311CE}";
         public string Name => "Sample Web Host";
         public string Description => "Example WebApi host.";
     }
