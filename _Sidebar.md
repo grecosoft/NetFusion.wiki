@@ -38,8 +38,8 @@
   * [Tutorial](./infrastructure.rabbitmq.tutorial)
 * **[Web.Mvc](./infrastructure.web-mvc.summary)**
   * [Reference](./infrastructure.web-mvc.reference)
-* **[EntityFramework](./infrastructure.entity-framework.summary)**
-  * [Tutorial](./infrastructure.entity-framework.tutorial)
+* **[EntityFramework](./infrastructure.entity_framework.summary)**
+  * [Tutorial](./infrastructure.entity_framework.tutorial)
 
 <hr />
 

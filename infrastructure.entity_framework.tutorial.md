@@ -45,7 +45,7 @@ CREATE TABLE [dbo].[Customer](
 GO
 ```
 
-Next create create a C# class to represent the database table.  Add a class named Customer to the Entities directory of the Demo.Domain project:
+Next create create a C# class to represent the database table.  Add a class named Customer to the "Entities" directory of the Demo.Domain project:
 
 ```C#
 namespace Demo.Domain.Entities
@@ -63,7 +63,7 @@ namespace Demo.Domain.Entities
 }
 ```
 
-Define a repository interface within the Repositories directory of the Demo.Domain project as follows:
+Define a repository interface within the "Repositories" directory of the Demo.Domain project as follows:
 
 ```C#
 using System.Threading.Tasks;
@@ -81,7 +81,7 @@ namespace Demo.Domain.Repositories
 
 The remaining steps are infrastructure centric and should be placed within subdirectories of the Demo.Infrastructure project.
 
-* Create an Entity Framework database context to represent the database and its associated tables.  Note that multiple contexts can be defined for a single database to group related tables.  Within the Repositories directory add the following class definition to a subdirectory named Customers:
+* Create an Entity Framework database context to represent the database and its associated tables.  Note that multiple contexts can be defined for a single database to group related tables.  Within the "Repositories" directory add the following class definition to a subdirectory named "Customers":
 
 ```C#
 using NetFusion.EntityFramework;
@@ -98,7 +98,7 @@ namespace Demo.Infrastructure.Repositories.Customers
     }
 }
 ```
-* Next add the following repository implementation to the Customers directory:
+* Next add the following repository implementation to the "Customers" directory:
 
 ```C#
 using System.Threading.Tasks;
@@ -131,7 +131,7 @@ namespace Demo.Infrastructure.Repositories.Customers
 }
 ```
 
-Lastly, add a mapping class to a Mappings subdirectory of the Customer directory:
+Lastly, add a mapping class to a "Mappings" sudirectory:
 
 ```C#
 using Microsoft.EntityFrameworkCore;
@@ -150,12 +150,12 @@ namespace Demo.Infrastructure.Repositories.Customers.Mappings
 }
 ```
 
-Note if the mapping is simple as the above, the mapping class can be eliminated and placed in an override of the OnModelCreating method within the derived EntityDbContext class.  See the summary documentation for details.
+Note if the mapping is simple as the above, the mapping class can be eliminated and placed in an override of the ___OnModelCreating___ method within the derived __EntityDbContext__ class.  See the summary documentation for details.
 
 ## Example Calling Code
-The following provides an example of invoking the above repository from a Web Api controller.  The controller will provide a methods to add customer resource and to list all resources.  To keep the controller decoupled from the application service code, the controller will publish a commands that will be handled by a port service-component.
+The following provides an example of invoking the above repository from a Web Api controller.  The controller will provide methods to add a customer resource and list all resources.  To keep the controller decoupled from the application service code, the controller will publish commands that will be handled by a port service-component.
 
-* Add a model to the Demo.Proxy project to represent the customer resource.  Within the Models directory, add the following class:
+* Add a model to the Demo.Proxy project to represent the customer resource.  Within the "Models" directory, add the following class:
 
 ```C#
 namespace Demo.Proxy.Models
@@ -173,7 +173,7 @@ namespace Demo.Proxy.Models
 }
 ```
 
-* Create a command used to add any type of resource.  Add the following command definition to the Commands directory:
+* Create a command used to add any type of resource.  Add the following command definition to the "Commands" directory:
 
 ```C#
 using NetFusion.Domain.Messaging;
@@ -206,7 +206,7 @@ namespace Demo.Proxy.Commands
 }
 ```
 
-* Next, define the following controller within the WebApiHost directory that will publish the above commands:
+* Next, define the following controller within the WebApiHost project that will publish the above commands:
 
 ```C#
 using System.Threading.Tasks;
@@ -245,7 +245,7 @@ namespace WebApiHost.Controllers
 }
 ```
 
-* The last step is to define a port service-component to handle the above published commands.  Within the Ports directory of the Demo.Infrastructure project, add the following class:
+* The last step is to define a port service-component to handle the above published commands.  Within the "Ports" directory of the Demo.Infrastructure project, add the following class:
 
 ```C#
 using NetFusion.Messaging;
