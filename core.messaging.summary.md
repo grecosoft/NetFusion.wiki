@@ -199,7 +199,6 @@ public static class Worker
 }
 ```
 
-
 Consumer message handlers can also be invoked for a base message type.  By default, the message handler has to exactly match the published message type.  However, if the __IncludeDerivedMessages__  atribute is specified on the handler's message parameter of a base message type, it will be called for all derived message types:
 
 ```C#

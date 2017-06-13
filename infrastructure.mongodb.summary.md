@@ -1,8 +1,14 @@
 # MongoDB - Summary
+The NetFusion.MongoDb plug-in allows an instance of the __IMongoDbClient__ implementation to be injected into a component for a given database settings class. 
+
+## Resources
+Once the MongoDB collection instance is obtained, any of the documented features can be used:
+
+* [MongoDB Reference](http://mongodb.github.io/mongo-csharp-driver/2.4/reference/)
+* [MongoDB API](http://mongodb.github.io/mongo-csharp-driver/2.4/apidocs/html/R_Project_CSharpDriverDocs.htm)
 
 ## Database Client
-
-The NetFusion.MongoDb plug-in allows an instance of the __IMongoDbClient__ implementation to be injected into a component for a given database settings class.  The following is an example of the client being injected into a repository:
+The following is an example of the client being injected into a repository:
 
 ```C#
 public class ExampleRepository : IExampleRepository
@@ -112,9 +118,3 @@ public class CustomerMapping : EntityClassMap<Customer>
     }
 }
 ```
-
-# Resources
-Once the MongoDB collection instance is obtained, any of the documented features can be used:
-
-* [MongoDB Reference](http://mongodb.github.io/mongo-csharp-driver/2.4/reference/)
-* [MongoDB API](http://mongodb.github.io/mongo-csharp-driver/2.4/apidocs/html/R_Project_CSharpDriverDocs.htm)

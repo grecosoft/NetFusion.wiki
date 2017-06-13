@@ -9,6 +9,9 @@ Settings are classes containing properties, loaded at runtime, that can be injec
 The following will illustrate application plug-in settings by discussing the settings class defined by the NetFusion.MongoDB plugin.
 
   ![image](./img/core/settings/summary/NetFusion.Settings.png)
+  
+## Resources
+* [Configuration Extensions](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/configuration)
 
 ## Settings Class Definition
 All application settings are declared by implementing the __IAppSettings__ interface or deriving from the base __AppSettings__ class.  Following is an abbreviated example of the settings class defined by the MongoDB plugin for storing a given database settings:

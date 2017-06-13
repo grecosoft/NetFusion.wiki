@@ -1,11 +1,12 @@
 # RabbitMQ - Summary
 
 ## Overview
-The NetFusion.RabbitMQ plug-in extends the base NetFusion.Messaging plug-in to publish messages to RabbitMQ brokers.  The NetFusion.RabbitMQ plug-in can be installed using the follow Nuget package:
+The NetFusion.RabbitMQ plug-in extends the base NetFusion.Messaging plug-in to support publishing messages to RabbitMQ brokers.  The NetFusion.RabbitMQ plug-in can be installed using the follow NuGett package:
 
 ![image](./img/infrastructure/rabbitmq/summary/NetFusion.RabbitMQ.png)
 
 After the plug-in is installed, the ___RabbitMqMessagePublisher___ must be registered during container configuration:
+
 ```C#
 protected void Application_Start()
 {
@@ -74,7 +75,7 @@ The NetFusion.RabbitMQ plug-in uses the NetFusion.Settings plug-in for managing 
 ```
 
 ## Define Exchange and Queues
-Publishers define exchanges and queues to which messages can be delivered.  This example will declare a topic exchange.  Refer to the references for details on the other type of message exchanges that can be declared.  Exchanges are usually declared within an application infrastructure component.  When defining an exchange, the Domain-Event message associated with the exchange is specified as a generic parameter. This indicates that when an _IssueWarranty_ domain-event is published, it will be delivered to the _WarrantyExchange_.
+Publishers define exchanges and queues to which messages can be delivered.  This example will declare a topic exchange.  Refer to the [references](./infrastructure.rabbitmq.reference.md) for details on the other type of message exchanges that can be declared.  Exchanges are usually declared within an application infrastructure component.  When defining an exchange, the Domain-Event message associated with the exchange is specified as a generic parameter. This indicates that when an __IssueWarranty__ domain-event is published, it will be delivered to the __WarrantyExchange__.
 
 ```C#
 public class WarrantyExchange : TopicExchange<IssueWarranty>
@@ -108,6 +109,7 @@ After the application host defining the above exchange is started, the following
 ![image](./img/infrastructure/rabbitmq/summary/Topic-Queues.png)
 
 Note that three queues were also defined for the exchange.  These queues will be created when the exchange is created.  If these queues were created by the consumer and not the publisher, any messages published before the consumer is started would be lost.  The following types of exchanges are supported by deriving from the following base classes:
+
   * TopicExchange
   * DirectExchange
   * FanoutExchange
@@ -142,7 +144,7 @@ public class TestController : ApiController
 After the above code is executed, the delivered messages can be seen in the queues.  Since a consumer to the queue has not been coded yet, the messages will remain in the queue since it is configured to be durable.
 
 ### External Queue Settings
-When designing an application the type of exchange and queues are something that are determined and usually do not change.  However, bindings for a queue can change and can also be specified within the application host's broker configuration file as follows:
+When designing an application, the type of exchange and queues are something that are determined and usually do not change.  However, bindings for a queue often  change and can be specified within the application host's broker configuration file as follows:
 
 ```JSON
 {
@@ -173,7 +175,7 @@ The message handler for a queue delivered messages is coded the same as an in-pr
 
 * ___JoinQueueAttribute:___ This attribute will subscribe a message handler method to an existing queue.  What this does is bind a consumer to the queue that dispatches the message to the handler when a messages is received.  If there are more than one consumer bound to the queue (usually message handlers for different host processes), they are called round-robin.  If a host application wants a method handler invoked for each message that is delivered to a queue, the handler should be tagged with ___AddQueueAttribute___.
 
-* ___AddQueueAttribute:___ This attribute works similar to the ___JoinQueueAttribute___ but a new queue is created.  The newly created queue has a consumer created that is bound and dispatches messages to the associated message handler method.  Since a new exclusive queue is created, the message handler method will be dispatched for every message that arrives in the queue.  By default, the ___AddQueueAttribute___ creates an dynamically named exclusive queue that is auto-deleted.  If the messages delivered to the queue must always be received, the attribute also allows a named durable queue to be created that will persist.
+* ___AddQueueAttribute:___ This attribute works similar to the ___JoinQueueAttribute___ but a new queue is created.  The newly created queue has a consume that is bound and dispatches messages to the associated message handler method.  Since a new exclusive queue is created, the message handler method will be dispatched for every message that arrives in the queue.  By default, the ___AddQueueAttribute___ creates an dynamically named exclusive queue that is auto-deleted.  If the messages delivered to the queue must always be received, the attribute also allows a named durable queue to be created that will persist.
 
 * ___AddFanoutQueueAttribute:___ This is similar to the ___AddQueueAttribute___ but creates a queue configured explicitly for the fanout message exchange pattern.  See the RabbitMQ reference section for more information.
 
@@ -199,6 +201,6 @@ public class WarrantyService : IMessageConsumer
 }
 ```
 
-Since the ___JoinQueueAttribute___ attribute was specified, the host application will be called round-robin when there are multiple running hosts.  After the consuming host is executed, any messages in the queue will be dispatched to the consuming message handlers.
+Since the ___JoinQueueAttribute___ attribute was specified, the host application will be called round-robin when there are multiple running hosts.  After the consuming host is executed, any messages in the queue will be dispatched to the consuming message handlers.  For non fanout message handlers, the received domain-event must be acknowledged by invoked the ___SetAcknowledged___ extension method on the received event.  If the domain-event is not acknowledged, the broker will deliver the event to another connected client.
 
 Note that a host can be both a publisher and consumer at the same time.

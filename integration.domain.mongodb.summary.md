@@ -2,7 +2,7 @@
 The NetFusion.Domain.MongoDB plugin provides implementations for interfaces defined with in the NetFusion.Domain assembly.  Each implementation stores metadata needed by the NetFusion.Domain plugin within MongoDB.  Other databases can be supported by providing implementations based on other database technologies.
 
 ## Scripting Metadata
-The NetFusion.Domain plugin provides an implementation allowing scripts to be executed against domain entities.  These scripts can be stored external to the application by providing an implementation of the IEntityScriptMetaRepository interface declared within the NetFusion.Domain assembly.  The NetFusion.Domain.MongoDB provides an implementation to read and write scripts to MongoDB.  By default, the NetFusion.Domain assembly registers a null implementation of this interface.  Scripts can be maintained within MongoDb by completing the following below steps.  If you have been following the tutorial, complete the following:
+The NetFusion.Domain plugin provides an implementation allowing scripts to be executed against domain entities.  These scripts can be stored external to the application by providing an implementation of the ___IEntityScriptMetaRepository___ interface declared within the NetFusion.Domain assembly.  The NetFusion.Domain.MongoDB provides an implementation to read and write scripts to MongoDB.  By default, the NetFusion.Domain assembly registers a null implementation of this interface.  Scripts can be maintained within MongoDb by completing the following steps.  If you have been following the tutorial, complete the following:
 
 * Navigate to the StartApp directory.
 * $ dotnet add ./src/Domain.Infrastructure/Domain.Infrastructure.csproj project NetFusion.Domain.MongoDB
@@ -87,7 +87,11 @@ namespace WebApiHost.Controllers
 
 The example assumes the steps within the Domain Scripting Summary were followed were the StudentScripts class was defined.  At anytime, the complete tutorial code can be downloaded from GitHub.
 
-Test the above controller by invoking the api/student/save/scripts API method from Postman.  The execute the api/student/scripts method to see the saved script metadata.
+Test the above controller by invoking the api/student/save/scripts API method from Postman.  Then execute the api/student/scripts method to see the saved script metadata.
+
+Now when scripts are applied to the __Student__ domain-entity, they will be loaded externally from MongoDB.
 
 The MongoDB collection should look as follows:
 ![IMAGE](./img/domain/MongoDb_ScriptMeta.png)
+
+## Reference Type Metadata

@@ -1,18 +1,23 @@
 # Domain - Roslyn Integration
-The Domain.Roslyn assembly provides an implementation for executing scripts at runtime against a domain entity.  The domain entity can be an instance of a static class or an entity implementing the ___IAttributedEntity___ interface.  If the domain-entity supports the ___IAttributed___ interface, newly calculated properties can be dynamically added at runtime.
+The Domain.Roslyn assembly provides an implementation for executing scripts at runtime against a domain entity.  The domain entity can be an instance of a static class or an entity implementing the __IAttributedEntity__ interface.  If the domain-entity supports the __IAttributedEntity__ interface, newly calculated properties can be dynamically added at runtime.
+
+## Resources
+* [Scripting API Samples](https://github.com/dotnet/roslyn/wiki/Scripting-API-Samples)
+* [Domain Entity Attributes](./domain.attributes.summary)
+* [Domain MongoDB Integration](integration.domain.mongodb.summary)
 
 ## Script Evaluation
-Service components can apply a script against a domain-entity by using the ___IEntityScriptingService___ interface implementation.  The NetFusion.Domain.Roslyn plug-in provides an implementation of this interface by delegating to Roslyn.  The implementation was designed to allow simple runtime evaluations of both static and dynamic properties.  By default, the NetFusion.Domain plug-in registers a null implementation for this interface.  
+Service components can apply a script against a domain-entity by using the __IEntityScriptingService__ interface implementation.  The NetFusion.Domain.Roslyn plug-in provides an implementation of this interface by delegating to Roslyn.  The implementation was designed to allow simple runtime evaluations of both static and dynamic properties.  By default, the NetFusion.Domain plug-in registers a null implementation for this interface.  
 
 The NetFusion.Domain plug-in also defines a repository interface that can be implemented to read and save domain-entity scripts.  A MongoDB implementation of this interface is provided within the NetFusion.Domain.MongoDB plug-in.  
 
-The code examples will start with an in memory implementation of this repository interface.  If you have been following to the tutorials, add the NetFusion.Domain.Roslyn NuGet package to the Domain.Infrastructure project:
+The code examples will start with an in-memory implementation of this repository interface.  If you have been following to the tutorials, add the NetFusion.Domain.Roslyn NuGet package to the Domain.Infrastructure project:
 
 * Navigate to the StarterApp directory.
 * $ dotnet add ./src/Demo.Infrastructure/Domain.Infrastructure.csproj package NetFusion.Demo.Roslyn
 * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Domain
 
-This example will create a student domain entity for illustration.  The class also supports the IAttributedEntity interface allowing a set of dynamic properties to be associated with the domain entity.  Add the following class to the Entities directory of the Demo.Domain project:
+This example will create a student domain entity for illustration.  The class also supports the __IAttributedEntity__ interface allowing a set of dynamic properties to be associated with the domain entity.  Add the following class to the "Entities" directory of the Demo.Domain project:
 
 ```C#
 using NetFusion.Domain.Entities;
@@ -57,11 +62,11 @@ namespace Demo.Domain.Entities
 }
 ```
 
-Implementing the IAttributedEntity interface is not a requirement for evaluating Roslyn expressions against the domain entity at runtime.  If the IAttributedEntity interface is not implemented, new properties corresponding to an evaluated expression's result can't be added.  However, properties defined on the class can be updated by the expressions.
+Implementing the __IAttributedEntity__ interface is not a requirement for evaluating Roslyn expressions against the domain entity at runtime.  If the __IAttributedEntity__ interface is not implemented, new properties corresponding to an evaluated expression's result can't be added.  However, properties defined on the class can be updated by the expressions.
 
 Next, an in memory repository responsible for returning a list of expressions for the above domain entity will be defined.  A later example will show storing the expressions external to the application within MongoDB.
 
-Within the Demo.Domain project, add the following class containing in-memory scripts to the Scripts directory:
+Within the Demo.Domain project, add the following class containing an in-memory scripts to the "Scripts" directory:
 
 ```C#
 using Demo.Domain.Entities;
@@ -113,7 +118,7 @@ namespace Demo.Domain.Scripts
 }
 ```
 
-Within the Repositories directory of the Demo.Infrastructure project, add the following class.
+Within the "Repositories" directory of the Demo.Infrastructure project, add the following class.
 
 ```C#
 using Demo.Domain.Scripts;
@@ -143,21 +148,27 @@ namespace Demo.Infrastructure.Repositories
 
 The above class implements a repository returning the list of in-memory scripts.
 
-If you have been following the tutorial examples, this repository will automatically be used since the RepositoryModule registers all repository classes by convention.  Otherwise, create a NetFusion PluginModule and register the above repository for the implementation of IEntityScriptMetaRepository.
+If you have been following the tutorial examples, this repository will automatically be used since the __RepositoryModule__ registers all repository classes by convention.  Otherwise, create a NetFusion PluginModule and register the above repository for the implementation of __IEntityScriptMetaRepository__.
 
  Note the following:
+ 
  * Within an expression, dynamic attribute domain-entity values are referenced using the "_." syntax.
  * A static domain-entity property is referenced using the "Entity." syntax.
  * A dynamically calculated attribute can be referenced in subsequent expressions (based on Sequence value).
  * If the result of the expression is to update a static property on the domain entity, the AttributeName is not specified, and the expression contains the assignment:  "Entity.Passing = _.AverageScore > 70"
- * For dynamic values that are used in the expressions but might not be specified, such as PassingScore above, a default value can be specified using the InitialAttributes property.  If the dynamic property is not specified on the domain entity, then the InitialAttributes default value is used. 
+ * For dynamic values that are used in the expressions but might not be specified, such as ___PassingScore___ above, a default value can be specified using the InitialAttributes property.  If the dynamic property is not specified on the domain entity, then the InitialAttributes default value is used. 
 
-A script is applied to an entity by using the ___IEntityScriptingService___ service implementation.  The default implementation completes the following:
+A script is applied to an entity by using the __IEntityScriptingService__ service implementation.  The default implementation completes the following:
+
  * Loads all of the entity script metadata from the registered repository instance.
  * When a script is first accessed, it is compiled and cached for future use.
  * Executes a script with a specified name against the entity.  If a script name is not specified, the script named "default" is applied.  If a script name is specified, it is executed after first running the "default" named script if present.  A default script can contain common calculations used by multiple other scripts.
 
 The following shows executing the above script specified in memory:
+
+```C#
+await this.EntityScriptingSrv.ExecuteAsync(student, "scoreCalcs");
+```
 
 For a more complete example, add the following Command and Models to the Demo.Proxy project:
 
@@ -216,7 +227,7 @@ namespace WebApiHost.Controllers
 }
 ```
 
-Lastly, add the StudentCalcPort class the the Ports directory of the Demo.Infrastructure project.  This port will create an instance of the student domain entity and apply a specified script:
+Lastly, add the ___StudentCalcPort___ class the the "Ports" directory of the Demo.Infrastructure project.  This port will create an instance of the student domain entity and apply a specified script:
 
 ``` C#
 namespace Demo.Infrastructure.Ports
@@ -251,7 +262,7 @@ namespace Demo.Infrastructure.Ports
 }
 ```
 
-As shown in the above port, the IEntityScriptingService is used to execute a script against a domain entity.  This service exposes the following methods used to execute scripts:
+As shown in the above port, the __IEntityScriptingService__ is used to execute a script against a domain entity.  This service exposes the following methods used to execute scripts:
  
  ```C#
   /// <summary>
@@ -297,7 +308,7 @@ As shown in the above port, the IEntityScriptingService is used to execute a scr
   }
  ```
  
- The last method above will execute a script that results in the assignment of a dynamic predicate attribute that determines if the domain entity meets the expression's criteria.  In NetFusion.RabbitMQ plug-in, the ApplyScriptPredicate attribute can be specified on an exchange to indicate the script that should be executed to determine if the message being published meets the criteria to be sent to the exchange:
+The last method above will execute a script that results in the assignment of a dynamic predicate attribute that determines if the domain entity meets the expression's criteria.  In NetFusion.RabbitMQ plug-in, the __ApplyScriptPredicate__ attribute can be specified on an exchange to indicate the script that should be executed to determine if the message being published meets the criteria to be sent to the exchange:
  
  ```C#
 [ApplyScriptPredicate("ClassicCarCriteria", variableName: "IsClassic")]

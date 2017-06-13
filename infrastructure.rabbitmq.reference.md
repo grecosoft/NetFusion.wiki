@@ -1,15 +1,22 @@
 # RabbitMQ - Reference
-The same ___DomainEvent___ and ___Command___ derived message types are also published to RabbitMQ as they are for in-process message dispatching.  All message types implement the ___IAttributedEntity___ interface allowing dynamic properties to be associated with a message.  These dynamic properties are used to store limited information pertaining to the RabbitMQ implementation.  They can also be used by publishers to add application specific properties without having them statically defined.   
+The same ___DomainEvent___ and ___Command___ derived message types are also published to RabbitMQ as they are for in-process message dispatching.  All message types implement the ___IAttributedEntity___ interface allowing dynamic properties to be associated with a message.  These dynamic properties are used to store limited information pertaining to the RabbitMQ implementation.  They can also be used by publishers to add application specific properties without having them statically defined.  These dynamic properties can be specified when publishing the message or by implementing a [message enricher](./core.messaging.tutorial#Message-Enrichers) for common message properties. 
 
-When serializing to JSON, these dynamic properties should be limited to primitive .NET types and not complicated object structures or hierarchies.  In general, messages should contain only the information that consumers need to complete their processing of the message.  More complex properties can be used with binary serialization but this is not recommended.  
+When serializing to JSON, these dynamic properties should be limited to primitive .NET types and not complicated object structures or hierarchies.  More complex properties can be used with binary serialization but this is not recommended. 
+
+## Resources
+
+* [RabbitMQ](https://www.rabbitmq.com)
+* [RabbitMQ Tutorials](https://www.rabbitmq.com/getstarted.html)
+* [RabbitMQ in Action](https://www.amazon.com/RabbitMQ-Action-Distributed-Messaging-Everyone/dp/1935182978/ref=sr_1_3?s=books&ie=UTF8&qid=1497314985&sr=1-3&keywords=Rabbitmq)
 
 ## Serialization
-By default, the NetFusion.RabbitMQ plug-in will register JSON and Binary serializers.  The serialization used when publishing a message can be specified in multiple locations.  The following is the order in which the search happens:
+By default, the NetFusion.RabbitMQ plug-in will register JSON serializer.  The serialization used when publishing a message can be specified in multiple locations.  The following is the order in which the search happens:
+
   * If the serialization type is specified for a specific message, this serialization format will be used.
   * If an exchange definition specifies the serialization and overrides the base value, then the specified format will be used.
   * If the serialization type has not been specified, then the default exchange serialization type of JSON is used.
 
-The content-type values representing JSON and Binary can be accessed using the ___SerializerTypes___ properties.
+The content-type values representing serializers can be accessed using the ___SerializerTypes___ properties.
 
 To specify the content type for a specific message, the publisher sets it as follows:
 
@@ -24,12 +31,12 @@ public async Task PublishTopicEvent(Car car)
 }
 ```
 
-A host application or component can also override existing serialization content-types or add additional serialization implementations.  This is accomplished by defining an implementation of the following interface:  ___IBrokerSerializerRegistry___ returning a list of ___IBrokerSerializer___ instances.
+A host application or component can also override existing serialization content-types or add additional serialization implementations.  This is accomplished by defining an implementation of the following interface:  __IBrokerSerializerRegistry__ returning a list of __IBrokerSerializer__ instances.
 
 ## Exchange Predicates
 Exchange predicates allows domain-entity scripts, stored external to the application, to be applied at runtime to the message being published.  A predicate property can be specified for a exchange and the message will only be delivered to the exchange if the value evaluates to true for the message.  This allows expressions to be associated with exchanges that determine if a message should be published to the exchange.  If the predicate is specified and true, the message will be published to the exchange and the normal RabbitMQ routing logic is applied based on the type of exchange.  
 
-Following is an example of specifying a script that is executed to determine if the message should be delivered to the exchanged.  The ___ApplycriptPredicate___ attribute is applied to the exchange definition to specify the script and predicate variable name. The named script is executed at runtime against the message.  After the evaluation completes, the value of the specified predicate variable determines if the message applies. 
+Following is an example of specifying a script that is executed to determine if the message should be delivered to the exchanged.  The __ApplycriptPredicate__ attribute is applied to the exchange definition to specify the script and predicate variable name. The named script is executed at runtime against the message.  After the evaluation completes, the value of the specified predicate variable determines if the message applies. 
 
 ```C#
 [ApplyScriptPredicate("ClassicCarCriteria", PredicateAttributeName = "IsClassic")]
@@ -57,27 +64,23 @@ public class ExampleTopicExchange : TopicExchange<ExampleTopicEvent>
     }
 }
 ```
-This allows expressions to be stored external to the application so they can be changed without recompiling.  The NetFusion.Integation plug-in contains a MongoDB repository that will store and read the scripts represented as documents.  Below shows a script shown in MongoDB:
+This allows expressions to be stored external to the application so they can be changed without recompiling.  The NetFusion.RabbitMQ.MongoDb integration plug-in contains a MongoDB repository that will store and read the scripts represented as documents.  Below shows a script shown in MongoDB:
 
 ![image](./img/infrastructure/rabbitmq/reference/Mongo-ScriptMetadata.png)
 
 See the following plug-ins for more information:
-* [NetFusion.Domain](./Domain-Summary) 
-* [Domain.Roslyn](./Domain-Roslyn-Summary)
+
+* [NetFusion.Domain](./domain.attributes.summary) 
+* [Domain.Roslyn](./integration.domain.roslyn.Summary)
 
 ## Exchange Recovery
-When running multiple instances of RabbitMQ, behind a load balancer for fail-over to a backup instance, Producers and Consumers when connected to the new instance, need to recreate all exchanges and queues.  Both Producers and Consumers need to know about each other's exchanges and queues so they can be recreated.  This is accomplished by storing the exchange and queue metadata within a central location.  By default, the metadata is not saved.  To enable saving, install the following Nuget package:
-
-Once installed, the plug-in will register a repository based on MongoDB and store the metadata in the following collection:  NetFusion.BrokerMeta within the NetFusion database.  When the RabbitMQ plug-in detects a connection failure, it will attempt to reconnect and recreate the exchanges and queues from the metadata stored for the all brokers.
-
-![image](./img/infrastructure/rabbitmq/reference/Mongo-ExchangeMetadata.png)
+When running multiple instances of RabbitMQ, behind a load balancer for fail-over to a backup instance, Producers and Consumers, when connected to the new instance, need to recreate all exchanges and queues.  Both Producers and Consumers need to know about each other's exchanges and queues so they can be recreated.  This is accomplished by storing the exchange and queue metadata within a central location.  By default, the metadata is not saved.  The NetFusion.RabbitMQ.MongoDB plugin provides an implementation of the __IBrokerMetaRepository__ interface for saving the metadata to MongoDB.  See the [tutorial](./integration.rabbitmq.mongodb) for configuring the repository contained within the NetFusion.RabbitMQ.MongoDB plug-in.
 
 ## Exchange Types
 The following provides information about each exchange type and some examples of there configuration.
 
 ### Direct Exchanges
-The direct exchange uses the route-key to determine which queues should receive the message.  When a queue is bound to an exchange, it can specify route key values.  When messages are published to a direct exchange, the publisher specifies a route-key value.  The exchange will deliver the message to all queues that have a binding with the specified route key-value.  A given queue can be bound more than once to an exchange - each binding using a different route-key.
-
+The direct exchange uses the route-key to determine which queues should receive the message.  When a queue is bound to an exchange, it can specify route key values.  When messages are published to a direct exchange, the publisher specifies a route-key value.  The exchange will deliver the message to all queues that have a binding with the specified route- key value.  A given queue can be bound more than once to an exchange - each binding using a different route-key.
 
 ![image](./img/infrastructure/rabbitmq/reference/Direct_Exchange.png)
 
@@ -166,7 +169,7 @@ public class ExampleDirectService : IMessageConsumer
 ```
 
 ### Topic Exchanges
-The same as a direct exchange.  However, the route key value is a filter and not just a value.  The route-key used to specify a queue to exchange binding consists of a filter with '.' delimited values:  A.B.*
+The same as a direct exchange.  However, the route-key value specified on the published message contains a period separated pattern:  A.B.C, A.B.Z, ...  The route-key used to specify a queue to exchange binding consists of a filter with '.' delimited values:  A.B.*
 
 When a message is posted, the message will only be delivered to the queue if one of its binding filter values match the posted message's route-key value.
 
@@ -265,12 +268,7 @@ public class ExampleTopicService : IMessageConsumer
   }
 
   // This event handler creates a new queue on SampleTopicExchange 
-  // matching any route key.  However, this event handler has a 
-  // dispatch-role specified to only be called if the Make of the
-  // car is <= three characters.  The event is still delivered but
-  // just not passed to this handler.  If there are a large number
-  // of events, it is best to create a dedicated queue on the 
-  // exchange.
+  // matching any route key. 
   [AddQueue("SampleTopicExchange", RouteKey = "#",
     IsAutoDelete = true, IsExclusive = true, IsNoAck = true)]
   public void OnSortMakeName(ExampleTopicEvent topicEvt)
@@ -482,13 +480,13 @@ public class ExampleWorkQueueService : IMessageConsumer
 ### RPC Exchanges
 All of the above exchange patterns are asynchronous in that the publisher sends the message and does not wait for a reply (fire and forget).  The RPC exchange pattern receives a reply from the publisher but does not block when waiting for the response.  The publisher can execute other processes as they await the response.  While there is no timeout provided by RabbitMQ for how long the publisher should wait for a reply message, a timeout mechanism is required to cancel that awaiting publisher after a specified amount of time.
 
-The consumer can define one or more queues on which they will receive publisher requests.  When publishing a message to a defined consumer queue, the publisher specifies a reply queue to which the consumer should publish the reply message.  The queue provided by the consumer
- is a named queue and the publisher replay queue name is auto generated by RabbitMQ. 
+The consumer can define one or more queues on which they will receive publisher requests.  When publishing a message to a defined consumer queue, the publisher specifies a reply queue to which the consumer should publish the reply message.  The queue provided by the consumer is a named queue and the publisher replay queue name is auto generated by RabbitMQ.
+ 
 There are two ways to implement the RPC message pattern:
 
 * Each made request by the consumer specifies a new queue on which the publisher awaits the response.  This is the easier implementation but is not ideal since it requires a new queue per each request.  The advantage is that there will never be more than one response message on the reply queue so the publisher knows the reply is to their request. 
 
-* The second option is to define just one reply queue for each corresponding consumer queue.  This is the option that NetFusion.RabbitMQ implements.  This approach is more preferment but requires additional code to coordinate the request with its associated response message.  The reply messages will not be received in the order sent so a correlation value must be used to associate a reply with its originating request.  In addition, the publisher must be allowed to continue asynchronously when awaiting the reply.  <br /><br />This approach has been implemented by NetFusion by creating a .NET TaskCompletionSource instance for each pending request.  A GUID is used as a correlation value and the task will be canceled if a reply is not received in a specified amount of time.  When the reply is received, the corresponding TaskCompletionSource is determined and resolved using the received response message.  This will cause the client to stop awaiting and continue with the received reply.    
+* The second option is to define just one reply queue for each corresponding consumer queue.  This is the option that NetFusion.RabbitMQ implements.  This approach is more preferment but requires additional code to coordinate the request with its associated response message.  The reply messages will not be received in the order sent so a correlation value must be used to associate a reply with its originating request.  In addition, the publisher must be allowed to continue asynchronously when awaiting the reply.  <br /><br />This approach has been implemented in NetFusion by creating a .NET TaskCompletionSource instance for each pending request.  A GUID is used as a correlation value and the task will be canceled if a reply is not received in a specified amount of time.  When the reply is received, the corresponding TaskCompletionSource is determined using the correlation ID from the response.  The associated TaskCompletionSource is resolved using the received response message by calling the SetResult method.  This will cause the client to stop awaiting and continue with the received reply.  If the response message indicates an exception has occurred, the TaskCompletionSource has the SetException method called.   
 
 ![image](./img/infrastructure/rabbitmq/reference/Rpc_Exchange.png)
 
@@ -589,8 +587,6 @@ Configuring a RPC style message is slightly different than the other exchanges. 
     
 3.  Publish the message as normal and await the asynchronous response.
 
-The plug-in has been implemented so any type of message can be published to a consumers queue. Given this, the only configuration required is only specifying the __RpcCommand__ attribute on the messages.  When the consumer receives the message, it will be dispatched to the correct message handler.  The consumer message handler returns the corresponding response which is matched back to the originating request of the awaiting publisher.  The task representing the pending request is resolved which allows the publisher to continue execution.
+The plug-in has been implemented so any type of message can be published to a consumers queue. Given this, the only configuration required is the __RpcCommand__ attribute on the messages.  When the consumer receives the message, it will be dispatched to the correct message handler.  The consumer message handler returns the corresponding response which is matched back to the originating request of the awaiting publisher.  The task representing the pending request is resolved which allows the publisher to continue execution.
 
-Note that the external type key is just a name used to identify the message.  The actual .NET type is not used since the consumer could be using another technology.  However, if the commands are in a shared assembly and used by both the publisher and consumer, the plug-in will take care of determining the .NET type based on the public shared key.  Another technology can use this key to map to their corresponding type.
-
-This give you all the power of WCF without the associated hair loss.  Also, multiple consumer can be running to handle requests during heavy loads.
+Note that the external type key is just a name used to identify the message type.  The actual .NET type is not used since the consumer could be using another technology.  However, if the commands are in a shared assembly and used by both the publisher and consumer, the plug-in will take care of determining the .NET type based on the public shared key.  Another technology can use this key to map to their corresponding type.
