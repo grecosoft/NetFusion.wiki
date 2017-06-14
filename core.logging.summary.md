@@ -55,6 +55,7 @@ The application host configures a logger implementation by using the _LoggerConf
   .Build()
   .Start();
 ```
+
 If an _IContainerLog_ implementation is not provided by the host application, an instance of the _NullLogger_ class is used.  The _NullLogger_ is often used when running within LinqPad.
 
 If the _LogExceptions_ property is given a value of _true_ (the default value), the application container will log all exceptions before they are raised.  If this property is set to _false_, it is the responsibility of the host application to log the exceptions.  

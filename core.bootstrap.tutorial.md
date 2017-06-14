@@ -291,7 +291,7 @@ Invoke the composite log controller by executing the following:
   * Open a Web browser an navigate to:  http://jsonviewer.stack.hu
   * Copy the contents of the log.json to the input text box.  This will provide a visual representation of how the application has been composed.  As additional core plug-ins are added to implement functionality, this log will show details about each used plug-in and its contained modules. 
   
-   ![image](./img/core/bootstrap/tutorial/CompositeLog.png)
+ ![image](./img/core/bootstrap/CompositeLog.png)
 
 ___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code is being used.___
 

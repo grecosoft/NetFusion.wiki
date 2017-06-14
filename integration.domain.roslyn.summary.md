@@ -66,7 +66,7 @@ Implementing the __IAttributedEntity__ interface is not a requirement for evalua
 
 Next, an in memory repository responsible for returning a list of expressions for the above domain entity will be defined.  A later example will show storing the expressions external to the application within MongoDB.
 
-Within the Demo.Domain project, add the following class containing an in-memory scripts to the "Scripts" directory:
+Within the Demo.Domain project, add the following class containing in-memory scripts to the "Scripts" directory:
 
 ```C#
 using Demo.Domain.Entities;
@@ -156,7 +156,7 @@ If you have been following the tutorial examples, this repository will automatic
  * A static domain-entity property is referenced using the "Entity." syntax.
  * A dynamically calculated attribute can be referenced in subsequent expressions (based on Sequence value).
  * If the result of the expression is to update a static property on the domain entity, the AttributeName is not specified, and the expression contains the assignment:  "Entity.Passing = _.AverageScore > 70"
- * For dynamic values that are used in the expressions but might not be specified, such as ___PassingScore___ above, a default value can be specified using the InitialAttributes property.  If the dynamic property is not specified on the domain entity, then the InitialAttributes default value is used. 
+ * For dynamic values that are used in the expressions but might not be specified, such as ___PassingScore___ above, a default value can be specified using the ***InitialAttributes*** property.  If the dynamic property is not specified on the domain entity, then the InitialAttributes default value is used. 
 
 A script is applied to an entity by using the __IEntityScriptingService__ service implementation.  The default implementation completes the following:
 
@@ -189,7 +189,9 @@ namespace Demo.Proxy.Commands
         }
     }
 }
+```
 
+```C#
 namespace Demo.Proxy.Models
 {
     public class StudentInfo
@@ -227,7 +229,7 @@ namespace WebApiHost.Controllers
 }
 ```
 
-Lastly, add the ___StudentCalcPort___ class the the "Ports" directory of the Demo.Infrastructure project.  This port will create an instance of the student domain entity and apply a specified script:
+Lastly, add the __StudentCalcPort__ class to the "Ports" directory of the Demo.Infrastructure project.  This port will create an instance of the student domain entity and apply a specified script:
 
 ``` C#
 namespace Demo.Infrastructure.Ports
@@ -261,6 +263,10 @@ namespace Demo.Infrastructure.Ports
     }
 }
 ```
+
+The following shows the results of the execution:
+
+![IMAGE](./img/integration/domain-roslyn/DomainEntityRoslynResults.png)
 
 As shown in the above port, the __IEntityScriptingService__ is used to execute a script against a domain entity.  This service exposes the following methods used to execute scripts:
  

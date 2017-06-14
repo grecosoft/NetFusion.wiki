@@ -12,12 +12,12 @@ The end result of the bootstrap process is a constructed Autofac dependency-inje
 The following is the minimal bootstrap configuration for an application host:
 * Add the following core Nuget packages to the host project:
   
-    * NetFusion.Common
-    * NetFusion.Base
-    * NetFusion.Bootstrap
-    * Autofac.Extensions.DependencyInjection
+* NetFusion.Common
+* NetFusion.Base
+* NetFusion.Bootstrap
+* Autofac.Extensions.DependencyInjection
 
-* Create a file named AppContainerSetup to contain the AppContainer bootstrap code.  The code in this class definition will be called from the web application's Startup class.
+1. Create a file named AppContainerSetup to contain the AppContainer bootstrap code.  The code in this class definition will be called from the web application's Startup class.
 
 ```C#
 using Autofac.Extensions.DependencyInjection;
@@ -59,7 +59,7 @@ namespace WebApiHost.Bootstrap
 
 Note that the above is the minimal bootstrap code for a functioning web application.  Documentation for other plug-ins will add additional plug-in specific configurations when needed.
 
-* Add the following bootstrap code to the __Startup__ class of the WebApi application:
+2. Add the following bootstrap code to the __Startup__ class of the WebApi application:
 
 ```C#
 using System;
@@ -109,7 +109,7 @@ The application container must consist of one and only one application-host mani
 
 ![image](./img/core/bootstrap/summary/MissingHostManifest.png)
 
-* Create a manifest to identify the host application:
+3. Create a manifest to identify the host application:
 
 ```C#
 using NetFusion.Bootstrap.Manifests;
@@ -130,7 +130,7 @@ After adding the host manifest definition, the application will bootstrap withou
 
 This example will add a service component that can be injected into a WebApi controller.  Note:  An application host does not have to define a plug-in module if all needed components are defined within other application or core plug-ins.
 
-* Define an example component as follows:
+4. Define an example component as follows:
 
 ```C#
 public interface ITestService
@@ -147,7 +147,7 @@ public class TestService : ITestService
 }
 ```
 
-* Create a module that will be invoked when the host plug-in is bootstrapped.  This module will register the service:
+5. Create a module that will be invoked when the host plug-in is bootstrapped.  This module will register the service:
 
 ```C#
 using Autofac;
@@ -195,11 +195,13 @@ namespace ExampleHost.Controllers
 ```
 
 The Api route can be tested showing that the container has been correctly bootstrapped:
+
 ![image](./img/core/bootstrap/summary/TestWebApiCall.png)
 
 <hr />
 
 **Next Steps**
+
 * [Different Manifest Types](./Bootstrap-Reference#plug-in-manifests)
 * [Plug-in Modules](./Bootstrap-Reference#plug-in-modules)
 * [Plug-in Configuration](./Bootstrap-Reference#plug-in-configuration)

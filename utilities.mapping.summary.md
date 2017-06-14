@@ -1,22 +1,26 @@
 # Mapping - Summary
+The mapping plug-in provides structure for mapping source to target objects.  This is a common occurrence at the public API and service boundaries where a publicly exposed model is mapped to internal aggregates and domain entities.
 
 ## Overview
-The NetFusion.Utilities.Mapping project and its associated NuGet package contain an implementation to help structure code responsible for mappings objects.  This is a common occurrence at the public API and service boundaries where a publicly exposed model is mapped to internal aggregates and domain entities.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional name spaces and code distracting from the core business logic.
+The NetFusion.Utilities.Mapping project and its associated NuGet package contain an implementation to help structure code responsible for mappings objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional name spaces and code distracting from the core business logic.
 
-The implementation does not depend on any open-source mapping libraries and allows the calling code to specify their mapping library of choice.  The following will show an example of mapping a model to a corresponding domain entity.
+The implementation does not depend on any open-source mapping libraries and allows the calling code to specify their mapping library of choice.  The following will show an examples of mapping domain entities to models.
 
 ## Setup
 Assuming that the tutorial solution is being used, add the following NuGet package to the Domain.Infrastructure project:
+
 * Change to the StarterApp directory.
 * $ dotnet add ./src/Demo.Infrastructure/Domain.Infrastructure.csproj project NetFusion.Utilities.Mapping
 
-This example code will use the PowerMapper open-source mapping library.  Also, the following NuGet package to the Demo.Infrastructure project:
+This example code will use the PowerMapper open-source mapping library.  Add the following NuGet package to the Demo.Infrastructure project:
 
 * $ dotnet add ./src/Demo.Infrastructure/Domain.Infrastructure.csproj package PowerMapper
 
 ## Example Code
 
-Within the Demo.Proxy project, add the following class definitions to the "Commands" and "Models" directories:
+Within the Demo.Proxy project, add the following class definitions to the "Commands" and "Models" directories.  The commands and models being used are for demonstration and are not suggesting how the mapping code should be invoked in a production application.  
+
+Add the following command:
 
 ``` C#
 using NetFusion.Domain.Messaging;
@@ -28,7 +32,11 @@ namespace Demo.Proxy.Commands
        
     }
 }
+```
 
+Add the following models:
+
+```C#
 namespace Demo.Proxy.Models
 {
     public class CourseSummary
@@ -100,7 +108,7 @@ namespace Demo.Proxy.Models
 }
 ```
 
-For demonstration, the above command will be published from an API controller that will be handled by mapping a domain-entity into one of the above summary models.  Add the following class definition to the Entities directory of the Demo.Domain project:
+For demonstration, the above command will be published from an API controller that will be handled by mapping a domain-entity into one of the above summary models.  Add the following class definition to the "Entities" directory of the Demo.Domain project:
 
 ``` C#
 using System.Collections.Generic;
@@ -180,6 +188,24 @@ namespace Demo.Domain.Entities
 }
 ```
 
+```C#
+namespace Demo.Domain.Entities
+{
+    public class Customer
+    {
+        public int CustomerId { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Address { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string Zip { get; set; }
+    }
+}
+
+```
+
+
 Next, add the following class definition to the "Proxies" directory of the Demo.Infrastructure project.  This proxy message handler will have examples of mapping a domain-entity to it a corresponding model.
 
 ```C#
@@ -237,11 +263,11 @@ using NetFusion.Messaging;
 namespace WebApiHost.Controllers
 {
     [Route("api/[controller]")]
-    public class CourseController : Controller
+    public class MappingController : Controller
     {
         private IMessagingService MessagingSrv { get; }
 
-        public CourseController(IMessagingService messagingSrv)
+        public MappingController(IMessagingService messagingSrv)
         {
             MessagingSrv = messagingSrv;
         }
@@ -318,12 +344,12 @@ public static void Bootstrap(IServiceCollection services)
 }
 ```
 
-The above auto-mapper will be used when no explicit mapping strategy for a given source to target type is defined.  The other scenarios where it is used will be noted below.
+The above auto-mapper will be used when no explicit mapping strategy for a given source to target type is defined.  The other scenarios where used will be noted below.
 
 There are two ways of applying a mapping to a source object to yield a corresponding target instance.
 
 1.  The NetFusion.Utilities.Mapping plug-in defines the **IObjectMapper** service that can be injected into any component needed to map one object to another.
-2.  The mapping plug-in also defines a general domain behavior that can be configured for all domain entities.  When the behavior is registered for a given domain entity or globally for all domain entities, the source domain entity can be mapped by directly calling the behaviors associated extension method.2. 
+2.  The mapping plug-in also defines a general domain behavior that can be configured for all domain entities.  When the behavior is registered for a given domain entity or globally for all domain entities, the source domain entity can be mapped by directly calling the behaviors associated extension method.
 
 * Add the following message handler to the **MessagingTestPort** class defined above:
 
@@ -335,7 +361,10 @@ public CourseSummary When(TestMapping<CourseSummary> command)
 }
 ```
 
-Since there is no mapping strategy specifying how a Course is mapped to a Course summary, the **IObjectMapper** implementation will delegate to the registered auto-mapper.  
+Since there is no mapping strategy specifying how a Course is mapped to a CourseSummary, the **IObjectMapper** implementation will delegate to the registered auto-mapper.  
+
+Test the execution of the above mapping by making the following HTTP get request:
+![IMAGE](./img/utilities/mapping/AutoMapping.png)
 
 * Next, an explicit mapping strategy will be specified.  An explicit mapping strategy should be used if the mapping is complex or the performance provided by the auto-mapper is not ideal for a given scenario.  Defined the following mapping strategy within the "Mappings" directory:
 
@@ -380,9 +409,13 @@ public StudentListingSummary When(TestMapping<StudentListingSummary> command)
 }
 ```
 
-The above **StudentListMapping** overrides the ***SourceToTarget*** mapping method that accepts the source and target instances.  When this method is overridden, an instance to the target type is created, passed to the auto-mapper for initial population, then passed the ***SourceToTarget*** method where additional manual mappings can be applied.
+The above **StudentListMapping** overrides the ***SourceToTarget*** mapping method that accepts the source and target instances.  When this method is overridden, an instance to the target type is created, passed to the auto-mapper for initial population, then passed to the ***SourceToTarget*** method where additional manual mappings can be applied.
 
-* After the type of the mapping strategy is determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should not be abused since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service should be synchronous.  If an asynchronous method is needed, this should be placed in the calling code before the mapping is invoked with the returned data from the asynchronous call added to the source object being mapped.  For a simple example, the following following injects a service implementing the **IdGenerator** interface used to obtain a generated identity value.
+The following shows the execution of the above mapping:
+
+![IMAGE](./img/utilities/mapping/CombinedMapping.png)
+
+* After the type of the mapping strategy is determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should not be abused since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service should be synchronous.  If an asynchronous method is needed, the call should be placed in the calling code before the mapping is invoked.  The returned data from the asynchronous call can be added to the source object being mapped.  For a simple example, the following following injects a service implementing the **IdGenerator** interface used to obtain a generated identity value (a more realistic example would be injecting know common formatting logic).
 
 Add the following mapping:
 
@@ -436,7 +469,10 @@ public async Task<StudentCalcSummary> When(TestMapping<StudentCalcSummary> comma
 }
 ```
 
-* The next example shows how a derived target mapping from a base type can be determined based on the source type.  This is useful when having mappings that are polymorphic.  For example, you can have a list of contacts (student, customer, consumer, ...) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary).  
+The following shows the result of executing the above mapping:
+![IMAGE](./img/utilities/mapping/FactoryMapping.png)
+
+* The next example shows how a target types, deriving from a common base type, can be determined based on the source type.  This is useful when having mappings that are polymorphic.  For example, you can have a list of contacts (student, customer, consumer, ...) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary).  Using this approach you can map the collection of derived contacts to their corresponding model. 
 
 Add the following two mappings having a target type deriving from a common base type:
 
@@ -504,8 +540,9 @@ public ContactSummary[] When(TestMapping<ContactSummary[]> command)
 }
 ```
 
-Not in this example, both the student and customer are being mapped to target types deriving from **ContactSummary**.  When the above two lines are executed, the corresponding derived **ContactSummary** mapping will be used.  In this case the **StudentContactMapping** and the **CustomerContactMappings** will be respectively used.
+Note in this example, both the student and customer are being mapped to target types deriving from **ContactSummary**.  When the above two lines are executed, the corresponding derived **ContactSummary** mapping will be used.  In this case the **StudentContactMapping** and the **CustomerContactMappings** will be respectively used.
 
-
+The following shows execution of the above mapping:
+![IMAGE](./img/utilities/mapping/DerivedTargets.png)
 
 
