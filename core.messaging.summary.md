@@ -271,4 +271,5 @@ When the NetFusion.Messaging plug-in logins during the bootstrap process all mes
 
 
 __Next Steps__
+
 * [RabbitMQ Integration](./RabbitMQ-Summary)
