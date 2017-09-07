@@ -195,27 +195,24 @@ Create the following additional project assemblies needed for the remainder of t
   * $ mkdir ./src/Demo.Api
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Api
   * $ dotnet sln add ./src/Demo.Proxy/Demo.Api.csproj
-  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Proxy/Demo.Api.csproj
 
   This assembly will contain domain entities, commands, domain events, and repository contracts.  The majority of the application's business logic is contained within this assembly.
 
   * $ mkdir ./src/Demo.Domain
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Domain
   * $ dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj
-  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 
   This assembly will contain message handlers, application services and repository implementations required to support the business domain.
 
   * $ mkdir ./src/Demo.Infrastructure
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Infrastructure
   * $ dotnet sln add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj
-  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Infrastructure/Demo.Infrastructure.csproj
-
+  
 2.  To each of the above newly created projects, add the following nuget references:
 
-    * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Common
-    * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Base
-    * $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Bootstrap
+    * $ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Common
+    * $ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Base
+    * $ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Bootstrap
     <br />
  
     * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Common
@@ -228,11 +225,17 @@ Create the following additional project assemblies needed for the remainder of t
     * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Bootstrap
 
 
-3. Withing the StarterApp directory containing the solution file type the following to restore ad build the solution:
+3. Withing the StarterApp directory containing the solution file type the following to restore and build the solution:
   * $ dotnet restore
   * $ dotnet build
 
-4. Add a plug-in manifest to each of the newly created projects similar to the following:
+4. Add the following project references:
+  * WebApiHost --> Infrastructure (./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Infrastructure.csproj)
+  * WebApiHost --> Api (dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Api.csproj)
+  * Infrastructure --> Api (dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj reference ./src/Demo.Api/Demo.Api.csproj)
+  * Infrastructure --> Domain (dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj reference ./src/Demo.Domain/Demo.Domain.csproj)
+
+5. Add a plug-in manifest to each of the newly created projects similar to the following:
 
 ```C#
     public class Manifest : PluginManifestBase,
@@ -260,13 +263,13 @@ Create the following additional project assemblies needed for the remainder of t
     }
 ```
 
-5. Update the following line in the bootstrap configuration so the newly added demo projects are scanned for plug-in components:
+6. Update the following line in the bootstrap configuration so the newly added demo projects are scanned for plug-in components:
 
 ```C#
 var typeResolver = new TypeResolver("WebApiHost","Demo.*");
 ```
 
-6. The application structure and plug-ins representing the components of the application have been created.  All future plug-in tutorials will be demonstrated by adding code to these components.  A separate tutorial will discuss logging but a controller can be added to retrieve a detailed log of how the application is composed.  Add the following controller to the WebApiHost project:
+7. The application structure and plug-ins representing the components of the application have been created.  All future plug-in tutorials will be demonstrated by adding code to these components.  A separate tutorial will discuss logging but a controller can be added to retrieve a detailed log of how the application is composed.  Add the following controller to the WebApiHost project:
 
 ```C#
 using System;
@@ -291,7 +294,7 @@ namespace WebApiHost.Controllers
 }
 ```
 
-7. Next, execute the following to restore, build, and run the application:
+8. Next, execute the following to restore, build, and run the application:
   * Change to the StarterApp directory.
   * $ dotnet restore
   * $ dotnet build
@@ -306,7 +309,6 @@ Invoke the composite log controller by executing the following:
  ![image](./img/core/bootstrap/CompositeLog.png)
 
 ___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code is being used.___
-
 
 
 
