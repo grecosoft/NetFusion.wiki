@@ -21,11 +21,10 @@ The following is the minimal bootstrap configuration for an application host:
 
 ```C#
 using Autofac.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Configuration;
 using NetFusion.Bootstrap.Container;
-using NetFusion.Bootstrap.Plugins;
 
 namespace WebApiHost.Bootstrap
 {
@@ -33,13 +32,16 @@ namespace WebApiHost.Bootstrap
     {
         public static void Bootstrap(IServiceCollection services)
         {
-            var typeResolver = new TypeResolver("WebApiHost","Demo.*");
-          
+            // The type resolver is responsible for providing plug-ins to the AppContainer.
+            var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
+
+            var configuration = CreateConfiguration();
+
             AppContainer.Create(typeResolver)
 
-                .WithConfig((EnviromentConfig envConfig) => {
+                .WithConfig((EnvironmentConfig envConfig) => {
 
-                    envConfig.UseDefaultConfiguration();
+                    envConfig.UseConfiguration(configuration);
                 })
 
                 .WithConfig((AutofacRegistrationConfig config) =>
@@ -52,6 +54,14 @@ namespace WebApiHost.Bootstrap
 
                 .Build()
                 .Start();
+        }
+
+        private static IConfiguration CreateConfiguration()
+        {
+            var configBuilder = new ConfigurationBuilder();
+            configBuilder.AddDefaultAppSettings();
+            configBuilder.AddEnvironmentVariables();
+            return configBuilder.Build();
         }
     }
 }
