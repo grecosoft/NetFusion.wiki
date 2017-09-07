@@ -190,26 +190,26 @@ Create the following additional project assemblies needed for the remainder of t
 
 1. Navigate to the StarterApp directory and execute the following:
 
-  * $ mkdir ./src/Demo.Proxy
-  * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Proxy
-  * $ dotnet sln add ./src/Demo.Proxy/Demo.Proxy.csproj
-  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Proxy/Demo.Proxy.csproj
-
   This assembly will contain models and commands utilized by the WebApi application host to communicate with the needed application services.
+
+  * $ mkdir ./src/Demo.Api
+  * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Api
+  * $ dotnet sln add ./src/Demo.Proxy/Demo.Api.csproj
+  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Proxy/Demo.Api.csproj
+
+  This assembly will contain domain entities, commands, domain events, and repository contracts.  The majority of the application's business logic is contained within this assembly.
 
   * $ mkdir ./src/Demo.Domain
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Domain
   * $ dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj
   * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 
-  This assembly will contain domain entities, commands, domain events, and repository contracts.  The majority of the application's business logic is contained within this assembly.
+  This assembly will contain message handlers, application services and repository implementations required to support the business domain.
 
   * $ mkdir ./src/Demo.Infrastructure
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Infrastructure
   * $ dotnet sln add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj
-  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Infrastructure/Demo.Infrastructure..csproj
-
-  This assembly will contain message handlers, application services and repository implementations.
+  * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Infrastructure/Demo.Infrastructure.csproj
 
 2.  To each of the above newly created projects, add the following nuget references:
 
@@ -306,7 +306,6 @@ Invoke the composite log controller by executing the following:
  ![image](./img/core/bootstrap/CompositeLog.png)
 
 ___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code is being used.___
-
 
 
 
