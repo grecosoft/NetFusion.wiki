@@ -23,7 +23,7 @@ The following tutorial will create a WebApi application with the minimal require
     
 5. Set the working directory:
     * Edit the WebApiHost.csproj
-    * Add the following to a **<PropertyGroup>** section:
+    * Add the following to the first <PropertyGroup> section:
    
 ```XML
     <RunWorkingDirectory>
