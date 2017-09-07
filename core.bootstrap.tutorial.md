@@ -85,75 +85,23 @@ namespace WebApiHost
     * &gt; AppContainerSetup.cs
 
 ```C#
-  using Autofac.Extensions.DependencyInjection;
-  using Microsoft.Extensions.DependencyInjection;
-  using NetFusion.Bootstrap.Configuration;
-  using NetFusion.Bootstrap.Container;
-
-  namespace WebApiHost
-  {
-    public static class AppContainerSetup
-    {
-        public static void Bootstrap(IServiceCollection services)
-        {
-            // The type resolver is responsible for providing plug-ins to the AppContainer.
-            var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
-
-            var configuration = CreateConfiguration();
-
-            AppContainer.Create(typeResolver)
-
-                .WithConfig((EnvironmentConfig envConfig) => {
-
-                    envConfig.UseConfiguration(configuration);
-                })
-
-                .WithConfig((AutofacRegistrationConfig config) =>
-                {
-                    config.Build = builder =>
-                    {
-                        builder.Populate(services);
-                    };
-                })
-
-                .Build()
-                .Start();
-        }
-
-        private static IConfiguration CreateConfiguration()
-        {
-            var configBuilder = new ConfigurationBuilder();
-            configBuilder.AddDefaultAppSettings();
-            configBuilder.AddEnvironmentVariables();
-            return configBuilder.Build();
-        }
-    }
-  }
-  ```
-  
-4. Replace the contents of the Startup.cs file with the following code:
-  * cd ..  (Return to the root of the WebApi project)
-
-```C#
 using System;
 using Autofac.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
+using WebApiHost.Bootstrap;
 using NetFusion.Bootstrap.Container;
 
-namespace WebApiHost.Bootstrap
+namespace WebApiHost
 {
     public class Startup
     {
         public Startup(IHostingEnvironment env)
         {
-            
+          
         }
-
-        public IConfigurationRoot Configuration { get; }
 
         // This method gets called by the runtime. Use this method to add services to the container.
         public IServiceProvider ConfigureServices(IServiceCollection services)
@@ -161,8 +109,8 @@ namespace WebApiHost.Bootstrap
             // Add framework services.
             services.AddMvc();
 
-            AppContainerSetup.Bootstrap(services);
-            return new AutofacServiceProvider(AppContainer.Instance.Services);
+	    AppContainerSetup.Bootstrap(services);
+	    return new AutofacServiceProvider(AppContainer.Instance.Services);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -173,17 +121,65 @@ namespace WebApiHost.Bootstrap
             app.UseMvc();
         }
 
-        private void OnShutdown()
-        {
-            AppContainer.Instance.Stop();
-        }
+	private void OnShutdown() 
+	{
+		AppContainer.Instance.Stop();
+	}
     }
 }
 ```
-   
-    
+  
+4. Replace the contents of the Startup.cs file with the following code:
+  * cd ..  (Return to the root of the WebApi project)
+
+```C#
+using System;
+using Autofac.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
+using WebApiHost.Bootstrap;
+using NetFusion.Bootstrap.Container;
+
+namespace WebApiHost
+{
+    public class Startup
+    {
+        public Startup(IHostingEnvironment env)
+        {
+          
+        }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public IServiceProvider ConfigureServices(IServiceCollection services)
+        {
+            // Add framework services.
+            services.AddMvc();
+
+	    AppContainerSetup.Bootstrap(services);
+	    return new AutofacServiceProvider(AppContainer.Instance.Services);
+        }
+
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env, IApplicationLifetime applicationLifetime, ILoggerFactory loggerFactory)
+        {
+            applicationLifetime.ApplicationStopping.Register(OnShutdown);
+
+            app.UseMvc();
+        }
+
+	private void OnShutdown() 
+	{
+		AppContainer.Instance.Stop();
+	}
+    }
+}
+```
+  
 5. Test the application by typing:
     * Navigate to the StarterApp directory.
+    * dotnet restore
     * $ dotnet run --project ./src/WebApiHost/WebApiHost.csproj
     * $ curl http://localhost:5000/api/values
     
@@ -310,7 +306,6 @@ Invoke the composite log controller by executing the following:
  ![image](./img/core/bootstrap/CompositeLog.png)
 
 ___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code is being used.___
-
 
 
 
