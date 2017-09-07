@@ -132,6 +132,7 @@ namespace WebApiHost
   ```
   
 4. Replace the contents of the Startup.cs file with the following code:
+  * cd ..  (Return to the root of the WebApi project)
 
 ```C#
 using System;
