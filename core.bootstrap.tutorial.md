@@ -92,7 +92,7 @@ namespace WebApiHost
 
   namespace WebApiHost
   {
-      public static class AppContainerSetup
+    public static class AppContainerSetup
     {
         public static void Bootstrap(IServiceCollection services)
         {
