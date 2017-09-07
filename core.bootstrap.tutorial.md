@@ -81,7 +81,8 @@ namespace WebApiHost
 
 3. Next, provide the following NetFusion container configuration:
   
-  * Create a file named __AppContainerSetup__ and add the following code:
+  * Create a file named __AppContainerSetup__ within the Bootstrap directory and add the following code:
+    * &gt; AppContainerSetup.cs
 
 ```C#
   using Autofac.Extensions.DependencyInjection;
