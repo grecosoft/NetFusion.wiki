@@ -238,32 +238,51 @@ Create the following additional project assemblies needed for the remainder of t
 5. Add a plug-in manifest to each of the newly created projects similar to the following:
 
 ```C#
-    public class Manifest : PluginManifestBase,
-        IAppComponentPluginManifest
+    using NetFusion.Bootstrap.Manifests;
+
+    namespace Demo.Api 
     {
-            public string PluginId => "{D9CC0D85-DB91-47A9-8CEB-E4B65791E7D9}";
-            public string Name => "Api Application Component";
-            public string Description => "The plugin containing the public API.";
-    }
-    
-    public class Manifest : PluginManifestBase,
-        IAppComponentPluginManifest
-    {
-            public string PluginId => "{1E394149-3188-4F6C-A310-AF2345695334}";
-            public string Name => "Application Domain Model";
-            public string Description => "The plugin containering the application model.";
-    }
-    
-    public class Manifest : PluginManifestBase,
-        IAppComponentPluginManifest
-    {
-            public string PluginId => "{5EAB03FB-BC2D-4EBB-A6AF-E2690241D413}";
-            public string Name => "Infrastructure Application Component";
-            public string Description => "The plugin containing the application infrastructure.";
+	public class Manifest : PluginManifestBase,
+		IAppComponentPluginManifest
+	{
+	    public string PluginId => "{D9CC0D85-DB91-47A9-8CEB-E4B65791E7D9}";
+	    public string Name => "Api Application Component";
+	    public string Description => "The plugin containing the public API.";
+	}
     }
 ```
 
-6. Update the following line in the bootstrap configuration so the newly added demo projects are scanned for plug-in components:
+```C#
+using NetFusion.Bootstrap.Manifests;
+
+namespace Demo.Domain 
+{
+	public class Manifest : PluginManifestBase,
+		IAppComponentPluginManifest
+	{
+		public string PluginId => "{1E394149-3188-4F6C-A310-AF2345695334}";
+		public string Name => "Application Domain Model";
+		public string Description => "The plugin containing the application model.";
+	}
+}
+```
+
+```C#
+using NetFusion.Bootstrap.Manifests;
+
+namespace Demo.Infrastructure 
+{
+	public class Manifest : PluginManifestBase,
+		IAppComponentPluginManifest
+	{
+		public string PluginId => "{5EAB03FB-BC2D-4EBB-A6AF-E2690241D413}";
+		public string Name => "Infrastructure Application Component";
+		public string Description => "The plugin containing the application infrastructure.";
+	}
+}
+```
+
+6. Verify the following line in the bootstrap configuration so the newly added demo projects are scanned for plug-in components:
 
 ```C#
 var typeResolver = new TypeResolver("WebApiHost","Demo.*");
@@ -308,8 +327,7 @@ Invoke the composite log controller by executing the following:
   
  ![image](./img/core/bootstrap/CompositeLog.png)
 
-___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code is being used.___
-
+___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code or other text-editor is being used.___
 
 
 
