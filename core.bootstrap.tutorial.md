@@ -61,7 +61,7 @@ The following will add the required code to provide a minimal NetFusion bootstra
   * Type the following to create an empty code file (Current directory should be WebApiHost):  
     * mkdir Bootstrap
     * cd Bootstrap
-    * > HostManifest.cs
+    * &gt; HostManifest.cs
   * Enter the following code:
 
 ```C#
