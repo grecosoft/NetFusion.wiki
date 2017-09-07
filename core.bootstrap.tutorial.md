@@ -179,7 +179,7 @@ namespace WebApiHost
   
 5. Test the application by typing:
     * Navigate to the StarterApp directory.
-    * dotnet restore
+    * $ dotnet restore
     * $ dotnet run --project ./src/WebApiHost/WebApiHost.csproj
     * $ curl http://localhost:5000/api/values
     
