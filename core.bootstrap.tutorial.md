@@ -58,6 +58,7 @@ The following will add the required code to provide a minimal NetFusion bootstra
 2. Create an application-host manifest code file to identify the plug-in representing the host process (in this case the Webapi application).
 
   * This is used by the bootstrap process to identify the host plug-in.
+  * Type the following to create an empty code file:  > HostManifest.cs
   * Enter the following code:
 
 ```C#
