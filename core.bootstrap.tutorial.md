@@ -93,31 +93,41 @@ namespace WebApiHost
   namespace WebApiHost
   {
       public static class AppContainerSetup
-      {
-          public static void Bootstrap(IServiceCollection services)
-          {
-              var typeResolver = new TypeResolver("WebApiHost");
+    {
+        public static void Bootstrap(IServiceCollection services)
+        {
+            // The type resolver is responsible for providing plug-ins to the AppContainer.
+            var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
 
-              AppContainer.Create(typeResolver)
+            var configuration = CreateConfiguration();
 
-                  .WithConfig((EnviromentConfig envConfig) => {
+            AppContainer.Create(typeResolver)
 
-                      envConfig.UseDefaultConfiguration();
-                  })
+                .WithConfig((EnvironmentConfig envConfig) => {
 
-                  .WithConfig((AutofacRegistrationConfig config) =>
-                  {
-                      config.Build = builder =>
-                      {
-                          builder.Populate(services);
-                      };
-                  })
+                    envConfig.UseConfiguration(configuration);
+                })
 
-                  .Build()
-                  .Start();
-          }
+                .WithConfig((AutofacRegistrationConfig config) =>
+                {
+                    config.Build = builder =>
+                    {
+                        builder.Populate(services);
+                    };
+                })
 
-      }
+                .Build()
+                .Start();
+        }
+
+        private static IConfiguration CreateConfiguration()
+        {
+            var configBuilder = new ConfigurationBuilder();
+            configBuilder.AddDefaultAppSettings();
+            configBuilder.AddEnvironmentVariables();
+            return configBuilder.Build();
+        }
+    }
   }
   ```
   
