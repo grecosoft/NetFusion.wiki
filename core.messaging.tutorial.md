@@ -3,23 +3,23 @@
 This tutorial provides information on publishing in-process messages to consumers.  In-process messages provide a way of decoupling the publisher from the consumer.  This tutorial discusses delivering messages to consumers that are in the same process as the publisher.  The NetFusion.RabbitMQ plug-in implements publishing messages to out of process message consumers subscribing to a central message bus.
 
 ## Message Publishing
-All messages are published to consumers using the ***PublishAsync** *method of the **IMessagingService** interface.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  From the publisher's perspective, all messages appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
+All messages are published to consumers using the ***PublishAsync*** *method of the **IMessagingService** interface.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  From the publisher's perspective, all messages appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
 
 ### Publishing Commands (Synchronous Handler)
-The first example will be publishing a command to a consumer having a synchronous message handler.  Commands are often part of the external API used to communicate with services and domain entities.  For this reason, this tutorial places the commands within the Demo.Proxy project.  
+The first example will be publishing a command to a consumer having a synchronous message handler.  Commands are often part of the external API used to communicate with services and domain entities.  For this reason, this tutorial places the commands within the Demo.Api project.  
 
-Messages derive from interfaces and base classes defined within the NetFusion.Domain.Messaging assembly.  Add the corresponding NuGet package to the Demo.Proxy project:
+Messages derive from interfaces and base classes defined within the NetFusion.Domain.Messaging assembly.  Add the corresponding NuGet package to the Demo.Api project:
 
 * Navigate to the StarterApp directory
-* $ dotnet add ./src/Demo.Proxy/Demo.Proxy.csproj package NetFusion.Domain.Messaging
+* $ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Domain.Messaging
 
-Create a command named **GetRange** and add it to a folder named "Commands" within the Domain.Proxy project.
+Create a command named **GetRange** and add it to a directory named "Commands" within the Domain.Api project.
 
 ```C#
 using Demo.Proxy.Models;
 using NetFusion.Domain.Messaging;
 
-namespace Demo.Proxy.Commands
+namespace Demo.Aip.Commands
 {
     public class GetRange : Command<ValidRange>
     {
@@ -61,8 +61,8 @@ The port component for this example will be placed in the Demo.Infrastructure pr
 * $ dotnet add ./src/Domain.Infrastructure/Domain.Infrastructure.csproj package NetFusion.Domain.Messaging
 * $ dotnet add ./src/Domain.Infrastructure/Domain.Infrastructure.csproj package NetFusion.Messaging
 
-Also add a reference to the Domain.Proxy project defining the command:
-* $ dotnet add ./src/Domain.Infrastructure/Domain.Infrastructure.csproj reference ./src/Domain.Proxy/Domain.Proxy.csproj
+If not already preset, add a reference to the Domain.Api project defining the command:
+* $ dotnet add ./src/Domain.Infrastructure/Domain.Infrastructure.csproj reference ./src/Domain.Proxy/Domain.Api.csproj
 
 Create a directory named "Ports" and add the following class definition:
 
@@ -79,7 +79,6 @@ namespace Demo.Infrastructure.Ports
     {
         private ApplicationInfo AppInfo { get; }
        
-
         public RangePort(ApplicationInfo appInfo)
         {
             this.AppInfo = appInfo;
@@ -103,9 +102,9 @@ namespace Demo.Infrastructure.Ports
 
 Note that any component can be an message consumer by implementing the **IMessageConsumer** marker interface and decorating the message handler method with the **InProcessAttribute**.
 
-To test the above code, add the following controller to the WebApiHost project.  The following project and package also need to be added to the WebApiHost project:
+To test the above code, add the following controller to the WebApiHost project.  The following project and package also need to be added to the WebApiHost project (if not already done so):
 
-* $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Proxy/Demo.Proxy.csproj
+* $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Api.csproj
 * $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Messaging
 
 ```C#
@@ -163,7 +162,7 @@ namespace Demo.Proxy.Models
 }
 ```
 
-Create a command named **GetStateList** within the "Command" directory of the Domain.Proxy project. 
+Create a command named **GetStateList** within the "Command" directory of the Domain.Api project. 
 
 ```C#
 using Demo.Proxy.Models;
