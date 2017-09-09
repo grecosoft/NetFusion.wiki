@@ -44,15 +44,133 @@ The host application is responsible for configuring logging and providing a conf
 The following shows a typical logging configuration used during the bootstrap process.
 
 ```C#
+using Autofac.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Configuration;
+using NetFusion.Bootstrap.Container;
+using NetFusion.Bootstrap.Plugins;
+using NetFusion.Logging.Serilog.Enrichers;
+using Serilog;
+using Serilog.Events;
+
+namespace ApiHost.Bootstrap
+{
+    public static class AppContainerSetup
+    {
+        public static void Bootstrap(IServiceCollection services)
+        {
+            // The type resolver is responsible for providing plug-ins to the AppContainer.
+            var typeResolver = new TypeResolver("ApiHost", "Listing.*");
+
+            var configuration = CreateConfiguration();
+            var loggerFactory = CreateLoggerFactory(configuration);
+
+            AppContainer.Create(typeResolver)
+
+                .WithConfig((EnvironmentConfig envConfig) => {
+
+                    envConfig.UseConfiguration(configuration);
+                })
+
+                 .WithConfig((LoggerConfig config) =>
+                 {
+                     config.UseLoggerFactory(loggerFactory);
+                     config.LogExceptions = true;
+                 })
+
+                .WithConfig((AutofacRegistrationConfig config) =>
+                {
+                    config.Build = builder =>
+                    {
+                        builder.Populate(services);
+                    };
+                })
+
+                .Build()
+                .Start();
+        }
+
+        private static IConfiguration CreateConfiguration()
+        {
+            var configBuilder = new ConfigurationBuilder();
+            configBuilder.AddDefaultAppSettings();
+            configBuilder.AddEnvironmentVariables();
+            return configBuilder.Build();
+        }
+
+        private static ILoggerFactory CreateLoggerFactory(IConfiguration configuration)
+        {
+            var seqLogLevel = EnvironmentConfig.IsDevelopment ? LogEventLevel.Warning : LogEventLevel.Error;
+
+            Log.Logger = new LoggerConfiguration()
+                .WriteTo.RollingFile(
+                "log-{Date}.txt", seqLogLevel)
+                .WriteTo.Seq("http://localhost:5341/", seqLogLevel)
+                .Enrich.With<PluginEnricher>()
+                .CreateLogger();
+
+            ILoggerFactory loggerFactory = new LoggerFactory();
+            loggerFactory.AddDebug(LogLevel.Warning);
+
+            loggerFactory.AddSerilog();
+            return loggerFactory;
+        }
+    }
+}
 ```
 
 Note that the EnvironmentConfig class can be used to configure logging based on the execution environment.
 
-After logging is configured, it can be utilized by injecting the Microsoft logging extension interfaces into components registered within the dependency-injection container as follows:
+After logging is configured, it can be utilized by injecting the Microsoft logging extension interfaces into components registered within the dependency-injection container.  The first example shows the ILoggerFactory interface being injected into a controller: 
 
 ```C#
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace ApiHost.Controllers
+{
+    [Route("api/[controller]")]
+    public class CompositeController : Controller
+    {
+        public CompositeController(ILoggerFactory loggerFactory)
+        {
+            var logger = loggerFactory.CreateLogger("test");
+            logger.LogWarning("Warning Log");
+        }
+    }
+}
+```
+
+The next examples shows the ILogger interface being injected into the same controller but specifying a category type:
+
+```C#
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Container;
+using System.Collections.Generic;
+
+namespace ApiHost.Controllers
+{
+    [Route("api/[controller]")]
+    public class CompositeController : Controller
+    {
+        public CompositeController(ILogger<Test> logger)
+        {
+            logger.LogWarning("Warning Log");
+        }
+    }
+
+    public class Test
+    {
+
+    }
+}
 ```
 
 
 __Next Steps__
+* [Microsoft.Extensions.Logging](<https://docs.microsoft.com/en-us/aspnet/core/api/microsoft.extensions.logging>)
+* [ASP.NET Core Logging](<https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging?tabs=aspnetcore2x>)
 * [Configure Serilog](./Logging-Serilog-Summary)
