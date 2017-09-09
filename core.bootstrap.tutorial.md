@@ -85,47 +85,44 @@ namespace WebApiHost
     * &gt; AppContainerSetup.cs
 
 ```C#
-using System;
 using Autofac.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
-using WebApiHost.Bootstrap;
+using Microsoft.Extensions.Configuration;
+using NetFusion.Bootstrap.Configuration;
 using NetFusion.Bootstrap.Container;
 
-namespace WebApiHost
+
+namespace WebApiHost.Bootstrap
 {
-    public class Startup
-    {
-        public Startup(IHostingEnvironment env)
-        {
-          
-        }
-
-        // This method gets called by the runtime. Use this method to add services to the container.
-        public IServiceProvider ConfigureServices(IServiceCollection services)
-        {
-            // Add framework services.
-            services.AddMvc();
-
-	    AppContainerSetup.Bootstrap(services);
-	    return new AutofacServiceProvider(AppContainer.Instance.Services);
-        }
-
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env, IApplicationLifetime applicationLifetime, ILoggerFactory loggerFactory)
-        {
-            applicationLifetime.ApplicationStopping.Register(OnShutdown);
-
-            app.UseMvc();
-        }
-
-	private void OnShutdown() 
+	public static class AppContainerSetup
 	{
-		AppContainer.Instance.Stop();
+		public static void Bootstrap(IServiceCollection services) 
+		{
+			var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
+			var configuration = CreateConfiguration();
+
+			AppContainer.Create(typeResolver)
+				.WithConfig((EnvironmentConfig envConfig) => {
+					envConfig.UseConfiguration(configuration);
+				})
+				.WithConfig((AutofacRegistrationConfig config) => {
+					config.Build = builder => 
+					{
+						builder.Populate(services);
+					};
+				})
+				.Build()
+				.Start();
+		}
+
+		private static IConfiguration CreateConfiguration() 
+		{
+			var configBuilder = new ConfigurationBuilder();
+			configBuilder.AddDefaultAppSettings();
+			configBuilder.AddEnvironmentVariables();
+			return configBuilder.Build();
+		}
 	}
-    }
 }
 ```
   
@@ -328,7 +325,6 @@ Invoke the composite log controller by executing the following:
  ![image](./img/core/bootstrap/CompositeLog.png)
 
 ___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code or other text-editor is being used.___
-
 
 
 
