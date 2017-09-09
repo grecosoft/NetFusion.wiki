@@ -155,7 +155,7 @@ Note if the mapping is simple as the above, the mapping class can be eliminated 
 ## Example Calling Code
 The following provides an example of invoking the above repository from a Web Api controller.  The controller will provide methods to add a customer resource and list all resources.  To keep the controller decoupled from the application service code, the controller will publish commands that will be handled by a port service-component.
 
-* Add a model to the Demo.Proxy project to represent the customer resource.  Within the "Models" directory, add the following class:
+* Add a model to the Demo.Api project to represent the customer resource.  Within the "Models" directory, add the following class:
 
 ```C#
 namespace Demo.Proxy.Models

@@ -48,7 +48,7 @@ As with any other type of application setting, the class definition can be decor
 
 ## Data Model
 
-1.  Define a class representing the model stored within the database.  For this example, the class will be placed in the Demo.Domain component and mapped directly to a MongoDB collection.  Add the following class to directory named "Entities":
+1.  Define a class representing the model stored within the database.  For this example, the class will be placed in the Demo.Domain project and mapped directly to a MongoDB collection.  Add the following class to directory named "Entities":
 
 ```C#
 namespace Demo.Domain.Entities
@@ -63,7 +63,7 @@ namespace Demo.Domain.Entities
 }
 ```
 
-2. Next, the above entity needs to be mapped to a MongoDB collection.  The mapping class is an infrastructure concern and should be placed in the Demo.Infrastructure project.  Within the "Repositories" directory created, create a child "Mappings" directory and add the following mapping class:
+2. Next, the above entity needs to be mapped to a MongoDB collection.  The mapping class is an infrastructure concern and should be placed in the Demo.Infrastructure project.  Within the created "Repositories" directory, create a child "Mappings" directory and add the following mapping class:
 
 ```C#
 using System;
@@ -86,7 +86,7 @@ namespace Demo.Infrastructure.Repositories.Mappings
 
 ## Repository
 
-1.  Reference the Demo.Domain project from the Demo.Infrastructure project by using the IDE or typing the following:
+1.  If not already present, reference the Demo.Domain project from the Demo.Infrastructure project by using the IDE or typing the following:
 
 	* Change to the StarterApp directoy
 	* $ dotnet add ./src/Demo.Infrastructure.Demo.Infrastructure.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
@@ -101,8 +101,8 @@ namespace Demo.Domain.Repositories
 {
 	public interface IStateInfoRepository
 	{
-    Task<string> Add(StateInfo stateInfo);
-    Task<StateInfo> Read(string state);
+        Task<string> Add(StateInfo stateInfo);
+        Task<StateInfo> Read(string state);
 	}
 }
 ```

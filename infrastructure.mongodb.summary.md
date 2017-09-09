@@ -13,18 +13,52 @@ The following is an example of the client being injected into a repository:
 ```C#
 public class ExampleRepository : IExampleRepository
 {
-    private readonly IMongoDbClient<NetFusionDB> _refArchDb;
+    private readonly IMongoDbClient<ContactDB> _contactDb;
     private readonly IMongoCollection<Customer> _customerColl;
 
-    public ExampleRepository(IMongoDbClient<NetFusionDB> refArchDb)
+    public ExampleRepository(IMongoDbClient<ContactDB> contactDb)
     {
-        _refArchDb = refArchDb;
-        _customerColl = _refArchDb.GetCollection<Customer>();
+        _contactDb = contactDb;
+        _customerColl = _contactDb.GetCollection<Customer>();
     }
 }
 ```
 
-The __IMongoDbClient__ is a generic interface that accepts the database configuration for its parameter.  The database settings parameter derives from the __MongoSettings__ class which contains the common MongoDB connection properties.  The __MongoSettings__ class derives from  ___AppSettings___ so all of the common implementation contained within NetFusion.Settings applies to database settings.  This means that database settings can be loaded like any other application settings class.
+The __IMongoDbClient__ is a generic interface that accepts the database configuration for its parameter.  The database settings parameter derives from the __MongoSettings__ class which contains the common MongoDB connection properties.  In turn, the __MongoSettings__ class derives from  ___AppSettings___ so all common implementations contained within NetFusion.Settings applies to database settings.  This means that database settings can be loaded like any other application settings class.
+
+Since the base __MongoSettings__ settings class is decorated with the following attribute,
+
+```C#
+    [ConfigurationSection("netfusion:plugins:mongoDB")]
+    public abstract class MongoSettings : AppSettings
+```
+
+all MongoDB database settings must be specified within the "netfusion:plugins:mongoDB" configuration secton.
+The following shows the ContactDB class and its corresponding settings specified within a JSON based configuration file.
+
+```C#
+[ConfigurationSection("app:contacts")]
+public class ContactDB : MongoSettings
+{
+
+}
+```
+```JSON
+{
+	"netfusion": {
+
+        "plugins": {
+            "mongoDB": {
+                "app": {
+                    "contacts": {
+                        "MongoUrl": "mongodb://localhost:27017",
+                        "DatabaseName": "CompanyContacts"
+                    }
+                }
+            }
+        }
+}
+```
 
 Currently the ___IMongoDbClient___ interface contains the following methods:
 
@@ -66,7 +100,7 @@ public interface IMongoDbClient<out TSettings>
 }
 ```
 
-The above methods allow the referencing to a MongoDb collections based on entity type without specifying the name of the corresponding collection.  If the collection name is not explicitly specified, the ___IMongoDbClient___ implementation will check the entity's corresponding mapping to see if the collection name is specified.  The following shows a mapping where the collection name is specified:
+The above methods allow the referencing to MongoDb collections based on entity type without specifying the name of the corresponding collection.  If the collection name is not explicitly specified, the ___IMongoDbClient___ implementation will check the entity's corresponding mapping to see if the collection name is specified.  The following shows a mapping where the collection name is specified:
 
 ```C#
 public class CustomerMapping : EntityClassMap<Customer>
@@ -98,7 +132,7 @@ If the mapping does not provide a collection name, the fully qualified type's na
 ## Entity Mappings
 The NetFusion.MongoDB plug-in will automatically find all mapping classes and register them with the MongoDB driver.  
 
-Also, the bootstrap process will call the ___AddKnownPluginTypes___ method on map instances before they are registered.  This allows a given plug-in entity mappings to register any types that are derived from the type being mapped.  For example, the NetFusion.Settings.MongoDB plug-in implements this method to register all IAppSettings classes as known types.  The following is the mapping class that is used to store application settings in MongoDB:
+Also, the bootstrap process will call the ___AddKnownPluginTypes___ method on map instances before they are registered.  This allows plug-in entity mappings to register any types that are derived from the type being mapped.  The following is an example:
 
 ```C#
 public class CustomerMapping : EntityClassMap<Customer>

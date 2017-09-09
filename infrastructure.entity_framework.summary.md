@@ -56,7 +56,7 @@ namespace WebApiHost.EntityFramework.Contacts
 }
 ```
 
-A context definition derives from the __EntityDbContext__ base class.  This base class derives from the Entity Framework __DBContext__ and provides default implementations.  Repository components access the context by injecting the __IEntityDbContext__ interface for given __EntityDbContext__ derived instance.  The following is the constructor for a repository accessing the above defined __ContactDbContext__:
+A context class derives from the __EntityDbContext__ base class.  This base class derives from the Entity Framework's __DBContext__ class and provides default implementations.  Repository components access a context by injecting the __IEntityDbContext__ interface for a given __EntityDbContext__ derived type.  The following is the constructor for a repository accessing the above defined __ContactDbContext__:
 
 ```C#
 public class AddressRepository : IAddressRepository
@@ -88,7 +88,7 @@ public class AddressRepository : IAddressRepository
 
 After the context is injected, a database set can be referenced by calling the ___Set___ method.  Once the set method is referenced, all the available Entity Framework methods can be accessed as normal.  For a detailed description of the context and the set classes the online documentation can be referenced:  [Entity Framework Core](https://docs.microsoft.com/en-us/ef/core/)
 
-When creating an instance of a __DBContext__ for the first time Entity Framework will invoke the ___OnModelCreating method___.  The Plug-In provides a default implementation for this method by locating all __IEntityTypeMapping derived__ classes and invoking the __AddMappings method__.  A derived mapping class can contain one or more table mappings.  Only the mapping classes contained within the same or child name space of the defined context class will be added.  The __EntityTypeMapping__ class provides a default implementation of the __IEntityTypeMapping__ interface from which mapping classes can derive.  The following is an example mapping class:
+When creating an instance of a __DBContext__ for the first time Entity Framework will invoke the ___OnModelCreating___ method.  The Plug-In provides a default implementation for this method by locating all __IEntityTypeMapping__ derived classes and invoking the __AddMappings__ method.  A derived mapping class can contain one or more table mappings.  Only the mapping classes contained within the same or child name space of the defined context class will be added.  The __EntityTypeMapping__ class provides a default implementation of the __IEntityTypeMapping__ interface from which mapping classes can derive.  The following is an example mapping class:
 
 ```C#
 public class ContactMappings : EntityTypeMapping
@@ -128,7 +128,6 @@ namespace Demo.Infrastructure.Repositories.Customers
         {
 
     }
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         { 
             modelBuilder.Entity<Customer>();
@@ -153,7 +152,6 @@ namespace Demo.Infrastructure.Repositories.Customers
         {
 
     }
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
