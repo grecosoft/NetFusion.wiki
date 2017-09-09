@@ -246,18 +246,16 @@ Create the following additional project assemblies needed for the remainder of t
 5. Add a plug-in manifest to each of the newly created projects similar to the following:
 
 ```C#
-    using NetFusion.Bootstrap.Manifests;
-
-    namespace Demo.Api 
-    {
-	public class Manifest : PluginManifestBase,
-		IAppComponentPluginManifest
-	{
-	    public string PluginId => "{D9CC0D85-DB91-47A9-8CEB-E4B65791E7D9}";
-	    public string Name => "Api Application Component";
-	    public string Description => "The plugin containing the public API.";
-	}
-    }
+namespace Demo.Api 
+{
+  public class Manifest : PluginManifestBase,
+    IAppComponentPluginManifest
+  {
+    public string PluginId => "{D9CC0D85-DB91-47A9-8CEB-E4B65791E7D9}";
+    public string Name => "Api Application Component";
+    public string Description => "The plugin containing the public API.";
+  }
+}
 ```
 
 ```C#
@@ -265,13 +263,13 @@ using NetFusion.Bootstrap.Manifests;
 
 namespace Demo.Domain 
 {
-	public class Manifest : PluginManifestBase,
-		IAppComponentPluginManifest
-	{
-		public string PluginId => "{1E394149-3188-4F6C-A310-AF2345695334}";
-		public string Name => "Application Domain Model";
-		public string Description => "The plugin containing the application model.";
-	}
+  public class Manifest : PluginManifestBase,
+    IAppComponentPluginManifest
+  {
+    public string PluginId => "{1E394149-3188-4F6C-A310-AF2345695334}";
+    public string Name => "Application Domain Model";
+    public string Description => "The plugin containing the application model.";
+  }
 }
 ```
 
@@ -280,13 +278,13 @@ using NetFusion.Bootstrap.Manifests;
 
 namespace Demo.Infrastructure 
 {
-	public class Manifest : PluginManifestBase,
-		IAppComponentPluginManifest
-	{
-		public string PluginId => "{5EAB03FB-BC2D-4EBB-A6AF-E2690241D413}";
-		public string Name => "Infrastructure Application Component";
-		public string Description => "The plugin containing the application infrastructure.";
-	}
+  public class Manifest : PluginManifestBase,
+    IAppComponentPluginManifest
+  {
+    public string PluginId => "{5EAB03FB-BC2D-4EBB-A6AF-E2690241D413}";
+    public string Name => "Infrastructure Application Component";
+    public string Description => "The plugin containing the application infrastructure.";
+  }
 }
 ```
 
@@ -296,7 +294,7 @@ namespace Demo.Infrastructure
 var typeResolver = new TypeResolver("WebApiHost","Demo.*");
 ```
 
-7. The application structure and plug-ins representing the components of the application have been created.  All future plug-in tutorials will be demonstrated by adding code to these components.  A separate tutorial will discuss logging but a controller can be added to retrieve a detailed log of how the application is composed.  Add the following controller to the WebApiHost project:
+7. The application structure and plug-ins representing the components of the application have been created.  All future plug-in tutorials will be demonstrated by adding code to these components.  A separate tutorial will discuss execution logging but a controller can be added to retrieve a detailed log of how the application is composed.  Add the following controller to the WebApiHost project:
 
 ```C#
 using System;
@@ -322,7 +320,7 @@ namespace WebApiHost.Controllers
 ```
 
 8. Next, execute the following to restore, build, and run the application:
-  * Change to the StarterApp directory.
+  * Change to the StarterApp directory containing the solution file.
   * $ dotnet restore
   * $ dotnet build
   * $ dotnet run --project ./src/WebHostApi/WebHostApi.csproj
@@ -331,12 +329,11 @@ Invoke the composite log controller by executing the following:
 
   * $ curl http://localhost:5000/api/compositelog > log.json
   * Open a Web browser an navigate to:  http://jsonviewer.stack.hu
-  * Copy the contents of the log.json to the input text box.  This will provide a visual representation of how the application has been composed.  As additional core plug-ins are added to implement functionality, this log will show details about each used plug-in and its contained modules. 
+  * Copy the contents of the log.json to the input text box.  This will provide a visual representation of how the application has been composed.  As additional core plug-ins are added to implement functionality, this log will show details about each plug-in and its contained modules. 
   
  ![image](./img/core/bootstrap/CompositeLog.png)
 
 ___Note:  If you are using Visual Studio for MacOS or Windows, these projects can be created from the user-interface.  This tutorial assumes Visual Studio Code or other text-editor is being used.___
-
 
 
 
