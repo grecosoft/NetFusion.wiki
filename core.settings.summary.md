@@ -113,27 +113,52 @@ NetFusion defines a default configuration that will locate settings from the fol
 * appsettings.{environment}.json
 * appsettings.json
 
-The host application can specify that this default configuration should be used by providing the below __EnvironmentConfig__ container configuration.  The bootstrap code should execute the ___UseDefaultConfiguration()___ as shown below.  If this configuration is not specified, the AppContainer will create an uninitialized __ConfigurationBuilder__ instance.
+The host application can specify the above default setting locations by providing the __EnvironmentConfig__ container configuration.  The bootstrap code should execute the ___UseDefaultConventions()___ method as shown below.  If the host application does not need to specify additional configuration settings, the __EnvironmenConfig__ is optional.  If this configuration is not specified, the AppContainer will create a __ConfigurationBuilder__ instance initialized by called the __UseDefaultConventions() method.  The below example also adds environment variables so they can be accessed as configuration settings.
 
 ```C#
-public static class AppContainerSetup
+using Autofac.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Bootstrap.Configuration;
+using NetFusion.Bootstrap.Container;
+
+namespace ApiHost.Bootstrap
 {
-    public static void Bootstrap(IServiceCollection services)
+    public static class AppContainerSetup
     {
-        var typeResolver = new TypeResolver("WebApiHost","Demo.*");
+        public static void Bootstrap(IServiceCollection services)
+        {
+            var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
 
-        AppContainer.Create(typeResolver)
+            var configuration = CreateConfiguration();
 
-            .WithConfig((EnviromentConfig envConfig) => {
+            AppContainer.Create(typeResolver)
 
-                envConfig.UseDefaultConfiguration();
-            })
+                .WithConfig((EnvironmentConfig envConfig) => {
 
-            .Build()
-            .Start();
+                    envConfig.UseConfiguration(configuration);
+                })
+
+                .WithConfig((AutofacRegistrationConfig config) =>
+                {
+                    config.Build = builder =>
+                    {
+                        builder.Populate(services);
+                    };
+                })
+
+                .Build()
+                .Start();
+        }
+
+        private static IConfiguration CreateConfiguration()
+        {
+            var configBuilder = new ConfigurationBuilder();
+            configBuilder.AddDefaultAppSettings();
+            configBuilder.AddEnvironmentVariables();
+            return configBuilder.Build();
+        }
     }
 }
 ```
-
-The default configuration will also search environment variables when loading application settings.  The host application can disable this by setting the __EnvironmentConfg__ ___AddEnvironmentVariables___ property to false.
 
