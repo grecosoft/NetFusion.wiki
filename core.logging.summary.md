@@ -39,7 +39,7 @@ public override void Log(IDictionary<string, object> moduleLog)
 ## Execution Logging
 NetFusion logging is based on the Microsoft logging extensions open-source library.  The library is contained within the Microsoft.Extensions.Logging Nuget package and is the same library utilized by ASP.NET Core.  Specific logging libraries such as Serilog provide extensions used to add log providers to this base logging infrastructure.  NetFusion normalizes the configuration of logging so it can be easily used from both ASP.NET Core and Console application types. 
 
-The host application is responsible for configuring logging and providing a configured instance of the ILoggerFactory when configuring the NetFusion application container.  When the NetFusion container is build, the Microsoft logging extension interfaces are added to the application container and can be injected into components to write logs.  During the bootstrap process, the NetFusion AppContainer provides each plug-in a scoped log instance to which it can write detailed logs.  Outside of the bootstrap process, NetFusion provides no additional functionality to the core Microsoft logging extensions.
+The host application is responsible for configuring logging and providing a configured instance of the ILoggerFactory when configuring the NetFusion application container.  When the NetFusion container is build, the Microsoft logging extension interfaces are added to the application container and can be injected into components to write logs.  Outside of the bootstrap process, NetFusion provides no additional functionality to the core Microsoft logging extensions.
 
 The following shows a typical logging configuration used during the bootstrap process.
 
