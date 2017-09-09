@@ -186,19 +186,19 @@ Create the following additional project assemblies needed for the remainder of t
 
 1. Navigate to the StarterApp directory and execute the following:
 
-  This assembly will contain models and commands utilized by the WebApi application host to communicate with the needed application services.
+  The following assembly will contain models and commands utilized by the WebApi application host to communicate with the needed application services.
 
   * $ mkdir ./src/Demo.Api
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Api
   * $ dotnet sln add ./src/Demo.Proxy/Demo.Api.csproj
 
-  This assembly will contain domain entities, commands, domain events, and repository contracts.  The majority of the application's business logic is contained within this assembly.
+  The following assembly will contain domain entities, commands, domain events, and repository contracts.  The majority of the application's business logic is contained within this assembly.
 
   * $ mkdir ./src/Demo.Domain
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Domain
   * $ dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj
 
-  This assembly will contain message handlers, application services and repository implementations required to support the business domain.
+  The following assembly will contain message handlers, application services and repository implementations required to support the business domain.
 
   * $ mkdir ./src/Demo.Infrastructure
   * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Infrastructure
