@@ -226,16 +226,21 @@ Create the following additional project assemblies needed for the remainder of t
   * $ dotnet build
 
 4. Add the following project references:
+
   * WebApiHost --> Infrastructure 
+
     $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Infrastructure.csproj
 
   * WebApiHost --> Api
+
     $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Api.csproj
 
   * Infrastructure --> Api
+
     dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj reference ./src/Demo.Api/Demo.Api.csproj
 
   * Infrastructure --> Domain
+
     dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj reference ./src/Demo.Domain/Demo.Domain.csproj)
 
 5. Add a plug-in manifest to each of the newly created projects similar to the following:
