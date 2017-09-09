@@ -8,49 +8,54 @@ The NetFusion.Messaging plug-in provides a technology independent in-memory impl
 
 The following are the steps for declaring, publishing, and subscribing to message queues.  First, the NetFusion.Messaging Nuget package needs to be installed into the host project.
 
-Once the Nuget package is installed, the plug-in needs to be configured.  The __InProcessMessagePublisher__ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to consumers within the same process.  This is accomplished by adding __MessagingConfig__ to the container.  By default, the __MessagingConfig__ automatically registers this publisher.   If only in-memory messaging is needed, the below is the minimal configuration.  The messaging plug-in module by default will add the __InProcessMessagePublisher__ so specifying __MessagingConfig__ configuration class is not necessary.
+Once the Nuget package is installed, the plug-in needs to be configured.  The __InProcessMessagePublisher__ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to consumers within the same process.  This is accomplished by adding the __MessagingConfig__ to the container.  By default, the __MessagingConfig__ automatically registers this publisher.   If only in-memory messaging is needed, the __MessagingConfig__ does not need to be specified.  
+
+The following code shows clearing all default message publishers and manually adding them to the configuration.
 
 ```C#
-protected void Application_Start()
-{
-  AppContainer.Create("TestApp.exe")
-    .Build()
-    .Start();
-}
-``` 
+using Autofac.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Bootstrap.Container;
+using NetFusion.Messaging.Config;
+using NetFusion.Messaging.Core;
+using NetFusion.RabbitMQ.Core;
 
-If the in-memory implementation of message publishing isn't needed, it can be removed by calling the ___ClearMessagePublishers___ method before adding other publisher implementations.  The following is an example configuration where in-memory publishing is disabled and routing provided by the NetFusion.RabbitMQ plug-in is only used:
-
-```C#
-protected void Application_Start()
+namespace ApiHost.Bootstrap
 {
-  AppContainer.Create("TestApp.exe")
-    // Messaging Plug-in Configuration.
-    .WithConfig((MessagingConfig config) =>
+    public static class AppContainerSetup
     {
-        config.ClearMessagePublishers();
-        config.AddMessagePublisherType<RabbitMqMessagePublisher>();
-    })
-    .Build()
-    .Start();
+        public static void Bootstrap(IServiceCollection services)
+        {
+            // The type resolver is responsible for providing plug-ins to the AppContainer.
+            var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
+
+            AppContainer.Create(typeResolver)
+
+                .WithConfig((MessagingConfig config) =>
+                {
+                    config.ClearMessagePublishers();
+                    config.AddMessagePublisher<InProcessMessagePublisher>();
+                    config.AddMessagePublisher<RabbitMqMessagePublisher>();
+                })
+
+                .WithConfig((AutofacRegistrationConfig config) =>
+                {
+                    config.Build = builder =>
+                    {
+                        builder.Populate(services);
+                    };
+                })
+
+                .Build()
+                .Start();
+        }
+    }
 }
 ```
 
-And the following is how both the in-memory publisher and the RabbitMQ publishers are configured:
+The above example also shows the RabbitMqMessagePublisher being registered.  This message publisher is defined within the NetFusion.RabbitMQ plug-in and is responsible for publishing messages to RabbitMQ having defined exchanges.
 
-```C#
-protected void Application_Start()
-{
-  AppContainer.Create("TestApp.exe")
-    // Messaging Plug-in Configuration.
-    .WithConfig((MessagingConfig config) =>
-    {
-        config.AddMessagePublisherType<RabbitMqMessagePublisher>();
-    })
-    .Build()
-    .Start();
-}
-```
+If the in-memory implementation of message publishing isn't needed, it can be removed by calling the ___ClearMessagePublishers___ method before adding other publisher implementations. 
 
 ## Message Types
 There are two types of messages that can be published: Domain-Events and Commands.  Both types of messages derive from the base __IMessage__ interface.  Publishers define messages by implementing the __IDomainEvent__ or __ICommand__ interfaces.  The __DomainEvent__ and __Command__ classes provide base implementations from which application specific domain-events and commands can derive.
