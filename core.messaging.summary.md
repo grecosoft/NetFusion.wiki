@@ -88,7 +88,7 @@ public class NewCustomerEvent : DomainEvent
 ```
 
 * ___Command___
-:  A command is a message indicating that an action is being requested.  A command can have one and only one consumer event-handler.  If more than one event-handler is found, the messaging plug-in will raise an exception.  Commands can also have an optional response that can be set by the subscriber's event-handler.  The following is an example of a command declaration:
+:  A command is a message indicating that an action is being requested.  A command can have one and only one consumer event-handler.  If more than one event-handler is found, the messaging plug-in will raise an exception.  Commands can also have an optional response set by the subscriber's event-handler.  The following is an example of a command declaration:
   
 ```C#
 public class StatusResult
@@ -106,10 +106,10 @@ public class ChangeEmailStatusCommand : Command<StatusResult>
 ```
 
 * ___Domain-Event Source___
-:  A domain-event source is not a type of message but any domain-entity implementing the __IEventSource__ interface.  This interface defines an enumeration of __IDomainEvent__.  When a domain-entity implementing the __IEventSource__ interface is published, the list of associated domain-events are published to subscribers.  
+:  A domain-event source is not a type of message but any domain-entity implementing the __IEventSource__ interface.  This interface defines an enumeration of __IDomainEvent__ instances.  When a domain-entity implementing the __IEventSource__ interface is published, the list of associated domain-events are published to subscribers.  
 
 ## Publishers
-The publisher declares the event classes and their associated properties.  When possible, it is best to make commands and event classes immutable.  The __IMessagingService__ is used to publish messages to enlisted subscribers.  Following is an example of publishing an event:
+The publisher declares the event classes and their associated properties.  When possible, it is best to make commands and event classes immutable.  The __IMessagingService__ is used to publish messages to enlisted subscribers.  Following is an example of publishing an event and command:
 
 ```C#
 public Task PublishSampleEvent()
@@ -141,7 +141,7 @@ public async Task<StatusResult> PublishSampleCommand()
 }
 ```
 
-Note that the publish methods are all asynchronous.  The event-handler methods declared by consumers can be either synchronous or asynchronous.  For domain-events that have multiple event-handlers, the handlers can be a combination of both synchronous and asynchronous methods.  This allows for a method to be altered without having to change any of the calling code.
+Note that the publish methods are all asynchronous.  The event-handler methods, declared by consumers, can be either synchronous or asynchronous.  For domain-events having multiple event-handlers, they can be a combination of both synchronous and asynchronous methods.  This allows the handler methods to change without having to alter the calling code.  This also decouples the consumer from the publisher.
 
 
 ## Consumers
@@ -168,10 +168,9 @@ public class CustomerService : IMessageConsumer
 }
 ```
 
-The second event handler in the above code example handles a published command message.  Since the __ChangeEmailStatusCommand__ has a result type of __StatusResult__, the method handler can return a response and it will automatically be assigned as the commands result.  The NetFusion.Messaging plug-in automatically registers all message consumers with the dependency-injection container.  
+The second event handler in the above example handles a published command message.  Since the __ChangeEmailStatusCommand__ has a result type of __StatusResult__, the method handler can return a response and it will automatically be assigned as the commands result.  The NetFusion.Messaging plug-in automatically registers all message consumers with the dependency-injection container.  
 
-
-For asynchronous event handlers that need to monitor for task cancellations, the second parameter can be of type CancellationToken.  The following show an example event handler with cancellation logic:
+For asynchronous event handlers needing to monitor for task cancellations, the second parameter can be of type CancellationToken.  The following show an example event handler with cancellation logic:
 
 ```C#
 public class ExampleAsyncCancelHandler1 : IMessageConsumer
@@ -266,14 +265,11 @@ public async Task<StatusResult> OnCommand(ChangeEmailStatusCommand cmd)
 }
 ```
 
-
 If there are multiple event handlers for a domain-event they can be a combination of both synchronous and asynchronous.
 
 The in-memory publisher, when dispatching a message, determines if the handler is asynchronous or not based on the cached dispatch meta data determined during the bootstrap process. Note that reflection is only used during the bootstrap process to determine which message handlers should be called for a given message type.  A delegate is created from the reflected MethodInfo and used to execute the handler at runtime.
 
-When the NetFusion.Messaging plug-in logins during the bootstrap process all messages and their associated handlers.  The following shows an example log:
-
-
+The NetFusion.Messaging plug-in logis during the bootstrap process all messages and their associated handlers.  
 
 __Next Steps__
 
