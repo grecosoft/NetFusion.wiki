@@ -55,7 +55,7 @@ namespace Demo.Infrastructure.Repositories
      }
  }
 ```
-The plug-in defining the derived database settings class can add additional property values specific to its needs.  When loading an application setting class, NetFusion will validate any properties marked with validation attributes.  The location strings specified by the __ConfigurationSection__ attribute are combined based on the inheritance hierarchy.  For example, the GeographicDB settings would be loaded from the following location:  "netfusion:plugins:mongoDB:starterApp:geographicDB".  Using a JSON configuration store, the setting could be specified as follows:
+The plug-in defining the derived database settings class can add additional properties specific to its needs.  When loading an application setting class, NetFusion will validate any properties marked with validation attributes.  The location strings, specified by the __ConfigurationSection__ attribute, are combined based on the inheritance hierarchy.  For example, the GeographicDB settings would be loaded from the following location:  "netfusion:plugins:mongoDB:starterApp:geographicDB".  Using a JSON configuration store, the setting would be specified as follows:
 
 ```JSON
 {
@@ -77,7 +77,7 @@ The plug-in defining the derived database settings class can add additional prop
 }
 ```
 
-During the bootstrap process, the __AppContainer__ registers the interfaces defined by the Microsoft Configuration Extensions.  Any of these registered services can be injected and used by application components.  The details of these interfaces and their use are described in [Microsoft's documentation](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/configuration)
+During the bootstrap process, the __AppContainer__ registers the interfaces defined by the Microsoft Configuration Extensions.  This allows Microsoft's Configuration Extensions to be used consistently from both ASP.NET Core and Console applications.  Any of these registered services can be injected and used by application components.  The details of these interfaces and their use are described here [Microsoft's documentation](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/configuration)
 
 ```C#
 private void RegisterConfigSettings(Autofac.ContainerBuilder builder)
@@ -95,7 +95,7 @@ private void RegisterConfigSettings(Autofac.ContainerBuilder builder)
 }
 ```
 
-Since the NetFusion can be used by both Web and Console applications, the __AppContainer__ adds the above registrations so they are available to both types of application hosts.  When using the NetFusion __AppContainer__ from within the Web application, the following line of code should not be specified since the __AppContainer__ completes the registration.
+When using the NetFusion __AppContainer__ from within the Web application, the following line of code should not be specified since the __AppContainer__ completes the registration.
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
