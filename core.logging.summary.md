@@ -37,28 +37,22 @@ public override void Log(IDictionary<string, object> moduleLog)
 ```
 
 ## Execution Logging
-NetFusion provides the _IContainerLog_ interface that all plug-in modules and components can use for logging.  This interface decouples any logging from a specific logging library such as Serilog, NLog, or Log4Net.  The host application can specify an implementation that delegates to its logging library of choice.  
+NetFusion logging is based on the Microsoft logging extensions open-source library.  The library is contained within the Microsoft.Extensions.Logging Nuget package and is the same library utilized by ASP.NET Core.  Specific logging libraries such as Serilog provide extensions used to add log providers to this base logging infrastructure.  NetFusion normalizes the configuration of logging so it can be easily used from both ASP.NET Core and Console application types. 
 
-Since core plug-ins can be used by multiple applications, it is important that all log messages are made using the _IConainerLog_ interface.  However, for application specific plug-ins a specific logging library can be directly referenced and used to write log messages.
+The host application is responsible for configuring logging and providing a configured instance of the ILoggerFactory when configuring the NetFusion application container.  When the NetFusion container is build, the Microsoft logging extension interfaces are added to the application container and can be injected into components to write logs.  During the bootstrap process, the NetFusion AppContainer provides each plug-in a scoped log instance to which it can write detailed logs.  Outside of the bootstrap process, NetFusion provides no additional functionality to the core Microsoft logging extensions.
 
-The application host configures a logger implementation by using the _LoggerConfig_ configuration class and calling the _SetLogger_ method as follows:
+The following shows a typical logging configuration used during the bootstrap process.
 
 ```C#
- AppContainer.Create("ExampleHost.dll")
-
-  .WithConfig((LoggerConfig config) =>
-  {
-      config.LogExceptions = true;
-      config.SetLogger(new SampleLogger());
-  })
-  
-  .Build()
-  .Start();
 ```
 
-If an _IContainerLog_ implementation is not provided by the host application, an instance of the _NullLogger_ class is used.  The _NullLogger_ is often used when running within LinqPad.
+Note that the EnvironmentConfig class can be used to configure logging based on the execution environment.
 
-If the _LogExceptions_ property is given a value of _true_ (the default value), the application container will log all exceptions before they are raised.  If this property is set to _false_, it is the responsibility of the host application to log the exceptions.  
+After logging is configured, it can be utilized by injecting the Microsoft logging extension interfaces into components registered within the dependency-injection container as follows:
+
+```C#
+```
+
 
 __Next Steps__
 * [Configure Serilog](./Logging-Serilog-Summary)
