@@ -91,7 +91,6 @@ using Microsoft.Extensions.Configuration;
 using NetFusion.Bootstrap.Configuration;
 using NetFusion.Bootstrap.Container;
 
-
 namespace WebApiHost.Bootstrap
 {
   public static class AppContainerSetup
@@ -151,25 +150,25 @@ namespace WebApiHost
         // This method gets called by the runtime. Use this method to add services to the container.
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
-            // Add framework services.
-            services.AddMvc();
+          // Add framework services.
+          services.AddMvc();
 
-	    AppContainerSetup.Bootstrap(services);
-	    return new AutofacServiceProvider(AppContainer.Instance.Services);
+          AppContainerSetup.Bootstrap(services);
+          return new AutofacServiceProvider(AppContainer.Instance.Services);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IHostingEnvironment env, IApplicationLifetime applicationLifetime, ILoggerFactory loggerFactory)
         {
-            applicationLifetime.ApplicationStopping.Register(OnShutdown);
+          applicationLifetime.ApplicationStopping.Register(OnShutdown);
 
-            app.UseMvc();
+          app.UseMvc();
         }
 
-	private void OnShutdown() 
-	{
-		AppContainer.Instance.Stop();
-	}
+        private void OnShutdown() 
+        {
+          AppContainer.Instance.Stop();
+        }
     }
 }
 ```
