@@ -1,6 +1,6 @@
 Two types of logging can be utilized by a plug-in module:
 
-* __Composite Logging:__ Composite logging is part of the plug-in architecture and allows a plug-in module to provide detailed information about its configuration.  This log is represented as a nested dictionary structure and can be serialized to JSON.  The composite log shows detailed information of how the application container was built from its plug-ins.
+* __Composite Logging:__ Composite logging is part of the plug-in architecture and allows a plug-in module to provide detailed information about its configuration.  This log is represented as a nested dictionary structure and can be serialized to JSON.  The composite log shows detailed information of how the application container was built from plug-ins.
 
 * __Execution Logging:__ Execution logging allows a plug-in module or its contained components to log messages to the application's log.  
 
@@ -31,7 +31,7 @@ public override void Log(IDictionary<string, object> moduleLog)
         EntityType = m.EntityType.AssemblyQualifiedName,
         CollectionName = m.CollectionName,
         Descriminator = m.ClassMap.Discriminator,
-        KnownTypes = m.ClassMap.KnownTypes.Select( kt => kt.AssemblyQualifiedName)
+        KnownTypes = m.ClassMap.KnownTypes.Select(kt => kt.AssemblyQualifiedName)
     });
 }
 ```
