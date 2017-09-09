@@ -113,7 +113,7 @@ NetFusion defines a default configuration that will locate settings from the fol
 * appsettings.{environment}.json
 * appsettings.json
 
-The host application can specify the above default setting locations by providing the __EnvironmentConfig__ container configuration.  The bootstrap code should execute the ___UseDefaultConventions()___ method as shown below.  If the host application does not need to specify additional configuration settings, the __EnvironmenConfig__ is optional.  If this configuration is not specified, the AppContainer will create a __ConfigurationBuilder__ instance initialized by called the __UseDefaultConventions() method.  The below example also adds environment variables so they can be accessed as configuration settings.
+The host application can specify the above default setting locations by providing the __EnvironmentConfig__ container configuration.  The bootstrap code should execute the ___AddDefaultAppSettings()___ method as shown below.  If the host application does not need to specify additional settings, __EnvironmenConfig__ is optional.  If this configuration is not specified, the AppContainer will create a __ConfigurationBuilder__ instance initialized by called the __AddDefaultAppSettings()__ method.  The below example also adds environment variables so they can be accessed as configuration settings.
 
 ```C#
 using Autofac.Extensions.DependencyInjection;
