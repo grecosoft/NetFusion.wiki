@@ -221,7 +221,7 @@ Create the following additional project assemblies needed for the remainder of t
     * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Bootstrap
 
 
-3. Withing the StarterApp directory containing the solution file type the following to restore and build the solution:
+3. Within the StarterApp directory, containing the solution file, type the following to restore and build the solution:
   * $ dotnet restore
   * $ dotnet build
 
