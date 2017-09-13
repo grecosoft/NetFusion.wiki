@@ -156,7 +156,7 @@ When designing an application, the type of exchange and queues are something tha
       "BrokerName": "TestBroker",
       "HostName": "localhost",
       "UserName": "papillon",
-      "Password": "bestdog"
+      "Password": "bestdog",
 
       "QueueProperties": [
         {
