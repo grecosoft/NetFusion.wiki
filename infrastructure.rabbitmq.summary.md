@@ -1,7 +1,7 @@
 # RabbitMQ - Summary
 
 ## Overview
-The NetFusion.RabbitMQ plug-in extends the base NetFusion.Messaging plug-in to support publishing messages to RabbitMQ brokers.  The NetFusion.RabbitMQ plug-in can be installed using the follow NuGett package:
+The NetFusion.RabbitMQ plug-in extends the base NetFusion.Messaging plug-in to support publishing messages to RabbitMQ brokers.  The NetFusion.RabbitMQ plug-in can be installed using the follow Nuget package:
 
 ![image](./img/infrastructure/rabbitmq/summary/NetFusion.RabbitMQ.png)
 
