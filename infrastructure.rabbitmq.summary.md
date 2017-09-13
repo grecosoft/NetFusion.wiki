@@ -18,11 +18,6 @@ AppContainer.Create("ExampleHost.dll")
         config.AddMessagePublisherType<RabbitMqMessagePublisher>();
     })
 
-    .WithConfig((NetFusionConfig config) => {
-
-        config.AddSettingsInitializer(
-            typeof(FileSettingsInitializer<>));
-    })
     .Build()
     .Start();
 }
