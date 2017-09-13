@@ -10,10 +10,10 @@ When serializing to JSON, these dynamic properties should be limited to primitiv
 * [RabbitMQ in Action](https://www.amazon.com/RabbitMQ-Action-Distributed-Messaging-Everyone/dp/1935182978/ref=sr_1_3?s=books&ie=UTF8&qid=1497314985&sr=1-3&keywords=Rabbitmq)
 
 ## Serialization
-By default, the NetFusion.RabbitMQ plug-in will register JSON serializer.  The serialization used when publishing a message can be specified in multiple locations.  The following is the order in which the search happens:
+By default, the NetFusion.RabbitMQ plug-in will register a JSON serializer.  The serialization used when publishing a message can be specified in multiple locations.  The following is the order in which the search happens:
 
   * If the serialization type is specified for a specific message, this serialization format will be used.
-  * If an exchange definition specifies the serialization and overrides the base value, then the specified format will be used.
+  * If an exchange definition specifies the serialization and overrides the base value, then this specified format will be used.
   * If the serialization type has not been specified, then the default exchange serialization type of JSON is used.
 
 The content-type values representing serializers can be accessed using the ___SerializerTypes___ properties.
@@ -34,9 +34,9 @@ public async Task PublishTopicEvent(Car car)
 A host application or component can also override existing serialization content-types or add additional serialization implementations.  This is accomplished by defining an implementation of the following interface:  __IBrokerSerializerRegistry__ returning a list of __IBrokerSerializer__ instances.
 
 ## Exchange Predicates
-Exchange predicates allows domain-entity scripts, stored external to the application, to be applied at runtime to the message being published.  A predicate property can be specified for a exchange and the message will only be delivered to the exchange if the value evaluates to true for the message.  This allows expressions to be associated with exchanges that determine if a message should be published to the exchange.  If the predicate is specified and true, the message will be published to the exchange and the normal RabbitMQ routing logic is applied based on the type of exchange.  
+Exchange predicates allows domain-entity scripts, stored external to the application, to be applied at runtime to the message being published.  A predicate property can be specified for a exchange and the message will only be delivered to the exchange if the value evaluates to true for the message.  This allows expressions to be associated with exchanges determining if a message should be published to the exchange.  If the predicate is specified and true, the message will be published to the exchange and the normal RabbitMQ routing logic is applied based on the type of exchange.  
 
-Following is an example of specifying a script that is executed to determine if the message should be delivered to the exchanged.  The __ApplycriptPredicate__ attribute is applied to the exchange definition to specify the script and predicate variable name. The named script is executed at runtime against the message.  After the evaluation completes, the value of the specified predicate variable determines if the message applies. 
+Following is an example of specifying a script that is executed to determine if the message should be delivered to the exchange.  The __ApplyScriptPredicate__ attribute is applied to the exchange definition to specify the script and predicate variable name. The named script is executed at runtime against the message.  After the evaluation completes, the value of the specified predicate variable determines if the message applies. 
 
 ```C#
 [ApplyScriptPredicate("ClassicCarCriteria", PredicateAttributeName = "IsClassic")]
@@ -68,9 +68,8 @@ This allows expressions to be stored external to the application so they can be 
 
 ![image](./img/infrastructure/rabbitmq/reference/Mongo-ScriptMetadata.png)
 
-See the following plug-ins for more information:
+See the following plug-in for more information:
 
-* [NetFusion.Domain](./domain.attributes.summary) 
 * [Domain.Roslyn](./integration.domain.roslyn.Summary)
 
 ## Exchange Recovery
@@ -80,7 +79,7 @@ When running multiple instances of RabbitMQ, behind a load balancer for fail-ove
 The following provides information about each exchange type and some examples of there configuration.
 
 ### Direct Exchanges
-The direct exchange uses the route-key to determine which queues should receive the message.  When a queue is bound to an exchange, it can specify route key values.  When messages are published to a direct exchange, the publisher specifies a route-key value.  The exchange will deliver the message to all queues that have a binding with the specified route- key value.  A given queue can be bound more than once to an exchange - each binding using a different route-key.
+The direct exchange uses the route-key to determine which queues should receive the message.  When a queue is bound to an exchange, it can specify route key values.  When messages are published to a direct exchange, the publisher specifies a route-key value.  The exchange will deliver the message to all queues that have a binding with the specified route-key value.  A given queue can be bound more than once to an exchange - each binding using a different route-key.
 
 ![image](./img/infrastructure/rabbitmq/reference/Direct_Exchange.png)
 
@@ -480,7 +479,7 @@ public class ExampleWorkQueueService : IMessageConsumer
 ### RPC Exchanges
 All of the above exchange patterns are asynchronous in that the publisher sends the message and does not wait for a reply (fire and forget).  The RPC exchange pattern receives a reply from the publisher but does not block when waiting for the response.  The publisher can execute other processes as they await the response.  While there is no timeout provided by RabbitMQ for how long the publisher should wait for a reply message, a timeout mechanism is required to cancel that awaiting publisher after a specified amount of time.
 
-The consumer can define one or more queues on which they will receive publisher requests.  When publishing a message to a defined consumer queue, the publisher specifies a reply queue to which the consumer should publish the reply message.  The queue provided by the consumer is a named queue and the publisher replay queue name is auto generated by RabbitMQ.
+The consumer can define one or more queues on which they will receive RPC publisher requests.  When publishing a message to a defined consumer queue, the publisher specifies a reply queue to which the consumer should publish the reply message.  The queue provided by the consumer is a named queue and the publisher replay queue name is auto generated by RabbitMQ.
  
 There are two ways to implement the RPC message pattern:
 
