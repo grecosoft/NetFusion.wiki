@@ -154,10 +154,9 @@ When designing an application, the type of exchange and queues are something tha
   "Connections": [
     {
       "BrokerName": "TestBroker",
-
-      "HostName": "cheshire",
+      "HostName": "localhost",
       "UserName": "papillon",
-      "Password": "bestdog",
+      "Password": "bestdog"
 
       "QueueProperties": [
         {
