@@ -171,17 +171,16 @@ When designing an application, the type of exchange and queues are something tha
 
 In the above configuration, all messages matching the specified route keys will be delivered to the specified queue.  The specified route keys in the configuration file will override those specified in code.
  
-
 ## Define Consumer
 The message handler for a queue delivered messages is coded the same as an in-process message handler.  The only difference is that the method is not marked with the ___InProcessAttribute___ but with one of the following broker based attributes:
 
-* ___JoinQueueAttribute:___ This attribute will subscribe a message handler method to an existing queue.  What this does is bind a consumer to the queue that dispatches the message to the handler when a messages is received.  If there are more than one consumer bound to the queue (usually message handlers for different host processes), they are called round-robin.  If a host application wants a method handler invoked for each message that is delivered to a queue, the handler should be tagged with ___AddQueueAttribute___.
+* ___JoinQueueAttribute:___ This attribute will subscribe a message handler method to an existing queue.  This will bind a consumer to the queue that dispatches the message to the handler when received.  If there are more than one consumer bound to the queue (usually message handlers for different host processes), they are called round-robin.  If a host application wants a method handler invoked for each message delivered to a queue, the handler should be tagged with the ___AddQueueAttribute___ or ___AddFanoutQueueAttribute___.
 
-* ___AddQueueAttribute:___ This attribute works similar to the ___JoinQueueAttribute___ but a new queue is created.  The newly created queue has a consume that is bound and dispatches messages to the associated message handler method.  Since a new exclusive queue is created, the message handler method will be dispatched for every message that arrives in the queue.  By default, the ___AddQueueAttribute___ creates an dynamically named exclusive queue that is auto-deleted.  If the messages delivered to the queue must always be received, the attribute also allows a named durable queue to be created that will persist.
+* ___AddQueueAttribute:___ This attribute works similar to the ___JoinQueueAttribute___ but a new queue is created.  The newly created queue has a consumer bound and dispatches messages to the associated message handler method.  If the created queue is exclusive, the message handler method will be dispatched for every message that arrives in the queue.  By default, the ___AddQueueAttribute___ creates an dynamically named exclusive queue that is auto-deleted.  If the messages delivered to the queue must always be received, the attribute also allows a named durable queue to be created that will persist messages.
 
 * ___AddFanoutQueueAttribute:___ This is similar to the ___AddQueueAttribute___ but creates a queue configured explicitly for the fanout message exchange pattern.  See the RabbitMQ reference section for more information.
 
-The following is an example of a message handler methods that will be called when the _IssueWarranty_ domain-event is published.  The component must implement the ___IMessagingConsumer___ interface and also be decorated with the ___BrokerAttribute___.  This attribute specifies which broker the method handlers should subscribe.
+The following is an example of a message handler methods that will be called when the _IssueWarranty_ domain-event is published.  The component must implement the ___IMessagingConsumer___ interface and be decorated with the ___BrokerAttribute___.  This attribute specifies the name of the broker application setting to which the method handlers should subscribe.
 
 ```C#
 [Broker("TestBroker")]
@@ -203,6 +202,6 @@ public class WarrantyService : IMessageConsumer
 }
 ```
 
-Since the ___JoinQueueAttribute___ attribute was specified, the host application will be called round-robin when there are multiple running hosts.  After the consuming host is executed, any messages in the queue will be dispatched to the consuming message handlers.  For non fanout message handlers, the received domain-event must be acknowledged by invoked the ___SetAcknowledged___ extension method on the received event.  If the domain-event is not acknowledged, the broker will deliver the event to another connected client.
+Since the ___JoinQueueAttribute___ attribute was specified, the host application will be called round-robin when there are multiple running hosts.  After the consuming host is executed, any messages in the queue will be dispatched to the consuming message handlers.  For non-fanout message handlers, the received domain-event must be acknowledged by invoked the ___SetAcknowledged___ extension method on the received event.  If the domain-event is not acknowledged, the broker will deliver the event to another connected client.
 
 Note that a host can be both a publisher and consumer at the same time.
