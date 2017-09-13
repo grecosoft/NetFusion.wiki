@@ -57,15 +57,23 @@ The NetFusion.RabbitMQ plug-in uses the NetFusion.Settings plug-in for managing 
 
 ```JSON
 {
-  "Connections": [
-    {
-      "BrokerName": "TestBroker",
+  "netfusion": {
 
-      "HostName": "cheshire",
-      "UserName": "papillon",
-      "Password": "bestdog"
+    "plugins": {
+
+      "rabbitMQ": {
+        "connections": [
+          {
+            "BrokerName": "ListingBroker",
+            "HostName": "10.0.4.61",
+            "UserName": "papillon",
+            "Password": "bestdog"
+          }
+        ]
+      }
     }
-  ]
+    
+  }
 }
 ```
 
