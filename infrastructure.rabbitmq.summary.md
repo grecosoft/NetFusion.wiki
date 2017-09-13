@@ -111,7 +111,7 @@ After the application host defining the above exchange is started, the following
 ![image](./img/infrastructure/rabbitmq/summary/Topic-Exchanges.png)
 ![image](./img/infrastructure/rabbitmq/summary/Topic-Queues.png)
 
-Note that three queues were also defined for the exchange.  These queues will be created when the exchange is created.  If these queues were created by the consumer and not the publisher, any messages published before the consumer is started would be lost.  The following types of exchanges are supported by deriving from the following base classes:
+Note that three queues were also defined for the exchange.  These queues will be created when the exchange is created.  Exchanges are created by the publisher and queues by either the publisher or consumer.  The publisher can create queues that are known to be needed based on the business needs.  Consumers can create queues on exchanges that are specific to their needs.  If consumers could not declare queues, the publisher would have to know the needs for all consumers which is not always possible.  The following types of exchanges are supported by deriving from the following base classes:
 
   * TopicExchange
   * DirectExchange
