@@ -147,8 +147,6 @@ Map<ListingResource>()
   });
 ```
 
-
-```HTML
 <table>
 <tr>
 	<td>Method</td>
@@ -161,7 +159,6 @@ Map<ListingResource>()
  	<td>This method will automatically determine the HAL create, update and delete relation links based on conventions and define them for the resource.  See the table below for a list of the conventions.</td>
 </tr>
 </table>
-```
 
 
 ## Client Side Usage
