@@ -154,7 +154,7 @@ Map<ListingResource>()
   </td>
 </tr>
 <tr>
-  <td>
+  <td style="font-weight: bold;">
     This method will automatically determine the HAL self link based on conventions and define it for the resource.  See the table below for the convention details.
   </td>
 </tr>
