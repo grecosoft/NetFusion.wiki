@@ -148,34 +148,35 @@ Map<ListingResource>()
 
 <table>
 <tr>
-	<td>Method</td>
-	<td>Meta Class</td>
-	<td>Description</td>
+  <td>Method</td>
+  <td>Meta Class</td>
+  <td>Description</td>
 </tr>
 <tr>
-	<td>AutoMapSelfRelation</td>
-	<td>ResourceLinkMeta&ltController, Resource&g</td>
-	<td>(Example #1) This method will automatically determine the HAL self link based on conventions and define it for the resource.  See the table below for the convention details.</td>
+  <td>AutoMapSelfRelation</td>
+  <td>ResourceLinkMeta&ltController, Resource&g</td>
+  <td>(Example #1) This method will automatically determine the HAL self link based on conventions and define it for the resource.  See the table below for the convention details.</td>
 </tr>
 <tr>
-	<td>AutoMapUpdateRelations</td>
-	<td>ResourceLinkMeta&ltController, Resource&tg</td>
-	<td>(Example #2) This method will automatically determine the HAL create, update and delete relation links based on conventions and define them for the resource.  See the table below for a list of the conventions.</td>
+  <td>AutoMapUpdateRelations</td>
+  <td>ResourceLinkMeta&ltController, Resource&tg</td>
+  <td>(Example #2) This method will automatically determine the HAL create, update and delete relation links based on conventions and define them for the resource.  See the table below for a list of the conventions.</td>
 </tr>
 <tr>
-	<td>Href(relName: string, method: HttpMethod, href: string)</td>
-	<td>ResourceLinkMeta&ltResource&gt</td>
-	<td>(Example #3) Allows the mapping to specify a hard-coded URL.  This method is only used when there are no URL state based parameters and thus is not often used.</td>
+  <td>Href(relName: string, method: HttpMethod, href: string)</td>
+  <td>ResourceLinkMeta&ltResource&gt</td>
+  <td>(Example #3) Allows the mapping to specify a hard-coded URL.  This method is only used when there are no URL state based parameters and thus is not often used.</td>
 </tr>
-<td>Href(relName: string, method: HttpMethod, resourceUrl: Expression&ltResource, string&gt</td>
-	<td>ResourceLinkMeta&ltResource&gt</td>
-	<td>(Example #4)Allows the mapping to specify an URL based on the state of the returned resource using C# string interpolation.</td>
+<tr>
+  <td>Href(relName: string, method: HttpMethod, resourceUrl: Expression&ltResource, string&gt</td>
+  <td>ResourceLinkMeta&ltResource&gt</td>
+  <td>(Example #4)Allows the mapping to specify an URL based on the state of the returned resource using C# string interpolation.</td>
 </tr>
-<td>ApplyLinkMetaFromApplyLinkMetaFrom&ltResource&gt()</td>
-	<td>HalResourceMeta&ltResource&gt</td>
-	<td>(Example #5) Allows the mapping to specify that the meta-data from one resource should be applied to another.  This can be used when there is a base resource defintion and related view-model resource definitions.  Often, the view-model will be a different representation of the base-resource but will contain the same link-relations.  Links are only applied if the state they are dependent on are exactly the same between the source and from resources.</td>
+<tr>
+  <td>ApplyLinkMetaFromApplyLinkMetaFrom&ltResource&gt()</td>
+  <td>HalResourceMeta&ltResource&gt</td>
+  <td>(Example #5) Allows the mapping to specify that the meta-data from one resource should be applied to another.  This can be used when there is a base resource defintion and related view-model resource definitions.  Often, the view-model will be a different representation of the base-resource but will contain the same link-relations.  Links are only applied if the state they are dependent on are exactly the same between the source and from resources.</td>
 </tr>
 </table>
-
 
 ## Client Side Usage
