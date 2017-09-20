@@ -155,7 +155,9 @@ Map<ListingResource>()
 <tr>
 	<td>AutoMapSelfRelation</td>
 	<td>This method will automatically determine the HAL self link based on conventions and define it for the resource.  The convention is the API controller method must return the specified resource type (or task of that type) and accept an identity value.  See the table below for the convention details.</td>
-  	<td>AutoMapUpdateRelations</td>
+</tr>
+<tr>
+<td>AutoMapUpdateRelations</td>
  	<td>This method will automatically determine the HAL create, update and delete relation links based on conventions and define them for the resource.  See the table below for a list of the conventions.</td>
 </tr>
 </table>
