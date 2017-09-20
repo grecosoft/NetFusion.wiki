@@ -149,7 +149,7 @@ Map<ListingResource>()
 <table>
 <tr>
   <td>
-    Method: AutoMapSelfRelation </br>
+    Method: AutoMapSelfRelation <br />
     Meta Class: ResourceLinkMeta&lt;Controller, Resource&gt;
   </td>
 </tr>
@@ -163,7 +163,7 @@ Map<ListingResource>()
 <table>
 <tr>
   <td>
-    Method: AutoMapUpdateRelations</br>
+    Method: AutoMapUpdateRelations<br />
     Meta Class: ResourceLinkMeta&lt;Controller, Resource&gt;
   </td>
 </tr>
@@ -177,7 +177,7 @@ Map<ListingResource>()
 <table>
 <tr>
   <td>
-    Method: Href(relName: string, method: HttpMethod, href: string)</br>
+    Method: Href(relName: string, method: HttpMethod, href: string)<br />
     Meta Class: ResourceLinkMeta&lt;Resource&gt;
   </td>
 </tr>
@@ -191,7 +191,7 @@ Map<ListingResource>()
 <table>
 <tr>
   <td>
-    Method: Href(relName: string, method: HttpMethod, resourceUrl: Expression&lt;Resource, string&gt;</br>
+    Method: Href(relName: string, method: HttpMethod, resourceUrl: Expression&lt;Resource, string&gt;<br />
     Meta Class:ResourceLinkMeta&lt;tResource&gt;
   </td>
 </tr>
@@ -205,7 +205,7 @@ Map<ListingResource>()
 <table>
 <tr>
   <td>
-    Method:ApplyLinkMetaFromApplyLinkMetaFrom&lt;Resource&gt;()</br>
+    Method:ApplyLinkMetaFromApplyLinkMetaFrom&lt;Resource&gt;()<br />
     Meta Class:HalResourceMeta&lt;Resource&gt';
   </td>
 </tr>
