@@ -9,7 +9,7 @@ The WebApi REST/HAL implementation is built on top of ASP.NET Core and allows a 
 * Provides a fluent api based on controller and resource types for URL specification.
 * Delegates all URL generation to ASP.NET Core infrastructure.
 * Opened ended and easy way of specifying embedded resources.
-* Provides optional support for storing documention external to the code.
+* Provides optional support for storing documentation external to the code.
 * Provides client wrapping Microsoft's HttpClient class for requesting REST based APIs.
 * Contains optional configuration plug-in used by .net clients to manage API endpoints.
 
@@ -17,8 +17,8 @@ The WebApi REST/HAL implementation is built on top of ASP.NET Core and allows a 
 The implementaion is contained within the following Nuget packages:
 * __NetFusion.Rest.Server__ - provides the code used by ASP.NET WebApi services for specifying and generation of resource URLs.
 * __NetFusion.Rest.Client__ - Standalone package containing HTTP client for invoking REST based services.
-* __NetFusion.Rest.Config__ - Optional package used by .net clients to bootstrap http-client instances from API endpoints stored within e application's settings.
-* __NetFusion.Rest.Common__ - Contains common types shared accross all other assemblies.
+* __NetFusion.Rest.Config__ - Optional package used by .net clients to bootstrap http-client instances from API endpoints stored within application's settings.
+* __NetFusion.Rest.Common__ - Contains common types shared across all other assemblies.
 * __NetFusion.Rest.Resources__ - Contains base classes from which service API resources are derived.  This is referenced by projects containing the public API exposed by a service.
 
 ## Server Side Usage
@@ -28,9 +28,9 @@ The following section is specific to server-side code used to configure and retu
 * NetFusion.Rest.Common 
 
 ### Plug-in Bootstrap Configuration
-The bootstrapping of the NetFusion.Rest.Server plug-in is minimal and provides the RestApiConfig container plug-in container configuration used to specify the following:
+The bootstrapping of the __NetFusion.Rest.Server__ plug-in is minimal and provides the ___RestApiConfig___ container plug-in container configuration used to specify the following:
 
-* __ControllerSuffix__ - Defaults to "Controller" and used to specify controller naming convention.
+* __ControllerSuffix__ - Used to specify controller naming convention.  Defaults to "Controller".
 * __ControllerDocDirectoryName__ - Optional setting used to specify the directory in which controller XML documents are stored.  Defaults to ClientDocs.
 * __TypeScriptDirectoryName__ - Optional setting used to specify the directory in which TypeScript defintitions are stored.  Default to ClientResources.
 
@@ -62,8 +62,48 @@ namespace ApiHost.Bootstrap
 }
 ```
 
+### ASP.NET Core Pipeline Configuration
+All resource REST/HAL link-relations concerns are stored external to the MVC controller within mappings classes.  A controller simply returns a resources and a ASP.NET Core filter will apply any resource HAL information to the resource if configured by a mapping class.  During the ASP.NET Core startup, the filter can be added to the response pipe-line by adding a call to the ___UseHalFormatter___ on the services collection.
+
+```C#
+using ApiHost.Bootstrap;
+using Autofac.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Bootstrap.Container;
+using NetFusion.Rest.Server.Documentation.Core;
+using NetFusion.Rest.Server.Hal;
+using System;
+
+namespace ApiHost
+{
+    public class Startup
+    {
+        public IConfigurationRoot Configuration { get; }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public IServiceProvider ConfigureServices(IServiceCollection services)
+        {
+            // Add framework services.
+            services.AddMvc(options => {
+                options.UseHalFormatter(); 
+
+                options.Filters.Add(typeof(ResourceDocFilter), 0);
+            });
+
+            services.AddCors();
+
+            AppContainerSetup.Bootstrap(services);
+            return new AutofacServiceProvider(AppContainer.Instance.Services);
+        }
+    }
+}
+
+```
+
+
 ### Resource Definitions
-Resources are POCOs used to model the external models returned by the API.  These types are usually placed within an assembly named:  BoundContext.Api where BoundContext is a cohesive named part of an overall application (for example:  Invoicing.Api).  HAL based resources derive from the base __HalResource__ class  The following is an example:
+Resources are POCOs used to model the external models returned by the API.  These types are usually placed within an assembly named:  BoundContext.Api where BoundContext is a cohesive named part of an overall application (for example:  Invoicing.Api).  HAL based resources derive from the base ___HalResource___ class  The following is an example:
 
 ```C#
 using NetFusion.Rest.Resources.Hal;
@@ -92,7 +132,7 @@ namespace Listing.Api.Resources
 ```
 
 ### Resource HAL Link Meta-data
-The URIs to be associated with a resource are specified external the resource and controller's.  During the bootstrap process, a NetFusion.Rest.Server plug-in module finds all mapping files and caches the information to be used at runtime to generate resource HAL link-relations.  The following is an example class consisting of mappings for the above listing and associated resources:
+The URIs to be associated with a resource are specified external resources and controllers.  During the bootstrap process, a __NetFusion.Rest.Server__ plug-in module finds all mapping files and caches the information to be used at runtime to generate resource HAL link-relations.  The following is an example class consisting of mappings for the above resource and other associated resources:
 
 ```C#
 using ApiHost.Controllers;
@@ -150,7 +190,7 @@ namespace ApiHost.Relations
 }
 ```
 
-All HAL resource mappings derive from the __HalResourceMap__ class and can be located anywhere within an application centric plug-in.  The following will provide details and examples for each of the provided base mapping methods.  All link meta-data mapping methods are specified using a fluent-api based on the controller and resource types.  The following is an example:
+All HAL resource mappings derive from the __HalResourceMap__ class and can be located anywhere within an application centric plug-in.  The following will provide details and examples for each of the provided base mapping methods.  All link meta-data mapping methods are specified using a fluent API based on the controller and resource types.  The following is an example:
 
 ```C#
 Map<ListingResource>()
@@ -160,7 +200,7 @@ Map<ListingResource>()
   });
 ```
 
-Instead of specifying URL strings within code for a resource's associated links, the mapping expresses the controller methods that should be invoked using a fluent API.  This information is cached and used at runtime to delegate to the ASP.NET Core runtime to have the links generated using the current configuration.  This provides compile-time checking if a controller's method signature changes and also eliminates the need to update URL strings in the code if a given controller's action method URL changes.
+Instead of specifying URL strings within code for a resource's associated links, the mapping expresses the controller methods that should be invoked using a fluent API.  This information is cached and used at runtime when delegating to the ASP.NET Core runtime for link generation based on the current configuration.  This provides compile-time checking if a controller's method signature changes and also eliminates the need to update URL strings in the code if a given controller's action method URL changes.
 
 The following are the methods that can be used for specifying the link relations associated with a resource.
 
@@ -191,7 +231,7 @@ __Method:__ Href(relName: string, method: HttpMethod, href: string)
 __Meta Class:__ ResourceLinkMeta<Resource>
 
 <table><tr><td>
- Allows the mapping to specify a hard-coded URL.  This method is only used when there are no URL state based parameters and thus is not often used.
+ Allows the mapping to specify a hard-coded URL.  This method is only used when there are no URL state based parameters based on the resource being returned for the current request. This method is not often used.
 </td></tr></table>
 
 ---
@@ -211,8 +251,15 @@ __Method:__ ApplyLinkMetaFromApplyLinkMetaFrom<Resource>()
 __Meta Class:__ HalResourceMeta<Resource>
 
 <table><tr><td>
-  Allows the mapping to specify that the meta-data from one resource should be applied to another.  This can be used when there is a base resource defintion and related view-model resource definitions.  Often, the view-model will be a different representation of the base-resource but will contain the same link-relations.  Links are only applied if the state they are dependent on are exactly the same between the source and from resources.
+  Allows the mapping to specify that the meta-data from one resource should be applied to another.  This can be used when there is a base resource defintion and several related view-model resource definitions.  Often, the view-model will be a different representation of the base-resource and will contain the same link-relations.  Links are only applied if the resource state they are dependent on is exactly the same between the different resources.
 </td></tr></table>
+
+#### Auto Link Generation Conventions
+The following table describes the conventions used when calling the ___AutoMapSelfRelation___ or ___AutoMapUpdateRelation___ mapping methods.  These methods configure links for a resource based on a set of common conventions.  This eliminates the need for the developer to map common resource actions such as get, create, update, and delete.
+
+| Action/Relation | Convention |
+--------------------------------
+| Self                | sss            |
 
 
 
