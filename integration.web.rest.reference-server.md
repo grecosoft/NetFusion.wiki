@@ -244,7 +244,19 @@ The following table describes the conventions used when calling the ___AutoMapSe
       <ul>
         <li>The controller must have an action method returning the resource type or a task of that type.</li>
         <li>The controller's action must be a HTTP GET assocated method.</li>
-        <li>The controller's action method must take an identity argument of the same type as the property on the resource determined to store the resource's identity.  The resource and action method argument need not be named the same.  See below for how a resource or action argument, representing an identity value, is determined.</li>
+        <li>The controller's action method must take an identity argument of the same type as the property on the resource determined to store the resource's identity.  The resource and action method argument need not be named the same.  See below for how a resource or action argument, representing an identity value, is determined.
+        
+        ```C#
+        [HttpGet("{id}")]
+        public async Task<ListingResource> GetListing(int id)
+        {
+            var listing = await _listingRepo.GetListing(id);
+            return _objectMapper.Map<ListingResource>(listing);
+        }
+       
+        ```
+        
+        </li>
       </ul> 
     </td>
   </tr>
