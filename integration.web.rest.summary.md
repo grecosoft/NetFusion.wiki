@@ -148,8 +148,8 @@ Map<ListingResource>()
 
 <table>
 <tr>
-  <td style="font-weight: bold;">
-    <div>Method: AutoMapSelfRelation</div>
+  <td>
+    <div>__Method:__ AutoMapSelfRelation</div>
     <div>Meta Class: ResourceLinkMeta&lt;Controller, Resource&gt;</div>
   </td>
 </tr>
