@@ -175,7 +175,7 @@ namespace ApiHost.Relations
 }
 ```
 
-All HAL resource mappings derive from the __HalResourceMap__ class and can be located anywhere within an application centric plug-in.  The following will provide details and examples for each of the provided base mapping methods.  All link meta-data mapping methods are specified using a fluent API based on the controller and resource types.  The following is an example:
+All HAL resource mappings derive from the __HalResourceMap__ class and can be located anywhere within a plug-in.  The following will provide details and examples for each of the provided base mapping methods.  All link meta-data mapping methods are specified using a fluent API based on the controller and resource types.  The following is an example:
 
 ```C#
 Map<ListingResource>()
@@ -185,7 +185,7 @@ Map<ListingResource>()
   });
 ```
 
-Instead of specifying URL strings within code for a resource's associated links, the mapping expresses the controller methods that should be invoked using a fluent API.  This information is cached and used at runtime when delegating to the ASP.NET Core runtime for link generation based on the current configuration.  This provides compile-time checking if a controller's method signature changes and also eliminates the need to update URL strings in the code if a given controller's action method URL changes.
+Instead of specifying URL strings within code for a resource's associated links, mappings expresss the controller methods that should be invoked using a fluent API.  This information is cached and used at runtime when delegating to the ASP.NET Core runtime for link generation.  This provides compile-time checking if a controller's method signature changes and also eliminates the need to update URL strings in the code if a given controller's action method URL changes.
 
 The following are the methods that can be used for specifying the link relations associated with a resource.
 
@@ -196,7 +196,7 @@ __Method:__ Url(relName: string, action: Expression<Action<Controller, Resource>
 __Meta Class:__ ResourceLinkMeta<Controller, Resource>
 
 <table><tr><td>
-  Allow a resource's URLs to be specified using a fluent syntax typed to a controller and resource.  When this mapping method is used, all URL generation is delegated to the ASP.NET Core infrastructure.  This is the method that should be used when specifing URLs that are handeled by controllers defined in the application as the mappings.
+  Allow a resource's URLs to be specified using a fluent syntax typed to a controller and resource.  When this mapping method is used, all URL generation is delegated to the ASP.NET Core infrastructure.  This is the method that should be used when specifing URLs that are handeled by controllers defined in the same application as the mapping.
 </td></tr></table>
 
 ```C#
@@ -234,7 +234,7 @@ __Method:__ AutoMapSelfRelation
 __Meta Class:__ ResourceLinkMeta<Controller, Resource>
 
 <table><tr><td>
-  This method will automatically determine the HAL self link based on conventions and define it for the resource.  See the table below for the convention details.
+  This method will automatically determine the HAL self link based on conventions and defines it for the resource.  See the table below for the convention details.
 </td></tr></table>
 
 ```C#
@@ -265,7 +265,7 @@ __Method:__ AutoMapUpdateRelations
 __Meta Class:__ ResourceLinkMeta<Controller, Resource>
 
 <table><tr><td>
-  This method will automatically determine the HAL create, update and delete relation links based on conventions and define them for the resource.  See the table below for a list of the conventions.
+  This method will automatically determine the HAL create, update and delete relation links based on conventions and defines them for the resource.  See the table below for a list of the conventions.
 </td></tr></table>
 
 ```C#
@@ -296,7 +296,7 @@ __Method:__ Href(relName: string, method: HttpMethod, href: string)
 __Meta Class:__ ResourceLinkMeta<Resource>
 
 <table><tr><td>
- Allows the mapping to specify a hard-coded URL or template based URL.
+ Allows the mapping of a hard-coded URL or template based URL to an external service API.
 </td></tr></table>
 
 ``` C#
@@ -347,7 +347,8 @@ namespace ApiHost.Relations
             Map<ListingResource>()
                 .LinkMeta(meta =>
                 {
-                    meta.Href("property", HttpMethod.Get, (r) => $"http://realitor.com/listing/{r.ListingId}");
+                    meta.Href("property", HttpMethod.Get, 
+                      (r) => $"http://realitor.com/listing/{r.ListingId}");
                 });
         }
     }
@@ -360,7 +361,7 @@ __Method:__ ApplyLinkMetaFromApplyLinkMetaFrom<Resource>()
 __Meta Class:__ HalResourceMeta<Resource>
 
 <table><tr><td>
-  Allows the mapping to specify that the meta-data from one resource should be applied to another.  This can be used when there is a base resource defintion and several related view-model resource definitions.  Often, the view-model will be a different representation of the base-resource and will contain the same link-relations.  Links are only applied if the resource state they are dependent on is exactly the same between the different resources.
+  Allows the mapping to specify that the meta-data from one resource should be applied to another.  This can be used when there is a base-resource and several related view-model resources.  Often, the view-model will be a different representation of the base-resource and will contain the same link-relations.  A link is only applied if the dependent resource state is exactly the same between the two resources.
 </td></tr></table>
 
 ```C#
@@ -424,7 +425,7 @@ The following table describes the conventions used when calling the ___AutoMapSe
       <ul>
         <li>The controller must have an action method returning the resource type or a task of that type.</li>
         <li>The controller's action must be a HTTP GET assocated method.</li>
-        <li>The controller's action method must take an identity argument of the same type as the property on the resource determined to store the resource's identity.  The resource and action method argument need not be named the same.  See below for how a resource or action argument, representing an identity value, is determined.</li>
+        <li>The controller's action method takes an identity argument of the same type as the resource property determined to store the resource's identity.  The resource and action method argument need not be named the same.  See below for how a resource property or action argument, representing an identity value, is determined.</li>
       </ul> 
     </td>
   </tr>
@@ -473,8 +474,7 @@ The following table describes the conventions used when calling the ___AutoMapSe
       <ul>
         <li>The controller must have an action method accepting the resource type as an argument.</li>
         <li>The controller's action must be a HTTP PUT or POST associated method.</li>
-        <li>The controller's action method must take an identity argument of the same type as the property on the resource determined to store the resource's identity.  The resource and action method argument need not be named the same.  See below for how a resource or action argument, representing an identity value, is determined.</li>
-      </ul>
+        <li>The controller's action method takes an identity argument of the same type as the resource property determined to store the resource's identity.  The resource and action method argument need not be named the same.  See below for how a resource property or action argument, representing an identity value, is determined.</li>
     </td>
   </tr>
   </table>
@@ -497,7 +497,7 @@ The following table describes the conventions used when calling the ___AutoMapSe
     <td>
       <ul>       
         <li>The controller's action must be a DELTE associated method.</li>
-        <li>The controller's action method must take an identity argument of the same type as the property on the resource determined to store the resource's identity.  The resource and action method argument need not be named the same.  See below for how a resource or action argument, representing an identity value, is determined.</li>
+        <li>The controller's action method takes an identity argument of the same type as the resource property determined to store the resource's identity.  The resource and action method argument need not be named the same.  See below for how a resource property or action argument, representing an identity value, is determined.</li>
       </ul>
     </td>
   </tr>
@@ -512,7 +512,7 @@ The following table describes the conventions used when calling the ___AutoMapSe
  ```
  ---
 
-The same conventions are used when determining the resource property and controller action method argument representing the identity value.  The following are valid property and action argument identity names:
+The same conventions are used when determining the resource property and controller action method argument representing an identity value.  The following are valid property and action argument identity names:
 
 
 <table>
@@ -538,15 +538,3 @@ The same conventions are used when determining the resource property and control
     <td>CustomerModel</td><td>CustomerId</td>
   </tr>
 </table>
-
-
-
-
-
-
-
-
-
-
-
-## Client Side Usage
