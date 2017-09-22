@@ -48,7 +48,7 @@ namespace ApiHost.Bootstrap
 ```
 
 ## ASP.NET Core Pipeline Configuration
-All resource REST/HAL link-relations concerns are stored external to the MVC controller within mappings classes.  A controller simply returns a resources and a MVC filter will apply any resource HAL information to the resource configured by a mapping class.  During the ASP.NET Core startup, the filter can be added to the response pipe-line by adding a call to the ___UseHalFormatter___ on the services collection.
+All resource REST/HAL link-relations concerns are stored external to the MVC controller within mappings classes.  A controller action method simply returns a resource and a filter applies any HAL information configured by a mapping class.  During the ASP.NET Core startup, the filter can be added to the response pipe-line by adding a call to the ___UseHalFormatter___ on the services collection.
 
 ```C#
 using ApiHost.Bootstrap;
