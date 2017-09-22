@@ -12,7 +12,7 @@ The bootstrapping of the __NetFusion.Rest.Server__ plug-in is minimal and provid
 * __ControllerDocDirectoryName__ - Optional setting used to specify the directory in which controller XML documents are stored.  Defaults to "ClientDocs".
 * __TypeScriptDirectoryName__ - Optional setting used to specify the directory in which TypeScript definitions are stored.  Defaults to "ClientResources".
 
-For returning template based resource URLs, the routing meta-data for all controllers must be available.  To enable the reading of controller route meta-data, specify the __WebMvcConfig__ specifying true for the ___enableRouteMetadata___ property.
+For returning template based resource URLs, the routing meta-data for all controllers needs to be made available for querying.  To enable the reading of controller route meta-data, specify the __WebMvcConfig__ configuration and set the ___enableRouteMetadata___ property to True.
 
 Like all other plug-in configurations these default values can be overridden during the bootstrap process:
 
