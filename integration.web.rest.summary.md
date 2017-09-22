@@ -20,3 +20,7 @@ The implementaion is contained within the following Nuget packages:
 * __NetFusion.Rest.Config__ - Optional package used by .net clients to bootstrap http-client instances from API endpoints stored within application's settings.
 * __NetFusion.Rest.Common__ - Contains common types shared across all other assemblies.
 * __NetFusion.Rest.Resources__ - Contains base classes from which service API resources are derived.  This is referenced by projects containing the public API exposed by a service.
+
+---
+* [Server Side Usage](./integration.web.rest.reference-server) (Exposing REST/HAL based Resources)
+* [Client Side Usage](./integration.web.rest.reference-client) (Consuming REST/HAL based Resources)

@@ -40,6 +40,9 @@
   * [Reference](./infrastructure.web-mvc.reference)
 * **[EntityFramework](./infrastructure.entity_framework.summary)**
   * [Tutorial](./infrastructure.entity_framework.tutorial)
+* **[REST/HAL](./integration.web.rest.summary)**
+  * [Server Reference](integration.web.rest.reference-server)
+  * [Client Reference](integration.web.rest.reference-client)
 
 <hr />
 
@@ -62,4 +65,4 @@
 <hr />
 
 * [Visual Studio Code](./tools.vs-code.summary)
-* [Visual Studio (MacOS)](./tools.vs-mac.summary)
+* [Visual Studio (MacOS)](./tools.vs-mac.summary)* 
