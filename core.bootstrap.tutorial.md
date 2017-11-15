@@ -240,23 +240,34 @@ The following assembly will contain application services that are called by othe
   * $ dotnet restore
   * $ dotnet build
 
-4. Add the following project references:
+4. Add the following project references:    
 
-  * WebApiHost --> Infrastructure 
+  * WebApiHost --> Api      [can publish commands and return resources]
+  * WebApiHost --> Domain   [from received domain entity results]
 
-    $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Infrastructure.csproj
+    $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Api.csproj  
+    $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
+  
+  * App --> Api             [will translate command]
+  * App --> Domain          [into call on domain]
+    
+    $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Api/Demo.Api.csproj
+    $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
+  
+  * Infra --> Domain        [will load domain and make external calls]
 
-  * WebApiHost --> Api
+    $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 
-    $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Api.csproj
+  * Api --> Domain          [contains commands with domain entity results]
 
-  * Infrastructure --> Api
+    $ dotnet add ./src/Demo.Api/Demo.Api.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
+  
+  Implementation References
+  * WebApiHost --> Infra
+  * WebApiHost --> App
 
-    dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj reference ./src/Demo.Api/Demo.Api.csproj
-
-  * Infrastructure --> Domain
-
-    dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj reference ./src/Demo.Domain/Demo.Domain.csproj)
+    $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Infra/Demo.Infra.csproj  
+    $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.App/Demo.App.csproj  
 
 5. Add a plug-in manifest to each of the newly created projects similar to the following:
 
