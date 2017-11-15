@@ -206,7 +206,7 @@ The following assembly will contain application services that are called by othe
 
   * $ mkdir ./src/Demo.App
   * $ dotnet new classlib --framework netstandard2.0 --output ./src/Demo.App
-  * $ dotnet sln add ./src/Demo.App/Demo.App.cspro
+  * $ dotnet sln add ./src/Demo.App/Demo.App.csproj
 
   The following assembly will contain repository and adapter implementations required to support the business domain.
 
