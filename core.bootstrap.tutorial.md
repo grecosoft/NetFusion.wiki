@@ -53,7 +53,9 @@ The following will add the required code to provide a minimal NetFusion bootstra
       * $ dotnet add package NetFusion.Common
       * $ dotnet add package NetFusion.Base
       * $ dotnet add package NetFusion.Bootstrap
+      * $ dotnet add package Microsoft.Extensions.Configuration
       * $ dotnet add package Autofac.Extensions.DependencyInjection
+
       
 2. Create an application-host manifest code file to identify the plug-in representing the host process (in this case the Webapi application).
 
@@ -87,9 +89,9 @@ namespace WebApiHost
 ```C#
 using Autofac.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Configuration;
-using NetFusion.Bootstrap.Configuration;
 using NetFusion.Bootstrap.Container;
+using NetFusion.Bootstrap.Configuration;
+using Microsoft.Extensions.Configuration;
 
 namespace WebApiHost.Bootstrap
 {
@@ -101,7 +103,7 @@ namespace WebApiHost.Bootstrap
       var configuration = CreateConfiguration();
 
       AppContainer.Create(typeResolver)
-        .WithConfig((EnvironmentConfig envConfig) => {
+        .WithConfig(configInit: (EnvironmentConfig envConfig) => {
           envConfig.UseConfiguration(configuration);
         })
         .WithConfig((AutofacRegistrationConfig config) => {
@@ -133,36 +135,38 @@ using System;
 using Autofac.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
-using WebApiHost.Bootstrap;
+using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Container;
+using WebApiHost.Bootstrap;
 
 namespace WebApiHost
 {
     public class Startup
     {
-        public Startup(IHostingEnvironment env)
-        {
-          
-        }
-
         // This method gets called by the runtime. Use this method to add services to the container.
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
-          // Add framework services.
-          services.AddMvc();
+            services.AddMvc();
 
-          AppContainerSetup.Bootstrap(services);
-          return new AutofacServiceProvider(AppContainer.Instance.Services);
+            AppContainerSetup.Bootstrap(services);
+            return new AutofacServiceProvider(AppContainer.Instance.Services);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env, IApplicationLifetime applicationLifetime, ILoggerFactory loggerFactory)
+        public void Configure(
+            IApplicationBuilder app, 
+            IHostingEnvironment env, 
+            IApplicationLifetime applicationLifetime, 
+            ILoggerFactory loggerFactory)
         {
-          applicationLifetime.ApplicationStopping.Register(OnShutdown);
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
 
-          app.UseMvc();
+            applicationLifetime.ApplicationStopping.Register(OnShutdown);
+            app.UseMvc();
         }
 
         private void OnShutdown() 
