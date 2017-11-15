@@ -193,20 +193,26 @@ Create the following additional project assemblies needed for the remainder of t
   The following assembly will contain models and commands utilized by the WebApi application host to communicate with the needed application services.
 
   * $ mkdir ./src/Demo.Api
-  * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Api
-  * $ dotnet sln add ./src/Demo.Proxy/Demo.Api.csproj
+  * $ dotnet new classlib --framework netstandard2.0 --output ./src/Demo.Api
+  * $ dotnet sln add ./src/Demo.Api/Demo.Api.csproj
 
   The following assembly will contain domain entities, commands, domain events, and repository contracts.  The majority of the application's business logic is contained within this assembly.
 
   * $ mkdir ./src/Demo.Domain
-  * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Domain
+  * $ dotnet new classlib --framework netstandard2.0 --output ./src/Demo.Domain
   * $ dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj
 
-  The following assembly will contain message handlers, application services and repository implementations required to support the business domain.
+The following assembly will contain application services that are called by other components or in response to published commands from controllers defined in the WebApiHost.
 
-  * $ mkdir ./src/Demo.Infrastructure
-  * $ dotnet new classlib --framework netstandard1.6 --output ./src/Demo.Infrastructure
-  * $ dotnet sln add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj
+  * $ mkdir ./src/Demo.App
+  * $ dotnet new classlib --framework netstandard2.0 --output ./src/Demo.App
+  * $ dotnet sln add ./src/Demo.App/Demo.App.cspro
+
+  The following assembly will contain repository and adapter implementations required to support the business domain.
+
+  * $ mkdir ./src/Demo.Infra
+  * $ dotnet new classlib --framework netstandard2.0 --output ./src/Demo.Infra
+  * $ dotnet sln add ./src/Demo.Infra/Demo.Infra.csproj
   
 2.  To each of the above newly created projects, add the following nuget references:
 
@@ -220,9 +226,14 @@ Create the following additional project assemblies needed for the remainder of t
     * $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Bootstrap
     <br />
 
-    * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Common
-    * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Base
-    * $ dotnet add ./src/Demo.Infrastructure/Demo.Infrastructure.csproj package NetFusion.Bootstrap
+    * $ dotnet add ./src/Demo.Domain/Demo.App.csproj package NetFusion.Common
+    * $ dotnet add ./src/Demo.Domain/Demo.App.csproj package NetFusion.Base
+    * $ dotnet add ./src/Demo.Domain/Demo.App.csproj package NetFusion.Bootstrap
+    <br />
+
+    * $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Common
+    * $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Base
+    * $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Bootstrap
 
 
 3. Within the StarterApp directory, containing the solution file, type the following to restore and build the solution:
