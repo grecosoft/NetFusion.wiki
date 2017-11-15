@@ -302,6 +302,21 @@ namespace Demo.Domain
 ```C#
 using NetFusion.Bootstrap.Manifests;
 
+namespace Demo.App
+{
+    public class Manifest : PluginManifestBase,
+    IAppComponentPluginManifest
+  {
+    public string PluginId => "{1E394149-3188-4F6C-A310-AF2114425334}";
+    public string Name => "Application Services";
+    public string Description => "The plugin containing application services.";
+  }
+}
+```
+
+```C#
+using NetFusion.Bootstrap.Manifests;
+
 namespace Demo.Infrastructure 
 {
   public class Manifest : PluginManifestBase,
