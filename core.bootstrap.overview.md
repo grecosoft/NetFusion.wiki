@@ -8,7 +8,7 @@ The end result of the bootstrap process is a constructed Autofac dependency-inje
   ![image](./img/core/bootstrap/summary/NetFusion.Bootstrap.png)
 
 ## Setup
-The following is the minimal bootstrap configuration for an application host:
+The following is the minimal bootstrap configuration for an application host.  An application host will usually be a ASP.NET Core WebApi service or console application executable.
 * Add the following Nuget packages to the host project:
   
 * NetFusion.Bootstrap
