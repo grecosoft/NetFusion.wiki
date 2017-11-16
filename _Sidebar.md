@@ -13,16 +13,23 @@
   * [Quick-Start](./core.bootstrap.quickstart)
   * [Reference](./core.bootstrap.reference)
   * [Tutorial](./core.bootstrap.tutorial)
-* **Configuration/Settings**
-  * [Plug-in Configuration](./core.settings.summary)
-  * [Plug-in Settings](./core.settings.summary)
-* **[Logging](./core.logging.summary)**
-  * [Tutorial](./core.settings.tutorial)
-* **[Messaging](./core.messaging.summary)**
+* **Configuration**
+  * [Overview](./core.bootstrap.overview)
+  * [Quick-Start](./core.bootstrap.overview)
+* **Settings**
+  * [Overview](./core.settings.summary)
+  * [Quick-Start](./core.settings.tutorial)
+* **Logging**
+  * [Overview](./core.logging.summary)**
+  * [Quick-Start](./core.logging.summary)
+* **Messaging*
+  * [Overview](./core.messaging.summary)
+  * [Quick-Start](./core.messaging.summary)
   * [Tutorial](./core.messaging.tutorial)
 
+<hr />
+
 ### Domain
-  * [LinkPad Samples](../tree/master/samples/LinqPad/Domain)
 <hr />
 
 * **[Domain](./domain.summary)**
