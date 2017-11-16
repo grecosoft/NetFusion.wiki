@@ -3,10 +3,10 @@ Complete the following steps to create a WebApi host and a single application ce
 
 1. **Create project structure**
 
-	$ mkdir StarterApp
-	$ cd StarterApp
-	$ mkdir src
-	$ dotnet new sln
+	* $ mkdir StarterApp
+	* $ cd StarterApp
+	* $ mkdir src
+	* $ dotnet new sln
 	
 2. **Create WebApi Host**
 
