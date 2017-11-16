@@ -20,9 +20,9 @@
   * [Overview](./core.settings.summary)
   * [Quick-Start](./core.settings.tutorial)
 * **Logging**
-  * [Overview](./core.logging.summary)**
+  * [Overview](./core.logging.summary)
   * [Quick-Start](./core.logging.summary)
-* **Messaging*
+* **Messaging**
   * [Overview](./core.messaging.summary)
   * [Quick-Start](./core.messaging.summary)
   * [Tutorial](./core.messaging.tutorial)
