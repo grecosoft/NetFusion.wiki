@@ -26,16 +26,6 @@
   * [Overview](./core.messaging.summary)
   * [Quick-Start](./core.messaging.summary)
   * [Tutorial](./core.messaging.tutorial)
-
-<hr />
-
-### Domain
-<hr />
-
-* **[Domain](./domain.summary)**
-  * [Attributes](./domain.attributes.summary)
-  * [Behaviors](./domain.behaviors.summary)
-  * [Reference Types](./domain.reference-types.summary)
   
 <hr />
 
@@ -56,9 +46,20 @@
 * **Entity Framework**
   * [Overview](./infrastructure.entity_framework.summary)
   * [Tutorial](./infrastructure.entity_framework.tutorial)
-* **[REST/HAL](./integration.web.rest.summary)**
+* **[REST/HAL]**
+  * [Overview](./integration.web.rest.summary)
   * [Server Reference](integration.web.rest.reference-server)
   * [Client Reference](integration.web.rest.reference-client)
+
+<hr />
+
+### Domain
+<hr />
+
+* **[Domain](./domain.summary)**
+  * [Attributes](./domain.attributes.summary)
+  * [Behaviors](./domain.behaviors.summary)
+  * [Reference Types](./domain.reference-types.summary)
 
 <hr />
 
