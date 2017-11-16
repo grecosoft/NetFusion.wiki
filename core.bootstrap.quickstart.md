@@ -2,25 +2,30 @@
 Complete the following steps to create a WebApi host and a single application centric plugin using the CLI.  Once completed, Visual Studio Code on Linux, Mac, and Windows can be used for development.  If developing on Windows or a Mac, Visual Studio can be used to complete the below steps from the IDE.
 
 1. Create project structure:
+
 	$ mkdir StarterApp
 	$ cd StarterApp
 	$ mkdir src
 	$ dotnet new sln
 	
 2. Create WebApi Host:
+
 	$ dotnet new webapi --output ./src/WebApiHost
 	$ dotnet sln add ./src/WebApiHost/WebApiHost.csproj
 	
-3. Create Application Component (Usually will have an application component for each of the following (API, Domain, Application, and Infrastructure):
+3. Create one or more Application Components:
+
 	$ dotnet new classlib --output ./src/Demo.App
 	$ dotnet sln add ./src/Demo.App/Demo.App.csproj
 
 4. Install NetFustion.Bootstrap
+
 	$ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Bootstrap
 	$ dotnet add ./src/WebApiHost/WebApiHost.csproj package Autofac.Extensions.DependencyInjection
 	$ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.BootStrap
 	
 5. Define Plug-in Manifests
+
 	$ > ./src/WebApiHost/Manifest.cs
 	$ > ./src/Demo.App/Manifest.cs
 	$ > nano ./src/WebApiHost/Manifest.cs
