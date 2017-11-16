@@ -1,4 +1,4 @@
-##Quick-Setup##
+## Quick-Setup ##
 
 Complete the following steps to create a WebApi host and a single application centric plugin using the CLI.  Once completed, Visual Studio Code on Linux, Mac, and Windows can be used for development.  If developing on Windows or a Mac, Visual Studio can be used to complete the below steps from the IDE.
 
