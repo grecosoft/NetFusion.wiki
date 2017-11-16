@@ -209,8 +209,8 @@ The Api route can be tested showing that the container has been correctly bootst
 
 **Next Steps**
 
-* [Different Manifest Types](./Bootstrap-Reference#plug-in-manifests)
-* [Plug-in Modules](./Bootstrap-Reference#plug-in-modules)
-* [Plug-in Configuration](./Bootstrap-Reference#plug-in-configuration)
-* [Configure Logging](./Logging-Summary)
-* [Configure Settings](./Settings-Summary)
+* [Plug-in Manifest Types](./core.bootstrap.Reference#plug-in-manifests)
+* [Plug-in Modules](./core.bootstrap.reference#plug-in-modules)
+* [Plug-in Configuration](./core.bootstrap.reference#plug-in-configuration)
+* [Configure Logging](./core.logging-summary)
+* [Configure Settings](./core.settings.Summary)
