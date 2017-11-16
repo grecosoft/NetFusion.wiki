@@ -1,7 +1,7 @@
 # Bootstrap - Overview
 
 The bootstrap process builds an application container composed of plug-in components.  
-A plug-in is an assembly with a plug-in manifest definition containing classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.
+A plug-in is an assembly with a plug-in manifest definition containing classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.  For a detailed description of the bootstrap process and the convention based classes, view the [reference](./core.bootstrap.reference) section.
 
 The end result of the bootstrap process is a constructed Autofac dependency-injection container that can be used by the host application.
 
@@ -9,7 +9,7 @@ The end result of the bootstrap process is a constructed Autofac dependency-inje
 
 ## Setup
 The following is the minimal bootstrap configuration for an application host:
-* Add the following core Nuget packages to the host project:
+* Add the following Nuget packages to the host project:
   
 * NetFusion.Bootstrap
 * Autofac.Extensions.DependencyInjection
