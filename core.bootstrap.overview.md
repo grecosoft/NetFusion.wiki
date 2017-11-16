@@ -12,8 +12,6 @@ The end result of the bootstrap process is a constructed Autofac dependency-inje
 The following is the minimal bootstrap configuration for an application host:
 * Add the following core Nuget packages to the host project:
   
-* NetFusion.Common
-* NetFusion.Base
 * NetFusion.Bootstrap
 * Autofac.Extensions.DependencyInjection
 
