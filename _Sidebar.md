@@ -46,7 +46,7 @@
 * **Entity Framework**
   * [Overview](./infrastructure.entity_framework.summary)
   * [Tutorial](./infrastructure.entity_framework.tutorial)
-* **[REST/HAL]**
+* **REST/HAL**
   * [Overview](./integration.web.rest.summary)
   * [Server Reference](integration.web.rest.reference-server)
   * [Client Reference](integration.web.rest.reference-client)
