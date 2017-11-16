@@ -3,6 +3,7 @@
 * [Source Documentation](https://grecosoft.github.io/docs/netfusion/source/api/NetFusion.Bootstrap.Container.html)
 * [Resources](./Resources#Bootstrap)
 
+<hr />
 ### Core
 <hr />
 
