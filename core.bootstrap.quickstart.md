@@ -46,7 +46,6 @@ namespace WebApiHost
     }
 }
 ```
-	
 	* $ > nano ./src/Demo.App/Manifest.cs
 
 ```C#
