@@ -1,4 +1,4 @@
-# Bootstrap - Summary
+# Bootstrap - Overview
 
 ## Overview
 The bootstrap process builds an application container composed of plug-in components.  
