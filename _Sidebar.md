@@ -17,7 +17,6 @@
   * [Plug-in Configuration](./core.settings.summary)
   * [Plug-in Settings](./core.settings.summary)
 * **[Logging](./core.logging.summary)**
-* **[Settings](./core.settings.summary)**
   * [Tutorial](./core.settings.tutorial)
 * **[Messaging](./core.messaging.summary)**
   * [Tutorial](./core.messaging.tutorial)
