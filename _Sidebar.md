@@ -40,17 +40,21 @@
 <hr />
 
 ### Infrastructure
-  * [LinkPad Samples](../tree/master/samples/LinqPad/Infrastructure)
 <hr />
 
-* **[MongoDB](./infrastructure.mongodb.summary)**
-  * [Tutorial](./infrastructure.mongodb.tutorial)
-* **[RabbitMQ](./infrastructure.rabbitmq.summary)**
+* **MongoDB**
+  * [Overview](./infrastructure.mongodb.summary)
+  * [Quick-Start](./infrastructure.mongodb.tutorial)
+* **RabbitMQ**
+  * [Overview](./infrastructure.rabbitmq.summary)
+  * [Quick-Start](./infrastructure.rabbitmq.summary)
   * [Reference](./infrastructure.rabbitmq.reference)
   * [Tutorial](./infrastructure.rabbitmq.tutorial)
-* **[Web.Mvc](./infrastructure.web-mvc.summary)**
+* **Web.Mvc**
+  * [Overview](./infrastructure.web-mvc.summary)
   * [Reference](./infrastructure.web-mvc.reference)
-* **[EntityFramework](./infrastructure.entity_framework.summary)**
+* **Entity Framework**
+  * [Overview](./infrastructure.entity_framework.summary)
   * [Tutorial](./infrastructure.entity_framework.tutorial)
 * **[REST/HAL](./integration.web.rest.summary)**
   * [Server Reference](integration.web.rest.reference-server)
