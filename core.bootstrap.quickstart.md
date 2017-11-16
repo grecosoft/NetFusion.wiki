@@ -19,7 +19,7 @@ Complete the following steps to create a WebApi host and a single application ce
 	* $ dotnet new classlib --output ./src/Demo.App
 	* $ dotnet sln add ./src/Demo.App/Demo.App.csproj
 
-4. **Install NetFustion.Bootstrap**
+4. **Install NuGet Packages**
 
 	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Bootstrap
 	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package Autofac.Extensions.DependencyInjection
