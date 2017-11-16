@@ -23,7 +23,7 @@ Complete the following steps to create a WebApi host and a single application ce
 
 	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Bootstrap
 	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package Autofac.Extensions.DependencyInjection
-	* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.BootStrap
+	* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
 	
 5. **Define Plug-in Manifests**
 
