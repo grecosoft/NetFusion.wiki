@@ -46,7 +46,9 @@ namespace WebApiHost
     }
 }
 ```
+
 	* $ > nano ./src/Demo.App/Manifest.cs
+
 
 ```C#
 using NetFusion.Bootstrap.Manifests;
