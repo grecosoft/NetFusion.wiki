@@ -1,33 +1,34 @@
 **Quick-Setup**
 Complete the following steps to create a WebApi host and a single application centric plugin using the CLI.  Once completed, Visual Studio Code on Linux, Mac, and Windows can be used for development.  If developing on Windows or a Mac, Visual Studio can be used to complete the below steps from the IDE.
 
-1. Create project structure:
+1. **Create project structure**
 
 	$ mkdir StarterApp
 	$ cd StarterApp
 	$ mkdir src
 	$ dotnet new sln
 	
-2. Create WebApi Host:
+2. **Create WebApi Host**
 
 	$ dotnet new webapi --output ./src/WebApiHost
 	$ dotnet sln add ./src/WebApiHost/WebApiHost.csproj
 	
-3. Create one or more Application Components:
+3. **Create one or more Application Components:**
 
 	$ dotnet new classlib --output ./src/Demo.App
 	$ dotnet sln add ./src/Demo.App/Demo.App.csproj
 
-4. Install NetFustion.Bootstrap
+4. **Install NetFustion.Bootstrap**
 
 	$ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Bootstrap
 	$ dotnet add ./src/WebApiHost/WebApiHost.csproj package Autofac.Extensions.DependencyInjection
 	$ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.BootStrap
 	
-5. Define Plug-in Manifests
+5. **Define Plug-in Manifests**
 
 	$ > ./src/WebApiHost/Manifest.cs
 	$ > ./src/Demo.App/Manifest.cs
+
 	$ > nano ./src/WebApiHost/Manifest.cs
 	
 ```C#
@@ -62,7 +63,8 @@ namespace Demo.App
 }
 ```
 
-6. Add bootstrap code to host:
+6. **Add bootstrap code to host**
+
 	$ mkdir ./src/WebApiHost/Bootstrap
 	$ > ./src/WebApiHost/Bootstrap/AppContainerSetup.cs
 	$ nano ./src/WebApiHost/Bootstrap/AppComponentSetup.cs
@@ -157,6 +159,7 @@ namespace WebApiHost
 }
 ```
 	
-7. Restore and Run to verify:
+7. **Restore and Run to verify**
+
 	$ dotnet restore
 	$ dotnet run --project ./WebApiHost/WebApiHost.csproj
