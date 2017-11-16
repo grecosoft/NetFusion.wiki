@@ -4,7 +4,6 @@
 * [Resources](./Resources#Bootstrap)
 
 ### Core
-  * [LinkPad Samples](../tree/master/samples/LinqPad/Core)
 <hr />
 
 * **Bootstrapping**
