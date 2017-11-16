@@ -13,7 +13,7 @@
   * [Quick-Start](./core.bootstrap.quickstart)
   * [Reference](./core.bootstrap.reference)
   * [Tutorial](./core.bootstrap.tutorial)
-* **Configuration/Settings
+* **Configuration/Settings**
   * [Plug-in Configuration](./core.settings.summary)
   * [Plug-in Settings](./core.settings.summary)
 * **[Logging](./core.logging.summary)**
