@@ -1,7 +1,7 @@
 # Bootstrap - Summary
 
 ## Overview
-The bootstrap process builds an application container composed from plug-in components.  
+The bootstrap process builds an application container composed of plug-in components.  
 A plug-in is an assembly with a plug-in manifest definition containing classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.
 
 The end result of the bootstrap process is a constructed Autofac dependency-injection container that can be used by the host application.
