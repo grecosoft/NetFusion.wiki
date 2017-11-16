@@ -10,26 +10,26 @@ Complete the following steps to create a WebApi host and a single application ce
 	
 2. **Create WebApi Host**
 
-	$ dotnet new webapi --output ./src/WebApiHost
-	$ dotnet sln add ./src/WebApiHost/WebApiHost.csproj
+	* $ dotnet new webapi --output ./src/WebApiHost
+	* $ dotnet sln add ./src/WebApiHost/WebApiHost.csproj
 	
 3. **Create one or more Application Components:**
 
-	$ dotnet new classlib --output ./src/Demo.App
-	$ dotnet sln add ./src/Demo.App/Demo.App.csproj
+	* $ dotnet new classlib --output ./src/Demo.App
+	* $ dotnet sln add ./src/Demo.App/Demo.App.csproj
 
 4. **Install NetFustion.Bootstrap**
 
-	$ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Bootstrap
-	$ dotnet add ./src/WebApiHost/WebApiHost.csproj package Autofac.Extensions.DependencyInjection
-	$ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.BootStrap
+	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Bootstrap
+	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package Autofac.Extensions.DependencyInjection
+	* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.BootStrap
 	
 5. **Define Plug-in Manifests**
 
-	$ > ./src/WebApiHost/Manifest.cs
-	$ > ./src/Demo.App/Manifest.cs
+	* $ > ./src/WebApiHost/Manifest.cs
+	* $ > ./src/Demo.App/Manifest.cs
 
-	$ > nano ./src/WebApiHost/Manifest.cs
+	* $ > nano ./src/WebApiHost/Manifest.cs
 	
 ```C#
 using NetFusion.Bootstrap.Manifests;
@@ -46,7 +46,7 @@ namespace WebApiHost
 }
 ```
 	
-	$ > nano ./src/Demo.App/Manifest.cs
+	* $ > nano ./src/Demo.App/Manifest.cs
 
 ```C#
 using NetFusion.Bootstrap.Manifests;
@@ -65,9 +65,9 @@ namespace Demo.App
 
 6. **Add bootstrap code to host**
 
-	$ mkdir ./src/WebApiHost/Bootstrap
-	$ > ./src/WebApiHost/Bootstrap/AppContainerSetup.cs
-	$ nano ./src/WebApiHost/Bootstrap/AppComponentSetup.cs
+	* $ mkdir ./src/WebApiHost/Bootstrap
+	* $ > ./src/WebApiHost/Bootstrap/AppContainerSetup.cs
+	* $ nano ./src/WebApiHost/Bootstrap/AppComponentSetup.cs
 	
 ```C#
 using Autofac.Extensions.DependencyInjection;
@@ -109,8 +109,8 @@ namespace WebApiHost.Bootstrap
   }
 }
 ```	
-	$ > ./src/WebApiHost/Start.cs
-	$ nano ./src/WebApiHost/Start.cs
+	* $ > ./src/WebApiHost/Start.cs
+	* $ nano ./src/WebApiHost/Start.cs
 	
 ```C#
 using System;
@@ -161,5 +161,5 @@ namespace WebApiHost
 	
 7. **Restore and Run to verify**
 
-	$ dotnet restore
-	$ dotnet run --project ./WebApiHost/WebApiHost.csproj
+	* $ dotnet restore
+	* $ dotnet run --project ./WebApiHost/WebApiHost.csproj
