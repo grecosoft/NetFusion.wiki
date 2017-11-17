@@ -13,12 +13,9 @@
   * [Quick-Start](./core.bootstrap.quickstart)
   * [Reference](./core.bootstrap.reference)
   * [Tutorial](./core.bootstrap.tutorial)
-* **Configuration**
-  * [Overview](./core.bootstrap.overview)
-  * [Quick-Start](./core.bootstrap.overview)
 * **Settings**
-  * [Overview](./core.settings.summary)
-  * [Quick-Start](./core.settings.tutorial)
+  * [Overview](./core.settings.overview)
+  * [Quick-Start](./core.settings.quickstart)
 * **Logging**
   * [Overview](./core.logging.summary)
   * [Quick-Start](./core.logging.summary)

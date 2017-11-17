@@ -1,7 +1,7 @@
 # Settings - Tutorial
 This tutorial will define an application settings class that is loaded from the application's configuration file.
 
-Depending on the scope of an application setting class it can either be defined within a domain or infrastructure component.  This example will define the application settings class within the domain component.  For demonstration purposes, the application setting will be returned directly from a Web Api controller.
+Depending on the scope of an application settings class, it can either be defined within a domain or infrastructure component.  This example will define the application settings class within the domain component.  For demonstration purposes, the application setting will be returned directly from a Web Api controller.
 
 1. Add the following NuGet package to the Demo.Domain project by typing the following or adding it from the development environment of choice.
 
@@ -26,7 +26,7 @@ namespace Demo.Domain.Configs
 }
 ```
 
-Verify that the following is specified within the __AppContainer__ bootstrap code.  This configures the __AppContainer__ to use a set of default conventions.  See the NetFusion Settings summary documentation for these conventions.  One convention is a file named appsettings.json will be searched to load an application settings class.
+Verify that the following is specified within the __AppContainer__ bootstrap code.  This configures the __AppContainer__ to use a set of default conventions.  See the NetFusion Settings Overview documentation for these conventions.  One convention is a file named appsettings.json will be searched to load an application settings.
 
 ```C#
 using Autofac.Extensions.DependencyInjection;
@@ -92,7 +92,7 @@ namespace ApiHost.Bootstrap
 }
 ```
 
-Any of the interfaces defined by Microsoft's configuration extensions can be injected into a component and used to load the application settings class.  However, the NetFusion Settings plug-in extends this base implementation and will directly register all derived __IAppSettings__ classes within the container.  This allows the settings class to be injected directly into components.  When the settings are loaded, the location within the settings store is needed.  This is a colon separated value specifying a path.  The __ConfigurationSection__ attribute is used to specify the location directly on the application settings class.
+Any of the interfaces defined by Microsoft's configuration extensions can be injected into a component and used to load the application settings class. However, the NetFusion Settings plug-in extends this base implementation and will directly register all derived __IAppSettings__ classes within the container.  This allows the settings class to be injected directly into components.  When the settings are loaded, the location within the settings store is needed.  This is a colon separated value specifying a path.  The __ConfigurationSection__ attribute is used to specify the location directly on the application settings class.
 
 5.  Verify that the __ConfigurationSection__ attribute is specified on the __ApplicationInfo__ settings class:
 	* [ConfigurationSection("application:information")]
@@ -124,5 +124,7 @@ namespace WebApiHost.Controllers
 }
 ```
 
-7.  Start the web application and test the settings configuration by typing the following:
+7.  Start the web application and test the settings configuration by typing the following within the StarterApp directory:
+    * $ dotnet restore
+    * $ dotnet run --project ./src/WebApiHost/WebApiHost.csproj
 	* $ curl http://localhost:5000/api/settings/app/info
