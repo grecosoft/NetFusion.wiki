@@ -1,4 +1,4 @@
-# Settings - Summary
+# Settings - Overview
 
 ## Overview
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  NetFusion is based on Microsoft's [Configuration Extensions](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/configuration) and provides the following extensions:
