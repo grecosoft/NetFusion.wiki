@@ -176,14 +176,14 @@ namespace WebApiHost
     }
 }
 ```
-  
+
 5. Test the application by typing:
     * Navigate to the StarterApp directory.
     * $ dotnet restore
     * $ dotnet run --project ./src/WebApiHost/WebApiHost.csproj
     * $ curl http://localhost:5000/api/values
     
-At this point the minimal configuration has been completed.  NetFusion has been bootstrapped and the host application discovered.  If you were to comment out the HostMenifest class, you will receive an error that the host application could not be found.  Now that NetFusion is being bootstrapped, additional plug-ins contained in NuGet packages can be installed and utilized.
+At this point the minimal configuration has been completed.  NetFusion has been bootstrapped and the host application discovered.  If you were to comment out the HostManifest class, you will receive an error that the host application could not be found.  Now that NetFusion is being bootstrapped, additional plug-ins contained in NuGet packages can be installed and utilized.
 
 ## Create Additional Projects
 Create the following additional project assemblies needed for the remainder of the tutorial examples:

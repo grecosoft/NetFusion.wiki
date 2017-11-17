@@ -17,11 +17,14 @@
   * [Overview](./core.settings.overview)
   * [Quick-Start](./core.settings.quickstart)
 * **Logging**
-  * [Overview](./core.logging.summary)
-  * [Quick-Start](./core.logging.summary)
+  * [Overview](./core.logging.overview)
+  * [Quick-Start](./core.logging.quickstart)
+* **Validation**
+  * [Overview](./core.validation.overview)
+  * [Quick-Start](./core.validation.quickstart)
 * **Messaging**
-  * [Overview](./core.messaging.summary)
-  * [Quick-Start](./core.messaging.summary)
+  * [Overview](./core.messaging.overview)
+  * [Quick-Start](./core.messaging.quickstart)
   * [Tutorial](./core.messaging.tutorial)
   
 <hr />
@@ -30,53 +33,53 @@
 <hr />
 
 * **MongoDB**
-  * [Overview](./infrastructure.mongodb.summary)
-  * [Quick-Start](./infrastructure.mongodb.tutorial)
+  * [Overview](./infrastructure.mongodb.overview)
+  * [Quick-Start](./infrastructure.mongodb.quickstart)
+* **Entity Framework**
+  * [Overview](./infrastructure.entityframework.overview)
+  * [Tutorial](./infrastructure.entityframework.quickstart)
 * **RabbitMQ**
-  * [Overview](./infrastructure.rabbitmq.summary)
-  * [Quick-Start](./infrastructure.rabbitmq.summary)
+  * [Overview](./infrastructure.rabbitmq.overview)
+  * [Quick-Start](./infrastructure.rabbitmq.quickstart)
   * [Reference](./infrastructure.rabbitmq.reference)
   * [Tutorial](./infrastructure.rabbitmq.tutorial)
+* **Mappings**
+  * [Overview](./infrastructure.mapping.overview)  
+  * [Quick-Start](./infrastructure.mapping.quickstart)  
 * **Web.Mvc**
-  * [Overview](./infrastructure.web-mvc.summary)
-  * [Reference](./infrastructure.web-mvc.reference)
-* **Entity Framework**
-  * [Overview](./infrastructure.entity_framework.summary)
-  * [Tutorial](./infrastructure.entity_framework.tutorial)
+  * [Overview](./infrastructure.web-mvc.overview)
+  * [Reference](./infrastructure.web-mvc.quickstart)
 * **REST/HAL**
-  * [Overview](./integration.web.rest.summary)
-  * [Server Reference](integration.web.rest.reference-server)
-  * [Client Reference](integration.web.rest.reference-client)
+  * [Overview](./infrastructure.web.rest.overview)
+  * [Quick-Start](./infrastructure.web.rest.quickstart)
+  * [Server Reference](infrastructure.web.rest.reference-server)
+  * [Client Reference](infrastructure.web.rest.reference-client)
 
 <hr />
 
 ### Domain
 <hr />
 
-* **[Domain](./domain.summary)**
-  * [Attributes](./domain.attributes.summary)
-  * [Behaviors](./domain.behaviors.summary)
-  * [Reference Types](./domain.reference-types.summary)
+  * [Overview](./domain.overview)
+  * [Quick-Start](./domain.quickstart)]
+  * [Attributes](./domain.attributes.overview)
+  * [Behaviors](./domain.behaviors.overview)
+  * [Reference Types](./domain.reference-types.overview)
 
 <hr />
-
-### Utilities
-<hr />
-
-* **[Validation](./utilities.validation.summary)**
-* **[Mapping](./utilities.mapping.summary)**
 
 ### Integration
-  * [LinkPad Samples](../tree/master/samples/LinqPad/Integration)
 <hr />
 
-* **[Logging.Serilog](./integration.logging.serilog.summary)**
-* **[Domain.Roslyn](./integration.domain.roslyn.summary)**
-* **[Domain.MongoDB](./integration.domain.mongodb.summary)**
-* **[RabbitMQ.MongoDB](./integration.rabbitmq.mongodb.summary)**
+  * [Logging.Serilog](./integration.logging.serilog.overview)
+  * [Domain.Roslyn](./integration.domain.roslyn.overview)
+  * [Domain.MongoDB](./integration.domain.mongodb.overview)
+  * [RabbitMQ.MongoDB](./integration.rabbitmq.mongodb.overview)
+
+<hr />
 
 ### Tools
 <hr />
 
-* [Visual Studio Code](./tools.vs-code.summary)
-* [Visual Studio (MacOS)](./tools.vs-mac.summary)* 
+  * [Visual Studio Code](./tools.vs-code.summary)
+  * [Visual Studio (MacOS)](./tools.vs-mac.summary) 
