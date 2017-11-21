@@ -1,4 +1,4 @@
-# MongoDB - Tutorial
+# MongoDB - Quick-Start
 
 This tutorial will show configuring and accessing a MongoDB database.  An application infrastructure component such as a repository can access a MongoDB database by injecting the __IMongoDbClient__ interface.  The __IMongoDbClient__ interface accepts a generic parameter representing the database.  
 
@@ -223,7 +223,7 @@ namespace WebApiHost.Controllers
         }
 
         [HttpPost]
-        public Task<string> AddStateInfo(StateInfo stateInfo)
+        public Task<string> AddStateInfo([FromBody]StateInfo stateInfo)
         {
             return StateInfoRep.Add(stateInfo);
         }
