@@ -6,7 +6,7 @@ The NetFusion.Messaging plug-in provides a technology independent in-memory impl
 
 ## Setup
 
-The following are the steps for declaring, publishing, and subscribing to message queues.  First, the NetFusion.Messaging Nuget package needs to be installed into the host project.
+The following are the steps for declaring, publishing, and subscribing to messages.  First, the NetFusion.Messaging Nuget package needs to be installed into the host project.
 
 Once the Nuget package is installed, the plug-in needs to be configured.  The __InProcessMessagePublisher__ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to consumers within the same process.  This is accomplished by adding the __MessagingConfig__ to the container.  By default, the __MessagingConfig__ automatically registers this publisher.   If only in-memory messaging is needed, the __MessagingConfig__ does not need to be specified.  
 
@@ -53,9 +53,9 @@ namespace ApiHost.Bootstrap
 }
 ```
 
-The above example also shows the RabbitMqMessagePublisher being registered.  This message publisher is defined within the NetFusion.RabbitMQ plug-in and is responsible for publishing messages to RabbitMQ having defined exchanges.
+The above example also shows the **RabbitMqMessagePublisher** being registered.  This message publisher is defined within the **NetFusion.RabbitMQ** plug-in and is responsible for publishing messages to RabbitMQ having defined exchanges.
 
-If the in-memory implementation of message publishing isn't needed, it can be removed by calling the ___ClearMessagePublishers___ method before adding other publisher implementations. 
+If the in-memory implementation of message publishing isn't needed, it can be removed by calling the *ClearMessagePublishers* method before adding other publisher implementations. 
 
 ## Message Types
 There are two types of messages that can be published: Domain-Events and Commands.  Both types of messages derive from the base __IMessage__ interface.  Publishers define messages by implementing the __IDomainEvent__ or __ICommand__ interfaces.  The __DomainEvent__ and __Command__ classes provide base implementations from which application specific domain-events and commands can derive.
@@ -135,13 +135,13 @@ public async Task<StatusResult> PublishSampleCommand()
         IsActive = true
     };
 
-    var result = await _messagingSrv.PublishAsync(emailStatusCommand);
+    var result = await _messagingSrv.SendAsync(emailStatusCommand);
     Console.WriteLine(result.ToIndentedJson());
     return result;
 }
 ```
 
-Note that the publish methods are all asynchronous.  The event-handler methods, declared by consumers, can be either synchronous or asynchronous.  For domain-events having multiple event-handlers, they can be a combination of both synchronous and asynchronous methods.  This allows the handler methods to change without having to alter the calling code.  This also decouples the consumer from the publisher.
+Note that the publish/send methods are all asynchronous.  The event-handler methods, declared by consumers, can be either synchronous or asynchronous.  For domain-events having multiple event-handlers, they can be a combination of both synchronous and asynchronous methods.  This allows the handler methods to change without having to alter the calling code.  This also decouples the consumer from the publisher.
 
 
 ## Consumers
@@ -170,7 +170,7 @@ public class CustomerService : IMessageConsumer
 
 The second event handler in the above example handles a published command message.  Since the __ChangeEmailStatusCommand__ has a result type of __StatusResult__, the method handler can return a response and it will automatically be assigned as the commands result.  The NetFusion.Messaging plug-in automatically registers all message consumers with the dependency-injection container.  
 
-For asynchronous event handlers needing to monitor for task cancellations, the second parameter can be of type CancellationToken.  The following show an example event handler with cancellation logic:
+For asynchronous event handlers needing to monitor for task cancellations, the second parameter can be of type CancellationToken.  The following shows an example event handler with cancellation logic:
 
 ```C#
 public class ExampleAsyncCancelHandler1 : IMessageConsumer
@@ -203,7 +203,7 @@ public static class Worker
 }
 ```
 
-Consumer message handlers can also be invoked for a base message type.  By default, the message handler has to exactly match the published message type.  However, if the __IncludeDerivedMessages__  atribute is specified on the handler's message parameter of a base message type, it will be called for all derived message types:
+Consumer message handlers can also be invoked for a base message type.  By default, the message handler has to exactly match the published message type.  However, if the __IncludeDerivedMessages__  attribute is specified on the handler's message parameter of a base message type, it will be called for all derived message types:
 
 ```C#
 // Derived Event Definitions:
@@ -269,7 +269,7 @@ If there are multiple event handlers for a domain-event they can be a combinatio
 
 The in-memory publisher, when dispatching a message, determines if the handler is asynchronous or not based on the cached dispatch meta data determined during the bootstrap process. Note that reflection is only used during the bootstrap process to determine which message handlers should be called for a given message type.  A delegate is created from the reflected MethodInfo and used to execute the handler at runtime.
 
-The NetFusion.Messaging plug-in logis during the bootstrap process all messages and their associated handlers.  
+The NetFusion.Messaging plug-in logs during the bootstrap process all messages and their associated handlers.  
 
 __Next Steps__
 

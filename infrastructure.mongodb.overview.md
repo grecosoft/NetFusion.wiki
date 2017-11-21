@@ -24,7 +24,7 @@ public class ExampleRepository : IExampleRepository
 }
 ```
 
-The __IMongoDbClient__ is a generic interface that accepts the database configuration for its parameter.  The database settings parameter derives from the __MongoSettings__ class which contains the common MongoDB connection properties.  In turn, the __MongoSettings__ class derives from  ___AppSettings___ so all common implementations contained within NetFusion.Settings applies to database settings.  This means that database settings can be loaded like any other application settings class.
+The __IMongoDbClient__ is a generic interface that accepts the database configuration for its parameter.  The database settings parameter derives from the __MongoSettings__ class containing the common MongoDB connection properties.  In turn, the __MongoSettings__ class derives from  ___AppSettings___ so all common implementations contained within NetFusion.Settings applies to database settings.  This means that database settings can be loaded like any other application settings class.
 
 Since the base __MongoSettings__ settings class is decorated with the following attribute,
 
@@ -33,7 +33,7 @@ Since the base __MongoSettings__ settings class is decorated with the following 
     public abstract class MongoSettings : AppSettings
 ```
 
-all MongoDB database settings must be specified within the "netfusion:plugins:mongoDB" configuration secton.
+all MongoDB database settings must be specified within the "netfusion:plugins:mongoDB" configuration section.
 The following shows the ContactDB class and its corresponding settings specified within a JSON based configuration file.
 
 ```C#
@@ -100,7 +100,7 @@ public interface IMongoDbClient<out TSettings>
 }
 ```
 
-The above methods allow the referencing to MongoDb collections based on entity type without specifying the name of the corresponding collection.  If the collection name is not explicitly specified, the ___IMongoDbClient___ implementation will check the entity's corresponding mapping to see if the collection name is specified.  The following shows a mapping where the collection name is specified:
+The above methods allow the referencing to MongoDb collections based on entity type without specifying the name of the corresponding collection.  If the collection name is not explicitly specified, the ___IMongoDbClient___ implementation will check the entity's corresponding mapping to see if the collection name is set.  The following shows a mapping where the collection name is specified:
 
 ```C#
 public class CustomerMapping : EntityClassMap<Customer>
