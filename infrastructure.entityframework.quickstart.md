@@ -1,6 +1,6 @@
 # Entity Framework - Quick-Start
 
-This tutorial shows the use of the NetFusion.EntityFramework package.  A summary of using this plugin can be found here: [Entity Framework Overview](./infrastructure.entityframework.overview).  The summary provides all the needed information for using this plugin.  This tutorial will provide a more complete example.
+This tutorial shows the use of the NetFusion.EntityFramework package.  A summary of using this plugin can be found here: [Entity Framework Overview](./infrastructure.entityframework.overview).  The summary provides all the needed information for using this plugin.  
 
 Note:  This example assumes a SQL Server database is being used.  If you are running on Linux or MacOS, you can point to an instance running on a Windows server or Azure.
 
@@ -168,173 +168,43 @@ namespace Demo.Infra.Repositories.Customers.Mappings
 Note if the mapping is simple as the above, the mapping class can be eliminated and placed in an override of the ___OnModelCreating___ method within the derived __EntityDbContext__ class.  See the summary documentation for details.
 
 ## Example Calling Code
-The following provides an example of invoking the above repository from a Web Api controller.  The controller will provide methods to add a customer resource and list all resources.  To keep the controller decoupled from the application service code, the controller will publish commands that will be handled by a port service-component.
+The following provides an example of invoking the above repository directly from a Web Api controller.  The controller will provide methods to add a customer resource and list all resources. 
 
-* Add a model to the Demo.Api project to represent the customer resource.  Within the "Models" directory, add the following class:
-
-* $ > ./src/Demo.Api/Models/CustomerModel.cs
-* $ nano ./src/Demo.Api/Models/CustomerModel.cs
-
-```C#
-namespace Demo.Api.Models
-{
-    public class CustomerModel
-    {
-		public int CustomerId { get; set; }
-		public string FirstName { get; set; }
-		public string LastName { get; set; }
-		public string Address { get; set; }
-		public string City { get; set; }
-		public string State { get; set; }
-		public string Zip { get; set; }
-    }
-}
-```
-
-* Create a command used to add any type of resource.  Add the following command definition to the "Commands" directory of the Demo.Api project:
-
-* $ > ./src/Demo.Api/Commands/AddResource.cs
-* $ nano ./src/Demo.Api/Commands/AddResource.cs
-
-```C#
-using NetFusion.Messaging.Types;
-
-namespace Demo.Api.Commands
-{
-    public class AddResource<TResource> : Command<int>
-    {
-        public TResource Resource { get; }
-
-        public AddResource(TResource resource)
-        {
-            this.Resource = resource;
-        }
-    }
-}
-```
-
-* Likewise, add the following command definition used to list all resources of a given type:
-
-* $ > ./src/Demo.Api/Commands/ListResources.cs
-* $ nano ./src/Demo.Api/Commands/ListResources.cs
-
-```C#
-using NetFusion.Messaging.Types;
-
-namespace Demo.Api.Commands
-{
-    public class ListResource<TResource> : Command<TResource[]>
-    {
-        public TResource[] Resources { get; }
-    }
-}
-```
-
-* Next, define the following controller within the WebApiHost project that will publish the above commands:
+* Define the following controller within the WebApiHost project that will inject the repository:
 
 * > ./src/WebApiHost/Controllers/CustomerController.cs
 * nano ./src/WebApiHost/Controllers/CustomerController.cs
 
 ```C#
-using System.Threading.Tasks;
-using Demo.Api.Commands;
-using Demo.Api.Models;
+using Demo.Domain.Entities;
+using Demo.Domain.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using NetFusion.Messaging;
+using System.Threading.Tasks;
 
 namespace WebApiHost.Controllers
 {
     [Route("api/[controller]")]
     public class CustomerController : Controller
     {
-        private IMessagingService MessagingSrv { get; }
+        private ICustomerRepository CustomerRepo { get; }
         
-        public CustomerController(IMessagingService messagingSrv)
+        public CustomerController(ICustomerRepository customerRepo)
         {
-            this.MessagingSrv = messagingSrv;
+            CustomerRepo = customerRepo;
         }
 
         [HttpPost]
-        public Task<int> AddCustomer([FromBody]CustomerModel customer)
+        public async Task<Customer> AddCustomer([FromBody]Customer customer)
         {
-            var command = new AddResource<CustomerModel>(customer);
-            return MessagingSrv.SendAsync(command);
-
+            CustomerRepo.AddCustomer(customer);
+            await CustomerRepo.SaveAsync();
+            return customer;
         }
 
         [HttpGet("list")]
-        public Task<CustomerModel[]> ListCustomers() 
+        public Task<Customer[]> ListCustomers() 
         {
-            var command = new ListResource<CustomerModel>();
-            return MessagingSrv.SendAsync(command);
-        }
-    }
-}
-```
-
-* The last step is to define a port service-component to handle the above published commands.  Within the "Ports" directory of the Demo.App project, add the following class:
-
-$ mkdir ./src/Demo.App/Ports
-$ > ./src/Demo.App/Ports/CustomerPort.cs
-$ nano ./src/Demo.App/Ports/CustomerPort.cs
-
-
-
-```C#
-using NetFusion.Messaging;
-using System.Threading.Tasks;
-using Demo.Api.Models;
-using Demo.Api.Commands;
-using Demo.Domain.Repositories;
-using Demo.Domain.Entities;
-using System.Linq;
-
-namespace Demo.App.Ports
-{
-    public class CustomerPort : IMessageConsumer
-    {
-        private ICustomerRepository CustomerRep { get; }
-        
-        public CustomerPort(
-            ICustomerRepository customerRep)
-        {
-            this.CustomerRep = customerRep;
-        }
-
-        [InProcessHandler]
-        public async Task<int> AddCustomer(AddResource<CustomerModel> command)
-        {
-            var customer = new Customer
-            {
-                FirstName = command.Resource.FirstName,
-                LastName = command.Resource.LastName,
-                Address = command.Resource.Address,
-                City = command.Resource.City,
-                State = command.Resource.State,
-                Zip = command.Resource.Zip
-            };
-
-            CustomerRep.AddCustomer(customer);
-            await CustomerRep.SaveAsync();
-
-            return customer.CustomerId;
-        }
-
-        [InProcessHandler]
-        public async Task<CustomerModel[]> ListCustomers(ListResource<CustomerModel> command)
-        {
-            var customers = await CustomerRep.ReadCustomers();
-            return customers.Select(c => new CustomerModel
-            {
-                CustomerId = c.CustomerId,
-                FirstName = c.FirstName,
-                LastName = c.LastName,
-                Address = c.Address,
-                City = c.City,
-                State = c.State,
-                Zip = c.Zip
-
-            }).ToArray();
+            return CustomerRepo.ReadCustomers();
         }
     }
 }
