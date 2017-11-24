@@ -59,7 +59,7 @@ The external REST/HAL services to which the client can connect can be configured
 * ClientFactorySettings
 * ClientSettings
 
-The settions should be specified within the following application settings section:
+The settings should be specified within the following application settings section:
 
 netfusion:plugins:client-factory
 
@@ -86,10 +86,10 @@ An example setting configuration is a follows:
 }
 ```
 
-One or more base API REST bases services can be configured.  The client name property specifies a short-name that can be referenced within the code to obtain a reference to the HTTP Client used to invoke an API service.  Also, the base address of the service is specified.  When code issues an API call using this client, this is address will be appended to the URL specified within code.
+One or more REST API based services can be configured.  The client name property specifies a short-name that can be referenced within the code to obtain a reference to the HTTP Client used to invoke an API service.  Also, the base address of the service is specified.  When code issues an API call using the client, the base address will be appended to the URL specified within code.
 
 ## Invoking API Services
-The following discusses how a REST/HAL based service is invoked in a .NET client using the dependency injected IRequestClient and IRequestClientFactory services.
+The following discusses how a REST/HAL based service is invoked in a .NET client using the dependency injected *IRequestClient* and *IRequestClientFactory* services.
 
 If following DDD based practices, it is common to place calls to external services within an Adapter as specified in the Ports & Adapters architecture style.
 
@@ -140,7 +140,7 @@ namespace Agent.Infrastructure.Adapters
 }
 ```
 
-The above adapter class injected the __IRequestClientFactory__ service and obtains a reference to the needed service API by invoking the ___GetClient___ method passing the name specified within the application settings.
+The above adapter class injects the __IRequestClientFactory__ service and obtains a reference to the needed service API by invoking the ___GetClient___ method passing the name specified within the application's settings.
 
 A resource needs to be defined by the client to be populated with the results of executing the API service.  This resource class should derive from the __HalResource__ base class defined within the following namespace:  NetFusion.Rest.Client.Resources.  Note this base ___HalResource___ class is different from the one defined within the server assembly used by server-side services.  While the structure is similar, each class provides methods specific to context in which they are used.
 
@@ -220,9 +220,9 @@ Some of the more common properties and methods used to create an APIRequest inst
 
 * __ApiRequest__: Contains information about the request to be sent to the server.  This class contains several factory methods used to create instances of this class.  There are factory methods defined for the common HTTP methods: Get, Post, Put, and Delete.  Also, instances can be created from __Link__ objects associated with server-side returned resources.  An example of creating an __ApiRequest__ from a resource __Link__ instance will be shown below.
 
-*  __RequestSettings__: When calling a server API, request-settings specific to that request, can be specified.  Default settings such as headers, accept types, and content type can be specified within the application's configuration file.  When settings are specified within the application's configuration file, any request specific settings are merged into the default settings.  If the same setting is declared at the default and request levels, the request specific value is used.  The __RequestSettings__ class contains two child object used for declaring headers and query parameters.
+*  __RequestSettings__: When calling a server API, request-settings specific to that request, can be specified.  Default settings such as headers, accept types, and content type can be specified within the application's configuration file.  When settings are specified within the application's configuration file, any request specific settings are merged into the default settings.  If the same setting is declared at the default and request levels, the request specific value is used.  The __RequestSettings__ class contains two child objects used for declaring headers and query parameters.
 
-A __RequestSettings__ instance is created as using a factory method as follows:
+A __RequestSettings__ instance is created using a factory method as follows:
 
 ```C#
 using NetFusion.Rest.Client;
@@ -261,7 +261,7 @@ namespace Agent.Infrastructure.Adapters
 ```
 
 ## Resource Navigation
-Once a resource is loaded, the associated link relations can be used to navigate to associated resources.  This is accomplished by referencing the link to be navigated and creating an __ApiRequest__ to be submitted to the service.  A __ApiRequest__ can be created from a __Link__ by invoking the ___ToRequest()___ extension method.  The following shows an example of a resource's link being navigated:
+Once a resource is loaded, the associated link relations can be used to navigate to associated resources.  This is accomplished by referencing the link to be navigated and creating an __ApiRequest__ to be submitted.  A __ApiRequest__ can be created from a __Link__ by invoking the ___ToRequest()___ extension method.  The following shows an example of a resource's link being navigated:
 
 ```C#
  public async Task<PriceHistoryResource[]> GetPriceHistory(ListingResource listing)
@@ -364,7 +364,7 @@ A REST/HAL based service can define a URL returning the entry-point resource of 
 The optional entry-point URL can be specified within the client application settings.  When the __NetFusion.Rest.Config__ plug-in bootstraps and is started, it will load the entry point resources.  
 
 
-The following shows example server-side code for declared and returned an entry-point resource from a service API.  
+The following shows example server-side code declaring and returning an entry-point resource from a service API.  
 
 ```C#
 [HttpGet("entry/point")]

@@ -48,7 +48,7 @@ namespace ApiHost.Bootstrap
 ```
 
 ## ASP.NET Core Pipeline Configuration
-All resource REST/HAL link-relations concerns are stored external to the MVC controller within mappings classes.  A controller action method simply returns a resource and a filter applies any HAL information configured by a mapping class.  During the ASP.NET Core startup, the filter can be added to the response pipe-line by placing a call to the ___UseHalFormatter___ method on the services collection.
+All resource REST/HAL link-relations concerns are stored external to the MVC controller within mappings classes.  A controller action method simply returns a resource and a filter applies any HAL information configured by mapping classes.  During the ASP.NET Core startup, the filter can be added to the response pipe-line by placing a call to the ___UseHalFormatter___ method on the services collection.
 
 ```C#
 using ApiHost.Bootstrap;
@@ -114,7 +114,7 @@ namespace Listing.Api.Resources
 ```
 
 ### Resource HAL Link Meta-data
-The URIs to be associated with a resource are specified external from resources and controllers.  During the bootstrap process, a __NetFusion.Rest.Server__ plug-in module finds all mapping files and caches the information to be used at runtime to generate resource HAL link-relations.  The following is an example class consisting of mappings for the above resource and associated resources:
+The URIs to be associated with a resource are specified external from resources and controllers.  During the bootstrap process, the __NetFusion.Rest.Server__ plug-in module finds all mapping files and caches the information to be used at runtime to generate resource HAL link-relations.  The following is an example class consisting of mappings for the above resource and associated resources:
 
 ```C#
 using ApiHost.Controllers;
@@ -172,7 +172,7 @@ namespace ApiHost.Relations
 }
 ```
 
-All HAL resource mappings derive from the __HalResourceMap__ class and can be located anywhere within a plug-in.  The following will provide details and examples for each of the provided base mapping methods.  All link meta-data mapping methods are specified using a fluent API based on the controller and resource types.  The following is an example:
+All HAL resource mappings derive from the __HalResourceMap__ class and can be located anywhere within a plug-in.  The following will provide details and examples for each of the provided base mapping methods.  All link meta-data mapping methods are specified using a fluent API based on the resource and/or controller types.  The following is an example:
 
 ```C#
 Map<ListingResource>()
@@ -184,7 +184,7 @@ Map<ListingResource>()
 
 Instead of specifying URL strings within code for a resource's associated links, mappings express the controller methods that should be invoked using a fluent API.  This information is cached and used at runtime when delegating to the ASP.NET Core runtime for link generation.  This provides compile-time checking if a controller's method signature changes and also eliminates the need to update URL strings in the code if a given controller's action method URL changes.
 
-Next are the methods that can be used for specifying the link relations associated with a resource.  The results of each of the below mappings is testing by invoking the following controller action:
+Next are the methods that can be used for specifying the link relations associated with a resource.  The results of each mapping can be tested by invoking the following controller action:
 
 ```C#
 [HttpGet("{id}"), ActionMeta("property-listing")]
@@ -235,7 +235,7 @@ namespace ApiHost.Relations
 
 ```
 
-The following is one of the controller actions reference in the above mapping:
+The following is one of the controller actions referenced in the above mapping:
 
 ```C#
     [Route("api/listing/price-history")]
@@ -267,7 +267,7 @@ __Method:__ AutoMapSelfRelation
 __Meta Class:__ ResourceLinkMeta<Controller, Resource>
 
 <table><tr><td>
-  This method will automatically determine the HAL self link based on conventions and defines it for the resource.  See the table below for the convention details.
+  This method will automatically determine the HAL "self" link based on conventions and define it for the resource.  See the table below for the convention details.
 </td></tr></table>
 
 ```C#
@@ -301,7 +301,7 @@ __Method:__ AutoMapUpdateRelations
 __Meta Class:__ ResourceLinkMeta<Controller, Resource>
 
 <table><tr><td>
-  This method will automatically determine the HAL create, update and delete relation links based on conventions and defines them for the resource.  See the table below for a list of the conventions.
+  This method will automatically determine the HAL create, update and delete relation links based on conventions and define them for the resource.  See the table below for a list of the conventions.
 </td></tr></table>
 
 ```C#
@@ -398,7 +398,7 @@ namespace ApiHost.Relations
 ![IMAGE](./img/infrastructure/rest/MappingStringInterpolation.png)
 ---
 
-__Method:__ ApplyLinkMetaFromApplyLinkMetaFrom<Resource>()
+__Method:__ ApplyLinkMetaFrom<Resource>()
 
 __Meta Class:__ HalResourceMeta<Resource>
 
@@ -467,7 +467,7 @@ The following table describes the conventions used when calling the ___AutoMapSe
     <td>Get Resource</td>
     <td>
       <ul>
-        <li>The controller must have an action method returning the resource type or a task of that type.</li>
+        <li>The controller must have an action method returning the resource type or a task of that resource type.</li>
         <li>The controller's action must be a HTTP GET assocated method.</li>
         <li>The controller's action method takes an identity argument of the same type as the resource property determined to store the resource's identity.  The resource and action method argument need not be named the same.  See below for how a resource property or action argument, representing an identity value, is determined.</li>
       </ul> 
@@ -614,9 +614,9 @@ public class CommentResource : HalResource
 }
 ```
 
-If the name is passed when calling the ___Embed___ method, it will override the value specified on the resource.
+If the name is passed when calling the ___Embed___ method, it will override the value specified on the resource via the attribute.
 
-When requesting a resource, the client can specify which embedded resources they require.  This is an options feature that can be used to reduce the amount of data returned to the client without having several specific API methods.  The client conveys this information in a query string parameter.  An application's service component or WebApi controller can inject the __IHalEmbededResourceContext__ service to determine if an embedded resource has been requested.  The client specifies the embedded resources to be returned by adding the 'embed' query string parameter.  If the client does not specify any embedded resources, it is assumed they want all resources.  The following is an example:
+When requesting a resource, the client can specify which embedded resources they require.  This is an optional feature that can be used to reduce the amount of data returned to the client without having several specific API methods.  The client conveys this information in a query string parameter.  An application's service component or WebApi controller can inject the __IHalEmbededResourceContext__ service to determine if an embedded resource has been requested.  The client specifies the embedded resources to be returned by adding the 'embed' query string parameter.  If the client does not specify any embedded resources, it is assumed they want all resources.  The following is an example:
 
 ```C#
 [HttpGet("{id}"), ActionMeta("property-listing")]
