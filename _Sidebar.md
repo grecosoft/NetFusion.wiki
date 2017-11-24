@@ -37,7 +37,7 @@
   * [Quick-Start](./infrastructure.mongodb.quickstart)
 * **Entity Framework**
   * [Overview](./infrastructure.entityframework.overview)
-  * [Tutorial](./infrastructure.entityframework.quickstart)
+  * [Quick-Start](./infrastructure.entityframework.quickstart)
 * **RabbitMQ**
   * [Overview](./infrastructure.rabbitmq.overview)
   * [Quick-Start](./infrastructure.rabbitmq.quickstart)
@@ -61,7 +61,7 @@
 <hr />
 
   * [Overview](./domain.overview)
-  * [Quick-Start](./domain.quickstart)]
+  * [Quick-Start](./domain.quickstart)
   * [Attributes](./domain.attributes.overview)
   * [Behaviors](./domain.behaviors.overview)
   * [Reference Types](./domain.reference-types.overview)
