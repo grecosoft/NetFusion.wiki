@@ -1,4 +1,4 @@
-# Server Side Usage
+# REST/HAL - Server Side Usage
 The following section is specific to server-side code used to configure and return resource relation links.  Reference the following Nuget pacakges from a ASP.NET Core Web API application:
 * NetFusion.Web.Mvc
 * NetFusion.Rest.Server

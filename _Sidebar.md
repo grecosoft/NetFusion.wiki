@@ -51,7 +51,8 @@
   * [Reference](./infrastructure.web-mvc.quickstart)
 * **REST/HAL**
   * [Overview](./infrastructure.web.rest.overview)
-  * [Quick-Start](./infrastructure.web.rest.quickstart)
+  * [Quick-Start (Server)](./infrastructure.web.rest.server.quickstart)
+  * [Quick-Start (Client)](./infrastructure.web.rest.client.quickstart)
   * [Server Reference](infrastructure.web.rest.reference-server)
   * [Client Reference](infrastructure.web.rest.reference-client)
 
