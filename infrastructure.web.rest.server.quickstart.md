@@ -239,7 +239,7 @@ namespace WebApiHost.Controllers
 With the above example resources and controllers in place, the following will illustrate each of the mapping methods for specifying a resource's links.
 
 #### Controller/Resource Lambda Expression
-Add the following expression based link mappings to the WebApiHost/HalMappings/ResourceMappings.cs file:
+Add the following expression based link mappings to the **ResourceMappings** file:
 
 ```C#
 using Demo.Api.Resources;
@@ -343,7 +343,7 @@ Test the above mappings using Postman:
 
 ![IMAGE](./img/infrastructure/rest/ResourceStringMappings.png)
 
-#### URL Template URL
+#### URL Templates
 The following example shows how to return a resource link consisting of a template.  This type of URL can be used to reduce the number of returned resource links to the client.  However, this type of URL depends on the client to replace the URL tokens with values.  Comment out or delete the current mappings and add the following:
 
 ```C#
@@ -434,12 +434,12 @@ Test the above mappings using Postman:
 ![IMAGE](./img/infrastructure/rest/AutoMappings.png)
 
 #### Shared Mappings
-The last method allows mapping one resource link mappings to another resource.  This is used when another resource type represents a different view of the same underlying resource.  This is often the case when different view models are created for a resource type.  In this case, the same links for the underlying resource should be returned for the view models.
+The last method allows mapping one resource mappings to another resource.  This is used when another resource type represents a different view of the same underlying resource.  This is often the case when different view models are created for a resource type.  In this case, the same links for the underlying resource should be returned for the view models.
 
 Create the following view model:
 
-* > ./src/Demo.Api/Resources/ListingSummaryResource.cs
-* > nano ./src/Demo.Api/Resources/ListingSummaryResource.cs
+* $ > ./src/Demo.Api/Resources/ListingSummaryResource.cs
+* $ > nano ./src/Demo.Api/Resources/ListingSummaryResource.cs
 
 ```C#
 using NetFusion.Rest.Resources.Hal;
