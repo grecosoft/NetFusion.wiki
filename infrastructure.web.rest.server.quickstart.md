@@ -1,6 +1,6 @@
 # REST/HAL Server - Quick Start
 
-The following sections provides the steps for configuration and returning resources with links using a variety of mapping methods. 
+The following sections provide the steps for configuring and returning resources with links using a variety of mapping methods. 
 
 ### Configuration
 
@@ -25,7 +25,7 @@ Complete the following one-time configurations required to expose REST/HAL resou
      ...
 ```
 
-3.  Next, alter the *servers.AddMvc* method call within the **StartUp** class to be the following.  This inserts the filter that checks for returned resources to the HTTP pipeline.  When the Accept request header value is *application/hal+json* is received, the filter resolves any links associated with the returned resources.
+3.  Next, alter the *servers.AddMvc* method call within the **Startup** class to be the following.  This inserts the filter that checks for returned resources to the HTTP pipeline.  When the Accept request header value is *application/hal+json* is received, the filter resolves any links associated with the returned resources.
 
 ```C#
 ...
@@ -42,11 +42,11 @@ Complete the following one-time configurations required to expose REST/HAL resou
 * $ dotnet build
 
 ### Resource Mapping
-This quick-start will add all of the resource mappings to a single derived **HalResourceMap** class.  For a production applications multiple mapping files should be used for better organization.  Add a mapping file to the WebApiHost project as follows:
+This quick-start will add all of the resource mappings to a single derived **HalResourceMap** class.  For a production applications, multiple mapping files should be used for better organization.  Add a mapping file to the WebApiHost project as follows:
 
 * mkdir ./src/WebApiHost/HalMappings
-* > ./src/WebApiHost/HalMappings/ResourceMappings.cs
-* > nano ./src/WebApiHost/HalMappings/ResourceMappings.cs
+* $ > ./src/WebApiHost/HalMappings/ResourceMappings.cs
+* $ > nano ./src/WebApiHost/HalMappings/ResourceMappings.cs
 
 ```C#
 using NetFusion.Rest.Server.Hal;
@@ -71,10 +71,11 @@ namespace WebApiHost.HalMappings
 The following sections illustrate the different mapping methods used to specify the links associated with a given resource.
 
 Create the following resources within the Demo.Api project as follows:
-$ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Rest.Resources
-$ mkdir ./src/Demo.Api/Resources
-$ > ./src/Demo.Api/Resources/ListingResource.cs
-$ nano ./src/Demo.Api/Resources/ListingResource.cs
+
+* $ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Rest.Resources
+* $ mkdir ./src/Demo.Api/Resources
+* $ > ./src/Demo.Api/Resources/ListingResource.cs
+* $ nano ./src/Demo.Api/Resources/ListingResource.cs
 
 ```C#
 using NetFusion.Rest.Resources.Hal;
@@ -101,8 +102,8 @@ namespace Demo.Api.Resources
 }
 ```
 
-$ > ./src/Demo.Api/Resources/PriceHistoryResource.cs
-$ nano ./src/Demo.Api/Resources/PriceHistoryResource.cs
+* $ > ./src/Demo.Api/Resources/PriceHistoryResource.cs
+* $ nano ./src/Demo.Api/Resources/PriceHistoryResource.cs
 
 ```C#
 using NetFusion.Rest.Resources.Hal;
@@ -122,8 +123,8 @@ namespace Demo.Api.Resources
 }
 ```
 Create the following controllers:
-$ > ./src/WebApiHost/Controllers/ListingController.cs
-$ nano ./src/WebApiHost/Controllers/ListingController.cs
+* $ > ./src/WebApiHost/Controllers/ListingController.cs
+* $ nano ./src/WebApiHost/Controllers/ListingController.cs
 
 ```C#
 using Demo.Api.Resources;
@@ -176,8 +177,8 @@ namespace WebApiHost.Controllers
 }
 ```
 
-$ > ./src/WebApiHost/Controllers/PriceHistoryController.cs
-$ nano ./src/WebApiHost/Controllers/PriceHistoryController.cs
+* $ > ./src/WebApiHost/Controllers/PriceHistoryController.cs
+* $ nano ./src/WebApiHost/Controllers/PriceHistoryController.cs
 
 ```C#
 using Demo.Api.Resources;
@@ -525,8 +526,8 @@ A returned resource can also have named resources embedded.  A resource's embedd
 The example will be changed so the price history is returned as an embedded resource.
 
 Create a new controller as follows:
-$ > ./src/WebApiHost/Controllers/ListingEmbeddedController.cs
-$ nano ./src/WebApiHost/Controllers/ListingEmbeddedController.cs
+* $ > ./src/WebApiHost/Controllers/ListingEmbeddedController.cs
+* $ nano ./src/WebApiHost/Controllers/ListingEmbeddedController.cs
 
 ```C#
 using Demo.Api.Resources;
