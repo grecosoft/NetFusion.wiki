@@ -276,7 +276,7 @@ Test the above mappings using Postman:
 * Assure the Accept HTTP header is:  application/hal+json
 * Execute a GET to the following URL:  http://localhost:50412/api/listing/1000
 
-[IMAGE](./img/infrastructure/rest/FluentMappings.png)
+![IMAGE](./img/infrastructure/rest/FluentMappings.png)
 
 #### Hard-Coding URL String
 This example shows how to add a hard-coded relation link.  This is best used when referencing an external related resource not managed by the application.  Comment out or delete the current mappings and add the following:
@@ -308,7 +308,7 @@ Test the above mappings using Postman:
 * Assure the Accept HTTP header is:  application/hal+json
 * Execute a GET to the following URL:  http://localhost:50412/api/listing/1000
 
-[IMAGE](./img/infrastructure/rest/HardCodedMappings.png)
+![IMAGE](./img/infrastructure/rest/HardCodedMappings.png)
 
 #### Resource String Interpolated URL String
 This example shows how to add a url string containing values from properties of the resource.  This mapping should be used when referencing an external related resource where the URL is based on properties of the resource.  Comment out or delete the current mappings and add the following:
@@ -340,7 +340,7 @@ Test the above mappings using Postman:
 * Assure the Accept HTTP header is:  application/hal+json
 * Execute a GET to the following URL:  http://localhost:50412/api/listing/1000
 
-[IMAGE](./img/infrastructure/rest/ResourceStringMappings.png)
+![IMAGE](./img/infrastructure/rest/ResourceStringMappings.png)
 
 #### URL Template URL
 The following example shows how to return a resource link consisting of a template.  This type of URL can be used to reduce the number of returned resource links to the client.  However, this type of URL depends on the client to replace the URL tokens with values.  Comment out or delete the current mappings and add the following:
@@ -395,7 +395,7 @@ Test the above mappings using Postman:
 * Assure the Accept HTTP header is:  application/hal+json
 * Execute a GET to the following URL:  http://localhost:50412/api/listing/1000
 
-[IMAGE](./img/infrastructure/rest/TemplateMappings.png)
+![IMAGE](./img/infrastructure/rest/TemplateMappings.png)
 
 #### Auto Mapping
 Auto mappings allows resource links URLs to be automatically configured based on a set of conventions.  Conventions exist for Self, Create, Update, and Delete relation URLs. 
@@ -430,7 +430,7 @@ Test the above mappings using Postman:
 * Assure the Accept HTTP header is:  application/hal+json
 * Execute a GET to the following URL:  http://localhost:50412/api/listing/1000
 
-[IMAGE](./img/infrastructure/rest/AutoMappings.png)
+![IMAGE](./img/infrastructure/rest/AutoMappings.png)
 
 #### Shared Mappings
 The last method allows mapping one resource link mappings to another resource.  This is used when another resource type represents a different view of the same underlying resource.  This is often the case when different view models are created for a resource type.  In this case, the same links for the underlying resource should be returned for the view models.
@@ -517,7 +517,7 @@ Test the above mappings using Postman:
 * Assure the Accept HTTP header is:  application/hal+json
 * Execute a GET to the following URL:  http://localhost:50412/api/listing/1000
 
-[IMAGE](./img/infrastructure/rest/SharedMapping.png)
+![IMAGE](./img/infrastructure/rest/SharedMapping.png)
 
 ## Embedded Resources
 A returned resource can also have named resources embedded.  A resource's embedded resources is just a key/value pair of related resources.  The embedded resources can be either single or a collection of resources.  When a resource with embedded resources is returned, the REST/HAL links are also applied.
@@ -634,4 +634,4 @@ Test the above mappings using Postman:
 * Assure the Accept HTTP header is:  application/hal+json
 * Execute a GET to the following URL:  http://localhost:50412/api/listingembedded/1000
 
-[IMAGE](./img/infrastructure/rest/EmbeddedResource.png)
+![IMAGE](./img/infrastructure/rest/EmbeddedResource.png)
