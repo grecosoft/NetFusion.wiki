@@ -48,7 +48,6 @@
   * [Quick-Start](./infrastructure.mapping.quickstart)  
 * **Web.Mvc**
   * [Overview](./infrastructure.web-mvc.overview)
-  * [Reference](./infrastructure.web-mvc.quickstart)
 * **REST/HAL**
   * [Overview](./infrastructure.web.rest.overview)
   * [Quick-Start (Server)](./infrastructure.web.rest.server.quickstart)
