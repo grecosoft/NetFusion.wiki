@@ -72,7 +72,6 @@
 ### Integration
 <hr />
 
-  * [Logging.Serilog](./integration.logging.serilog.overview)
   * [Domain.Roslyn](./integration.domain.roslyn.overview)
   * [Domain.MongoDB](./integration.domain.mongodb.overview)
   * [RabbitMQ.MongoDB](./integration.rabbitmq.mongodb.overview)

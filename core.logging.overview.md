@@ -158,8 +158,15 @@ namespace ApiHost.Controllers
 }
 ```
 
-If the host application does not configure logger factory, the NetFusion application container will create a default log configuration logging all warnings to the debugger console.
+If the host application does not configure a logger factory, the NetFusion application container will create a default log configuration logging all warnings to the debugger console.
 
+The **NetFusion.Logging.Serilog** NuGet package contains a Serilog enricher that adds the following to each log message:
+* PluginId
+* PluginName
+* PluginAssembly
+* ContextClrType
+
+This enricher was configured above in the bootstrap code.
 
 __Next Steps__
 * [Microsoft.Extensions.Logging](<https://docs.microsoft.com/en-us/aspnet/core/api/microsoft.extensions.logging>)
