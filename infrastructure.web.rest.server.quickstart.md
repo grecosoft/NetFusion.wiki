@@ -636,3 +636,77 @@ Test the above mappings using Postman:
 * Execute a GET to the following URL:  http://localhost:50412/api/listingembedded/1000
 
 ![IMAGE](./img/infrastructure/rest/EmbeddedResource.png)
+
+
+## Defining Server API Entry Point
+This step is not necessary for invoking REST API services but provides the client with a known entry point used to lookup the entry routes provided by the service.  This will be utilized by the client quick-start when making API calls from client.
+
+Add an entry point resource to the WebApiHost as follows:
+
+* $ mkdir ./src/WebApiHost/Resources
+* $ > ./src/WebApiHost/Resources/EntryPointResource.cs
+* $ nano ./src/WebApiHost/Resources/EntryPointResource.cs
+
+```C#
+using Demo.Api.Resources;
+using NetFusion.Rest.Resources.Hal;
+using NetFusion.Rest.Server.Hal;
+using System.Threading.Tasks;
+using WebApiHost.Controllers;
+
+#pragma warning disable CS4014
+namespace WebApiHost.Resources
+{
+    public class EntryPointResource : HalResource
+    {
+    }
+
+    public class EntityPointResourceMap : HalResourceMap
+    {
+        public override void OnBuildResourceMap()
+        {
+            Map<EntryPointResource>()
+                .LinkMeta<ListingController>(meta =>
+                {
+
+                    meta.UrlTemplate<int, Task<ListingResource>>("listing:entry", c => c.GetListing);
+                    meta.UrlTemplate<int, Task<ListingSummaryResource>>("listing:summary", c => c.GetListingSummary);
+                })
+                .LinkMeta<PriceHistoryController>(meta =>
+                {
+                    meta.UrlTemplate<int, Task<PriceHistoryResource>>("history:entry", c => c.GetPriceHistory);
+                });
+        }
+    }
+}
+```
+
+Since the above links are specified as templates and will need to be looked up at link resolution time, add the **GroupMeta** attribute to the **ListingController** and **PriceHistoryController** classes.  Also, add the **ActionMeta** to the controller methods specified with the *UseTemplate* method above.  Below is a summary of the changes:
+
+```C#
+    [Route("api/[controller]"), GroupMeta("Listing")]
+    public class ListingController : Controller ...
+
+    [HttpGet("{id}"), ActionMeta("GetListing")]
+    public Task<ListingResource> GetListing(int id) ...
+
+     [HttpGet("summary/{id}"), ActionMeta("GetListingSummary")]
+    public Task<ListingSummaryResource> GetListingSummary(int id) ...
+```
+
+```C#
+    [Route("api/listing/price-history"), GroupMeta("Listing")]
+    public class PriceHistoryController : Controller ...
+
+
+    [HttpGet("{id}"), ActionMeta("GetPriceHistory")]
+    public Task<PriceHistoryResource> GetPriceHistory(int id) ...
+```
+
+Test the above mappings using Postman:
+* Assure the Accept HTTP header is:  application/hal+json
+* Execute a GET to the following URL:  http://localhost:50412/api/listing/entry
+
+![IMAGE](./img/infrastructure/rest/EntryPointResource.png)
+
+
