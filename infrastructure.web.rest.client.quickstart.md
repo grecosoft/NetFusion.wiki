@@ -26,7 +26,53 @@ Create a class to bootstrap the NetFusion **AppContainer** as follows:
 * $ nano ./src/Demo.Client/Bootstrap/AppContainerSetup.cs
 
 ```C#
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Configuration;
+using NetFusion.Bootstrap.Container;
+using NetFusion.Bootstrap.Plugins;
 
+namespace WebApiHost.Bootstrap
+{
+    public static class AppContainerSetup
+  {
+    public static void Bootstrap() 
+    {
+      var typeResolver = new TypeResolver("Demo.Client");
+
+      var configuration = CreateConfiguration();
+      var loggerFactory = CreateLoggerFactory();
+
+      AppContainer.Create(typeResolver)
+        .WithConfig(configInit: (EnvironmentConfig envConfig) => {
+          envConfig.UseConfiguration(configuration);
+        })
+        .WithConfig((LoggerConfig config) => {
+          config.UseLoggerFactory(loggerFactory);
+          config.LogExceptions = true;
+        })
+        .Build()
+        .Start();
+    }
+
+    private static IConfiguration CreateConfiguration() 
+    {
+      var configBuilder = new ConfigurationBuilder();
+      configBuilder.AddDefaultAppSettings();
+      configBuilder.AddEnvironmentVariables();
+      return configBuilder.Build();
+    }
+
+    private static ILoggerFactory CreateLoggerFactory()
+    {
+      ILoggerFactory loggerFactory = new LoggerFactory();
+      loggerFactory.AddDebug(LogLevel.Trace);
+      loggerFactory.AddConsole(LogLevel.Trace);
+
+      return loggerFactory;
+    }
+  }
+}
 ```
 Next, alter the Program.cs file to be as follows:
 
@@ -48,8 +94,8 @@ namespace Demo.Client
 ```
 
 Restore and Build
-$ dotnet restore
-$ dotnet run --project ./src/Demo.Client/Demo.Client.csproj
+* $ dotnet restore
+* $ dotnet run --project ./src/Demo.Client/Demo.Client.csproj
 
 If the NetFusion Application JSON Log is written to the console and the application exits, it has been correctly configured.  This will be the shell of the application to which the code is added to call a REST API.
 
@@ -196,6 +242,7 @@ namespace Demo.Client
 ```
 
 Test Client:
+
 Make sure the WebApi service created in [Quick-Start (Server)](./infrastructure.web.rest.server.quickstart) is running and can receive request.  Then execute the client as follows:
 
 * $ cd ./src/Demo.Client/Demo.Client.csproj 
