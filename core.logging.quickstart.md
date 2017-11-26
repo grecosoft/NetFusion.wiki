@@ -132,7 +132,7 @@ Note: the NetFusionLogEnricher adds plug-information to each of the written log 
 
 If Seq is installed locally on your development computer, the log will also have been written there as follows:
 
-![IMAGE](./img/logging/serilog.png)
+![IMAGE](./img/logging/Serilog.png)
 
 
 ## Composite Application Logging 
