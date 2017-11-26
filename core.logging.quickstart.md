@@ -82,14 +82,12 @@ namespace WebApiHost.Bootstrap
 ```
 
 5.  Add the following WebApi controller to the WebApiHost:
-    * > ./src/WebApiHost/Controllers/LogTestController.cs
-    * nano ./src/WebApiHost/Controllers/LogTestController.cs
+    * $ > ./src/WebApiHost/Controllers/LogTestController.cs
+    * $ nano ./src/WebApiHost/Controllers/LogTestController.cs
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using NetFusion.Bootstrap.Container;
-using System.Collections.Generic;
 
 namespace ApiHost.Controllers
 {
@@ -104,7 +102,7 @@ namespace ApiHost.Controllers
         }
 
         [HttpGet]
-        public void WriteLog() 
+        public void WriteLog()
         {
             _logger.LogWarning("Warning Log");
         }
@@ -127,10 +125,15 @@ namespace ApiHost.Controllers
 8.  Verify the following:
     * Logs should be written to the console of the running application.
     * Logs should be written to a file within the application's root directory.
-    * If running within Visual Studio code, you should see the logs written to the output window.
+    * If running within Visual Studio Code, you should see the logs written to the output window.
     * Each log entry should have plug-in property log values indicating the plug-in from which they were written.
 
 Note: the NetFusionLogEnricher adds plug-information to each of the written log entries.
+
+If Seq is installed locally on your development computer, the log will also have been written there as follows:
+
+![IMAGE](./img/logging/serilog.png)
+
 
 ## Composite Application Logging 
 There is no configuration required for application composite logging.  __AppContainer__ will log the composite log if verbose level logging is enabled. The following shows returning the application's composite log from a WebApi controller as JSON.  Complete the following:
@@ -167,3 +170,6 @@ namespace WebApiHost.Controllers
 
 3.  Verify the results using Curl or web browser:
     * $ curl http://localhost:5000/api/CompositeLog
+
+The following shows the composite log in Chrome using the JSONView extension:
+![IMAGE](./img/logging/Composite-Log.png)
