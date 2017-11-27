@@ -77,6 +77,12 @@
 
 <hr />
 
+### Common Tutorials
+<hr />
+
+* [.NET Core Client](./common.tutorials.client)
+
+
 ### Tools
 <hr />
 
