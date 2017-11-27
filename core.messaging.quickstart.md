@@ -200,8 +200,6 @@ Add the following consumer that will handle the domain event if published:
 * $ > ./src/Demo.App/Services/PromotionService.cs
 * $ nano ./src/Demo.App/Services/PromotionService.cs
 
-Test the publishing of the command by invoking the following Web Api method:
-
 ```C#
 using Demo.Domain.Events;
 using Microsoft.Extensions.Logging;
@@ -226,5 +224,12 @@ namespace Demo.App.Services
 }
 ```
 
+Test the publishing of the command by invoking the following Web Api method:
+
+![IMAGE](./img/core/messaging/HttpRequest.png)
+
+Verify that a log message is written by the **PromotionService** for an amount greater than $5000.
+
+![IMAGE](./img/core/messaging/LogMessage.png)
 
 
