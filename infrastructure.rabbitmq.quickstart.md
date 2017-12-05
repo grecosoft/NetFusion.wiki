@@ -71,7 +71,7 @@ Add the following NuGet package to the WebApiHost project:
 * $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Messaging
 * $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.RabbitMQ
 
-For messages to be delivered to RabbitMQ exchanges, the following message publisher need to be configured when the **AppContainer** is bootstrapped:
+For messages to be delivered to RabbitMQ exchanges, the following message publisher needs to be configured when the **AppContainer** is bootstrapped:
 Add the following to the *AppContainerSetup* file contained within the *Bootstrap* directory of the WebApiHost project:
 
 ```C#
@@ -376,7 +376,7 @@ using NetFusion.RabbitMQ.Exchanges;
 
 namespace Demo.Infra.Exchanges
 {
-    public class SaleStatusExchange : DirectExchange<SalesStatusUpdated>
+    public class SaleStatusExchange : TopicExchange<SalesStatusUpdated>
     {
        protected override void OnDeclareExchange()
        {
@@ -427,6 +427,7 @@ using NetFusion.Messaging;
 
 namespace WebApiHost.Controllers
 {
+    [Route("api/sales/status")]
     public class SaleStatusController : Controller
     {
         private IMessagingService _messagingSrv;
@@ -435,7 +436,8 @@ namespace WebApiHost.Controllers
             _messagingSrv = messagingSrv;
         }
 
-        public Task UpdateSaleStatus(RecordSaleStatus saleStatus)
+        [HttpPost()]
+        public Task UpdateSaleStatus([FromBody]RecordSaleStatus saleStatus)
         {
             var statusUpdated = new SalesStatusUpdated(
                 saleStatus.Make, 
@@ -490,7 +492,7 @@ namespace Demo.Client.Services
     public class AutoStatusService : IMessageConsumer
     {
         [JoinQueue("Approved", "SaleStatusExchange")]
-        public void OnFourCylinder(SaleStatusUpdated statusEvt)
+        public void OnApproved(SaleStatusUpdated statusEvt)
         {
             Console.WriteLine("---Handler: Approved Status----");
             Console.WriteLine(statusEvt.ToIndentedJson());
@@ -499,7 +501,7 @@ namespace Demo.Client.Services
         }
 
         [JoinQueue("Rejected", "SaleStatusExchange")]
-        public void OnSixCylinder(SaleStatusUpdated statusEvt)
+        public void OnRejected(SaleStatusUpdated statusEvt)
         {
             Console.WriteLine("---Handler: Rejected Status----");
             Console.WriteLine(statusEvt.ToIndentedJson());
@@ -508,16 +510,34 @@ namespace Demo.Client.Services
         }
 
         [JoinQueue("Completed", "SaleStatusExchange")]
-        public void OnEightCylinder(SaleStatusUpdated statusEvt)
+        public void OnCompleted(SaleStatusUpdated statusEvt)
         {
             Console.WriteLine("---Handler: Completed Status----");
             Console.WriteLine(statusEvt.ToIndentedJson());
 
             statusEvt.SetAcknowledged();
         }
+
+        [AddQueue("ApprovedFordMustangs", "SaleStatusExchange", RouteKey="LoanApproved.Ford.Mustang", IsDurable = true)]
+        public void OnFordMustangApproved(SaleStatusUpdated statusEvt)
+        {
+            Console.WriteLine("---Handler: Ford Mustang Approved----");
+            Console.WriteLine(statusEvt.ToIndentedJson());
+
+            statusEvt.SetAcknowledged();
+        }
+
+        [AddQueue("ApprovedChevyCamaro", "SaleStatusExchange", RouteKey="LoanApproved.Chevy.Camaro", IsDurable = true)]
+        public void OnChevyCamaroApproved(SaleStatusUpdated statusEvt)
+        {
+            Console.WriteLine("---Handler: Chevy Camaro Approved----");
+            Console.WriteLine(statusEvt.ToIndentedJson());
+
+            statusEvt.SetAcknowledged();
+        }
     }
 }
-`
+```
 
 
 ### Test
