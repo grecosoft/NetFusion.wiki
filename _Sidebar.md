@@ -10,9 +10,7 @@
 
 * **Bootstrapping**
   * [Overview](./core.bootstrap.overview)
-  * [Quick-Start](./core.bootstrap.quickstart)
   * [Reference](./core.bootstrap.reference)
-  * [Tutorial](./core.bootstrap.tutorial)
 * **Settings**
   * [Overview](./core.settings.overview)
   * [Quick-Start](./core.settings.quickstart)
