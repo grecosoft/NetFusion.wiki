@@ -33,9 +33,9 @@ Complete the following steps to create a WebApi host and a single application ce
 	* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package Autofac.Extensions.DependencyInjection
 	* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
 	
-5. **Define Plug-in Manifests**
+5. **Define Host Plug-in Manifests**
 
-    The manifests identify the assemblies as being a plug-ins.
+    The manifest identifies the assembly as being the host plug-in by deriving from ***IAppHostPluginManifest***
 
 	* $ > ./src/WebApiHost/Manifest.cs
 	* $ nano ./src/WebApiHost/Manifest.cs
@@ -54,6 +54,9 @@ namespace WebApiHost
     }
 }
 ```
+6. **Define Application Component Plug-in Manifests**
+
+     The manifest identifies the assembly as being a Application plug-in by deriving from ***IAppComponentPluginManifest***
 
 	* $ > ./src/Demo.App/Manifest.cs
 	* $ nano ./src/Demo.App/Manifest.cs
@@ -66,14 +69,14 @@ namespace Demo.App
     public class Manifest : PluginManifestBase,
     IAppComponentPluginManifest
   {
-    public string PluginId => "{1E394149-3188-4F6C-A310-AF2114425334}";
+    public string PluginId => "1E394149-3188-4F6C-A310-AF2114425334";
     public string Name => "Application Services";
     public string Description => "The plugin containing application services.";
   }
 }
 ```
 
-6. **Add bootstrap code to host**
+7. **Add bootstrap code to host**
 
     The following code configures and bootstraps the application container.
 
@@ -122,14 +125,14 @@ namespace WebApiHost.Bootstrap
 }
 ```
 
-## Notes
+**Notes**
 * The above is the minimal bootstrap code for a functioning web application.  Documentation for other plug-ins will add additional plug-in specific configurations when needed.
 
 * The constructor of the TypeResolver accepts one or more patterns used to specify which assemblies should be scanned for plug-ins.  Note that a pattern matching any NetFusion associated plug-in is automatically added by the container.
 
 * The application container must consist of one and only one application-host manifest. 
 
-7. **Call bootstrap configuration**
+8. **Call bootstrap configuration**
 
     * $ > ./src/WebApiHost/Startup.cs
     * $ nano ./src/WebApiHost/Startup.cs
@@ -182,7 +185,7 @@ namespace WebApiHost
 }
 ```
 
-8. **Viewing Composite Log**
+9. **Viewing Composite Log**
     The following adds a WebApi controller method exposing the structure of the application as a JSON document.
     This document shows the structure of the application composed of plug-ins and provides details for each used plug-in.
     
@@ -212,7 +215,7 @@ namespace WebApiHost.Controllers
 }
 ```
 
-9. **Restore and Run to verify**
+10. **Restore and Run to verify**
 
 	* $ dotnet restore
 	* $ dotnet run --project ./src/WebApiHost/WebApiHost.csproj
