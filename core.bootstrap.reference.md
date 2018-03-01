@@ -13,15 +13,21 @@ A plug-in is an assembly containing a manifest class definition.  There are thre
 The manifest class contains information describing the plug-in.  An example core plug-in manifest definition follows:
 
 ```C#
-using NetFusion.Bootstrap.Manifests;
+﻿using NetFusion.Bootstrap.Manifests;
 
 namespace NetFusion.MongoDB
 {
     public class MongoDBManifest : PluginManifestBase,
         ICorePluginManifest
     {
-        public string PluginId => "{0E7A40CE-375B-429C-8608-983B067282E2}"; 
-        public string Name => "NetFusion MongoDb Plug-in";
+        public MongoDBManifest()
+        {
+            SourceUrl = "https://github.com/grecosoft/NetFusion-Plugins/tree/master/src/Infrastructure/NetFusion.MongoDB";
+            DocUrl = "https://github.com/grecosoft/NetFusion/wiki/infrastructure.mongodb.overview";
+        }
+
+        public string PluginId => "4BE391F9-F687-4E49-90A3-D38300E3A751"; 
+        public string Name => "MongoDb Plug-in";
 
         public string Description =>
             "Plug-in that registers a client for connecting to a MongoDB instance." +
@@ -40,7 +46,7 @@ Modules contain code required to initialize a plug-in and are invoked during the
 Modules implement the __IPluginModule__  interface containing methods called during the bootstrap process.  Since modules usually only implement a subset of these methods, the _PluginModule_ class provides a default implementation from which modules can derive.  These methods will be discussed below.  The following is an example of a module definition:
 
 ```C#
-internal class MessageBrokerModule : PluginModule
+public class MongoModule : PluginModule
 {
    
 }
@@ -51,18 +57,33 @@ Composition allows a plug-in module to automatically instantiate concrete classe
 
 **Known Type:**  An interface or abstract class defined within a plug-in assembly deriving from the _IKnownPluginType_ marker interface.  Other plug-ins define concrete types implementing specific requirements for another plug-in's known types.  Plug-ins integrate with one another by providing concrete implementations based on the another plug-in's known type definitions. 
 
-If a module contains a public or private enumerated property of a derived __IKnownPluginType__ type, the bootstrap process will automatically find all concrete instances of the specified known type and populate the property.  For example, this is how the NetFusion.RabbitMq module obtains all _IMessageExchange_  and _IBrokerSerializerRegistery_ instances:
-
+The following is an example of a known type:
 ```C#
-internal class MessageBrokerModule : PluginModule
+public interface IEntityClassMap : IKnownPluginType
 {
-    // Discovered Properties:
-    private IEnumerable<IMessageExchange> Exchanges { get; set; }
-    private IEnumerable<IBrokerSerializerRegistry> Registries { get; set; }
-}
+    /// <summary>
+    /// The type of the entity to which the mapping corresponds.
+    /// </summary>
+    /// <returns>The  type of the associated entity.</returns>
+    Type EntityType { get; }
 ```
 
-The object instances populated for a module can also be stored within the dependency-injection container when one of the __IPluginModule__ methods discussed in Type Registration section are called.
+If a module contains a public or private enumerated property of a derived __IKnownPluginType__ type, the bootstrap process will automatically find all concrete instances of the specified known type and populate the property.  For example, this is how the NetFusion.MongoDB module obtains all _IEntityClassMap_  instances:
+
+```C#
+/// <summary>
+/// Called when the application is bootstrapped.  Finds all of the
+/// entity mapping classes and registers them with MongoDB.
+/// </summary>
+public class MappingModule : PluginModule, IMongoMappingModule
+{
+    private static object _mapLock = new object();
+
+    // IMongoMappingModule:
+    public IEnumerable<IEntityClassMap> Mappings { get; private set; }
+```
+
+The object instances populated for a module can also be stored within the dependency-injection container when the ___RegisterComponents___ method is called.
 
 ___Note:___ _The concrete know-types from which instances are created are determined based on the type of plug-in containing the module.  Core plug-ins will create instances from types contain in all plug-ins (core, application, host).  However, an application centric plug-in will only have instances created from concrete types belonging to other application centric plug-ins.  This is by design since an application plug-in never provides services to lower level core plug-ins._
 
@@ -72,11 +93,8 @@ Each plug-in module can access information associated with their plug-in by acce
 * ___AppHost___: Reference to the plug-in representing the application host.
 * ___Plugin___:  Reference to the plug-in containing the module.
 * ___Logger___:  Reference to the logger that can be used to log module messages. 
-* ___AllPluginTypes___: The plug-in types that can be accessed by the module limited to
-a set based on its type of plug-in.
-* ___AllAppPluginTypes___:  The plug-in types limited to just those associated with application
-centric plug-ins.  If the module is within an application centric plug-in,
-then this list will be the same as AllPluginTypes.
+* ___AllPluginTypes___: The plug-in types that can be accessed by the module limited to a set based on its type of plug-in.
+* ___AllAppPluginTypes___:  The plug-in types limited to just those associated with application centric plug-ins.  If the module is within an application centric plug-in, then this list will be the same as AllPluginTypes.
 
 After plug-ins have been composed, the following methods are invoked on each module:
 
@@ -99,7 +117,7 @@ public override void Initialize()
         .ToArray();
 }
 ```
-This allows the plug-in module to initialize anything that might be needed by other plug-ins.  Other plug-ins can be assured that all modules have been initialized before their configure and subsequent module methods are called.
+This allows the plug-in module to initialize anything that might be needed by other plug-ins.  Other plug-ins can be assured that all modules have been initialized before their ___configure___ and subsequent module methods are called.
 
 * ___Configure:___ This method is invoked after all modules have been initialized.  Any code dependent on another plug-in module being initialized should be executed here.
 
@@ -131,7 +149,7 @@ When the host application bootstraps the application container, plug-in configur
 ```C#
 public override void Initialize()
 {
-      this.MessagingConfig = this.Context.Plugin.GetConfig<MessagingConfig>();
+      MessagingConfig = Context.Plugin.GetConfig<MessagingConfig>();
 }
 ```
 

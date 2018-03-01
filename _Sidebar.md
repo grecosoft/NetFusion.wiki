@@ -5,21 +5,23 @@
 
 <hr />
 
-### Core
+### NetFusion-Core
 <hr />
 
 * **Bootstrapping**
   * [Overview](./core.bootstrap.overview)
   * [Reference](./core.bootstrap.reference)
-* **Settings**
-  * [Overview](./core.settings.overview)
-  * [Quick-Start](./core.settings.quickstart)
 * **Logging**
   * [Overview](./core.logging.overview)
   * [Quick-Start](./core.logging.quickstart)
+* **Settings**
+  * [Overview](./core.settings.overview)
+  * [Reference](./core.settings.reference)
 * **Validation**
   * [Overview](./core.validation.overview)
   * [Quick-Start](./core.validation.quickstart)
+* **Mappings**
+  * [Overview](./core.mapping.overview)  
 * **Messaging**
   * [Overview](./core.messaging.overview)
   * [Quick-Start](./core.messaging.quickstart)
@@ -40,10 +42,7 @@
   * [Overview](./infrastructure.rabbitmq.overview)
   * [Quick-Start](./infrastructure.rabbitmq.quickstart)
   * [Reference](./infrastructure.rabbitmq.reference)
-  * [Tutorial](./infrastructure.rabbitmq.tutorial)
-* **Mappings**
-  * [Overview](./infrastructure.mapping.overview)  
-  * [Quick-Start](./infrastructure.mapping.quickstart)  
+  * [Tutorial](./infrastructure.rabbitmq.tutorial)  
 * **Web.Mvc**
   * [Overview](./infrastructure.web-mvc.overview)
 * **REST/HAL**
