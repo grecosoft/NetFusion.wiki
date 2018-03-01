@@ -4,7 +4,7 @@ The mapping plug-in provides structure for mapping source to target objects.  Th
 ## Overview
 The NetFusion.Mapping project, and its associated NuGet package, contain an implementation to help structure code responsible for mappings objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
 
-The implementation does not depend on any open-source mapping libraries and allows the application code to specify their mapping library of choice.  It should also be noted that the base implementation does not attempt to map the object's state and is only responsible for loading and resolving the mapping strategies responsible for performing the mappings.  The following will show an examples of mapping domain entities to models.  These examples will use manual mappings with Linq and use the PowerMapper open source mapping library for demonstration purposes.
+The implementation does not depend on any open-source mapping libraries and allows the application code to specify their mapping library of choice.  It should also be noted that the base implementation does not attempt to map the object's state and is only responsible for loading and resolving the mapping strategies responsible for performing the mappings.  The following will show an examples of mapping domain entities to models.  These examples will use manual mappings with Linq and use the TinyMapper open source mapping library for demonstration purposes.
 
 ## Nuget Packages
 
@@ -12,7 +12,7 @@ Assuming that the StartApp solution is being used, add the following NuGet packa
 
 * Change to the StarterApp directory.
 * $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Mapping
-* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package PowerMapper --version 1.0.0-rc1
+* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package TinyMapper --version 3.0.1-beta
 
 ## Initial Setup for Examples
 Add the following controller and service that will be extend by each of the scenarios that follow:
@@ -535,7 +535,7 @@ namespace Demo.App.Services {
 
 Register the service by adding the following lines within the RegisterComponents to the the following file:
 
-    * nano ./src/Demo.App/Services/ServiceModule.cs
+* nano ./src/Demo.App/Services/ServiceModule.cs
 
 ```C#
 public override void RegisterComponents(ContainerBuilder builder)
@@ -627,4 +627,117 @@ From within the StartApp directory execute the following:
 
 ## Open-Source Mapping Library Scenario
 
+The following shows an example of how to delegate mapping to an open-source mapping library.  A mapping strategy, as used in all prior examples, can delegate to an open-source mapping library.  This should be the preferred method for complex mappings that utilize specific library mapping features.  However, for mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes.
+
+1. **Create Example Models**
+
+* $ > ./src/WebApiHost/Models/CarSummary.cs
+* $ nano ./src/WebApiHost/Models/CarSummary.cs
+
+```C#
+namespace WebApiHost.Models
+{
+    public class CarSummary
+    {
+        public string Make { get; set; }
+        public string Model { get; set; }
+        public int Year { get; set; }
+        public decimal Price { get; set;}
+    }
+}
+```
+
+2. **Create Example Entities**
+
+* $ > ./src/Demo.App/Entities/Car.cs
+* $ nano ./src/Demo.App/Entities/Car.cs
+
+```C#
+namespace Demo.App.Entities 
+{
+    public class Car 
+    {
+        public string Make { get; set; }
+        public string Model { get; set; }
+        public int Year { get; set; }
+        public decimal Price { get; set; }
+
+        // Don't expose theses on the model :)
+        public bool HasSalvageTitle { get; set; }
+        public bool WasSmokerCar { get; set;}
+    }
+}
+```
+
+3. **Create Mapping Factory/Strategy**
+
+* $ > ./src/WebApiHost/Mappings/EntityMappingStrategyFactory.cs
+* $ nano ./src/WebApiHost/Mappings/EntityMappingStrategyFactory.cs
+
+```C#
+using System.Collections.Generic;
+using Demo.App.Entities;
+using Nelibur.ObjectMapper;
+using NetFusion.Mapping;
+using WebApiHost.Models;
+
+namespace WebApiHost.Mappings
+{
+    public class EntityMappingStrategyFactory : IMappingStrategyFactory
+    {
+        static EntityMappingStrategyFactory()
+        {
+            TinyMapper.Bind<Car, CarSummary>();
+        }
+
+        public IEnumerable<IMappingStrategy> GetStrategies()
+        {
+            return new IMappingStrategy[] {
+                new MappingDelegate<Car, CarSummary>(TinyMapper.Map<CarSummary>)
+            };
+        }
+    }
+}
+```
+
+4.  **Add Sample Entities to Service**
+
+Add the following method to the SampleEntityService that was created above:
+
+```C#
+public Car GetCar()
+{
+    return new Car {
+        Make = "",
+        Model = "",
+        Year = 2010,
+        Price = 8000,
+        WasSmokerCar = true,
+        HasSalvageTitle = true
+    };
+}
+```
+
+5.  **Expose Scenario as WebApi method**
+
+Add the following method to the MappingController created above:
+
+```C#
+[HttpGet("opensource-mapping")]
+public CarSummary GetStudentCalcSummary() 
+{
+    var carEntity = _entityService.GetCar();
+    return _objectMapper.Map<CarSummary>(carEntity); 
+}
+```
+
+6.  **Run WebApiHost and Test**
+
+From within the StartApp directory execute the following:
+
+* $ dotnet restore
+* $ dotnet run
+* $ curl http://localhost:5000/api/mapping/opensource-mapping
+
+![IMAGE](./img/core/mapping/OpensourceMapping.png)
 
