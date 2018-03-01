@@ -6,6 +6,8 @@ Settings are classes containing properties, loaded at runtime, that can be injec
 * The NetFusion.Settings plug-in discovers all __IAppSettings__ class definitions representing application settings from all plug-ins.  The settings plug-in also registers the setting classes in the dependency-injection container and loads them, when injected into dependent components, by delegating to Microsoft's Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
 * The NetFusion.Settings plug-in also defines a base class named __AppSettings__ providing a default implementation of __IAppSettings__ from which application specific settings can derive.
 
+The completed example source can be found [here](https://github.com/grecosoft/NetFusion-Tools/tree/master/Examples/Settings/Bootstrap)
+
 ## Quick-Start
 This example will define an application settings class that is loaded from the application's configuration file.
 

@@ -14,6 +14,8 @@ Assuming that the StartApp solution is being used, add the following NuGet packa
 * $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Mapping
 * $ dotnet add ./src/WebApiHost/WebApiHost.csproj package TinyMapper --version 3.0.1-beta
 
+The completed example source can be found [here](https://github.com/grecosoft/NetFusion-Tools/tree/master/Examples/Tutorials/Mapping)
+
 ## Initial Setup for Examples
 Add the following controller and service that will be extend by each of the scenarios that follow:
 
