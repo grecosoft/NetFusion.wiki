@@ -1,12 +1,15 @@
-# Messaging - Tutorial
+# Messaging: Commands
+The **IMessagingService** interface is used to send Commands.  For in-process command consumers, the command handler can be either synchronous or asynchronous.  From the publisher's perspective, all commands appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
 
-This tutorial provides information on publishing in-process messages to consumers.  In-process messages provide a way of decoupling the publisher from the consumer.  This tutorial discusses delivering messages to consumers that are in the same process as the publisher.  The NetFusion.RabbitMQ plug-in implements publishing messages to out of process message consumers subscribing to a central message bus.
+# Create Demo.Api Project
+ Commands are often part of the external API used to communicate with services and domain entities.  For this reason, this tutorial places the commands within the Demo.Api project.  Complete the following steps to add a project named Domain.Api to the StarterApp solution:
 
-## Message Publishing
-The **IMessagingService** interface is used to publish Domain-Events and Commands.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  From the publisher's perspective, all messages appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
+* $ dotnet new classlib --output ./src/Domain.Api --name Domain.Api
+
+
 
 ### Publishing Commands (Synchronous Handler)
-The first example will be publishing a command to a consumer having a synchronous message handler.  Commands are often part of the external API used to communicate with services and domain entities.  For this reason, this tutorial places the commands within the Demo.Api project.  
+The first example will be publishing a command to a consumer having a synchronous message handler. 
 
 Messages derive from interfaces and base classes defined within the NetFusion.Domain.Messaging assembly.  Add the corresponding NuGet package to the Demo.Api project:
 
@@ -369,171 +372,3 @@ namespace WebApiHost.Controllers
 Execute the following to make a call to the controller:
 
 ![IMAGE](./img/core/messaging/tutorial/AsynchronousMessageHandler.png)
-
-### Publishing Domain Events 
-Publishing a domain event is similar to publishing a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  There can be a combination of both synchronous and asynchronous handlers for a given domain event.  This example will publish a domain event when the **GetRange** command is handled to notify other application components.  
-
-Add the NetFusion.Messaging.Types package to the Demo.Domain project:
-* $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
-
-Create a domain event named **NumberStatesReceived** within a directory named "Events" within the Demo.Domain project:
-
-* $ mkdir ./src/Demo.Domain/Events
-* $ > ./src/Demo.Domain/Events/NumberStatesReceived.cs
-* $ nano ./src/Demo.Domain/Events/NumberStatesReceived.cs
-
-```C#
-using NetFusion.Messaging.Types;
-
-namespace Demo.Domain.Events
-{
-    public class NumberStatesReceived : DomainEvent
-    {
-        public int Count { get; }
-
-        public NumberStatesReceived(int count)
-        {
-            this.Count = count;
-        }
-    }
-}
-```
-
-Update the **StateRetrievalPort** class to publish a domain event when there are results:
-
-* $ nano ./src/Demo.Infra/Ports/StateRetrievalPort.cs
-
-```C#
-using System.Threading.Tasks;
-using Demo.Api.Commands;
-using Demo.Api.Models;
-using NetFusion.Messaging;
-using System.Linq;
-using Demo.Infra.Contracts;
-using Demo.Domain.Events;
-
-namespace Demo.Infrastructure
-{
-	public class StateRetrievalPort : IMessageConsumer
-	{
-		private IStateDataAdapter StateDataAdapter { get; }
-		private IMessagingService MessagingSrv { get; }
-			
-		public StateRetrievalPort(
-			IStateDataAdapter stateDataAdapter,
-		    IMessagingService messagingSrv)
-		{
-			this.StateDataAdapter = stateDataAdapter;
-		    this.MessagingSrv = messagingSrv;
-		}
-	
-		[InProcessHandler]
-		public async Task<StateList> ListOfMatchingStatesRequested(GetStateList command)
-		{
-			var values = await StateDataAdapter.ReadStateData();
-				
-			if (values.Any())
-			{
-			    var numStatesEvt = new NumberStatesReceived(values.Count());
-			    await MessagingSrv.PublishAsync(numStatesEvt);
-			}
-				
-			return new StateList
-			{
-				States = values.Select(kv => new StateItem
-				{
-					Abbreviation = kv.Key,
-					Name = kv.Value
-				}).ToArray()
-			};
-		}
-	}
-}
-```
-
-Create a new service named **StateShippingService** that will subscribe to the **NumberStatesReceived** domain event.  Within the Demo.App project, create a directory named "Services" and add the following class:
-
-* dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging
-* $ mkdir ./src/Demo.App/Services
-* $ > ./src/Demo.App/Services/StateShippingService.cs
-
-```C#
-using Demo.Domain.Events;
-using NetFusion.Messaging;
-using Microsoft.Extensions.Logging;
-
-namespace Demo.Infra.Services
-{
-    public class StateShippingService : IMessageConsumer
-    {
-        private ILogger<StateShippingService> _logger;
-
-        public StateShippingService(ILogger<StateShippingService> logger) 
-        {
-            _logger = logger;
-        }
-
-		[InProcessHandler]
-		public void WhenStatesReceived(NumberStatesReceived stateEvt)
-		{
-		  _logger.LogInformation("Domain-Event Received")
-		}
-	}
-}
-```
-
-Execute the following to make a call to the controller and verify the log message:
-
-![IMAGE](./img/core/messaging/tutorial/DomainEventHandler.png)
-![IMAGE](./img/core/messaging/tutorial/DomainEventHandlerLogMessage.png)
-
-
-## Message Enrichers
-Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before it is sent to all registered message publishers.  By default two enrichers are added that set the date the event was published and a correlation value.  Since messages are based on the **IAttributedEntity** interface, messages support a dynamic set of values to which enrichers can add values.
-
-The following example will add the computer name to each published message.
-
-Add the following class to a directory named "Enrichers" to the Demo.Infra project.
-
-* $ mkdir ./src/Demo.Infra/Enrichers
-* $ > ./src/Demo.Infra/Enrichers/MachineNameEnricher.cs
-* $ nano ./src/Demo.Infra/Enrichers/MachineNameEnricher.cs
-
-```C#
-using System;
-using System.Threading.Tasks;
-using NetFusion.Messaging.Types;
-using NetFusion.Messaging.Enrichers;
-
-namespace Demo.Infra.Enrichers
-{
-	public class MachineNameEnricher : MessageEnricher
-	{
-		public override Task Enrich(IMessage message)
-		{
-			AddMessageProperty(message, "MachineName", Environment.MachineName);
-			return base.Enrich(message);
-		}
-	}
-}
-```
-
-Enrichers need to be registered during the bootstrap process as follows:
-
-```C#
-...
-
-using NetFusion.Messaging.Config;
-using Demo.Infra.Enrichers;
-
-... 
-
-.WithConfig((MessagingConfig config) => {
-    config.AddMessageEnricher<MachineNameEnricher>();
-})
-```
-
-Verify that the enricher was invoked by looking at the message recorded in the log:
-
-![IMAGE](./img/core/messaging/tutorial/MessageEnricher.png) 
-
