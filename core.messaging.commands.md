@@ -18,8 +18,8 @@ Messages derive from interfaces and base classes defined within the NetFusion.Me
 Create a command named **GetRange** and add it to a directory named "Commands" within the Domain.Api project.
 
 * mkdir ./src/Demo.Api/Commands
-* > ./src/Demo.Api/Commands/GetRange.cs
-* nano ./src/Demo.Api/Commands/GetRange.cs
+* $ > ./src/Demo.Api/Commands/GetRange.cs
+* $ nano ./src/Demo.Api/Commands/GetRange.cs
 
 ```C#
 using Demo.Api.Models;
@@ -46,7 +46,7 @@ namespace Demo.Api.Commands
 In addition, create a directory named "Models" then add the following class definition:
 
 * mkdir ./src/Demo.Api/Models
-* > ./src/Demo.Api/Models/ValidRange.cs
+* $ > ./src/Demo.Api/Models/ValidRange.cs
 * nano ./src/Demo.Api/Models/ValidRange.cs
 
 ```C#
@@ -117,8 +117,8 @@ To test the above code, add the following controller to the WebApiHost project. 
 
 Next, create the following controller:
 
-* > ./src/WebApiHost/Controllers/RangeController.cs
-* nano ./src/WebApiHost/Controllers/RangeController.cs
+* $ > ./src/WebApiHost/Controllers/RangeController.cs
+* $ nano ./src/WebApiHost/Controllers/RangeController.cs
 
 ```C#
 using System.Threading.Tasks;
@@ -389,7 +389,7 @@ namespace WebApiHost.Controllers
 
 Execute the following to make a call to the controller:
 
-![IMAGE](./img/core/messaging/tutorial/AsyncCommandHandler.png)
+![IMAGE](./img/core/messaging/AsyncCommandHandler.png)
 
 When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.
 
@@ -397,7 +397,7 @@ When verbose logging is enabled, the Messaging Plug-in logs detailed information
 
 Next, submit a request containing an invalid value so an exception will be thrown and logged:
 
-![IMAGE](./img/core/messaging/tutorial/ErrorCommandRequest.png)
+![IMAGE](./img/core/messaging/ErrorCommandRequest.png)
 
 The following shows the detailed error log:
-![IMAGE](./img/core/messaging/tutorial/ErrorCommandLog.png)
+![IMAGE](./img/core/messaging/ErrorCommandLog.png)
