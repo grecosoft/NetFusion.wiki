@@ -140,7 +140,7 @@ namespace WebApiHost.Controllers
 ```
 
 Test the dispatching of the query by invoking the WebApi method as follows:
-![IMAGE](./img/core/messaging/QueryRequest.png)
+![image](./img/messaging/QueryRequest.png)
 
 The following shows the verbose log written when a query is dispatched:
 

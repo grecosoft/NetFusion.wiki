@@ -113,7 +113,7 @@ Test the above configuration by making the following call:
 * $ curl http://localhost:5000/api/ranges/min/5/max/32
 
 Then verify that the log message written by the example publisher is written to the console:
-![IMAGE](./img/core/messaging/ExamplePublisherLog.png)
+![image](./img/messaging/ExamplePublisherLog.png)
 
 ## Consumers
 Consumers subscribe to messages and are called when the corresponding message is published.  A consumer component is identified by implementing the ___IMessageConsumer___ marker interface.  For in-process message handling, the methods need to be decorated with the __InProcessAttribute__ attribute. The method also takes as a parameter the type of message to be handled:
@@ -278,4 +278,4 @@ Test the above configuration by making the following call:
 * $ curl http://localhost:5000/api/ranges/min/5/max/32
 
 Then verify that the log message written by the example publisher shows the computer name being added to the message:
-![IMAGE](./img/core/messaging/ExampleEnricherLog.png)
+![image](./img/messaging/ExampleEnricherLog.png)

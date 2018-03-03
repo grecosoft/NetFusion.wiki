@@ -225,7 +225,7 @@ namespace WebApiHost.Controllers
     Open a Web browser and enter the following URL:  http://localhost:5000/api/compositelog
     The following displays the JSON response within Chrome using the JSONView extension:
 
-    ![image](./img/core/bootstrap/CompositeLog.png)
+    ![image](./img/bootstrap/CompositeLog.png)
 
 
 ## Additional Example Code
@@ -332,12 +332,12 @@ namespace WebApiHost.Controllers
 	* $ dotnet run --project ./src/WebApiHost/WebApiHost.csproj
     * $ curl http://localhost:5000/api/test/message/World
 
-    ![IMAGE](./img/core/bootstrap/SampleWebApiCall.png)
+    ![image](./img/bootstrap/SampleWebApiCall.png)
 
 If you view the composite log again will will see the custom message written by the plug-in module and the registered service:
 Open a Web browser and enter the following URL:  http://localhost:5000/api/compositelog
 
-![IMAGE](./img/core/bootstrap/CompositeLogWithModule.png)
+![image](./img/bootstrap/CompositeLogWithModule.png)
 
 <hr />
 

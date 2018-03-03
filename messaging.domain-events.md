@@ -126,7 +126,7 @@ namespace Demo.App.Services
 
 Execute the following to make a call to the controller and verify the log message:
 
-![IMAGE](./img/core/messaging/CommandRequestToPublishEvent.png)
-![IMAGE](./img/core/messaging/DomainEventLog.png)
+![image](./img/messaging/CommandRequestToPublishEvent.png)
+![image](./img/messaging/DomainEventLog.png)
 
 Note that the verbose log shows the message and the consumers to which the message was dispatched.  If there were more than one handler for the domain event, the Dispatchers property would contain an entry for each consumer.

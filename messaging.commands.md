@@ -153,11 +153,11 @@ Lastly, submit a web request as follows after running the service:
 
 * dotnet run --project ./src/WebApiHost/WebApiHost.csproj
 
-![IMAGE](./img/core/messaging/SynchronousCommandHandler.png)
+![image](./img/messaging/SynchronousCommandHandler.png)
 
 When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.
 
-![IMAGE](./img/core/messaging/CommandLogMessage.png)
+![image](./img/messaging/CommandLogMessage.png)
 
 
 ### Publishing Commands (Asynchronous Handler) 
@@ -389,15 +389,15 @@ namespace WebApiHost.Controllers
 
 Execute the following to make a call to the controller:
 
-![IMAGE](./img/core/messaging/AsyncCommandHandler.png)
+![image](./img/messaging/AsyncCommandHandler.png)
 
 When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.
 
-![IMAGE](./img/core/messaging/CommandLogMessage.png)
+![image](./img/messaging/CommandLogMessage.png)
 
 Next, submit a request containing an invalid value so an exception will be thrown and logged:
 
-![IMAGE](./img/core/messaging/ErrorCommandRequest.png)
+![image](./img/messaging/ErrorCommandRequest.png)
 
 The following shows the detailed error log:
-![IMAGE](./img/core/messaging/ErrorCommandLog.png)
+![image](./img/messaging/ErrorCommandLog.png)

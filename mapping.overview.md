@@ -296,7 +296,7 @@ From within the StartApp directory execute the following:
 * $ dotnet run
 * $ curl http://localhost:5000/api/mapping/code-mapping
 
-![IMAGE](./img/core/mapping/CodeMapping.png)
+![image](./img/mapping/CodeMapping.png)
 
 ## Derived Target Mapping Scenario
 
@@ -472,7 +472,7 @@ From within the StartApp directory execute the following:
 * $ dotnet run
 * $ curl http://localhost:5000/api/mapping/derived-targets
 
-![IMAGE](./img/core/mapping/DerivedTargets.png)
+![image](./img/mapping/DerivedTargets.png)
 
 Note in this example, both the student and customer are being mapped to target types deriving from **ContactSummary**.  When the above mapping is executed in the controller, the corresponding derived **ContactSummary** mapping will be used.  In this case the **StudentContactMapping** and the **CustomerContactMappings** will be respectively used.
 
@@ -624,7 +624,7 @@ From within the StartApp directory execute the following:
 * $ dotnet run
 * $ curl http://localhost:5000/api/mapping/dependency-mapping
 
-![IMAGE](./img/core/mapping/DependencyMapping.png)
+![image](./img/mapping/DependencyMapping.png)
 
 
 ## Open-Source Mapping Library Scenario
@@ -741,5 +741,5 @@ From within the StartApp directory execute the following:
 * $ dotnet run
 * $ curl http://localhost:5000/api/mapping/opensource-mapping
 
-![IMAGE](./img/core/mapping/OpensourceMapping.png)
+![image](./img/mapping/OpensourceMapping.png)
 
