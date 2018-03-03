@@ -25,7 +25,7 @@
   * [Roslyn](./scripting.roslyn)
  
  ## NetFusion-Plugins
+ Choose, use, contribute...
 <hr />
 
-[Plugin Implementations](https://github.com/grecosoft/NetFusion-Plugins/wiki)
-Choose, use, contribute...
+[View Plugins](https://github.com/grecosoft/NetFusion-Plugins/wiki)
