@@ -4,116 +4,129 @@ The **IMessagingService** interface is used to publish Domain-Events.  For in-pr
 ### Publishing Domain Events 
 Publishing a domain event is similar to publishing a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  There can be a combination of both synchronous and asynchronous handlers for a given domain event.  This example will publish a domain event when the **GetRange** command is handled to notify other application components.  
 
-Add the NetFusion.Messaging.Types package to the Demo.Domain project:
-* $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
+Add the NetFusion.Messaging.Types package to the Demo.App project:
+* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging.Types
 
-Create a domain event named **NumberStatesReceived** within a directory named "Events" within the Demo.Domain project:
+Create a domain event named **ValueRangeUpdated** within a directory named "Events" within the Demo.App project:
 
-* $ mkdir ./src/Demo.Domain/Events
-* $ > ./src/Demo.Domain/Events/NumberStatesReceived.cs
-* $ nano ./src/Demo.Domain/Events/NumberStatesReceived.cs
+* $ mkdir ./src/Demo.App/Events
+* $ > ./src/Demo.App/Events/NumberValueRangeUpdated.cs
+* $ nano ./src/Demo.App/Events/NumberValueRangeUpdated.cs
 
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.Domain.Events
+namespace Demo.App.Events
 {
-    public class NumberStatesReceived : DomainEvent
+    public class NumberValueRangeUpdated : DomainEvent
     {
-        public int Count { get; }
+        public int[] NewRangeValues { get; }
 
-        public NumberStatesReceived(int count)
+        public NumberValueRangeUpdated(int[] newRangeValues)
         {
-            this.Count = count;
+            NewRangeValues = newRangeValues;
         }
     }
 }
 ```
 
-Update the **StateRetrievalPort** class to publish a domain event when there are results:
+Update the **RangePort** class to publish a domain-event when a valid range is submitted.
 
-* $ nano ./src/Demo.Infra/Ports/StateRetrievalPort.cs
+* $ nano ./src/Demo.App/Ports/RangePort.cs
 
 ```C#
-using System.Threading.Tasks;
 using Demo.Api.Commands;
+using Demo.App.Events;
 using Demo.Api.Models;
+using Demo.App.Contracts;
 using NetFusion.Messaging;
+using System;
 using System.Linq;
-using Demo.Infra.Contracts;
-using Demo.Domain.Events;
+using System.Threading.Tasks;
 
-namespace Demo.Infrastructure
+namespace Demo.App.Ports
 {
-	public class StateRetrievalPort : IMessageConsumer
-	{
-		private IStateDataAdapter StateDataAdapter { get; }
-		private IMessagingService MessagingSrv { get; }
-			
-		public StateRetrievalPort(
-			IStateDataAdapter stateDataAdapter,
-		    IMessagingService messagingSrv)
-		{
-			this.StateDataAdapter = stateDataAdapter;
-		    this.MessagingSrv = messagingSrv;
-		}
-	
-		[InProcessHandler]
-		public async Task<StateList> ListOfMatchingStatesRequested(GetStateList command)
-		{
-			var values = await StateDataAdapter.ReadStateData();
-				
-			if (values.Any())
-			{
-			    var numStatesEvt = new NumberStatesReceived(values.Count());
-			    await MessagingSrv.PublishAsync(numStatesEvt);
-			}
-				
-			return new StateList
-			{
-				States = values.Select(kv => new StateItem
-				{
-					Abbreviation = kv.Key,
-					Name = kv.Value
-				}).ToArray()
-			};
-		}
-	}
+    public class RangePort : IMessageConsumer
+    {
+        private static int[] Ranges = new int[] { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130 };
+        private readonly IMessagingService _messagingSrv;
+        private readonly IRangeDataAdapter _rangeDataAdapter;
+
+
+        public RangePort(
+            IMessagingService messagingSrv,
+            IRangeDataAdapter rangeDataAdapter)
+        {
+            _messagingSrv = messagingSrv;
+            _rangeDataAdapter = rangeDataAdapter;
+        }
+
+		// ...
+
+        [InProcessHandler]
+        public async Task<RangeSummary> WhenRangeUpdated(SetValidValues command)
+        {
+            int[] invalidRangeValues = await _rangeDataAdapter.ReadInvalidRangeValues();
+            var invalidValues = invalidRangeValues.Where(v => command.Values.Contains(v));
+
+            Ranges = command.Values;
+            var summary = new RangeSummary
+            {
+                Average = Ranges.Average(),
+                Min = Ranges.Min(),
+                Max = Ranges.Max()
+            };
+
+            if (invalidValues.Any())
+            {
+                throw new InvalidOperationException("Invalid value submitted.");
+            }
+
+            var rangeUpdateEvent = new NumberValueRangeUpdated(command.Values);
+            await _messagingSrv.PublishAsync(rangeUpdateEvent);
+
+            return summary;
+        }
+    }
 }
 ```
 
-Create a new service named **StateShippingService** that will subscribe to the **NumberStatesReceived** domain event.  Within the Demo.App project, create a directory named "Services" and add the following class:
+Create a new service named **RangeCalcService** that will subscribe to the **NumberValueRangeUpdated** domain event.  Within the Demo.App project, create a directory named "Services" and add the following class:
 
-* dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging
 * $ mkdir ./src/Demo.App/Services
-* $ > ./src/Demo.App/Services/StateShippingService.cs
+* $ > ./src/Demo.App/Services/RangeCalcService.cs
+* $ nano ./src/Demo.App/Services/RangeCalcService.cs
 
 ```C#
-using Demo.Domain.Events;
-using NetFusion.Messaging;
 using Microsoft.Extensions.Logging;
+using NetFusion.Messaging;
+using Demo.App.Events;
+using System.Linq;
 
-namespace Demo.Infra.Services
+namespace Demo.App.Services
 {
-    public class StateShippingService : IMessageConsumer
+    public class RangeCalcService : IMessageConsumer
     {
-        private ILogger<StateShippingService> _logger;
+        private ILogger<RangeCalcService> _logger;
 
-        public StateShippingService(ILogger<StateShippingService> logger) 
+        public RangeCalcService(ILogger<RangeCalcService> logger)
         {
             _logger = logger;
         }
 
-		[InProcessHandler]
-		public void WhenStatesReceived(NumberStatesReceived stateEvt)
-		{
-		  _logger.LogInformation("Domain-Event Received")
-		}
-	}
+        [InProcessHandler]
+        public void OnApplyCalc(NumberValueRangeUpdated domainEvt)
+        {
+            int total = domainEvt.NewRangeValues.Sum();
+            _logger.LogDebug($"The total for submitted values: {total}");
+        }
+    }
 }
 ```
 
 Execute the following to make a call to the controller and verify the log message:
 
-![IMAGE](./img/core/messaging/tutorial/DomainEventHandler.png)
-![IMAGE](./img/core/messaging/tutorial/DomainEventHandlerLogMessage.png)
+![IMAGE](./img/core/messaging/CommandRequestToPublishEvent.png)
+![IMAGE](./img/core/messaging/DomainEventLog.png)
+
+Note that the verbose log shows the message and the consumers to which the message was dispatched.  If there were more than one handler for the domain event, the Dispatchers property would contain an entry for each consumer.

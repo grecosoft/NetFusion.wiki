@@ -17,16 +17,17 @@
 * **Settings**
   * [Overview](./core.settings.overview)
   * [Reference](./core.settings.reference)
+* **Messaging/CQRS**
+  * [Message Overview](./core.messaging.overview)
+  * [Domain-Events](./core.messaging.domain-events)
+  * [Commands](./core.messaging.commands)
+  * [Queries Overview](./core.queries.overview)
 * **Validation**
   * [Overview](./core.validation.overview)
   * [Quick-Start](./core.validation.quickstart)
 * **Mappings**
   * [Overview](./core.mapping.overview)  
-* **Messaging**
-  * [Overview](./core.messaging.overview)
-  * [Quick-Start](./core.messaging.quickstart)
-  * [Tutorial](./core.messaging.tutorial)
-  
+ 
 <hr />
 
 ### Infrastructure

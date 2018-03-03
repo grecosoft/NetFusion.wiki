@@ -1,148 +1,119 @@
-# Messaging - Summary
-## Overview
+# Messaging Overview
 The NetFusion.Messaging plug-in provides a technology independent in-memory implementation for publishing and subscribing to messages.  The implementation can be extended to support more advanced messaging patterns.  This base messaging plug-in provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies while providing a consistent service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
 
-![image](./img/core/messaging/summary/NetFusion.Messaging.png)
+## NuGet Packages
 
-## Setup
+Messaging is implemented within the following NuGet packages:
 
-The following are the steps for declaring, publishing, and subscribing to messages.  First, the NetFusion.Messaging Nuget package needs to be installed into the host project.
+* NetFusion.Messaging - Contains components that are responsible for carrying out the delivery of messages.  The main service contained within this assembly is called: __IMessagingService__ and can be injected into application components needing to deliver Commands and Domain Events
 
-Once the Nuget package is installed, the plug-in needs to be configured.  The __InProcessMessagePublisher__ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to consumers within the same process.  This is accomplished by adding the __MessagingConfig__ to the container.  By default, the __MessagingConfig__ automatically registers this publisher.   If only in-memory messaging is needed, the __MessagingConfig__ does not need to be specified.  
+* NetFusion.Messaging.Types - Contains the base classes from which Commands and Domain Events are derived.  Since application assemblies containing the API are usually composed of simple POCO type declarations, the base types are separate from the implementation contained within NetFusion.Messaging.  
 
-The following code shows clearing all default message publishers and manually adding them to the configuration.
+## Message Types
+There are two types of messages that can be published:  Commands and Domain-Events.  Both types of messages derive from the base __IMessage__ interface.  Publishers define messages by implementing the __ICommand__ or __IDomainEvent__ interfaces.  The  __Command__ and __DomainEvent__ classes provide base implementations from which application specific commands and domain-events can derive.
+
+* ___Command___
+:  A command is a message indicating that an action is being requested.  A command can have one and only one consumer event-handler.  If more than one event-handler is found, the messaging plug-in will raise an exception.  Commands can also have an optional response set by the subscriber's event-handler.  See the following for an example of sending commands:  [Example](./core.messaging.commands)
+
+* ___Domain-Event___
+:  A domain-event is a message that notifies other application components that an action has taken place.  This allows one or more consumer event-handlers to react to the event.  Unlike a command, a domain-event can't have an associated response type.   See the following for an example of publishing a domain-event:  [Example](./core.messaging.domain-events)
+
+* ___Domain-Event Source___
+:  A domain-event source is not a type of message but any domain-entity implementing the __IEventSource__ interface.  This interface defines an enumeration of __IDomainEvent__ instances.  When a domain-entity implementing the __IEventSource__ interface is published, the list of associated domain-events are published to subscribers.  
+
+## Bootstrap Configuration/Message Publishers
+The __InProcessMessagePublisher__ needs to be active within the application container.  The __InProcessMessagePublisher__ is responsible for routing messages to consumers within the same process.  This is accomplished by adding the __MessageDispatchConfig__ to the container.  By default, the __MessagingConfig__ automatically registers this publisher.   If only in-memory messaging is needed, the __MessageDispatchConfig__ does not need to be specified.  If in-process messaging is not desired, the ClearMessagePublishers method should be called on the __MessageDispatchConfig__ class before adding additional publishers.  
+
+The following code shows clearing all default message publishers and manually adding a publisher used for demonstration.  The demonstration publisher simply logs the correlation ID of the message.
+
+* $ > ./src/Demo.App/ExamplePublisher.cs
+* $ nano ./src/Demo.App/ExamplePublisher.cs
 
 ```C#
-using Autofac.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection;
-using NetFusion.Bootstrap.Container;
-using NetFusion.Messaging.Config;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using NetFusion.Common.Extensions;
 using NetFusion.Messaging.Core;
-using NetFusion.RabbitMQ.Core;
+using NetFusion.Messaging.Types;
 
-namespace ApiHost.Bootstrap
+namespace Demo.App
 {
-    public static class AppContainerSetup
+    public class ExamplePublisher : MessagePublisher
     {
-        public static void Bootstrap(IServiceCollection services)
+        private readonly ILogger<ExamplePublisher> _logger;
+        public override IntegrationTypes IntegrationType => IntegrationTypes.Internal;
+
+        public ExamplePublisher(ILogger<ExamplePublisher> logger)
         {
-            // The type resolver is responsible for providing plug-ins to the AppContainer.
-            var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
+            _logger = logger;
+        }
 
-            AppContainer.Create(typeResolver)
+        public override Task PublishMessageAsync(IMessage message, CancellationToken cancellationToken)
+        {
+            _logger.LogDebug($"Message Correlation ID ==> {message.GetCorrelationId()}");
+            _logger.LogDebug(message.ToIndentedJson());
 
-                .WithConfig((MessagingConfig config) =>
-                {
-                    config.ClearMessagePublishers();
-                    config.AddMessagePublisher<InProcessMessagePublisher>();
-                    config.AddMessagePublisher<RabbitMqMessagePublisher>();
-                })
-
-                .WithConfig((AutofacRegistrationConfig config) =>
-                {
-                    config.Build = builder =>
-                    {
-                        builder.Populate(services);
-                    };
-                })
-
-                .Build()
-                .Start();
+            return Task.CompletedTask;
         }
     }
 }
 ```
 
-The above example also shows the **RabbitMqMessagePublisher** being registered.  This message publisher is defined within the **NetFusion.RabbitMQ** plug-in and is responsible for publishing messages to RabbitMQ having defined exchanges.
-
-If the in-memory implementation of message publishing isn't needed, it can be removed by calling the *ClearMessagePublishers* method before adding other publisher implementations. 
-
-## Message Types
-There are two types of messages that can be published: Domain-Events and Commands.  Both types of messages derive from the base __IMessage__ interface.  Publishers define messages by implementing the __IDomainEvent__ or __ICommand__ interfaces.  The __DomainEvent__ and __Command__ classes provide base implementations from which application specific domain-events and commands can derive.
-
-* ___Domain-Event___
-:  A domain-event is a message that notifies other application components that an action has taken place.  This allows one or more consumer event-handlers to react to the event.  Unlike a command, a domain-event can't have an associated response type.   The following is an example of a domain-event declaration:
+Next, add the __ExamplePublisher__ to the bootstrap configuration using the __MessageDispatchConfig__ application container configuration as follows:
 
 ```C#
-public class Customer
-{
-    public string FirstName { get; set; }
-    public string LastName { get; set; }
-    public string SSN { get; set; }
-    public string State { get; set; }
-}
+using Autofac.Extensions.DependencyInjection;
+using Demo.App;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Container;
+using NetFusion.Bootstrap.Plugins;
+using NetFusion.Messaging.Config;
 
-public class NewCustomerEvent : DomainEvent
+namespace WebApiHost.Bootstrap
 {
-    public string FirstName { get; }
-    public string LastName { get; }
-    public string State { get; }
-
-    public NewCustomerEvent(Customer customer)
+  public static class AppContainerSetup
+  {
+    public static void Bootstrap(IServiceCollection services) 
     {
-        this.FirstName = customer.FirstName;
-        this.LastName = customer.LastName;
-        this.State = customer.State;
+      var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
+      var loggerFactory = CreateLoggerFactory();
+
+      AppContainer.Create(typeResolver)
+       .WithConfig((LoggerConfig config) => {
+            config.UseLoggerFactory(loggerFactory);
+        })
+        .WithConfig((AutofacRegistrationConfig config) => {
+          config.Build = builder => 
+          {
+            builder.Populate(services);
+          };
+        })
+        .WithConfig((MessageDispatchConfig config) => {
+          config.ClearMessagePublishers();
+          config.AddMessagePublisher<ExamplePublisher>();
+        })
+        .Build()
+        .Start();
     }
-}
-```
 
-* ___Command___
-:  A command is a message indicating that an action is being requested.  A command can have one and only one consumer event-handler.  If more than one event-handler is found, the messaging plug-in will raise an exception.  Commands can also have an optional response set by the subscriber's event-handler.  The following is an example of a command declaration:
-  
-```C#
-public class StatusResult
-{
-    public bool IsUpdated { get; set; }
-    public string StatusMessage { get; set; }
-}
-    
-public class ChangeEmailStatusCommand : Command<StatusResult>
-{
-    public int CustomerId { get; set; }
-    public string EmailAddress { get; set; }
-    public bool IsActive { get; set; }
-}
-```
-
-* ___Domain-Event Source___
-:  A domain-event source is not a type of message but any domain-entity implementing the __IEventSource__ interface.  This interface defines an enumeration of __IDomainEvent__ instances.  When a domain-entity implementing the __IEventSource__ interface is published, the list of associated domain-events are published to subscribers.  
-
-## Publishers
-The publisher declares the event classes and their associated properties.  When possible, it is best to make commands and event classes immutable.  The __IMessagingService__ is used to publish messages to enlisted subscribers.  Following is an example of publishing an event and command:
-
-```C#
-public Task PublishSampleEvent()
-{
-    var customer = new Customer
+    private static ILoggerFactory CreateLoggerFactory()
     {
-        FirstName = "Sam",
-        LastName = "Smith",
-        SSN = "999999999",
-        State = "WV"
-    };
-
-    var newCustomer = new NewCustomerEvent(customer);
-    return _messagingSrv.PublishAsync(newCustomer);
-}
-
-public async Task<StatusResult> PublishSampleCommand()
-{
-    var emailStatusCommand = new ChangeEmailStatusCommand
-    {
-        CustomerId = 34324,
-        EmailAddress = "test@test.com",
-        IsActive = true
-    };
-
-    var result = await _messagingSrv.SendAsync(emailStatusCommand);
-    Console.WriteLine(result.ToIndentedJson());
-    return result;
+        ILoggerFactory loggerFactory = new LoggerFactory();
+        loggerFactory.AddDebug(LogLevel.Trace);
+        loggerFactory.AddConsole(LogLevel.Trace);
+        return loggerFactory;
+    }
+  }
 }
 ```
 
-Note that the publish/send methods are all asynchronous.  The event-handler methods, declared by consumers, can be either synchronous or asynchronous.  For domain-events having multiple event-handlers, they can be a combination of both synchronous and asynchronous methods.  This allows the handler methods to change without having to alter the calling code.  This also decouples the consumer from the publisher.
+Test the above configuration by making the following call:
+* $ curl http://localhost:5000/api/ranges/min/5/max/32
 
+Then verify that the log message written by the example publisher is written to the console:
+![IMAGE](./img/core/messaging/ExamplePublisherLog.png)
 
 ## Consumers
 Consumers subscribe to messages and are called when the corresponding message is published.  A consumer component is identified by implementing the ___IMessageConsumer___ marker interface.  For in-process message handling, the methods need to be decorated with the __InProcessAttribute__ attribute. The method also takes as a parameter the type of message to be handled:
@@ -248,29 +219,63 @@ public Task PublishDerivedEvent()
 }
 ```
 
-## Asynchronous Publishing
-All messages are published asynchronously regardless of the consumer being asynchronous or synchronous.  This provides a single interface when publishing messages and decouples the publishing from the consuming of messages.  This allows a developer to easy define an event handler that can change without having to refactor any of the calling code.  For example, in the above example, the message handler for the command is synchronous but the following shows the changes to make it asynchronous.  Note that is is just an example and is obviously not something that should be done.  The asynchronous call would normally be to a database repository for example.
+## Message Enrichers
+Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before it is sent to all registered message publishers.  By default two enrichers are added that set the date the event was published and a correlation value.  Since messages are based on the **IAttributedEntity** interface, messages support a dynamic set of values to which enrichers can add values.
+
+The following example will add the computer name to each published message.
+
+Add the following class to the Demo.App project.
+
+* $ > ./src/Demo.App/MachineNameEnricher.cs
+* $ nano ./src/Demo.App/MachineNameEnricher.cs
 
 ```C#
-[InProcessHandler]
-public async Task<StatusResult> OnCommand(ChangeEmailStatusCommand cmd)
-{
-    Console.WriteLine(cmd.ToIndentedJson());
+using System;
+using System.Threading.Tasks;
+using NetFusion.Messaging.Types;
+using NetFusion.Messaging.Enrichers;
 
-    await Task.Delay(3000);
-    return new StatusResult { 
-      IsUpdated = false,
-      StatusMessage = "Invalid Email Address."
-    };
+namespace Demo.App
+{
+	public class MachineNameEnricher : MessageEnricher
+	{
+		public override Task Enrich(IMessage message)
+		{
+			AddMessageProperty(message, "MachineName", Environment.MachineName);
+			return base.Enrich(message);
+		}
+	}
 }
 ```
 
-If there are multiple event handlers for a domain-event they can be a combination of both synchronous and asynchronous.
+Enrichers need to be registered during the bootstrap process as follows:
 
-The in-memory publisher, when dispatching a message, determines if the handler is asynchronous or not based on the cached dispatch meta data determined during the bootstrap process. Note that reflection is only used during the bootstrap process to determine which message handlers should be called for a given message type.  A delegate is created from the reflected MethodInfo and used to execute the handler at runtime.
+```C#
+// ...
 
-The NetFusion.Messaging plug-in logs during the bootstrap process all messages and their associated handlers.  
+AppContainer.Create(typeResolver)
+    .WithConfig((LoggerConfig config) => {
+        config.UseLoggerFactory(loggerFactory);
+    })
+    .WithConfig((AutofacRegistrationConfig config) => {
+        config.Build = builder => 
+        {
+        builder.Populate(services);
+        };
+    })
+    .WithConfig((MessageDispatchConfig config) => {
+        config.ClearMessagePublishers();
+        config.AddMessagePublisher<ExamplePublisher>();
+        config.AddMessageEnricher<MachineNameEnricher>();
+    })
+    .Build()
+    .Start();
+    }
+// ...
+```
 
-__Next Steps__
+Test the above configuration by making the following call:
+* $ curl http://localhost:5000/api/ranges/min/5/max/32
 
-* [RabbitMQ Integration](./RabbitMQ-Summary)
+Then verify that the log message written by the example publisher shows the computer name being added to the message:
+![IMAGE](./img/core/messaging/ExampleEnricherLog.png)

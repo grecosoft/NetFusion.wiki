@@ -4,14 +4,13 @@ The **IMessagingService** interface is used to send Commands.  For in-process co
 # Create Demo.Api Project
  Commands are often part of the external API used to communicate with services and domain entities.  For this reason, this tutorial places the commands within the Demo.Api project.  Complete the following steps to add a project named Domain.Api to the StarterApp solution:
 
-* $ dotnet new classlib --output ./src/Domain.Api --name Domain.Api
-
-
+* $ dotnet new classlib --output ./src/Demo.Api --name Demo.Api
+* $ rm ./src/Demo.Api/Class1.cs 
 
 ### Publishing Commands (Synchronous Handler)
 The first example will be publishing a command to a consumer having a synchronous message handler. 
 
-Messages derive from interfaces and base classes defined within the NetFusion.Domain.Messaging assembly.  Add the corresponding NuGet package to the Demo.Api project:
+Messages derive from interfaces and base classes defined within the NetFusion.Messaging.Types assembly.  Add the corresponding NuGet package to the Demo.Api project:
 
 * Navigate to the StarterApp directory
 * $ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Messaging.Types
@@ -66,44 +65,38 @@ The above two class definitions define a command with two properties and a respo
 
 Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A port is a common term in DDD for a service component handling commands that are submitted by consumers.  The port transforms the command into calls to services, domain services, domain entities, and/or repositories.  In this example, a Web Api controller will be the component publishing the event.
 
-The port component for this example will be placed in the Demo.Infra project.  Add the following NuGet packages to this project:
+The port component for this example will be placed in the Demo.App project.  Add the following NuGet packages to this project:
 
 * Navigate to the StarterApp directory.
-* $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging.Types
-* $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging
+* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging.Types
+* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging
 
-If not already preset, add a reference to the Domain.Api project defining the command:
-* $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj reference ./src/Domain.Api/Domain.Api.csproj
+If not already preset, add a reference to the Demo.Api project defining the command:
+* $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Api/Demo.Api.csproj
 
 Create a directory named "Ports" and add the following class definition:
 
-* mkdir ./src/Demo.Infra/Ports
-* > ./src/Demo.Infra/Ports/RangePort.cs
-* nano ./src/Demo.Infra/Ports/RangePort.cs
+* mkdir ./src/Demo.App/Ports
+* > ./src/Demo.App/Ports/RangePort.cs
+* nano ./src/Demo.App/Ports/RangePort.cs
 
 ```C#
-using Demo.Domain.Configs;
 using Demo.Api.Commands;
 using Demo.Api.Models;
 using NetFusion.Messaging;
 using System.Linq;
 
-namespace Demo.Infrastructure.Ports
+namespace Demo.App.Ports
 {
     public class RangePort : IMessageConsumer
     {
-        private ApplicationInfo AppInfo { get; }
-       
-        public RangePort(ApplicationInfo appInfo)
-        {
-            this.AppInfo = appInfo;
-        }
-
+        private static int[] Ranges = new int[] { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130 };
+    
         [InProcessHandler]
         public ValidRange WhenRangeRequested(GetRange command)
         {
             var range = new ValidRange {
-                Values = AppInfo.Ranges.Where(v => command.MinValue <= v && v <= command.MaxValue).ToArray()
+                Values = Ranges.Where(v => command.MinValue <= v && v <= command.MaxValue).ToArray()
             };
 
             range.MinValue = range.Values.Min();
@@ -112,17 +105,17 @@ namespace Demo.Infrastructure.Ports
             return range;
         }  
     }
-}	
+}
 ```
 
-Note that any component can be an message consumer by implementing the **IMessageConsumer** marker interface and decorating the message handler method with the **InProcessAttribute**.
+Note that any component can be a message consumer by implementing the **IMessageConsumer** marker interface and decorating the message handler method with **InProcessAttribute**.
 
 To test the above code, add the following controller to the WebApiHost project.  The following project and package also need to be added to the WebApiHost project (if not already done so):
 
 * $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Api.csproj
 * $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Messaging
 
-Next, create the following consumer:
+Next, create the following controller:
 
 * > ./src/WebApiHost/Controllers/RangeController.cs
 * nano ./src/WebApiHost/Controllers/RangeController.cs
@@ -160,37 +153,37 @@ Lastly, submit a web request as follows after running the service:
 
 * dotnet run --project ./src/WebApiHost/WebApiHost.csproj
 
-![IMAGE](./img/core/messaging/tutorial/SynchronousMessageHandler.png)
+![IMAGE](./img/core/messaging/SynchronousCommandHandler.png)
+
+When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.
+
+![IMAGE](./img/core/messaging/CommandLogMessage.png)
 
 
 ### Publishing Commands (Asynchronous Handler) 
-This method shows a command being handled by an asynchronous consumer method.  For this example, the handler requires making a call out to the Web to retrieve data in a JSON formatted response.  The only difference from the prior example is the message handler now returns a task representing for the result.
+This method shows a command being handled by an asynchronous consumer method. 
 
-Add a command response type named **StateList** to the "Models" directory of the Domain.Api project.
+Add a command response type named **RangeSummary** to the "Models" directory of the Demo.Api project.
 
-* $ > ./src/Demo.Api/Models/StateList.cs
-* $ nano ./src/Demo.Api/Models/StateList.cs
+* $ > ./src/Demo.Api/Models/RangeSummary.cs
+* $ nano ./src/Demo.Api/Models/RangeSummary.cs
 
 ```C#
 namespace Demo.Api.Models
 {
-    public class StateList 
+    public class ValidRange
     {
-        public StateItem[] States { get; set;}
-    }
-
-    public class StateItem 
-    {
-        public string Abbreviation { get; set; }
-        public string Name { get; set; }
+        public int MinValue { get; set; }
+        public int MaxValue { get; set; }
+        public int[] Values { get; set; }
     }
 }
 ```
 
-Create a command named **GetStateList** within the "Command" directory of the Domain.Api project. 
+Create a command named **SetValidValues** within the "Command" directory of the Demo.Api project. 
 
-* $ > ./src/Demo.Api/Commands/GetStateList.cs
-* $ nano ./src/Demo.Api/Commands/GetStateList.cs
+* $ > ./src/Demo.Api/Commands/SetValidValues.cs
+* $ nano ./src/Demo.Api/Commands/SetValidValues.cs
 
 ```C#
 using Demo.Api.Models;
@@ -198,177 +191,213 @@ using NetFusion.Messaging.Types;
 
 namespace Demo.Api.Commands
 {
-    public class GetStateList : Command<StateList>
+    public class SetValidValues : Command<RangeSummary>
     {
-        public string[] Filter { get; }
+        public int[] Values { get; }
 
-        public GetStateList(params string[] filter)
+        public SetValidValues(int[] values)
         {
-            this.Filter = filter;
+            Values = values;
         }
     }
 }
 ```
 
-The asynchronous call to download the JSON file will be placed in an adapter to which the command handler will delegate.  The adapter will implement an interface named **IStateDataAdapter**.  Within the Demo.Infra project, create a directory named "Contracts" and add the following:
+The asynchronous call to download the JSON file, containing invalid range values, will be placed in an adapter to which the command handler will delegate.  The adapter will implement an interface named **IRangeDataAdapter**.  Within the Demo.App project, create a directory named "Contracts" and add the following:
 
-* $ mkdir ./src/Demo.Infra/Contracts
-* $ > ./src/Demo.Infra/Contracts/IStateDataAdapter.cs
-* $ nano ./src/Demo.Infra/Contracts/IStateDataAdapter.cs
+* $ mkdir ./src/Demo.App/Contracts
+* $ > ./src/Demo.App/Contracts/IRangeDataAdapter.cs
+* $ nano ./src/Demo.App/Contracts/IRangeDataAdapter.cs
 
 ```C#
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Demo.Infra.Contracts
+namespace Demo.App.Contracts
 {
-    public interface IStateDataAdapter
+    public interface IRangeDataAdapter
     {
-        Task<Dictionary<string, string>> ReadStateData();
+        Task<int[]> ReadInvalidRangeValues();
     }
 }
 ```
 
-Create a directory named "Adapters" within the Demo.Infra project and add the following class:
+Create a directory named "Adapters" within the Demo.App project and add the following class:
 
-* $ mkdir ./src/Demo.Infra/Adapters
-* $ > ./src/Demo.Infra/Adapters/StateDataAdapter.cs
-* $ nano ./src/Demo.Infra/Adapters/StateDataAdapter.cs
+* $ mkdir ./src/Demo.App/Adapters
+* $ > ./src/Demo.App/Adapters/RangeDataAdapter.cs
+* $ nano ./src/Demo.App/Adapters/RangeDataAdapter.cs
 
 ```C#
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Demo.Domain.Configs;
-using Demo.Infra.Contracts;
+using Demo.App.Contracts;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
-namespace Demo.Infra.Adapters
+namespace Demo.App.Adapters
 {
-    public class StateDataAdapter : IStateDataAdapter
+    public class RangeDataAdapter : IRangeDataAdapter
     {
-        private ApplicationInfo AppInfo { get; }
+        private ILogger<RangeDataAdapter> _logger;
 
-        public StateDataAdapter(ApplicationInfo appInfo)
+        public RangeDataAdapter(ILogger<RangeDataAdapter> logger)
         {
-            this.AppInfo = appInfo;
+            _logger = logger;
         }
 
-        public async Task<Dictionary<string, string>> ReadStateData()
+        public async Task<int[]> ReadInvalidRangeValues()
         {
             var httpClient = new HttpClient();
-            
-            HttpResponseMessage response = await httpClient.GetAsync(AppInfo.StateListUrl);
+
+            HttpResponseMessage response = await httpClient.GetAsync(
+                @"https://raw.githubusercontent.com/grecosoft/NetFusion-Tools/master/Examples/Data/InvalidRanges.json");
+                
             response.EnsureSuccessStatusCode();
             string responseBody = await response.Content.ReadAsStringAsync();
 
-            return JsonConvert.DeserializeObject<Dictionary<string, string>>(responseBody);
+            _logger.LogDebug(responseBody);
+
+            var data = JsonConvert.DeserializeObject<Dictionary<string, object>>(responseBody);
+            var jsonData = (JArray)data["invalidValues"];
+            return jsonData.Select(jv => (int)jv).ToArray();
+            
         }
     }
 }
 ```
 
-The port component will delegate to the **IStateDataAdapter** implementation when handling the command.  Since the port will delegate by using dependency-injection, the adapter and all future adapters must be added to the container.  Add the following convention based registration module to the "Adapters" folder of the Domain.Infra project:
+Register the above class and its associated contract within the dependency-injection container:
 
-* $ > ./src/Demo.Infra/Adapters/AdapterModule.cs
-* $ nano ./src/Demo.Infra/Adapters/AdapterModule.cs
+* $ > ./src/Demo.App/Adapters/AdapterModule.cs
+* $ nano ./src/Demo.App/Adapters/AdapterModule.cs
 
 ```C#
 using Autofac;
+using System.Collections.Generic;
 using NetFusion.Bootstrap.Plugins;
+using Demo.App.Contracts;
 
-namespace Demo.Infra.Adapters
+namespace Demo.App.Adapters
 {
     public class AdapterModule : PluginModule
     {
-        public override void ScanPlugin(TypeRegistration registration)
+        public override void RegisterComponents(ContainerBuilder builder)
         {
-            registration.PluginTypes.Where(t => t.Name.EndsWith("Adapter", System.StringComparison.Ordinal))
-                .AsImplementedInterfaces()
+            builder.RegisterType<RangeDataAdapter>()
+                .As<IRangeDataAdapter>()
                 .InstancePerLifetimeScope();
         }
     }
 }
+
 ```
 
-Lastly, add the asynchronous command message handler to the "Ports" directory of the Demo.Infrastructure project:
+The port component will delegate to the **IRangeDataAdapter** implementation when handling the command. 
 
-* $ > ./src/Demo.Infra/Ports/StateRetrievalPort.cs
-* $ nano ./src/Demo.Infra/Ports/StateRetrievalPort.cs
+Lastly, add the asynchronous command message handler to the **RangePort** class contained within the "Ports" directory of the Demo.App project:
+
+* $ nano ./src/Demo.App/Ports/RangePort.cs
 
 ```C#
-using System.Threading.Tasks;
 using Demo.Api.Commands;
 using Demo.Api.Models;
+using Demo.App.Contracts;
 using NetFusion.Messaging;
 using System.Linq;
-using Demo.Infra.Contracts;
+using System.Threading.Tasks;
 
-namespace Demo.Infra
+namespace Demo.App.Ports
 {
-    public class StateRetrievalPort : IMessageConsumer
-	{
-		private IStateDataAdapter StateDataAdapter { get; }
-			
-		public StateRetrievalPort(
-			IStateDataAdapter stateDataAdapter,
-			IMessagingService messagingSrv)
-		{
-			this.StateDataAdapter = stateDataAdapter;
-		}
-	
-		[InProcessHandler]
-		public async Task<StateList> ListOfMatchingStatesRequested(GetStateList command)
-		{
-			var values = await StateDataAdapter.ReadStateData();
-				
-			return new StateList
-			{
-				States = values.Select(kv => new StateItem
-				{
-					Abbreviation = kv.Key,
-					Name = kv.Value
-				}).ToArray()
-			};
-		}
-	}
+    public class RangePort : IMessageConsumer
+    {
+        private static int[] Ranges = new int[] { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130 };
+        private readonly IRangeDataAdapter _rangeDataAdapter;
+
+
+        public RangePort(IRangeDataAdapter rangeDataAdapter)
+        {
+            _rangeDataAdapter = rangeDataAdapter;
+        }
+
+        // ...
+
+
+        [InProcessHandler]
+        public async Task<RangeSummary> WhenRangeUpdated(SetValidValues command)
+        {
+            int[] invalidRangeValues = await _rangeDataAdapter.ReadInvalidRangeValues();
+            var invalidValues = invalidRangeValues.Where(v => command.Values.Contains(v));
+
+            Ranges = command.Values;
+            var summary = new RangeSummary
+            {
+                Average = Ranges.Average(),
+                Min = Ranges.Min(),
+                Max = Ranges.Max()
+            };
+
+            if (invalidValues.Any())
+            {
+                throw new InvalidOperationException("Invalid value submitted.");
+            }
+
+            return summary;
+        }
+    }
 }
 ```
 
 To test publishing the command, add the following controller to the WebApiHost project:
 
-* $ > ./src/WebApiHost/Controllers/StateController.cs
-* $ nano ./src/WebApiHost/Controllers/StateController.cs
+* $ nano ./src/WebApiHost/Controllers/RangeController.cs
 
 ```C#
+using System.Threading.Tasks;
+using Demo.Api.Commands;
+using Demo.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
-using System.Threading.Tasks;
-using Demo.Api.Models;
-using Demo.Api.Commands;
 
 namespace WebApiHost.Controllers
 {
-	[Route("api/[controller]")]
-	public class StateController : Controller
-	{
-		private IMessagingService MessageSrv { get; }
-		
-		public StateController(IMessagingService messageSrv)
-		{
-			this.MessageSrv = messageSrv;
-		}
-		
-		[HttpGet("list/all")]
-		public Task<StateList> GetStateListing()
-		{
-			var command = new GetStateList();
-			return MessageSrv.SendAsync(command);
-		}
-	}
+    [Route("api/[controller]")]
+    public class RangesController : Controller
+    {
+        private readonly IMessagingService _messagingSrv;
+
+        public RangesController(IMessagingService messagingSrv)
+        {
+            _messagingSrv = messagingSrv;
+        }
+
+        // ...
+
+        [HttpPut("accepted/values")]
+        public Task<RangeSummary> UpdateRanges([FromBody]ValueListChangeRequest changeRequest)
+        {
+            var command = new SetValidValues(changeRequest.Values);
+            return _messagingSrv.SendAsync(command);
+        }
+    }
 }
+
 ```
 
 Execute the following to make a call to the controller:
 
-![IMAGE](./img/core/messaging/tutorial/AsynchronousMessageHandler.png)
+![IMAGE](./img/core/messaging/tutorial/AsyncCommandHandler.png)
+
+When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.
+
+![IMAGE](./img/core/messaging/CommandLogMessage.png)
+
+Next, submit a request containing an invalid value so an exception will be thrown and logged:
+
+![IMAGE](./img/core/messaging/tutorial/ErrorCommandRequest.png)
+
+The following shows the detailed error log:
+![IMAGE](./img/core/messaging/tutorial/ErrorCommandLog.png)
