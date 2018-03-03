@@ -26,5 +26,5 @@
  
  ## NetFusion-Plugins
  Choose, use, contribute... <br />
-[Wiki](https://github.com/grecosoft/NetFusion-Plugins/wiki)
+[Wiki](https://github.com/grecosoft/NetFusion-Plugins/wiki)<br />
 [Source](https://github.com/grecosoft/NetFusion-Plugins)
