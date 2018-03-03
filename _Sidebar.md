@@ -24,3 +24,8 @@
   * [Overview](./scripting/overview)
   * [Roslyn](./scripting.roslyn)
  
+ ## NetFusion-Plugins
+<hr />
+
+[Plugin Implementations](https://github.com/grecosoft/NetFusion-Plugins/wiki)
+Choose, use, contribute...
