@@ -26,6 +26,4 @@
  
  ## NetFusion-Plugins
  Choose, use, contribute...
-<hr />
-
-[View Plugins](https://github.com/grecosoft/NetFusion-Plugins/wiki)
+[View the Plugins...](https://github.com/grecosoft/NetFusion-Plugins/wiki)
