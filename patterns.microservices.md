@@ -50,18 +50,15 @@ DDD deals with large models by dividing them into different Bounded Contexts and
 __Onion Architecture__
 When utilizing such designs as Inversion of Control implemented via Dependency Injection this pattern allows for reduced coupling between components.  This also makes the dependencies between the components well defined. The basic idea is that the domain is at the core and all other outer layers support its functioning. Also, all dependencies point from outer to inner layers. Since the domain is the innermost layer, it has no dependencies to the other layers.
 
-[Understanding Onion Architecture](http://blog.thedigitalgroup.com/chetanv/2015/07/06/understanding-onion-architecture/)
-
-[Onion Architecture is Interesting](http://tidyjava.com/onion-architecture-interesting/)
-
-[Onion Architecture In ASP.NET Core MVC](http://www.c-sharpcorner.com/article/onion-architecture-in-asp-net-core-mvc/)
+* [Understanding Onion Architecture](http://blog.thedigitalgroup.com/chetanv/2015/07/06/understanding-onion-architecture/)
+* [Onion Architecture is Interesting](http://tidyjava.com/onion-architecture-interesting/)
+* [Onion Architecture In ASP.NET Core MVC](http://www.c-sharpcorner.com/article/onion-architecture-in-asp-net-core-mvc/)
 
 __Port and Adapter__
 This is closely related to the Onion Architecture and used to classify and separate application components that process inputs (Ports) and communicate with external systems (Adapters). These two components are part of the application layer. Adapters are a type of anti-corruption layer used to make an external system confirm to the calling application's structure and needs.
 
-[Improve Your Software Architecture with Ports and Adapters](https://spin.atomicobject.com/2013/02/23/ports-adapters-software-architecture/)
-
-[Ports-And-Adapters / Hexagonal Architecture](http://www.dossier-andreas.net/software_architecture/ports_and_adapters.html)
+* [Improve Your Software Architecture with Ports and Adapters](https://spin.atomicobject.com/2013/02/23/ports-adapters-software-architecture/)
+* [Ports-And-Adapters / Hexagonal Architecture](http://www.dossier-andreas.net/software_architecture/ports_and_adapters.html)
 
 The following diagram shows how a microsevice context is structured when using the above patterns:
 
@@ -253,9 +250,8 @@ Below are the common patterns related to DDD and micro-architectures. Not all of
 __Repository Pattern__
 All database centric code should be encapsulated using the repository pattern external to domain-entities.
 
-[Repository](https://martinfowler.com/eaaCatalog/repository.html)
-
-[4 Common Mistakes with the Repository Pattern](https://programmingwithmosh.com/entity-framework/common-mistakes-with-the-repository-pattern/)
+* [Repository](https://martinfowler.com/eaaCatalog/repository.html)
+* [4 Common Mistakes with the Repository Pattern](https://programmingwithmosh.com/entity-framework/common-mistakes-with-the-repository-pattern/)
 
 __Aggregate__
 The aggregate DDD pattern is based around the concept of a set of closely related domain-entities that must:
@@ -278,35 +274,31 @@ Models a concept found within the domain absent of any identity value. Two value
 __CQRS (Command Query Responsibility Segregation)__
 Allows for the separation of actions that modify a system’s data from querying. This allows for reads to be streamlined without the overhead of additional actions necessary during the processing of changes to an application’s state.
 
-[Applying simplified CQRS and DDD patterns in a micro-service](https://docs.microsoft.com/en-us/dotnet/standard/microservices-architecture/microservice-ddd-cqrs-patterns/apply-simplified-microservice-cqrs-ddd-patterns)
+* [Applying simplified CQRS and DDD patterns in a micro-service](https://docs.microsoft.com/en-us/dotnet/standard/microservices-architecture/microservice-ddd-cqrs-patterns/apply-simplified-microservice-cqrs-ddd-patterns)
 
-    __Command__
-    All application state changes are initiated by a command and processed by an application component. The command is often initiated by the Web API controller. The command encapsulates properties describing the action to be taken. The properties of the command are usually populated from the HTTP request body and route parameters. Commands are handled by application ports that are decoupled from the publisher.
+* __Command__
+All application state changes are initiated by a command and processed by an application component. The command is often initiated by the Web API controller. The command encapsulates properties describing the action to be taken. The properties of the command are usually populated from the HTTP request body and route parameters. Commands are handled by application ports that are decoupled from the publisher.
 
-    [Command Pattern]
-    http://www.oodesign.com/command-pattern.html
+[Command Pattern]
+http://www.oodesign.com/command-pattern.html
 
-    __Query__
-    Used to represent a query for the current state of the application. The source of the query may or may not be the directly persisted domain-entity state.  For example, a query may be based on a database view that aggregates one or more underlying tables. There are other patterns such as the Materialized View that can create the data to be queried by subscribing to other service’s published domain-events.
+* __Query__
+Used to represent a query for the current state of the application. The source of the query may or may not be the directly persisted domain-entity state.  For example, a query may be based on a database view that aggregates one or more underlying tables. There are other patterns such as the Materialized View that can create the data to be queried by subscribing to other service’s published domain-events.
 
 __Domain Event__
 A simple class representing a message that is published to notify other internal and external service components about an important change in application state. 
 Usually the processing of a command results in the publishing of one or more domain-events. The publisher of a domain event is decoupled from the consumer.
 
-[Domain events: design and implementation](https://docs.microsoft.com/en-us/dotnet/standard/microservices-architecture/microservice-ddd-cqrs-patterns/domain-events-design-implementation)
-
-[A better domain events pattern](https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/)
+*[Domain events: design and implementation](https://docs.microsoft.com/en-us/dotnet/standard/microservices-architecture/microservice-ddd-cqrs-patterns/domain-events-design-implementation)
+*[A better domain events pattern](https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/)
 
 __REST/HAL__
 More of a standard than a pattern but important. Returning service responses based on a known standard allows for easy consumption by other applications and services. While not the only standard, this is the most common for communicating with web applications and mobile devices. This standard response format can also be consumed easily by other server-side components such as executable processes and back-end services.
 
-[HATEOAS Driven REST APIs](https://restfulapi.net/hateoas/)
-
-[What is REST](https://restfulapi.net/)
-
-[RESTful Web Services: A Tutorial](http://www.drdobbs.com/web-development/restful-web-services-a-tutorial/240169069)
-
-[HAL - Hypertext Application Language](http://stateless.co/hal_specification.html)
+* [HATEOAS Driven REST APIs](https://restfulapi.net/hateoas/)
+* [What is REST](https://restfulapi.net/)
+* [RESTful Web Services: A Tutorial](http://www.drdobbs.com/web-development/restful-web-services-a-tutorial/240169069)
+* [HAL - Hypertext Application Language](http://stateless.co/hal_specification.html)
 
 __Service Gateway__
 This pattern acts as a central point for a request delegating to one or more internal and external services aggregating the received data.  While this should not be overused, it helps simplify an application API by providing a response composed of several sources of data returned as a single unit. This can also be used to reduce the number of interdependent client calls that would be needed to receive the same data.
