@@ -77,7 +77,7 @@ namespace Demo.Domain.Entities
 These examples show specifying validation data attributes on the properties and also providing custom validation logic within the *Validate* methods.  Objects such as these can be validated by injecting the singleton **IValidation** service and passing the object to the *validate* method.  The validation returns an instance of the **ValidationResultSet** class containing the results of the validation.  The **MSObjectValidator** class, providing the default implementation of **IObjectValidator** is implemented as follows:
 
 1.  The associated object is first validated using Microsoft's Data Attributes.
-2.  If the object don't pass attribute validations, validation stops and the results returned.
+2.  If the object does not pass attribute validation, the validation stops and the results returned.
 3.  However, if the object does pass attribute validation and implements the **IValidatableType** interface, the *validate* method is called and passed an instance of the object's associated **IObjectValidator** instance.
 4.  The *validate* method can provide custom validations in code by passing a predicate condition to the *verify* method of the passe validator.  In addition, the *validate* method can validate one or more related child objects by passing references to the passed validator's AddChild method.  This will repeat the same validation steps on the passed child object.
 5.  The above process recursively repeats until an invalid object is encountered having a validation item with an **Error** validation type.  Objects with **Information** and **Warning** validation items are considered valid.
@@ -109,5 +109,5 @@ namespace WebApiHost.Controllers
 ```
 
 ## Validation Results
-The *Validate* method of **IValidationService** returns an instance of the **ValidationResultSet** class.  This class contains a flat list of all objects containing validation items.  This class also have properties to determine if the result is invalid.  The result is considered invalid if any of the objects validated contained items having an **Error** type.  The **ValidationResultSet** class also has a *ValidationType* property containing the maximum validation level.  If there are object having both **Information** and **Warning** validations, the validation result will be of type **Warning** since it is considered of higher importance.    
+The *Validate* method of **IValidationService** returns an instance of the **ValidationResultSet** class.  This class contains a flat list of all objects containing validation items.  This class also has properties to determine if the result is invalid.  The result is considered invalid if any of the objects validated contained items having an **Error** type.  The **ValidationResultSet** class also has a *ValidationType* property containing the maximum validation level.  If there are object having both **Information** and **Warning** validations, the validation result will be of type **Warning** since it is considered of higher importance.    
 

@@ -54,28 +54,28 @@ namespace WebApiHost.Bootstrap
 
         private static IConfiguration CreateConfiguration() 
         {
-        var configBuilder = new ConfigurationBuilder();
-        configBuilder.AddDefaultAppSettings();
-        configBuilder.AddEnvironmentVariables();
-        return configBuilder.Build();
+            var configBuilder = new ConfigurationBuilder();
+            configBuilder.AddDefaultAppSettings();
+            configBuilder.AddEnvironmentVariables();
+            return configBuilder.Build();
         }
 
         private static ILoggerFactory CreateLoggerFactory()
         {
-        var seqLogLevel = EnvironmentConfig.IsDevelopment ? LogEventLevel.Verbose : LogEventLevel.Error;
+            var seqLogLevel = EnvironmentConfig.IsDevelopment ? LogEventLevel.Verbose : LogEventLevel.Error;
 
-        Log.Logger = new LoggerConfiguration()
-            .MinimumLevel.Is(seqLogLevel)
-            .WriteTo.RollingFile("log-{Date}.log")    
-            .Enrich.With<NetFusionLogEnricher>()
-            .CreateLogger();
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Is(seqLogLevel)
+                .WriteTo.RollingFile("log-{Date}.log")    
+                .Enrich.With<NetFusionLogEnricher>()
+                .CreateLogger();
 
-        ILoggerFactory loggerFactory = new LoggerFactory();
-        loggerFactory.AddDebug(LogLevel.Trace);
-        loggerFactory.AddConsole(LogLevel.Trace);
+            ILoggerFactory loggerFactory = new LoggerFactory();
+            loggerFactory.AddDebug(LogLevel.Trace);
+            loggerFactory.AddConsole(LogLevel.Trace);
 
-        loggerFactory.AddSerilog();
-        return loggerFactory;
+            loggerFactory.AddSerilog();
+            return loggerFactory;
         }
     }
 }
