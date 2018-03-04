@@ -37,7 +37,7 @@ The majority of the guidance provided in this reference is on structuring code b
 ## Microservice Deployment Structure
 A software solution comprises of multiple independent microservices each scoped to the implementation of a specific context.
 
-![IMAGE]()
+![IMAGE](./img/architecture/patterns/microservice-deployment.png)
 
 The above shows multiple microservices being deployed to a Docker Host.  The next section shows the internal structure of a microservice using patterns common to microservice based architectures,
 
@@ -62,7 +62,7 @@ This is closely related to the Onion Architecture and used to classify and separ
 
 The following diagram shows how a microsevice context is structured when using the above patterns:
 
-![IMAGE]()
+![IMAGE](./img/architecture/patterns/microservice-structure.png)
 
 <table cellpadding = "5" cellspacing = "5">
 <tr>
@@ -86,7 +86,7 @@ The following diagram shows how a microsevice context is structured when using t
 ## Layers
 The following describes each layer and the commonly contained components.  An important constraint of an Onion Architecture is that only a outer layer can communicate to its inner defined layers.  It should be noted that the Domain is contained in the center and therefore has no dependencies on any other layer.  This is important to prevent the Domain layer from becoming littered with technical concerns resulting in a domain-model that better models the business and is easier understand and unit-test.
 
-__Host__
+___Host___
 
 1 - Host creates Commands and Query defined within the API.  The responses from the host are Resources defined within the API layer.  The host is most often a ASP.NET Core WebApi process having controllers that send Commands and dispatch Queries to the Application layer.  
 
@@ -117,7 +117,7 @@ __Host__
 </tr>
 </table>
 
-__API__
+___API___
 
 3 - The Api layer defines Commands and Queries that are handled by components defined within the Application layer.  The Api layer also define Resources that define the contract of the services exposed by the Host layer.  When a Command is executed, it may return a Domain-Entity that the Api or Host layers map to its corresponding Resource.
 
@@ -140,7 +140,7 @@ __API__
 </tr>
 </table>
 
-__Application__
+___Application___
 
 4 - Ports, defined within the Application layer, handle received Commands which may have an associated Resource or Model defined within the API component.  The Resource or Model is usually populated from a received HTTP request.
 When a Port receives a Resource, it is mapped to its corresponding Domain-Entity defined in the domain layer.
@@ -173,7 +173,7 @@ Ports also handle received Queries defined within the Api layer to return needed
 </tr>
 </table>
 
-__Domain__
+___Domain___
 
 The Domain layer models business concepts defined within the context being implemented by the service.  This layer 
 has no dependencies on any other layer.  This is important since it should model the business process and not be littered with technical concerns.  Also defined within this layer are the contracts for Services and Repositories. These contracts are implemented by the Application and Infrastructure layers and consumed from components defined within the Application layer to implement business work flows.  The Domain layer also defines Domain-Events used to notify other components of an occurrence important to the business domain. 
@@ -197,7 +197,7 @@ has no dependencies on any other layer.  This is important since it should model
 </tr>
 </table>
 
-__Infrastructure__
+___Infrastructure___
 
 The Infrastructure layer contains implementations based on specific technologies for which all other layers should have no knowledge.  This includes implementations of the Repository contracts defined within the Domain layer and implementations for Adapter contracts defined within the Application layer. 
 
@@ -247,13 +247,13 @@ The Infrastructure layer contains implementations based on specific technologies
 ## Common Design-Patterns
 Below are the common patterns related to DDD and micro-architectures. Not all of the patterns are needed for a given context implementation but some of the patterns such as CQRS, Command, Query, Domain Entity, and Domain Events are key to structuring the code contained within a given context.
 
-__Repository Pattern__
+___Repository Pattern___
 All database centric code should be encapsulated using the repository pattern external to domain-entities.
 
 * [Repository](https://martinfowler.com/eaaCatalog/repository.html)
 * [4 Common Mistakes with the Repository Pattern](https://programmingwithmosh.com/entity-framework/common-mistakes-with-the-repository-pattern/)
 
-__Aggregate__
+___Aggregate___
 The aggregate DDD pattern is based around the concept of a set of closely related domain-entities that must:
 
 * Remain consistent as a unit.
@@ -262,37 +262,36 @@ The aggregate DDD pattern is based around the concept of a set of closely relate
 * Allows for easier understanding of the code since aggregates form the top most level of the application’s design.
 * Aggregates should be kept decoupled and coordinated by application services and the unit-of-work. For example, logic for creating a new order can delegate to one or more aggregates and domain-entities that are saved within the context of an unit-of-work.
 
-__Unit-Of-Work__
+___Unit-Of-Work___
 The unit of work is created for a given request context and contains references to all aggregates updated to perform a business scenario carried out by the request.  The unit-fo-work is responsible for assuring all enlisted aggregates are valid and consistent.
 
-__Domain Entity__
+___Domain Entity___
 Models a concept found within the domain having an identity value. Two entities with the same state but different identity values are considered to be different.
 
-__Value Type__
+___Value Type___
 Models a concept found within the domain absent of any identity value. Two value types are the same if all properties used to identity the type are the same.  Value types should also be non-mutable. Any changes made to a value type should return a new updated instance. This helps reduce bugs since a values type's state cannot be changed.
 
-__CQRS (Command Query Responsibility Segregation)__
+___CQRS (Command Query Responsibility Segregation)___
 Allows for the separation of actions that modify a system’s data from querying. This allows for reads to be streamlined without the overhead of additional actions necessary during the processing of changes to an application’s state.
 
 * [Applying simplified CQRS and DDD patterns in a micro-service](https://docs.microsoft.com/en-us/dotnet/standard/microservices-architecture/microservice-ddd-cqrs-patterns/apply-simplified-microservice-cqrs-ddd-patterns)
 
-* __Command__
+* ___Command___
 All application state changes are initiated by a command and processed by an application component. The command is often initiated by the Web API controller. The command encapsulates properties describing the action to be taken. The properties of the command are usually populated from the HTTP request body and route parameters. Commands are handled by application ports that are decoupled from the publisher.
 
-[Command Pattern]
-http://www.oodesign.com/command-pattern.html
+[Command Pattern](http://www.oodesign.com/command-pattern.html)
 
-* __Query__
+* ___Query___
 Used to represent a query for the current state of the application. The source of the query may or may not be the directly persisted domain-entity state.  For example, a query may be based on a database view that aggregates one or more underlying tables. There are other patterns such as the Materialized View that can create the data to be queried by subscribing to other service’s published domain-events.
 
-__Domain Event__
+___Domain Event___
 A simple class representing a message that is published to notify other internal and external service components about an important change in application state. 
 Usually the processing of a command results in the publishing of one or more domain-events. The publisher of a domain event is decoupled from the consumer.
 
 *[Domain events: design and implementation](https://docs.microsoft.com/en-us/dotnet/standard/microservices-architecture/microservice-ddd-cqrs-patterns/domain-events-design-implementation)
 *[A better domain events pattern](https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/)
 
-__REST/HAL__
+___REST/HAL___
 More of a standard than a pattern but important. Returning service responses based on a known standard allows for easy consumption by other applications and services. While not the only standard, this is the most common for communicating with web applications and mobile devices. This standard response format can also be consumed easily by other server-side components such as executable processes and back-end services.
 
 * [HATEOAS Driven REST APIs](https://restfulapi.net/hateoas/)
@@ -300,6 +299,6 @@ More of a standard than a pattern but important. Returning service responses bas
 * [RESTful Web Services: A Tutorial](http://www.drdobbs.com/web-development/restful-web-services-a-tutorial/240169069)
 * [HAL - Hypertext Application Language](http://stateless.co/hal_specification.html)
 
-__Service Gateway__
+___Service Gateway___
 This pattern acts as a central point for a request delegating to one or more internal and external services aggregating the received data.  While this should not be overused, it helps simplify an application API by providing a response composed of several sources of data returned as a single unit. This can also be used to reduce the number of interdependent client calls that would be needed to receive the same data.
 
