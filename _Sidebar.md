@@ -1,7 +1,7 @@
 ## NetFusion-Core
 <hr />
 
-* **Bootstrapping**
+* **Bootstrapping** 
   * [Overview](./bootstrap.overview)
   * [Reference](./bootstrap.reference)
 * **Logging**

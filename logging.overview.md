@@ -21,14 +21,14 @@ The following is an example from the MongoDB plug-in that logs the found mapping
 ```C#
 public override void Log(IDictionary<string, object> moduleLog)
 {
-    moduleLog["Entity Mappings"] = this.Mappings.Select(m => new
+    moduleLog["entity:mappings"] = Mappings.Select(m => new
     {
         MappingType = m.GetType().AssemblyQualifiedName,
         EntityType = m.EntityType.AssemblyQualifiedName,
         CollectionName = m.CollectionName,
-        Discriminator = m.ClassMap.Discriminator,
-        KnownTypes = m.ClassMap.KnownTypes.Select(kt => kt.AssemblyQualifiedName)
-    });
+        Descriminator = m.ClassMap.Discriminator,
+        KnownTypes = m.ClassMap.KnownTypes.Select( kt => kt.AssemblyQualifiedName)
+    }).ToArray();
 }
 ```
 
