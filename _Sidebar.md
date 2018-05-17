@@ -19,7 +19,13 @@
   * [Overview](./validation.overview)
   * [Quick-Start](./validation.quickstart)
 * **Mappings**
-  * [Overview](./mapping.overview)  
+  * [Overview](./mapping.overview)
+* **REST/HAL**
+  * [Overview](./infrastructure.web.rest.overview)
+  * [Quick-Start (Server)](./infrastructure.web.rest.server.quickstart)
+  * [Quick-Start (Client)](./infrastructure.web.rest.client.quickstart)
+  * [Server Reference](infrastructure.web.rest.reference-server)
+  * [Client Reference](infrastructure.web.rest.reference-client)
 * **Scripting**
   * [Overview](./scripting/overview)
   * [Roslyn](./scripting.roslyn)
