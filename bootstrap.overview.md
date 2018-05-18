@@ -1,16 +1,13 @@
 # Bootstrap - Overview
 
 The bootstrap process builds an application container composed of plug-in components.
-A plug-in is an assembly, with a plug-in manifest definition, containing classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.  For a detailed description of the bootstrap process and the convention based classes, view the [reference](./core.bootstrap.reference) section.  The end result of the bootstrap process is a populated Microsoft ServiceCollection from which a ServiceProvider is constructed and used by the host application and services defined by plugins.
+A plug-in is an assembly, with a plug-in manifest definition, containing classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.  The end result of the bootstrap process is a populated Microsoft *ServiceCollection* from which a *ServiceProvider* is constructed and used by the host application and services defined by plugins.
 
-The steps to create a WebApi service using the CLI are provided below.
-The [Microservice Template](https://github.com/grecosoft/NetFusion-Tools/tree/master/dotnet/Templates/MicroService) can be installed and executed to create a complete microservice based solution.
+The steps to create a WebApi service using the *CLI* are provided below.
 
 ## Quick-Start
 
-Complete the following steps to create a WebApi host and a single application centric plugin using the CLI.  Once completed, Visual Studio Code on Linux, Mac, and Windows can be used for development.  If developing on Windows or a Mac, Visual Studio can be used to complete the below steps from the IDE.
-
-The completed example source can be found [here](https://github.com/grecosoft/NetFusion-Tools/tree/master/Examples/Tutorials/Bootstrap)
+Complete the following steps to create a WebApi host and a single application centric plugin using the *CLI*.  Once completed, Visual Studio Code on Linux, Mac, and Windows can be used for development.  If developing on Windows or a Mac, Visual Studio can be used to complete the below steps from the IDE.
 
 ### Create Project Structure
 
@@ -100,7 +97,7 @@ using NetFusion.Bootstrap.Configuration;
 
 namespace Demo.WebApi
 {
-    // Configures the HTTP request pipeline and bootstraps the NetFusion 
+    // Configures the HTTP request pipeline and bootstraps the NetFusion
     // application container.
     public class Startup
     {
@@ -115,7 +112,9 @@ namespace Demo.WebApi
 
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
-            var builtContainer = CreateAppContainer(services, _configuration, _loggerFactory);
+            var builtContainer = CreateAppContainer(services,
+                                        _configuration,
+                                        _loggerFactory);
 
             builtContainer.Start();
             return builtContainer.ServiceProvider;
@@ -124,22 +123,22 @@ namespace Demo.WebApi
         public void Configure(IApplicationBuilder app, IHostingEnvironment env,
             IApplicationLifetime applicationLifetime)
         {
-            // This registers a method to be called when the Web Application is stopped.
-            // In this case, we want to delegate to the NetFusion AppContainer so it can
-            // safely stopped.
+            // This registers a method to be called when the Web Application
+            // is stopped.  In this case, we want to delegate to the NetFusion
+            // AppContainer so it can safely stopped.
             applicationLifetime.ApplicationStopping.Register(OnShutdown);
 
             app.UseDeveloperExceptionPage();
         }
 
-        // Creates a NetFusion application container used to populate the service-collection 
-        // for a set of discovered plug-ins.
-        private IBuiltContainer CreateAppContainer(IServiceCollection services, 
+        // Creates a NetFusion application container used to populate the
+        // service-collection for a set of discovered plug-ins.
+        private IBuiltContainer CreateAppContainer(IServiceCollection services,
             IConfiguration configuration,
             ILoggerFactory loggerFactory)
         {
-            // Creates an instance of a type resolver that will look for plug-ins within 
-            // the assemblies matching the passed patterns.
+            // Creates an instance of a type resolver that will look for
+            // plug-ins within  the assemblies matching the passed patterns.
             var typeResolver = new TypeResolver(
                 "StarterApp.WebApi",
                 "StarterApp.*");
@@ -151,7 +150,8 @@ namespace Demo.WebApi
                 .Build();
         }
 
-        private static ILoggerFactory CreateLoggerFactory(IConfiguration configuration)
+        private static ILoggerFactory CreateLoggerFactory(
+            IConfiguration configuration)
         {
             var minLogLevel = GetMinLogLevel(configuration);
             var loggerFactory = new LoggerFactory();
@@ -170,7 +170,6 @@ namespace Demo.WebApi
             return loggerFactory;
         }
 
-        // Determines the minimum log level that should be used.  First a configuration value used to specify the minimum log level is checked.  If present, it will be used.  If not found, the minimum log level based on the application's execution environment is used.
         private static LogLevel GetMinLogLevel(IConfiguration configuration)
         {
             return configuration.GetValue<LogLevel?>("Logging:MinLogLevel")
@@ -196,7 +195,7 @@ using NetFusion.Bootstrap.Configuration;
 
 namespace Demo.WebApi
 {
-    // Initializes the application's configuration and logging then delegates 
+    // Initializes the application's configuration and logging then delegates
     // to the Startup class to initialize HTTP pipeline related settings.
     public class Program
     {
@@ -207,7 +206,8 @@ namespace Demo.WebApi
 
         private static IWebHost BuildWebHost(string[] args) =>
             WebHost.CreateDefaultBuilder(args)
-                .ConfigureAppConfiguration((context, configBuilder) => SetupConfiguration(configBuilder))
+                .ConfigureAppConfiguration(
+                    (context, configBuilder) => SetupConfiguration(configBuilder))
                 .UseStartup<Startup>()
                 .Build();
 
@@ -224,19 +224,19 @@ namespace Demo.WebApi
 The *Startup* file contains a *CreateAppContainer* method that completes the following:
 
 1. Creates an instance of the *TypeResolver* class used to specify the patterns for which assemblies should be probed for potential plugin components.
-1. Calls the *CreateAppBuilder* extension method defined for *IServiceCollection* used to create a NetFusion application container that will populate the service collection from plugins when built.
+1. Calls the *CreateAppBuilder* extension method defined for *IServiceCollection* used to create a *NetFusion* application container that will populate the service collection from plugins when built.
 1. Since *NetFusion* is based on Microsoft's abstractions, the *CreateAppBuilder* method, in addition to the *ITypeResolver* instance, takes references to the *IConfiguration* and *ILoggerFactory* implementations.
 1. The last line of code invokes the *Build* method on the created application container instance.  This method populates the service collection with services, defined by all plug-in modules, and returns an instance of *IBuiltContainer* containing a reference to the created *IServiceProvider* instance.
 
 The *ConfigureServices* method defined within the *StartUp* file completes the following:
 
-1. Invokes the *CreateAppContainer* method to obtain the built NetFusion application container.
+1. Invokes the *CreateAppContainer* method to obtain the built *NetFusion* application container.
 1. Not needed in the above example code, but completes any other ASP.NET Core configurations.  After all additional configurations are completed, the *Start* method is called.  This is the last step in the *NetFusion* initialization process.
-1. Returns a reference to the created *IServiceProvider* to be used by the ASP.NET Core framework.
+1. Returns a reference to the created *IServiceProvider* to be used by the *ASP.NET Core* framework.
 
 ### Program Class
 
-The only code in the *Program* that is specific to *NetFusion* is the call to *AddAppSettings* within the *SetupConfiguration* method.  This is just an extension method that adds the appsettings.json files to the configuration as follows:
+The only code in the *Program* that is specific to *NetFusion* is the call to *AddAppSettings* within the *SetupConfiguration* method.  This is just an extension method that adds the *appsettings.json* files to the configuration as follows:
 
 1. First settings are loaded from *appsettings.json*
 1. Any settings defined within a *appsettings.ENVIRONMENT.json* are used as overrides.
@@ -256,10 +256,10 @@ Since the logging configuration specified that logs should be written to the con
 
 * The above is the minimal bootstrap code for a functioning web application.  Documentation for other plug-ins will add additional plug-in specific configurations when needed.
 
-* The constructor of the *TypeResolver* accepts one or more patterns used to specify which assemblies should be scanned for plug-ins.  Note that a pattern matching any NetFusion associated plug-in is automatically added by the container.
+* The constructor of the *TypeResolver* accepts one or more patterns used to specify which assemblies should be scanned for plug-ins.  Note that a pattern matching any *NetFusion* associated plug-in is automatically added by the container.
 
 * The application container must consist of one and only one application-host manifest.
 
-* The *Configure* method, defined within the *Startup* class, registers a delegate that is invoked when the ASP.NET Core is stopped.  This method stops the *NetFusion* application container.
+* The *Configure* method, defined within the *Startup* class, registers a delegate that is invoked when the web application is stopped.  This method stops the *NetFusion* application container.
 
-* After the *NetFusion* application container is build and started, the only things specific to *NetFusion* remaining are any services added to the service container implemented by the plugins.
+* After the *NetFusion* application container is build and started, the only remaining items specific to *NetFusion* are any services added to the service container by the plugins.

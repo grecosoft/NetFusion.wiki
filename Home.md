@@ -8,7 +8,7 @@
 
 ## Objectives
 
-### "Great things are done by a series of small things that are brought together" - Vincent Van Gogh
+*Great things are done by a series of small things that are brought together* - *Vincent Van Gogh*
 
 * Provided a well defined plug-in bootstrap process.
 * Design around microservice architecure best practices.
