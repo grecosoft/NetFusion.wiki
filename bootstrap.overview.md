@@ -14,30 +14,30 @@ The completed example source can be found [here](https://github.com/grecosoft/Ne
 
 ### Create Project Structure
 
-1 **Create project structure**
+1. **Create project structure**
 
 * $ mkdir StarterApp
 * $ cd StarterApp
 * $ mkdir src
 * $ dotnet new sln
 
-2 **Create WebApi Host**
+1. **Create WebApi Host**
 
 * $ dotnet new webapi --output ./src/Demo.WebApi
 * $ dotnet sln add ./src/Demo.WebApi/Demo.WebApi.csproj
 
-3 **Create one or more Application Components:**
+1. **Create one or more Application Components:**
 
 * $ dotnet new classlib --output ./src/Demo.App
 * $ dotnet sln add ./src/Demo.App/Demo.App.csproj
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.App/Demo.App.csproj
 
-4 **Install NuGet Packages**
+1. **Install NuGet Packages**
 
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Bootstrap
 * $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
 
-5 **Define Host Plug-in Manifests**
+1. **Define Host Plug-in Manifests**
 
 The manifest identifies the assembly as being the host plug-in by deriving from *IAppHostPluginManifest*
 
@@ -59,7 +59,7 @@ namespace Demo.WebApi
 }
 ```
 
-6 **Define Application Component Plug-in Manifests**
+1. **Define Application Component Plug-in Manifests**
 
 The manifest identifies the assembly as being a Application plug-in by deriving from *IAppComponentPluginManifest*
 
@@ -81,7 +81,7 @@ namespace Demo.App
 }
 ```
 
-7 **Add bootstrap code to host**
+1. **Add bootstrap code to host**
 
 The following code configures and bootstraps the application container.  Replace the contents of the Startup.cs and Program.cs files with the following code:
 
@@ -223,24 +223,24 @@ namespace Demo.WebApi
 
 The *Startup* file contains a *CreateAppContainer* method that completes the following:
 
-1 Creates an instance of the *TypeResolver* class used to specify the patterns for which assemblies should be probed for potential plugin components.
-2 Calls the *CreateAppBuilder* extension method defined for *IServiceCollection* used to create a NetFusion application container that will populate the service collection from plugins when built.
-3 Since *NetFusion* is based on Microsoft's abstractions, the *CreateAppBuilder* method, in addition to the *ITypeResolver* instance, takes references to the *IConfiguration* and *ILoggerFactory* implementations.
-4 The last line of code invokes the *Build* method on the created application container instance.  This method populates the service collection with services, defined by all plug-in modules, and returns an instance of *IBuiltContainer* containing a reference to the created *IServiceProvider* instance.
+1. Creates an instance of the *TypeResolver* class used to specify the patterns for which assemblies should be probed for potential plugin components.
+1. Calls the *CreateAppBuilder* extension method defined for *IServiceCollection* used to create a NetFusion application container that will populate the service collection from plugins when built.
+1. Since *NetFusion* is based on Microsoft's abstractions, the *CreateAppBuilder* method, in addition to the *ITypeResolver* instance, takes references to the *IConfiguration* and *ILoggerFactory* implementations.
+1. The last line of code invokes the *Build* method on the created application container instance.  This method populates the service collection with services, defined by all plug-in modules, and returns an instance of *IBuiltContainer* containing a reference to the created *IServiceProvider* instance.
 
 The *ConfigureServices* method defined within the *StartUp* file completes the following:
 
-1 Invokes the *CreateAppContainer* method to obtain the built NetFusion application container.
-2 Not needed in the above example code, but completes any other ASP.NET Core configurations.  After all additional configurations are completed, the *Start* method is called.  This is the last step in the *NetFusion* initialization process.
-3 Returns a reference to the created *IServiceProvider* to be used by the ASP.NET Core framework.
+1. Invokes the *CreateAppContainer* method to obtain the built NetFusion application container.
+1. Not needed in the above example code, but completes any other ASP.NET Core configurations.  After all additional configurations are completed, the *Start* method is called.  This is the last step in the *NetFusion* initialization process.
+1. Returns a reference to the created *IServiceProvider* to be used by the ASP.NET Core framework.
 
 ### Program Class
 
 The only code in the *Program* that is specific to *NetFusion* is the call to *AddAppSettings* within the *SetupConfiguration* method.  This is just an extension method that adds the appsettings.json files to the configuration as follows:
 
-1 First settings are loaded from *appsettings.json*
-2 Any settings defined within a *appsettings.ENVIRONMENT.json* are used as overrides.
-3 Lastly, any settings defined within *appsettings.MACHINE_NAME.json* override any prior settings.
+1. First settings are loaded from *appsettings.json*
+1. Any settings defined within a *appsettings.ENVIRONMENT.json* are used as overrides.
+1. Lastly, any settings defined within *appsettings.MACHINE_NAME.json* override any prior settings.
 
 ### Execute the WebApi service
 
@@ -250,7 +250,7 @@ The following will state the WebApi service to verify the the application starts
 
 Since the logging configuration specified that logs should be written to the console, a JSON document will be displayed showing you the structure of the composite application that was build from the discovered plugin components:
 
-[!IMAGE](./img/bootstrap/composite.log.console.png)
+![IMAGE](./img/bootstrap/composite.log.console.png)
 
 ### Notes
 
