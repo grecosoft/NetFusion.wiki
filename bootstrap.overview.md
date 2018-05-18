@@ -21,23 +21,23 @@ The completed example source can be found [here](https://github.com/grecosoft/Ne
 * $ mkdir src
 * $ dotnet new sln
 
-1. **Create WebApi Host**
+2. **Create WebApi Host**
 
 * $ dotnet new webapi --output ./src/Demo.WebApi
 * $ dotnet sln add ./src/Demo.WebApi/Demo.WebApi.csproj
 
-1. **Create one or more Application Components:**
+3. **Create one or more Application Components:**
 
 * $ dotnet new classlib --output ./src/Demo.App
 * $ dotnet sln add ./src/Demo.App/Demo.App.csproj
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.App/Demo.App.csproj
 
-1. **Install NuGet Packages**
+4. **Install NuGet Packages**
 
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Bootstrap
 * $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
 
-1. **Define Host Plug-in Manifests**
+5. **Define Host Plug-in Manifests**
 
 The manifest identifies the assembly as being the host plug-in by deriving from *IAppHostPluginManifest*
 
@@ -59,7 +59,7 @@ namespace Demo.WebApi
 }
 ```
 
-1. **Define Application Component Plug-in Manifests**
+6. **Define Application Component Plug-in Manifests**
 
 The manifest identifies the assembly as being a Application plug-in by deriving from *IAppComponentPluginManifest*
 
@@ -81,7 +81,7 @@ namespace Demo.App
 }
 ```
 
-1. **Add bootstrap code to host**
+7. **Add bootstrap code to host**
 
 The following code configures and bootstraps the application container.  Replace the contents of the Startup.cs and Program.cs files with the following code:
 
