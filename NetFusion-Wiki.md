@@ -15,9 +15,9 @@
 - Core bootstrap process is not dependent on any open-source technologies. This allows the core implementation to remain unchanged since new technologies and open-source libraries are introduced via plug-ins.
 - Core bootstrap process is only dependent on Microsoft's set of abstractions:
 
-        Service Collection
-        Configuration Builder
-        LoggerFactory
+    Service Collection
+    Configuration Builder
+    LoggerFactory
 
 - Very loosely coupled. Only those plug-ins that a given host application needs are referenced.
 - Provides a consistent methodology for unit-testing the application container and the interactions between its plugins.
