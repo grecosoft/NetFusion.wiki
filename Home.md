@@ -20,13 +20,13 @@
 
 ## Core Implementations
 
-* The ore bootstrap process is only dependent on Microsoft's set of abstractions:
+* The core bootstrap process is only dependent on Microsoft's set of abstractions:
   * Service Collection
   * Configuration Builder
   * LoggerFactory
 * The core responsibility of the bootstrap process is to orchestrate the population of Microsoft's Service Collection from a set of discovered plugins.
 * Provides detailed logging of the bootstrap process and allows the information to be queried using a REST API.
-* Contains an implementation of the CQRS design pattern for in-process Commands, Queries and Domain Events.  This core implementation provides extension points that can be utilized to dispatch to other destinations such as RabbitMQ.
+* Contains an implementation of the *CQRS* design pattern for in-process Commands, Queries and Domain Events.  This core implementation provides extension points that can be utilized to dispatch to other destinations such as RabbitMQ.
 * Extends Microsoft's configuration abstractions by allowing options to be automatically discovered and registered with the service collection for associated section paths.  The application setting options are configured so they are validated and directly injected into dependent components.
 * Provides structure for mapping one object representation to another but does not provided a specific implementation.  This allows manual mapping or the use of an open-source solution.  While the implementation might be different between microservices, the overall process remains the same.
 * As with mapping, a structure is provided for object validation.  A simple interface used for specifying custom type validations and a default object validator, based on Microsoft's data annotations, is provided. An open-source specific implementation can be substituted but the overall validation process remains consistent.
