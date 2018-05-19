@@ -1,9 +1,10 @@
 ## NetFusion-Core
 <hr />
 
-* **Bootstrapping** 
+* **Bootstrapping**
   * [Overview](./bootstrap.overview)
-  * [Reference](./bootstrap.reference)
+  * [Plugins](./bootstrap.plugins)
+  * [Modules](./bootstrap.modules)
 * **Logging**
   * [Overview](./logging.overview)
   * [Quick-Start](./logging.quickstart)
@@ -20,21 +21,19 @@
   * [Quick-Start](./validation.quickstart)
 * **Mappings**
   * [Overview](./mapping.overview)
+* **Scripting**
+  * [Overview](./scripting/overview)
+  * [Roslyn](./scripting.roslyn)
+
+## NetFusion-Web
+<hr />
+
 * **REST/HAL**
   * [Overview](./infrastructure.web.rest.overview)
   * [Quick-Start (Server)](./infrastructure.web.rest.server.quickstart)
   * [Quick-Start (Client)](./infrastructure.web.rest.client.quickstart)
   * [Server Reference](infrastructure.web.rest.reference-server)
   * [Client Reference](infrastructure.web.rest.reference-client)
-* **Scripting**
-  * [Overview](./scripting/overview)
-  * [Roslyn](./scripting.roslyn)
- 
- ## NetFusion-Plugins
- Choose, use, contribute... <br />
-[Wiki](https://github.com/grecosoft/NetFusion-Plugins/wiki)<br />
-[Source](https://github.com/grecosoft/NetFusion-Plugins)
 
 ## Software Patterns
 [Microservice Summary](./patterns.microservices)
-

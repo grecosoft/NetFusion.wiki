@@ -11,30 +11,30 @@ Complete the following steps to create a WebApi host and a single application ce
 
 ### Create Project Structure
 
-1. **Create project structure**
+1. __Create project structure__
 
 * $ mkdir StarterApp
 * $ cd StarterApp
 * $ mkdir src
 * $ dotnet new sln
 
-2. **Create WebApi Host**
+2. __Create WebApi Host__
 
 * $ dotnet new webapi --output ./src/Demo.WebApi
 * $ dotnet sln add ./src/Demo.WebApi/Demo.WebApi.csproj
 
-3. **Create one or more Application Components:**
+3. __Create one or more Application Components:__
 
 * $ dotnet new classlib --output ./src/Demo.App
 * $ dotnet sln add ./src/Demo.App/Demo.App.csproj
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.App/Demo.App.csproj
 
-4. **Install NuGet Packages**
+4. __Install NuGet Packages__
 
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Bootstrap
 * $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
 
-5. **Define Host Plug-in Manifests**
+5. __Define Host Plug-in Manifests__
 
 The manifest identifies the assembly as being the host plug-in by deriving from *IAppHostPluginManifest*
 
@@ -56,7 +56,7 @@ namespace Demo.WebApi
 }
 ```
 
-6. **Define Application Component Plug-in Manifests**
+6. __Define Application Component Plug-in Manifests__
 
 The manifest identifies the assembly as being a Application plug-in by deriving from *IAppComponentPluginManifest*
 
@@ -78,7 +78,7 @@ namespace Demo.App
 }
 ```
 
-7. **Add bootstrap code to host**
+7. __Add bootstrap code to host__
 
 The following code configures and bootstraps the application container.  Replace the contents of the Startup.cs and Program.cs files with the following code:
 
