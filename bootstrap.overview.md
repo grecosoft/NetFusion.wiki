@@ -9,7 +9,7 @@ The steps to create a WebApi service using the *CLI* are provided below.
 
 Complete the following steps to create a WebApi host and a single application centric plugin using the *CLI*.  Once completed, Visual Studio Code on Linux, Mac, and Windows can be used for development.  If developing on Windows or a Mac, Visual Studio can be used to complete the below steps from the IDE.
 
-### Create Project Structure
+### Create Project
 
 1. __Create project structure__
 
@@ -36,7 +36,7 @@ Complete the following steps to create a WebApi host and a single application ce
 
 5. __Define Host Plug-in Manifests__
 
-The manifest identifies the assembly as being the host plug-in by deriving from *IAppHostPluginManifest*
+The manifest identifies the assembly as being the host plug-in by deriving from *IAppHostPluginManifest*:
 
 * $ > ./src/Demo.WebApi/Manifest.cs
 * $ nano ./src/Demo.WebApi/Manifest.cs
@@ -58,7 +58,7 @@ namespace Demo.WebApi
 
 6. __Define Application Component Plug-in Manifests__
 
-The manifest identifies the assembly as being a Application plug-in by deriving from *IAppComponentPluginManifest*
+The manifest identifies the assembly as being a Application plug-in by deriving from *IAppComponentPluginManifest*:
 
 * $ > ./src/Demo.App/Manifest.cs
 * $ nano ./src/Demo.App/Manifest.cs
@@ -80,7 +80,7 @@ namespace Demo.App
 
 7. __Add bootstrap code to host__
 
-The following code configures and bootstraps the application container.  Replace the contents of the Startup.cs and Program.cs files with the following code:
+The following code configures and bootstraps the application container.  Replace the contents of the *Startup.cs* and *Program.cs* files with the following code:
 
 * $ > ./src/Demo.WebApi/Startup.cs
 * $ nano ./src/Demo.WebApi/Startup.cs
@@ -231,7 +231,7 @@ The *Startup* file contains a *CreateAppContainer* method that completes the fol
 The *ConfigureServices* method defined within the *StartUp* file completes the following:
 
 1. Invokes the *CreateAppContainer* method to obtain the built *NetFusion* application container.
-1. Not needed in the above example code, but completes any other ASP.NET Core configurations.  After all additional configurations are completed, the *Start* method is called.  This is the last step in the *NetFusion* initialization process.
+1. Not needed in the above example code, but completes any other *ASP.NET Core* configurations.  After all additional configurations are completed, the *Start* method is called.  This is the last step in the *NetFusion* initialization process.
 1. Returns a reference to the created *IServiceProvider* to be used by the *ASP.NET Core* framework.
 
 ### Program Class
@@ -244,7 +244,7 @@ The only code in the *Program* that is specific to *NetFusion* is the call to *A
 
 ### Execute the WebApi service
 
-The following will state the WebApi service to verify the the application starts and has been correctly configured.
+The following will start the WebApi service to verify the the application starts and has been correctly configured.
 
 * dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
@@ -254,7 +254,7 @@ Since the logging configuration specified that logs should be written to the con
 
 ### Notes
 
-* The above is the minimal bootstrap code for a functioning web application.  Documentation for other plug-ins will add additional plug-in specific configurations when needed.
+* The above is the minimal bootstrap code for a functioning web application.
 
 * The constructor of the *TypeResolver* accepts one or more patterns used to specify which assemblies should be scanned for plug-ins.  Note that a pattern matching any *NetFusion* associated plug-in is automatically added by the container.
 
