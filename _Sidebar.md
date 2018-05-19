@@ -5,6 +5,7 @@
   * [Overview](./bootstrap.overview)
   * [Plugins](./bootstrap.plugins)
   * [Modules](./bootstrap.modules)
+  * [Configuration](./bootstrap.configuration)
 * **Logging**
   * [Overview](./logging.overview)
   * [Quick-Start](./logging.quickstart)
