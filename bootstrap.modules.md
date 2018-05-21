@@ -1,6 +1,6 @@
 # Modules
 
-Modules contain code required to initialize a plug-in and are invoked during the bootstrap process.  A plug-in can have multiple modules organizing its initialization logic.
+Modules contain code required to initialize a plug-in and are invoked during the bootstrap process.  A plug-in can have multiple modules organizing its logic.
 
 Modules implement the *IPluginModule*  interface containing methods called during the bootstrap process.  Since modules usually only implement a subset of these methods, the *PluginModule* class provides a default implementation from which modules can derive.  These methods will be discussed below.  The following is an example of a module definition:
 
@@ -74,7 +74,7 @@ namespace NetFusion.Mapping.Modules
 
 The object instances populated for a module can also be stored within the Service Collection when the *RegisterServices* method is called as singletons.
 
-**Note:** The concrete know-types from which instances are created are determined based on the type of plug-in containing the module.  Core plug-ins will create instances from types contain in all plug-ins (core, application, host).  However, an application centric plug-in will only have instances created from concrete types belonging to other application centric plug-ins.  This is by design since an application plug-in never provides services to lower level core plug-ins.
+**Note:** The concrete know-types from which instances are created are determined based on the type of plug-in containing the module.  Core plug-ins will create instances from types contained in all plug-ins (core, application, host).  However, an application centric plug-in will only have instances created from concrete types belonging to other application centric plug-ins.  This is by design since an application plug-in never provides services to lower level core plug-ins.
 
 [Example: Composition](#example-module-composition)
 
@@ -86,9 +86,9 @@ Each plug-in module can access information associated with their plug-in by acce
 * _Plugin_:  Reference to the plug-in containing the module.
 * _Logger_:  Reference to the logger that can be used to log module messages. 
 * _AllPluginTypes_: The plug-in types that can be accessed by the module limited to a set based on its type of plug-in.
-* _AllAppPluginTypes_:  The plug-in types limited to just those associated with application centric plug-ins.  If the module is within an application centric plug-in, then this list will be the same as AllPluginTypes.
+* _AllAppPluginTypes_:  The plug-in types limited to just those associated with application centric plug-ins.  If the module is within an application centric plug-in, then this list will be the same as *AllPluginTypes*.
 
-After plug-ins have been composed, the following methods are invoked on each module:
+After plugin modules have been composed, the following methods are invoked on each module:
 
 ### Initialize
 
@@ -98,7 +98,7 @@ This method is invoked first on all plug-in modules.  The module will often impl
 * Search for all types matching a specific criteria.
 * Use the information contained within the composed module properties.
 
-The following is an example module contained with the NetFusion.Messaging plug-in:
+The following is an example module contained with the *NetFusion.Messaging* plug-in:
 
 ```C#
 public override void Initialize()
@@ -145,7 +145,7 @@ This method is called next to allow types to be manually registered with the pas
 
 ### ScanAllOtherPlugins
 
-This method can be overridden to scan all types contained within other plug-ins excluding types contained within the module's plug-in.  The method is passed an *ITypeCatalog* instance that can be queried for types to be registered with the Service Collection.
+This method can be overridden to scan all types contained within other plug-ins excluding types contained within the module's plug-in.  The method is passed a *ITypeCatalog* instance that can be queried for types to be registered with the Service Collection.
 
 **Note:** The types contained within the *ITypeCatalog* are limited based on the type of plug-in.  For a core plug-in module, types from all other plug-ins (core, application, and host) can be queried.  However for application and host plug-in types, only types contained within other application centric plug-ins can be queried.  This is by design since an application centric plug-in, unlike a core plug-in, never provides common infrastructure services that all plug-ins can depend.
 
@@ -179,11 +179,11 @@ This method is passed a dictionary that can be populated with key/value pairs co
 
 ## Code Examples
 
-The following provides plugin module related examples.  An example is provided for each module related concept.  These exercises assume that the example code from the *Bootstrap Overview* sections is used as a starting point.
+The following provides plugin module related examples.  An example is provided for each module related concept.  These exercises assume that the example code from the *Bootstrap Overview* section is used as a starting point.
 
 ### Example: Composition <a id="example-module-composition"></a>
 
-This examples shows how to define a *IKnownPluginType* within the infrastructure plugin that will have multiple derived type definitions contained within the application and host plugins.  When the application bootstraps, the module defined in the infrastructure plugin will automatically have any property defined as an *IEnumeration* of *IKnowPluginType* automatically populated with all concrete defined instances.
+This example shows how to define a *IKnownPluginType* within the infrastructure plugin that will have multiple derived concrete type definitions contained within the application and host plugins.  When the application bootstraps, the module defined in the infrastructure plugin will automatically have any property defined as an *IEnumeration* of *IKnowPluginType* automatically populated with all concrete defined instances.
 
 1. Create Plugin Module within Infrastructure Plugin:
 * $ > ./src/Demo.Infra/CalculatorModule.cs
@@ -201,7 +201,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Create *IKnownPluginType* defined base type within Infrastructure Plugin:
+2. Create *IKnownPluginType* defined base type within Infrastructure Plugin:
 * $ > ./src/Demo.Infra/IValueCalculator.cs
 * $ nano ./src/Demo.Infra/IValueCalculator.cs
 
@@ -218,7 +218,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Define concrete type deriving from base type within Application Plugin:
+3. Define concrete type deriving from the base *IValueCalculator* interface within the Application Plugin:
 * $ > ./src/Demo.App/MinCalculator.cs
 * $ nano ./src/Demo.App/MinCalculator.cs
 
@@ -240,7 +240,7 @@ namespace Demo.App
 }
 ```
 
-1. Define concrete type deriving from base type within Host Plugin:
+4. Define concrete type deriving from the base *IValueCalculator* interface within the Host Plugin:
 * $ > ./src/Demo.WebApi/MaxCalculator.cs
 * $ nano ./src/Demo.WebApi/MaxCalculator.cs
 
@@ -262,7 +262,7 @@ namespace Demo.App
 }
 ```
 
-1. For this example, the MVC controller used for testing will directly inject the module into the controller.  During the bootstrap process, any module implementing an interface(s) derived from *IPluginModuleService* will be automatically be added to the Service Collection as the derived interface.
+5. For this example, the MVC controller used for testing will directly inject the module into the controller.  During the bootstrap process, any module implementing an interface(s) derived from *IPluginModuleService* will be automatically added to the Service Collection as the derived interface.
 
 * > ./src/Demo.Infra/ICalculatorModule.cs
 * nano ./src/Demo.Infra/ICalculatorModule.cs
@@ -281,7 +281,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Next, implement the *ICalculatorModule* interface which will iterate over the created *IValueCalculator* instances:
+6. Next, implement the *ICalculatorModule* interface which will iterate over the created *IValueCalculator* instances:
 * $ nano ./src/Demo.Infra/CalculatorModule.cs
 
 ```C#
@@ -310,7 +310,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Add Web API controller with a dependency on the *ICalculatorModule* and a method to verify bootstrap process:
+7. Create a Web API controller with a dependency on the *ICalculatorModule* contract containing a method to verify the bootstrap process:
 * $ > ./src/Demo.WebApi/Controllers/ValuesController.cs
 * $ nano ./src/Demo.WebApi/Controllers/ValuesController.cs
 
@@ -344,7 +344,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-1. Execute Web WebApi controller:
+8. Execute Web WebApi controller:
 * $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ```bash
@@ -391,7 +391,7 @@ namespace Demo.App
 }
 ```
 
-1. Execute Web Process:
+2. Execute Web Process:
 * $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 Since the above writes logs, during the bootstrap process, the following logs should be seen in the console output:
@@ -416,7 +416,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Create a class to provide a default implementation of this service interface. 
+2. Create a class to provide a default implementation of this service interface:
 * $ > ./src/Demo.Infra/DefaultCalculateService.cs
 * $ nano ./src/Demo.Infra/DefaultCalculateService.cs
 
@@ -449,7 +449,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Update the *CalculatorModule* to register the *DefaultCalculateService* as a default module service:
+3. Update the *CalculatorModule* to register the *DefaultCalculateService* as a default module service:
 * $ nano ./src/Demo.Infra/CalculatorModule.cs
 
 ```C#
@@ -484,7 +484,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Updated the *ValuesController* to inject a reference to the *ICalculateService* component and a method to the controller to invoke the service:
+4. Updated the *ValuesController* to inject a reference to the *ICalculateService* component and a method to invoke the service:
 * $ nano ./src/Demo.WebApi/Controllers/ValuesController.cs
 
 ```C#
@@ -527,7 +527,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-1. Next run the Web process and make a request to the added controller method:
+5. Next run the Web process and make a request to the added controller method:
 * $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ```bash
@@ -544,7 +544,9 @@ The output should be the same as the prior controller request since the logic co
 
 ### Example: Register Services <a id="example-register-services"></a>
 
-This example illustrates overriding the service registered within the Core Plugin with an implementation defined within the Application Plugin.  Create another implementation of the *ICalculateService* and register it within a new module called *ServiceModule* defined within the *Demo.App* plugin.
+This example illustrates overriding the service registered within a Core Plugin with an implementation defined within the Application Plugin.  
+
+1. Create another implementation of the *ICalculateService* and register it within a new module called *ServiceModule* defined within the *Demo.App* plugin.
 
 * > ./src/Demo.App/CalculateService.cs
 * nano ./src/Demo.App/CalculateService.cs
@@ -581,7 +583,7 @@ namespace Demo.App
 }
 ```
 
-1. Create a new plugin module named *ServiceModule* and register the above service:
+2. Create a new plugin module named *ServiceModule* and register the above service:
 * $ > ./src/Demo.App/ServiceModule.cs
 * $ nano ./src/Demo.App/ServiceModule.cs
 
@@ -602,7 +604,7 @@ namespace Demo.App
 }
 ```
 
-1. Execute the Web application and invoke the *api/values/calculate/service* route again and a different value should be return.  This illustrates that the *ICalculateService* registered by the application centric plugin module is now being used instead of the default implementation registered by the core plugin.
+3. Execute the Web application and invoke the *api/values/calculate/service* route again and a different value should be returned.  This illustrates that the *ICalculateService* registered by the application centric plugin module is now being used instead of the default implementation registered by the core plugin.
 
 * $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
@@ -634,7 +636,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Next, create a classes within the *Demo.App* and *Demo.WebApi* projects implementing this interface:
+2. Next, create classes within the *Demo.App* and *Demo.WebApi* projects implementing this interface:
 * $ > ./src/Demo.App/NumberGenerator.cs
 * $ nano ./src/Demo.App/NumberGenerator.cs
 
@@ -675,7 +677,7 @@ namespace Demo.WebApi
 }
 ```
 
-1. Add the following plugin module to the *Demo.Infra* project as follows to can for the *INumberGenerator* implementations:
+3. Add the following plugin module to the *Demo.Infra* project as follows to scan for the *INumberGenerator* implementations:
 * $ > ./src/Demo.Infra/NumberGeneratorModule.cs
 * $ nano ./src/Demo.Infra/NumberGeneratorModule.cs
 
@@ -699,7 +701,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Next, add the following MVC controller to inject the *INumberGenerator* instances and test their execution:
+4. Next, add the following MVC controller to inject the *INumberGenerator* instances and test their execution:
 * $ > ./src/Demo.WebApi/Controllers/GeneratorController.cs
 * $ > ./src/Demo.WebApi/Controllers/GeneratorController.cs
 
@@ -734,7 +736,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-1. Lastly, run the Web Api application and make a test call the the controller's action:
+5. Lastly, run the Web Api application and make a call to the added controller action:
 * $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ```bash
@@ -746,9 +748,11 @@ curl http://localhost:5000/api/generators/numbers \
 
 ![IMAGE](./img/bootstrap/modules.console.output5.png)
 
+The output shows that both the *INumberGenerator* where registered with the Service Collection and injected into the controller.
+
 ### Example: Module Start, Run, and Stop <a id="example-module-execution"></a>
 
-This example show the implementing of the module's *Start* and *Run* methods.  Edit the existing *InitModuleExample* plugin module to add logs to the following methods:
+This example show the implementation of the module's *StartModule*, *RunModule* and *StopModule* methods.  Edit the existing *InitModuleExample* plugin module to add logs to the following methods:
 
 * StartModule
 * RunModule
@@ -795,7 +799,7 @@ namespace Demo.App
 }
 ```
 
-1. Run the Web Api application and observe the written logs:
+2. Run the Web Api application and observe the written logs:
 * $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ![IMAGE](./img/bootstrap/modules.console.output6.png)
