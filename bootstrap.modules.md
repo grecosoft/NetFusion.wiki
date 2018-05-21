@@ -264,7 +264,7 @@ namespace Demo.App
 
 5. For this example, the MVC controller used for testing will directly inject the module into the controller.  During the bootstrap process, any module implementing an interface(s) derived from *IPluginModuleService* will be automatically added to the Service Collection as the derived interface.
 
-* > ./src/Demo.Infra/ICalculatorModule.cs
+* $ > ./src/Demo.Infra/ICalculatorModule.cs
 * nano ./src/Demo.Infra/ICalculatorModule.cs
 
 ```C#
@@ -548,7 +548,7 @@ This example illustrates overriding the service registered within a Core Plugin 
 
 1. Create another implementation of the *ICalculateService* and register it within a new module called *ServiceModule* defined within the *Demo.App* plugin.
 
-* > ./src/Demo.App/CalculateService.cs
+* $ > ./src/Demo.App/CalculateService.cs
 * nano ./src/Demo.App/CalculateService.cs
 
 ```C#
@@ -804,6 +804,6 @@ namespace Demo.App
 
 ![IMAGE](./img/bootstrap/modules.console.output6.png)
 
-1. At the console of the running Web application, enter Ctrl-C to cancel the process.  The following will be logged:
+3. At the console of the running Web application, enter Ctrl-C to cancel the process.  The following will be logged:
 
 ![IMAGE](./img/bootstrap/modules.console.output7.png)
