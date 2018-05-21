@@ -23,18 +23,25 @@ Complete the following steps to create a WebApi host and a single application ce
 * $ dotnet new webapi --output ./src/Demo.WebApi
 * $ dotnet sln add ./src/Demo.WebApi/Demo.WebApi.csproj
 
-3. __Create one or more Application Components:__
+3. __Create Application Component:__
 
 * $ dotnet new classlib --output ./src/Demo.App
 * $ dotnet sln add ./src/Demo.App/Demo.App.csproj
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.App/Demo.App.csproj
 
-4. __Install NuGet Packages__
+4. __Create Core/Infrastructure Component:__
+
+* $ dotnet new classlib --output ./src/Demo.Infra
+* $ dotnet sln add ./src/Demo.Infra/Demo.Infra.csproj
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Infra/Demo.Infra.csproj
+
+5. __Install NuGet Packages__
 
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Bootstrap
 * $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
+* $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Bootstrap
 
-5. __Define Host Plug-in Manifests__
+6. __Define Host Plug-in Manifests__
 
 The manifest identifies the assembly as being the host plug-in by deriving from *IAppHostPluginManifest*:
 
@@ -49,14 +56,14 @@ namespace Demo.WebApi
     public class HostManifest : PluginManifestBase,
         IAppHostPluginManifest
     {
-        public string PluginId => "C43F7283-4F2D-4F63-A3E5-A53E4FD7861C";
+        public string PluginId => "AD13D4BB-87E4-4F73-8C6E-23BD03ABC433";
         public string Name => "Example WebApi Host";
         public string Description => "Test WebApi host application.";
     }
 }
 ```
 
-6. __Define Application Component Plug-in Manifests__
+7. __Define Application Component Plug-in Manifest__
 
 The manifest identifies the assembly as being a Application plug-in by deriving from *IAppComponentPluginManifest*:
 
@@ -66,19 +73,41 @@ The manifest identifies the assembly as being a Application plug-in by deriving 
 ```C#
 using NetFusion.Bootstrap.Manifests;
 
-namespace Demo.App
+namespace Demo.Infra
 {
-    public class Manifest : PluginManifestBase,
+  public class Manifest : PluginManifestBase,
     IAppComponentPluginManifest
   {
-    public string PluginId => "1E394149-3188-4F6C-A310-AF2114425334";
+    public string PluginId => "ABF99168-CFD0-4B7E-9704-4094C26FD019";
+    public string Name => "Core Infrastructure Services";
+    public string Description => "The plugin containing core services.";
+  }
+}
+```
+
+8. __Define Infrastructure/Core Component Plug-in Manifest__
+
+The following manifest identifies the assembly as being a Core plug-in by deriving from *ICoreComponentPluginManifest*:
+
+* $ > ./src/Demo.Infra/Manifest.cs
+* $ nano ./src/Demo.Infra/Manifest.cs
+
+```C#
+using NetFusion.Bootstrap.Manifests;
+
+namespace Demo.Infra
+{
+    public class Manifest : PluginManifestBase,
+        ICorePluginManifest
+  {
+    public string PluginId => "C7D17C4B-2604-4310-97B7-7208AD8027F3";
     public string Name => "Application Services";
     public string Description => "The plugin containing application services.";
   }
 }
 ```
 
-7. __Add bootstrap code to host__
+9. __Add bootstrap code to host__
 
 The following code configures and bootstraps the application container.  Replace the contents of the *Startup.cs* and *Program.cs* files with the following code:
 
