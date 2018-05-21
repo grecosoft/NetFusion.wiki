@@ -76,7 +76,7 @@ The object instances populated for a module can also be stored within the Servic
 
 **Note:** The concrete know-types from which instances are created are determined based on the type of plug-in containing the module.  Core plug-ins will create instances from types contain in all plug-ins (core, application, host).  However, an application centric plug-in will only have instances created from concrete types belonging to other application centric plug-ins.  This is by design since an application plug-in never provides services to lower level core plug-ins.
 
-[Example: Composition](###Example-Composition)
+[Example: Composition](#Example-Composition)
 
 ## Module Initialization and Configuration
 
@@ -181,7 +181,7 @@ This method is passed a dictionary that can be populated with key/value pairs co
 
 The following provides plugin module related examples.  An example is provided for each module related concept.  These exercises assume that the example code from the *Bootstrap Overview* sections is used as a starting point.
 
-### Example-Composition
+### Example-Composition <a id="Example-Composition"></a>
 
 This examples shows how to define a *IKnownPluginType* within the infrastructure plugin that will have multiple derived type definitions contained within the application and host plugins.  When the application bootstraps, the module defined in the infrastructure plugin will automatically have any property defined as an *IEnumeration* of *IKnowPluginType* automatically populated with all concrete defined instances.
 
