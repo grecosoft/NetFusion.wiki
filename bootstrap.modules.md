@@ -76,7 +76,7 @@ The object instances populated for a module can also be stored within the Servic
 
 **Note:** The concrete know-types from which instances are created are determined based on the type of plug-in containing the module.  Core plug-ins will create instances from types contain in all plug-ins (core, application, host).  However, an application centric plug-in will only have instances created from concrete types belonging to other application centric plug-ins.  This is by design since an application plug-in never provides services to lower level core plug-ins.
 
-[Example: Composition](#Example-Composition)
+[Example: Composition](#example-module-composition)
 
 ## Module Initialization and Configuration
 
@@ -121,7 +121,7 @@ This allows the plug-in module to initialize anything that might be needed by ot
 
 This method is invoked after all modules have been initialized.  Any code dependent on another plug-in module being initialized should be executed here.
 
-[Example-Initialize and configuration]
+[Example: Initialize and configuration](#example-module-initialization)
 
 ## Module Type Registration
 
@@ -131,17 +131,17 @@ The methods in this section are invoked to allow the module to register types or
 
 This method should register any default service component implementations that can optionally be overridden by other plug-in modules.  This method can also register Null component implementations for optional services.  An instance of the *IServiceCollection* is passed to this method.
 
-[Example-Register Default Services]
+[Example: Register Default Services](#register-default-services)
 
 ### ScanPlugin
 
 This method is called next and passed a *ITypeCatalog* instance that can be used to scan for types to be registered with the service collection.  The passed *ITypeCatalog* instance only contains types contained within the module's plug-in.  This allows types contained within the plug-in to be registered first and optionally overridden by types found in other plug-ins.
 
-### RegisterComponents
+### RegisterServices
 
 This method is called next to allow types to be manually registered with the passed *IServiceCollection* instance.
 
-[Example-Register Components]
+[Example: Register Services](#register-services)
 
 ### ScanAllOtherPlugins
 
@@ -153,7 +153,7 @@ This method can be overridden to scan all types contained within other plug-ins 
 
 This method is only invoked on core plug-in type modules and can be overridden when a module wants to limit its query to only types defined within application centric plug-ins.
 
-[Example-Type Scanning]
+[Example: Type Scanning](#example-type-scanning)
 
 ## Module Execution
 
@@ -171,7 +171,7 @@ After all modules are started, each module has the run method called.  This meth
 
 This method should cleanly stop any runtime services provided by the plug-in. Plug-in modules are stopped in the opposite order from which they were started.
 
-[Example-Module Start, Run, and Stop]
+[Example: Module Start, Run, and Stop](#example-module-execution)
 
 ### Log
 
@@ -181,7 +181,7 @@ This method is passed a dictionary that can be populated with key/value pairs co
 
 The following provides plugin module related examples.  An example is provided for each module related concept.  These exercises assume that the example code from the *Bootstrap Overview* sections is used as a starting point.
 
-### Example-Composition <a id="Example-Composition"></a>
+### Example-Composition <a id="example-module-composition"></a>
 
 This examples shows how to define a *IKnownPluginType* within the infrastructure plugin that will have multiple derived type definitions contained within the application and host plugins.  When the application bootstraps, the module defined in the infrastructure plugin will automatically have any property defined as an *IEnumeration* of *IKnowPluginType* automatically populated with all concrete defined instances.
 
@@ -359,7 +359,7 @@ The following should be returned:
 
 ![IMAGE](./img/bootstrap/modules.console.output1.png)
 
-### Example-Initialize and configuration]
+### Example-Initialize and configuration]<a id="example-module-initialization"></a>
 
 This example illustrates accessing a module's *Context* and the calling of the *Initialize* and *Configure* module methods.
 
@@ -398,7 +398,7 @@ Since the above writes logs, during the bootstrap process, the following logs sh
 
 ![IMAGE](./img/bootstrap/modules.console.output2.png)
 
-### Example-Register Default Services
+### Example-Register Default Services <a id="example-register-default-services"></a>
 
 This example illustrates registering a default service that will be later overridden by the module contained within the Application Plugin.  This example will build on the current code by creating a service component that delegates to the *ICalculatorModule*.
 
@@ -542,7 +542,7 @@ The output should be the same as the prior controller request since the logic co
 
 ![IMAGE](./img/bootstrap/modules.console.output3.png)
 
-### Example-Register Components
+### Example-Register Services <a id="example-register-services"></a>
 
 This example illustrates overriding the service registered within the Core Plugin with an implementation defined within the Application Plugin.  Create another implementation of the *ICalculateService* and register it within a new module called *ServiceModule* defined within the *Demo.App* plugin.
 
@@ -616,7 +616,7 @@ curl http://localhost:5000/api/values/calculate/service \
 
 ![IMAGE](./img/bootstrap/modules.console.output4.png)
 
-### Example-Type Scanning
+### Example-Type Scanning <a id="example-type-scanning"></a>
 
 This example shows scanning for types implementing a specific interface and registering them within the Service Collection.
 
@@ -746,7 +746,7 @@ curl http://localhost:5000/api/generators/numbers \
 
 ![IMAGE](./img/bootstrap/modules.console.output5.png)
 
-### Example-Module Start, Run, and Stop
+### Example-Module Start, Run, and Stop <a id="example-module-execution"></a>
 
 This example show the implementing of the module's *Start* and *Run* methods.  Edit the existing *InitModuleExample* plugin module to add logs to the following methods:
 
