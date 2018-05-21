@@ -76,7 +76,7 @@ The object instances populated for a module can also be stored within the Servic
 
 **Note:** The concrete know-types from which instances are created are determined based on the type of plug-in containing the module.  Core plug-ins will create instances from types contain in all plug-ins (core, application, host).  However, an application centric plug-in will only have instances created from concrete types belonging to other application centric plug-ins.  This is by design since an application plug-in never provides services to lower level core plug-ins.
 
-[Example-Composition]
+[Example: Composition](#Example-Composition)
 
 ## Module Initialization and Configuration
 
