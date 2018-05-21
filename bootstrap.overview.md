@@ -85,7 +85,7 @@ namespace Demo.Infra
 }
 ```
 
-8. __Define Infrastructure/Core Component Plug-in Manifest__
+8. __Define Core/Infrastructure Component Plug-in Manifest__
 
 The following manifest identifies the assembly as being a Core plug-in by deriving from *ICoreComponentPluginManifest*:
 
