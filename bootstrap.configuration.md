@@ -1,6 +1,6 @@
 # Configuration
 
-When the host application bootstraps the application container, plug-in configurations can be specified.  These configurations can be used by the associated plug-in module during initialization.  A plug-in configuration is defined by implementing the *IContainerConfig* interface.  Plugin configurations are used to provide configuration settings to a plugin to alter it runtime features or behaviors.  The following is an example of a configuration contained within the *NetFusion.Messaging* plugin:
+When the host application bootstraps the application container, plug-in configurations can be specified.  These configurations can be used by the associated plug-in module during initialization.  A plug-in configuration is defined by implementing the *IContainerConfig* interface.  Plugin configurations are used to provide configuration settings to a plugin to alter its runtime behaviors.  The following is an example of a configuration contained within the *NetFusion.Messaging* plugin:
 
 ```C#
 using NetFusion.Bootstrap.Container;
@@ -159,7 +159,7 @@ public class QueryFilterModule : PluginModule, IQueryFilterModule
 
 As shown above, the *Plugin* property of the module's *Context* is used to obtain a reference to the configuration.  If the configuration is not set by the host application and is requested, a default instance will be returned.  However, if the *GetRequiredConfig* method is called an exception will be thrown if the host application has not specified the configuration.  Also, the *IsConfigSet* method can be called to determine if a configuration was set by the application host.
 
-In the following example, a configuration is defined and accessing from within a module.  The following examples uses the completed example code from the *Bootstrap* section as a starting point.
+In the following example, a configuration is defined and accessed from within a module.  The following example uses the completed example code from the *Bootstrap* section as a starting point.
 
 1. Define a plugin configuration as follows:
 * $ > ./src/Demo.Infra/RangeConfig.cs
@@ -243,4 +243,4 @@ private IBuiltContainer CreateAppContainer(IServiceCollection services,
 1. Lastly, start the Web application and verify the logs written by the module:
 * $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
-![IMAGE](.img/bootstrap/configuration.console.output.png)
+![IMAGE](./img/bootstrap/configuration.console.output.png)
