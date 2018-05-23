@@ -73,8 +73,8 @@ The important parts of the above code are the *CreateConfiguration* method and t
 
 After configuration has been initialized, the next step is to create one or more application settings.  Add the following example settings class to the *Demo.App* project as follows:
 
-* > ./src/Demo.App/ServiceSettings.cs
-* nano ./src/Demo.App/ServiceSettings.cs
+* $ > ./src/Demo.App/ServiceSettings.cs
+* $ nano ./src/Demo.App/ServiceSettings.cs
 
 ```C#
 using NetFusion.Settings;
@@ -150,7 +150,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-4.Test the controller by invoking the following URL:
+Test the controller by invoking the following URL:
 
 * http://localhost:5000/api/settings
 
@@ -225,4 +225,4 @@ Next, update the *appsetting.json* file to include invalid data and re-execute t
 
 Execute the URL again and the following log message should be written:
 
-![IMAGE](./src/settings/invalid.settings.log.png)
+![IMAGE](./img/settings/invalid.settings.log.png)
