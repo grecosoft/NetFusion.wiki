@@ -191,7 +191,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Next, add the following plugin module to access the configuration:
+2. Next, add the following plugin module to access the configuration:
 * $ > ./src/Demo.Infra/RangeModule.cs
 * $ nano ./src/Demo.Infra/RangeModule.cs
 
@@ -213,7 +213,7 @@ namespace Demo.Infra
 }
 ```
 
-1. Alter the *Startup* class to add the configuration to the container:
+3. Alter the *Startup* class to add the configuration to the container:
 
 ```C#
 // Creates a NetFusion application container used to populate the service-collection
@@ -240,7 +240,7 @@ private IBuiltContainer CreateAppContainer(IServiceCollection services,
 }
 ```
 
-1. Lastly, start the Web application and verify the logs written by the module:
+4. Lastly, start the Web application and verify the logs written by the module:
 * $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ![IMAGE](./img/bootstrap/configuration.console.output.png)

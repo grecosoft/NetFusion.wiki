@@ -1,151 +1,228 @@
 # Settings - Overview
 
-## Overview
-Settings are classes containing properties, loaded at runtime, that can be injected into components.  NetFusion is based on Microsoft's [Configuration Extensions](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/configuration) and provides the following extensions:
+Settings are classes containing properties, loaded at runtime, that can be injected into components.  *NetFusion* is based on Microsoft's *Configuration Extensions* and provides the following:
 
-* The NetFusion.Settings plug-in discovers all __IAppSettings__ class definitions representing application settings from all plug-ins.  The settings plug-in also registers the setting classes in the dependency-injection container and loads them, when injected into dependent components, by delegating to Microsoft's Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
-* The NetFusion.Settings plug-in also defines a base class named __AppSettings__ providing a default implementation of __IAppSettings__ from which application specific settings can derive.
+* The *NetFusion.Settings* plugin discovers all *IAppSettings* class definitions, representing application settings, from all discovered plugins.  The settings plugin automatically registers the setting classes in the Service Collection.  When injected into dependent components, the settings are loaded by delegating to *Microsoft's* Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
+* Instead of specifying the settings section path within the *Start* class as is often shown in examples, the path can be specified directly on the settings type using the *ConfigurationSection* attribute.
+* After settings are loaded using the Configuration Extensions, the state of the object is validated.
+* Provides a few optional extension methods for initializing *IConfigurationBuilder* for common scenarios.
 
-The completed example source can be found [here](https://github.com/grecosoft/NetFusion-Tools/tree/master/Examples/Settings/Bootstrap)
+The use of settings will be illustrated by providing code examples.  The code within this section assumes that the finished code created by the *Bootstrap* section is used as a starting point.
 
-## Quick-Start
-This example will define an application settings class that is loaded from the application's configuration file.
+## Bootstrapping Configuration
 
-Add the NetFusion.Settings nuget package to the DemoApp project:
+Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* were not being used.  Begin by adding the following *Nuget* package to the *Demo.App* project as follows:
 
-1. **Added Nuget Package**
+* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Settings
 
-    * $ cd StarterApp
-    * $ dotnet add src/Demo.App/Demo.App.csproj package NetFusion.Settings
+Next, update the *Startup* class defined within the *Demo.WebApi* project:
 
-2. **Define Settings/Configuration Class**
+```C#
+using System;
+using Microsoft.AspNetCore;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using NetFusion.Bootstrap.Configuration;
 
-This is the class that will be populated by Microsoft's Configuration Extensions.
+namespace Demo.WebApi
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            BuildWebHost(args).Run();
+        }
 
-    * $ mkdir src/Demo.App/Configs
-    * $ > src/Demo.App/Configs/ApplicationInfo.cs
-    * nano src/Demo.App/Configs/ApplicationInfo.cs
+        private static IWebHost BuildWebHost(string[] args) 
+        {
+            var configuration = CreateConfiguration(args);
+
+            return WebHost.CreateDefaultBuilder(args)
+                .UseConfiguration(configuration)
+                .UseStartup<Startup>()
+                .Build();
+        }
+
+        private static IConfiguration CreateConfiguration(string[] args)
+        {
+            var builder = new ConfigurationBuilder();
+            builder
+                .AddAppSettings()
+                .AddCommandLine(args);
+
+            return builder.Build();
+        }
+    }
+}
+```
+
+The important parts of the above code are the *CreateConfiguration* method and the passing of the returned *IConfiguration* to the *UseConfiguration* method of the *WebHost*.  The code within the *CreateConfiguration* method initializes a *ConfigurationBuilder* and returns a created *IConfiguration* instance.  Details on how to initialize a *ContainerBuilder* can be found online since they are not *NetFusion* specific.  However, *NetFusion* provides the following two *IConfigurationBuilder* extensions:
+
+* *AddAppSettings*:  This extension method initializes configuration based on the following convention where settings in each subsequent file will override any prior setting values:
+
+  * appsettings.json
+  * appsettings.{environment}.json
+  * appsettings.{machine-name}.json
+
+* *AddDockerDefaultSettings:* This extension method uses a convention that is suited for *Docker*:
+
+  * Loads all settings specified as environment variables.
+  * Then if the application is executing in *Development*, the above *AddAppSettings* is called to allows developers to override any settings specified as environment variables.  All configuration settings, when running in *Test* and *Production* environments, are sourced from environment variables.
+
+## Defining Application Settings
+
+After configuration has been initialized, the next step is to create one or more application settings.  Add the following example settings class to the *Demo.App* project as follows:
+
+* > ./src/Demo.App/ServiceSettings.cs
+* nano ./src/Demo.App/ServiceSettings.cs
 
 ```C#
 using NetFusion.Settings;
 
-namespace Demo.App.Configs
+namespace Demo.App
 {
-  [ConfigurationSection("application:information")]
-  public class ApplicationInfo : AppSettings
-  {
-      public string AppName { get; set; }
-      public string AppDesc { get; set; }
-      public int[] Ranges { get; set; }
-      public string StateListUrl { get; set; }
-  }
+    [ConfigurationSection("microservice:database")]
+    public class ServiceSettings : IAppSettings
+    {
+        public ServiceSettings()
+        {
+            Ports = new int[] {};
+        }
+
+        public string Name { get; set; }
+        public string Url { get; set; }
+        public int[] Ports { get; set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+    }
 }
 ```
 
-3.  **Update Container Configuration**
+## Specifying Configuration Data
 
-    Verify that the following is specified within the __AppContainer__ bootstrap code.  This configures the __AppContainer__ to use a set of default conventions by calling the ___AddDefaultAppSettings___ extension method defined for the ___ConfigurationBuilder___ class.  The configuration is not required to call this extension method and can provide its own custom configuration.  See the NetFusion Settings Overview documentation for these conventions.  One convention is a file named appsettings.json will be searched to load an application settings.
+Add the following JSON to the *appsettings.json* file contained within the *Demo.WebApi* project:
 
-
-```C#
-using Autofac.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection;
-using NetFusion.Bootstrap.Container;
-using NetFusion.Bootstrap.Configuration;
-using Microsoft.Extensions.Configuration;
-
-namespace WebApiHost.Bootstrap
-{
-  public static class AppContainerSetup
-  {
-    public static void Bootstrap(IServiceCollection services) 
-    {
-      var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
-      var configuration = CreateConfiguration();
-
-      AppContainer.Create(typeResolver)
-        .WithConfig(configInit: (EnvironmentConfig envConfig) => {
-          envConfig.UseConfiguration(configuration);
-        })
-        .WithConfig((AutofacRegistrationConfig config) => {
-          config.Build = builder => 
-          {
-            builder.Populate(services);
-          };
-        })
-        .Build()
-        .Start();
-    }
-
-    private static IConfiguration CreateConfiguration() 
-    {
-      var configBuilder = new ConfigurationBuilder();
-      configBuilder.AddDefaultAppSettings();    // Call extension method.
-      configBuilder.AddEnvironmentVariables();
-      return configBuilder.Build();
-    }
-  }
-}
-```
-
-4. **Create Configuration Settings File**
-
-    If not already present, create a configuration file named settings.json with the root WebApiHost directory.  Add the following to this settings.json file:
-
-    * $ nano src/WebApiHost/appsettings.json
+* $ nano ./src/Demo.WebApi/appsettings.json
 
 ```JSON
 {
-  "application": {
-    "information": {
-      "appName": "Demo Application",
-      "appDesc": "Example showing to utilize NetFusion",
-      "ranges": [ 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130 ],
-      "stateListUrl": "https://gist.githubusercontent.com/mshafrir/2646763/raw/8b0dbb93521f5d6889502305335104218454c2bf/states_hash.json"
+  "microservice": {
+    "database": {
+      "name": "Example Database",
+      "url": "https://some/url/to/db",
+      "ports": [8080, 8081],
+      "username": "TestUser",
+      "password": "GSDA%%NH@@@"
     }
   }
 }
 ```
 
-5.  **Create Class to Inject Settings**
+## Injection Setting into Components
 
-    Define a component into which the settings can be injected.  For this tutorial, the settings will be injected into a Web Api controller.  Add the following controller to the _WebApiHost_ project:
+Next, create a Web API controller injecting the settings class and return it from an action method:
 
-    * $ > src/WebApiHost/Controllers/SettingsController.cs
-    * $ nano src/WebApiHost/Controllers/SettingsController.cs
-
+* $ > ./src/Demo.WebApi/Controllers/SettingsController.cs
+* $ nano ./src/Demo.WebApi/Controllers/SettingsController.cs
 
 ```C#
+using Demo.App;
 using Microsoft.AspNetCore.Mvc;
-using Demo.App.Configs;
 
-namespace WebApiHost.Controllers
+namespace Demo.WebApi.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/settings")]
     public class SettingsController : Controller
     {
-        private ApplicationInfo AppInfo { get; }
+        private readonly ServiceSettings _settings;
 
-        public SettingsController(ApplicationInfo appInfo)
+        public SettingsController(ServiceSettings settings)
         {
-            this.AppInfo = appInfo;
+            _settings = settings;
         }
 
-        [HttpGet("app/info")]
-        public ApplicationInfo GetAppInfo()
+        [HttpGet()]
+        public IActionResult GetSettings()
         {
-          return this.AppInfo;
+            return Ok(_settings);
         }
     }
 }
 ```
 
-6.  **Restore and Run to Verify**
-    * $ dotnet restore
-    * $ cd ./src/WebApiHost
-    * $ dotnet run 
-    * $ curl http://localhost:5000/api/settings/app/info
+4.Test the controller by invoking the following URL:
 
+* http://localhost:5000/api/settings
 
-![IMAGE](./img/settings/RequestForSettings.png)
+The following shows the results:
 
+![IMAGE](./img/settings/controller.settings.response.png)
+
+Note the following about this example:
+
+* The settings class is just a simple class definition with the *ConfigurationSection* attribute specified.
+* The attribute indicates the section path from which the settings should be loaded.
+* The application settings can be injected directly into dependent components.
+* If the *ConfigurationSection* attribute is not specified, a warning is written to the log.
+
+## Adding Validation
+
+When a setting class is injected into a dependent component, the setting class's state is validated.  Since setting classes are simple structures, the default validation provided by *NetFusion* is used.  For more information on validation, refer to the *NetFusion* validation section.  Update the above settings class to include the following validations:
+
+* $ nano ./src/Demo.WebApi/Controllers/SettingsController.cs
+
+```C#
+using System.Linq;
+using NetFusion.Base.Validation;
+using NetFusion.Settings;
+
+namespace Demo.App
+{
+    [ConfigurationSection("microservice:database")]
+    public class ServiceSettings : IAppSettings,
+        IValidatableType
+    {
+        public ServiceSettings()
+        {
+            Ports = new int[] {};
+        }
+
+        public string Name { get; set; }
+        public string Url { get; set; }
+        public int[] Ports { get; set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+
+        public void Validate(IObjectValidator validator)
+        {
+            validator.Verify(!string.IsNullOrWhiteSpace(Name), "Name not specified.");
+            validator.Verify(!string.IsNullOrWhiteSpace(Password), "Password not specified.");
+            validator.Verify(Ports.All(p => p > 8000), "All port must be greater than 8000.");
+        }
+    }
+}
+```
+
+Verify that the settings still correctly load by invoking the following two URL:
+
+* http://localhost:5000/api/settings
+
+Next, update the *appsetting.json* file to include invalid data and re-execute the above two URL to test the validation.
+
+```JSON
+{
+  "microservice": {
+    "database": {
+      "name": "",
+      "url": "https://some/url/to/db",
+      "ports": [8080, 5000],
+      "username": "TestUser",
+      "password": "GSDA%%NH@@@"
+    }
+  }
+}
+```
+
+Execute the URL again and the following log message should be written:
+
+![IMAGE](./src/settings/invalid.settings.log.png)

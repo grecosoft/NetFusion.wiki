@@ -8,10 +8,10 @@
   * [Configuration](./bootstrap.configuration)
 * **Logging**
   * [Overview](./logging.overview)
-  * [Quick-Start](./logging.quickstart)
+  * [Composite](./logging.composite)
+  * [Execution](./logging.execution)
 * **Settings**
   * [Overview](./settings.overview)
-  * [Reference](./settings.reference)
 * **Messaging/CQRS**
   * [Message Overview](./messaging.overview)
   * [Domain-Events](./messaging.domain-events)
