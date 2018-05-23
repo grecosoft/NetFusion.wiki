@@ -75,9 +75,9 @@ The *CreateAppBuilder* extension method of *IServiceCollection* takes a configur
   * Test: Debug
   * Production: Warning
 
-After logging is configured, it can be utilized by injecting the *Microsoft's* logging interfaces into components registered within the dependency-injection container.  The first example shows the *ILoggerFactory* interface being injected into a controller:
+After logging is configured, it can be utilized by injecting the *Microsoft's* logging interfaces into components registered within the Service Collection.  The first example shows the *ILoggerFactory* interface being injected into a controller:
 
-1. Create controller:
+1. Create test controller:
 * $ > ./src/Demo.WebApi/Controllers/FactoryLogController.cs
 * $ nano ./src/Demo.WebApi/Controllers/FactoryLogController.cs
 
@@ -107,11 +107,11 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-1. Create controller:
+1. Create another controller:
 * $ > ./src/Demo.WebApi/Controllers/LoggerController.cs
 * $ nano ./src/Demo.WebApi/Controllers/LoggerController.cs
 
-The next examples shows the *ILogger* interface being injected into the same controller but specifying a category type used to tag the log messages:
+The next examples shows the *ILogger* interface being injected into the controller but specifying a category type used to tag the log messages:
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
@@ -144,7 +144,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-1.Test the logging by running the Web application and executing the corresponding URLs.  Since logging is configured to log to the console, you will see the logs written at the console as follows:
+1.Test the logging by running the Web application and executing the corresponding URLs.  Since logging is configured to log to the console, you will see the following after running the application:
 
 * $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj --environment "Development"
 
@@ -160,14 +160,15 @@ curl http://localhost:5000/api/logger/test \
 -w "\n"
 ```
 
-![IMAGE(./img/logging/execution.console.output1.png)]
-![IMAGE(./img/logging/execution.console.output2.png)]]
+![IMAGE](./img/logging/execution.console.output1.png)
+![IMAGE](./img/logging/execution.console.output2.png)
 
-1.The last area where *NetFusion* provides a logging extensions is when logging needs to happen within the context of plugin modules.  Within a plugin module, the *Logger* property of the *Context* property references an *ILogger* configured so logs will contain the name of the module.  The following is such an example:
+1.The last area where *NetFusion* provides logging assistence is when log messages need to be written from a plugin module.  Within a plugin module, the *Logger* property on the *Context* references a *ILogger* configured so logs will contain the name of the module.  The following is such an example:
 
 1.Create a new plugin module named *TestModuleLogging* as follows:
 
 * $ > ./src/Demo.Infra/TestModuleLogging.cs
+* $ nano ./src/Demo.Infra/TestModuleLogging.cs
 
 ```C#
 using Microsoft.Extensions.Logging;
@@ -192,4 +193,4 @@ namespace Demo.Infra
 
 * $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj --environment "Development"
 
-![IMAGE(./img/logging/execution.console.output3.png)]]
+![IMAGE](./img/logging/execution.console.output3.png)
