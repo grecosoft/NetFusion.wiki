@@ -4,7 +4,7 @@ During the bootstrap process, each module can override the _Log_ method to provi
 
 ## Module Logging
 
-After all bootstrap methods have been called, on each plugin module during the bootstrap process, it is given an opportunity to provide a detailed log by overriding the *Log* method.  The log method is simple and is passed a dictionary to which information, relevant to the plugin, can be added.  The calling code before the *Log* method is invoked will have already created an entry within the dictionary identifying the module.  The logs added within the *Log* method are contained within child entries.  In addition, the bootstrap process logs very detailed information about how the application has been composted from plug-ins.  Therefore, a module should only log details that are not already logged.  Following is an example log produced by the *QueryFilterModule* contained within the *NetFusion.Messaging* assembly:
+After all bootstrap methods have been called, on each plugin module during the bootstrap process, it is given an opportunity to provide a detailed log by overriding the *Log* method.  The log method is simple and is passed a dictionary to which information, relevant to the module, can be added.  The calling code before the *Log* method is invoked will have already created an entry within the dictionary identifying the module.  The logs added within the *Log* method are contained within child entries.  In addition, the bootstrap process logs very detailed information about how the application has been composted from plugins.  Therefore, a module should only log details that are not already logged.  Following is an example log produced by the *QueryFilterModule* contained within the *NetFusion.Messaging* assembly:
 
 ```C#
 using Microsoft.Extensions.DependencyInjection;
@@ -23,25 +23,7 @@ namespace NetFusion.Messaging.Modules
     /// </summary>
     public class QueryFilterModule : PluginModule, IQueryFilterModule
     {
-        private QueryDispatchConfig _queryDispatchConfig;
-
-        public override void Initialize()
-        {
-            _queryDispatchConfig = Context.Plugin.GetConfig<QueryDispatchConfig>();
-        }
-
-        // The pre and post filters configured for the application host during bootstrap configuration.
-        public IEnumerable<Type> QueryFilterTypes => _queryDispatchConfig.QueryFilters;
-
-        // Registers the pre and post filters within the container so the can 
-        // inject needed services.
-        public override void RegisterServices(IServiceCollection services)
-        {
-            foreach (var queryFilterType in QueryFilterTypes)
-            {
-                services.AddScoped(queryFilterType);
-            }
-        }
+        // ...
 
         public override void Log(IDictionary<string, object> moduleLog)
         {
@@ -65,24 +47,23 @@ The example Web application being used for illustration, has the *ILoggerFactory
 
 * The search patterns used to search assemblies containing plugins (Debug)
 * List of assemblies found matching the specified pattern (Debug)
-* List of found Host and discovered Application and Core plugins (Debug)
+* List of discovered Host, Application and Core plugins (Debug)
 * For each plugin the following is logged (Trace):
   * Name of the plugin
   * The plugin's identity value
   * The name of the assembly containing the plugin
   * List of the configuration classes defined by the plugin
   * List of modules defined by the plugin with the following details:
-* Composite log containing details for each plugin module (Trace):
-  * The log details populated from the module's Log method
-  * List of known-type contracts defined by the plugin (see bootstrap documentation)
-  * List of known-type concrete definitions defined by the plugin (see bootstrap documentation)
-  * List of services registered by the plugin
+    * The log details populated from the module's Log method
+    * List of known-type contracts defined by the plugin (see bootstrap documentation)
+    * List of known-type concrete definitions defined by the plugin (see bootstrap documentation)
+    * List of services registered by the plugin
 
 This example will create a plugin module that will add some details to the composite log.
 
 Adding to the code built from the *Configuration* examples, extend the module to add custom composite log information:
 
-1.Update the *RangeModule* class and override the *Log* method as follows:
+1. Update the *RangeModule* class and override the *Log* method as follows:
 
 * $ nano ./src/Demo.Infra/RangeModule.cs
 
@@ -113,7 +94,7 @@ namespace Demo.Infra
 }
 ```
 
-2.For illustration, define the following known-type contract within the *Demo.Infra* project:
+2. For illustration, define the following known-type contract within the *Demo.Infra* project:
 
 * $ > ./src/Demo.Infra/IValueFormatter.cs
 * nano > ./src/Demo.Infra/IValueFormatter.cs
@@ -150,7 +131,7 @@ namespace Demo.App
 }
 ```
 
-3.Lastly, run the Web application host and view the log written to the console window.  The above known-type contract and known-type concrete definitions will be reflected within the log.
+3. Lastly, run the Web application host and view the log written to the console window.  The above known-type contract and known-type concrete definitions will be reflected within the log.
 
 The following is log written for the core *Demo.Infra* plugin:
 ![IMAGE](./img/logging/composite.console.output1.png)
@@ -166,7 +147,7 @@ Usually the Composite log is viewed within that application's log.  A summary of
 
 To illustrate accessing the composite log, a controller returning the composite log will be created.
 
-1.Add the following controller:
+1. Add the following controller:
 
 * $ > ./src/Demo.WebApi/Controllers/CompositeLogController.cs
 * $ nano ./src/Demo.WebApi/Controllers/CompositeLogController.cs
@@ -199,7 +180,7 @@ namespace Demo.WebApi.Controllers
 
 Note that the above code injects and instance of *IAppContainer* and access the *Log* property containing the log dictionary.
 
-2.Run the Web application and navigate to the following URL:
+2. Run the Web application and navigate to the following URL:
 
 * $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 * http://localhost:5000/api/logs/composite
@@ -218,19 +199,19 @@ This URL will return a summary of the application structure listing the discover
 
 * api/netfusion/composite/plugins/{pluginId}:
 
-This URL will return the details for a specific plugin.
+This URL will return the details of a specific plugin.
 
 Complete the following to configure the REST API when running in a development environment:
 
-1.Add the following *Nuget* package to the *Demo.WebApi* project:
+1. Add the following *Nuget* package to the *Demo.WebApi* project:
 
 * $ > dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Web.Mvc
 
-2.Update the *Startup* class to contain the following:
+2. Update the *Startup* class to contain the following:
 
 * $ > nano ./src/Demo.WebApi/Startup.cs
 * Add the following namespace: using NetFusion.Web.Mvc.Composite
-* Update the Configure method to call the *UseCompositeLogQuerying* on *IApplicationBuilder*
+* Update the Configure method to call the *UseCompositeLogQuerying* on the application builder.
 
 ```C#
 using NetFusion.Web.Mvc.Composite;
@@ -292,7 +273,7 @@ public class Startup
 
 ```
 
-Note that the *UseCompositeQuerying* methods accepts an url at which the two API methods will be located.  The default value is: *api/netfusion/composite*.
+Note that the *UseCompositeQuerying* methods accepts an url at which the two API methods will be located.  The default value is: *api/netfusion/composite*.  Also note that the *WebMvcConfig* has been added to the bootstrap code.
 
 3.Run the Web application host and invoke the following URLs to test the configuration:
 

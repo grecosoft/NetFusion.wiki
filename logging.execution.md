@@ -144,7 +144,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-3.Test the logging by running the Web application and executing the corresponding URLs.  Since logging is configured to log to the console, you will see the following after running the application:
+3.Test the logging by running the Web application and executing the corresponding URLs.  Since logging is configured to log to the console, you will see the logs on the console used to run the application:
 
 * $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj --environment "Development"
 
@@ -183,14 +183,16 @@ namespace Demo.Infra
         {
             Context.Logger.LogWarning("Warning from Plugin Module");
 
-            var namedLogger = Context.LoggerFactory.CreateLogger("NetFusion Examples");
+            var namedLogger = Context.LoggerFactory
+                .CreateLogger("NetFusion Examples");
+
             namedLogger.LogError("Just an example.");
         }
     }
 }
 ```
 
-2 .Again, run the application and the log will be written to the console output window.
+2 .Again, run the application and the log will be written to the console output window when the module is bootstrapped"
 
 * $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj --environment "Development"
 
