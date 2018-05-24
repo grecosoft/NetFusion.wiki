@@ -1,6 +1,6 @@
 # Composite Logging
 
-During the bootstrap process, each module can override the _Log_ method to provide detailed information about how the plug-in was initialized.  A dictionary containing string/object pairs is passed to each module to be populated with log information.  Outside of the *Log* method, a module can write logs using the *Logger* property provided by the module's *Context* property.  Both of these logging methods are show by the below example.  The examples within this tutorial are based on the final code from the *Configuration* documentation examples.
+During the bootstrap process, each module can override the _Log_ method to provide detailed information about how the plug-in was initialized.  A dictionary containing string/object pairs is passed to each module to be populated with log information.  Outside of the *Log* method, a module can write logs using the *Logger* property provided by the module's *Context*.  Both of these logging methods are show by the below examples.  The examples within this tutorial are based on the final code from the *Configuration* documentation examples.
 
 ## Module Logging
 
@@ -48,6 +48,7 @@ The example Web application being used for illustration, has the *ILoggerFactory
 * The search patterns used to search assemblies containing plugins (Debug)
 * List of assemblies found matching the specified pattern (Debug)
 * List of discovered Host, Application and Core plugins (Debug)
+   * List of services registered by the plugin (Trace)
 * For each plugin the following is logged (Trace):
   * Name of the plugin
   * The plugin's identity value
@@ -57,7 +58,6 @@ The example Web application being used for illustration, has the *ILoggerFactory
     * The log details populated from the module's Log method
     * List of known-type contracts defined by the plugin (see bootstrap documentation)
     * List of known-type concrete definitions defined by the plugin (see bootstrap documentation)
-    * List of services registered by the plugin
 
 This example will create a plugin module that will add some details to the composite log.
 
