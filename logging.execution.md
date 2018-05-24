@@ -2,7 +2,7 @@
 
 NetFusion logging is based on the Microsoft logging extensions open-source library.
 
-The host application is responsible for configuring logging and providing a configured instance of *ILoggerFactory* when configuring the *NetFusion* application container using the *IContainerBuilder* instance.  Outside of the bootstrap process, NetFusion provides no additional functionality to the core *Microsoft* logging extensions.
+The host application is responsible for configuring logging and providing a configured instance of *ILoggerFactory* when configuring the *NetFusion* application container.  Outside of the bootstrap process, NetFusion provides no additional functionality to the core *Microsoft* logging extensions.
 
 The following shows the code relevant to configuring logging during the bootstrap process.
 
@@ -107,11 +107,11 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-1. Create another controller:
+2. Create another controller:
 * $ > ./src/Demo.WebApi/Controllers/LoggerController.cs
 * $ nano ./src/Demo.WebApi/Controllers/LoggerController.cs
 
-The next examples shows the *ILogger* interface being injected into the controller but specifying a category type used to tag the log messages:
+The next example shows the *ILogger* interface being injected into the controller but specifying a category type used to tag the log messages:
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
@@ -144,7 +144,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-1.Test the logging by running the Web application and executing the corresponding URLs.  Since logging is configured to log to the console, you will see the following after running the application:
+3.Test the logging by running the Web application and executing the corresponding URLs.  Since logging is configured to log to the console, you will see the following after running the application:
 
 * $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj --environment "Development"
 
@@ -161,11 +161,12 @@ curl http://localhost:5000/api/logger/test \
 ```
 
 ![IMAGE](./img/logging/execution.console.output1.png)
+
 ![IMAGE](./img/logging/execution.console.output2.png)
 
-1.The last area where *NetFusion* provides logging assistence is when log messages need to be written from a plugin module.  Within a plugin module, the *Logger* property on the *Context* references a *ILogger* configured so logs will contain the name of the module.  The following is such an example:
+The last area where *NetFusion* provides logging assistence is when log messages need to be written from a plugin module.  Within a plugin module, the *Logger* property on the *Context* references a *ILogger* configured so logs will contain the name of the module.  The following is such an example:
 
-1.Create a new plugin module named *TestModuleLogging* as follows:
+1. Create a new plugin module named *TestModuleLogging* as follows:
 
 * $ > ./src/Demo.Infra/TestModuleLogging.cs
 * $ nano ./src/Demo.Infra/TestModuleLogging.cs
@@ -189,7 +190,7 @@ namespace Demo.Infra
 }
 ```
 
-1.Again, run the application and the log will be written to the console output window.
+2 .Again, run the application and the log will be written to the console output window.
 
 * $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj --environment "Development"
 
