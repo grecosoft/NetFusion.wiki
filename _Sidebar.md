@@ -13,13 +13,15 @@
 * **Settings**
   * [Overview](./settings.overview)
 * **Messaging/CQRS**
-  * [Message Overview](./messaging.overview)
-  * [Domain-Events](./messaging.domain-events)
+  * [Messaging Overview](./messaging.overview)
   * [Commands](./messaging.commands)
+  * [Domain Events](./messaging.domain-events)
+  * [Message Enrichers](./messaging.enrichers)
+  * [Message Publishers](./messaging.publishers)
   * [Queries Overview](./queries.overview)
+  * [Query Filters](./queries.filters)
 * **Validation**
   * [Overview](./validation.overview)
-  * [Quick-Start](./validation.quickstart)
 * **Mappings**
   * [Overview](./mapping.overview)
 * **Scripting**

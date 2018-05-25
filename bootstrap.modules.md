@@ -1,4 +1,4 @@
-# Modules
+# Bootstrapping - Modules
 
 Modules contain code required to initialize a plug-in and are invoked during the bootstrap process.  A plug-in can have multiple modules organizing its logic.
 
@@ -345,7 +345,7 @@ namespace Demo.WebApi.Controllers
 ```
 
 8. Execute Web WebApi controller:
-* $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ```bash
 curl http://localhost:5000/api/values/calculate \

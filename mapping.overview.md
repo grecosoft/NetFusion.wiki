@@ -1,135 +1,29 @@
-# Mapping - Summary
+# Mapping - Overview
+
 The mapping plug-in provides structure for mapping source to target objects.  This is a common occurrence at the public API and service boundaries where a publicly exposed model is mapped to internal aggregates and domain entities.
 
-## Overview
-The NetFusion.Mapping project, and its associated NuGet package, contain an implementation to help structure code responsible for mappings objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
+The *NetFusion.Mapping* plugin contains an implementation to help structure code responsible for mappings objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
 
-The implementation does not depend on any open-source mapping libraries and allows the application code to specify their mapping library of choice.  It should also be noted that the base implementation does not attempt to map the object's state and is only responsible for loading and resolving the mapping strategies responsible for performing the mappings.  The following will show an examples of mapping domain entities to models.  These examples will use manual mappings with Linq and use the TinyMapper open source mapping library for demonstration purposes.
+The implementation does not depend on any open-source mapping libraries and allows the application code to specify their mapping library of choice.  It should also be noted that the base implementation does not attempt to map the object's state and is only responsible for loading and resolving the mapping strategies responsible for performing the mappings.  The following will show examples of mapping domain entities to models.  These examples will use manual mappings with *Linq* and use the *TinyMapper* open source mapping library for demonstration purposes.
 
-## Nuget Packages
+The examples with this section is based on the finished source code from the *NetFusion* bootstrap section.
+Mapping will be demonstrated by code examples and any specific mapping topics will be discussed within the sample code.
 
-Assuming that the StartApp solution is being used, add the following NuGet packages:
+## Configuration
+
+Assuming that the *StartApp* solution is being used, add the following *NuGet* packages:
 
 * Change to the StarterApp directory.
-* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Mapping
-* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package TinyMapper --version 3.0.1-beta
-
-The completed example source can be found [here](https://github.com/grecosoft/NetFusion-Tools/tree/master/Examples/Tutorials/Mapping)
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Mapping
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper --version 3.0.1-beta
 
 ## Initial Setup for Examples
-Add the following controller and service that will be extend by each of the scenarios that follow:
 
-1.  **Create Entity Service**
+The following code creates the needed entities and models that will be used by the mapping examples.
 
-Add the following service to the Demo.App project to return mocked entity data:
+### Create Example Entities**
 
-* $ > ./src/Demo.App/Services/SampleEntityService.cs
-* $ nano ./src/Demo.App/Services/SampleEntityService.cs
-
-```C#
-using System.Linq;
-using Demo.App.Entities;
-using NetFusion.Base.Scripting;
-
-namespace Demo.App.Services
-{
-    public class SampleEntityService 
-    {
-        private readonly IEntityScriptingService _scriptingSrv;
-
-        public SampleEntityService(IEntityScriptingService scriptingSrv)
-        {
-            _scriptingSrv = scriptingSrv;
-        }
-
-        private static Course ExampleEntity =>
-            new Course("Computer Science",
-                    "Mark Smith",
-                    2018,
-                    2);
-
-        private static void AddStudents(Course course)
-        {
-            course.AddStudent(
-                new Student("Tom", "Green", new int[] { 50, 33 }));
-
-            course.AddStudent(
-                new Student("Jim", "Smith", new int[] { 90, 89 }));
-        }
-
-        // Methods returning entity for use by mappings examples:
-
-    }
-}
-```
-
-2.  **Create Controller**
-
-Add the following controller to the WebApiHost project used to execute each mapping scenarioL
-
-* $ ./src/WebApiHost/Controllers/MappingController.cs
-* $ nano ./src/WebApiHost/Controllers/MappingController.cs
-
-```C#
-using WebApiHost.Models;
-using Microsoft.AspNetCore.Mvc;
-using NetFusion.Mapping;
-using Demo.App.Services;
-using System.Linq;
-
-namespace WebApiHost.Controllers
-{
-    [Route("api/[controller]")]
-    public class MappingController : Controller
-    {
-        private readonly SampleEntityService _entityService;
-        private readonly IObjectMapper _objectMapper;
-
-        public MappingController(
-            SampleEntityService entityService,
-            IObjectMapper objectMapper)
-        {
-            _entityService = entityService;
-            _objectMapper = objectMapper;
-        }
-    }
-}
-```
-
-## Code-Based Mapping Scenario
-
-This example shows a typical mapping example where the mapping is specified with C# code without the user of any open-source mapping library.  This is the best choice when performance is the greatest importance or a dependency on an open-source mapping library is not desired.
-
-1. **Create Example Models**
-        
-* $ > ./src/WebApiHost/Models/StudentListingSummary.cs
-* $ nano ./src/WebApiHost/Models/StudentListingSummary.cs
-
-```C#
-using System;
-namespace WebApiHost.Models
-{
-    public class StudentListingSummary
-    {
-    public string Instructor { get; set; }
-    public string Name { get; set; }
-    public int Year { get; set; }
-    public int Semester { get; set; }
-        public int HighestScore { get; set; }
-        public StudentAverage[] Averages { get; set; }
-    }
-
-    public class StudentAverage 
-    {
-        public string Name { get; set; }
-        public double AverageScore { get; set; }
-    }
-}
-```
-
-2. **Create Example Entities**
-
-Within the Demo.App project, add the following class definitions to an "Entities" directory.   
+Within the Demo.App project, add the following class definitions to an *Entities* directory.
 
 * $ mkdir ./src/Demo.App/Entities
 
@@ -195,7 +89,7 @@ namespace Demo.App.Entities
         public Student(string firstName, string lastName, IEnumerable<int> scores)
         {
             _scores.AddRange(scores);
-            
+
             Attributes = new EntityAttributes();
             FirstName = firstName;
             LastName = lastName;
@@ -217,13 +111,143 @@ namespace Demo.App.Entities
 }
 ```
 
-3. **Create Mapping Strategy**
+### Create Entity Service
 
-Add the following mapping strategy that is implemented with C# and Linq to the "Mappings" directory of the WebApiHost project:
+Add the following service to the Demo.App project to return mocked entity data:
 
-* $ mkdir ./src/WebApiHost/Mappings
-* $ > ./src/WebApiHost/Mappings/StudentListMapping.cs
-* $ nano ./src/WebApiHost/Mappings/StudentListMapping.cs
+* $ mkdir ./src/Demo.App/Services
+* $ > ./src/Demo.App/Services/SampleEntityService.cs
+* $ nano ./src/Demo.App/Services/SampleEntityService.cs
+
+```C#
+using System.Linq;
+using Demo.App.Entities;
+
+namespace Demo.App.Services
+{
+    public class SampleEntityService
+    {
+        private static Course ExampleEntity =>
+            new Course("Computer Science",
+                    "Mark Smith",
+                    2018,
+                    2);
+
+        private static void AddStudents(Course course)
+        {
+            course.AddStudent(
+                new Student("Tom", "Green", new int[] { 50, 33 }));
+
+            course.AddStudent(
+                new Student("Jim", "Smith", new int[] { 90, 89 }));
+        }
+
+        // Methods returning entity for use by mappings examples:
+        public Course GetCourse() 
+        {
+            var course = ExampleEntity;
+
+            AddStudents(course);
+            return course;
+        }
+    }
+}
+```
+
+Create the following plugin module to register the service:
+
+* $ > ./src/Demo.App/Services/ServiceModule.cs
+* $ nano ./src/Demo.App/Services/ServiceModule.cs
+
+```C#
+
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.App.Services
+{
+    public class ServiceModule : PluginModule
+    {
+        public override void RegisterServices(IServiceCollection services)
+        {
+            services.AddScoped<SampleEntityService>();
+        }
+    }
+}
+```
+
+### Create Example Models
+
+* $ mkdir ./src/Demo.WebApi/Models
+* $ > ./src/Demo.WebApi/Models/StudentListingSummary.cs
+* $ nano ./src/Demo.WebApi/Models/StudentListingSummary.cs
+
+```C#
+using System;
+namespace WebApiHost.Models
+{
+    public class StudentListingSummary
+    {
+    public string Instructor { get; set; }
+    public string Name { get; set; }
+    public int Year { get; set; }
+    public int Semester { get; set; }
+        public int HighestScore { get; set; }
+        public StudentAverage[] Averages { get; set; }
+    }
+
+    public class StudentAverage
+    {
+        public string Name { get; set; }
+        public double AverageScore { get; set; }
+    }
+}
+```
+
+### Create Controller
+
+Add the following controller to the *Demo.WebApi* project used to execute each mapping scenario:
+
+* $ > ./src/Demo.WebApi/Controllers/MappingController.cs
+* $ nano ./src/Demo.WebApi/Controllers/MappingController.cs
+
+```C#
+using WebApiHost.Models;
+using Microsoft.AspNetCore.Mvc;
+using NetFusion.Mapping;
+using Demo.App.Services;
+using System.Linq;
+
+namespace WebApiHost.Controllers
+{
+    [Route("api/[controller]")]
+    public class MappingController : Controller
+    {
+        private readonly SampleEntityService _entityService;
+        private readonly IObjectMapper _objectMapper;
+
+        public MappingController(
+            SampleEntityService entityService,
+            IObjectMapper objectMapper)
+        {
+            _entityService = entityService;
+            _objectMapper = objectMapper;
+        }
+    }
+}
+```
+
+## Code-Based Mapping Scenario
+
+This example shows a typical mapping example where the mapping is specified with C# code without the use of any open-source mapping library.  This is the best choice when performance is the greatest importance or a dependency on an open-source mapping library is not desired.
+
+1. Create Mapping Strategy
+
+Add the following mapping strategy that is implemented with C# and Linq to the *Mappings* directory of the *Demo.WebApi* project:
+
+* $ mkdir ./src/Demo.WebApi/Mappings
+* $ > ./src/Demo.WebApi/Mappings/StudentListMapping.cs
+* $ nano ./src/Demo.WebApi/Mappings/StudentListMapping.cs
 
 ```C#
 using System.Linq;
@@ -261,23 +285,11 @@ namespace WebApiHost.Mappings
 }
 ```
 
-4.  **Add Sample Entities to Service**
+2. Expose Scenario as WebApi method
 
-Add the following method to the SampleEntityService that was created above:
+Add the following method to the *MappingController* class created above:
 
-```C#
-public Course GetCourse() 
-{
-        var entity = ExampleEntity;
-    AddStudents(entity);
-
-    return entity;
-}
-```
-
-5.  **Expose Scenario as WebApi method**
-
-Add the following method to the MappingController created above:
+* $ nano ./src/Demo.WebApi/Controllers/MappingController.cs
 
 ```C#
 [HttpGet("code-mapping")]
@@ -288,26 +300,49 @@ public StudentListingSummary GetStudentListingSummary()
 }
 ```
 
-6.  **Run WebApiHost and Test**
+3. Run Web application and Test:
 
-From within the StartApp directory execute the following:
+From within the *StartApp* directory execute the following:
 
-* $ dotnet restore
-* $ dotnet run
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 * $ curl http://localhost:5000/api/mapping/code-mapping
 
-![image](./img/mapping/CodeMapping.png)
+![image](./img/mapping/mapping.results.png)
+
+### Mapping Strategy Notes
+
+* During the bootstrap process, the *NetFusion.Mapping* plugin locates all *IMappingStrategy* types and stores a lookup in memory.
+* The *MappingStrategy* base class implements the *IMappingStrategy* interface and takes generic parameters specifying the associated source and target types associated with the mapping.  This class provides the following two methods used to specify the mappings:
+
+  * SourceToTarget: Is passed the source object and should return an instance of the corresponding target object.
+  * TargetToSource: Is passed the target object and should return an instance of the corresponding source object.
+  * Mapper: This property is of type *IObjectMapper* is a reference to the service used to map one object to another.  This can be used within the above two mapping methods to map objects related to the source object being mapped within the strategy.
+
+Mapping is preformed by the *IObjectMapper* instance and can be injected into the component needing to apply a mapping.  Following is an example of mapping a source object to a specific target type:
+
+```C#
+var courseEntity = _entityService.GetCourse();
+return _objectMapper.Map<StudentListingSummary>(courseEntity);
+```
+
+The implementation determines the mapping strategy to use for mapping a source to a target as follows:
+
+* First, it is determined if there is a strategy where the associated source and target types are an exact match.  If so, the strategy is used and the *SourceToTarget* method is called.
+* Next, a reverse lookup is preformed.  This is completed by checking if a strategy exists where its associated target type exactly matches the source type being mapped and the source type exactly matches the target type.  If so, the strategy is used and the *TargetToSource* method is called.
+* If no mapping strategy is found, the last check determines if there is a mapping strategy, for the specified source type, where the associated target type is a base type of the target type being mapped to.  If so, the *SourceToTarget* method is invoked.
+* If no mapping can be determined, an exception is thrown.
+* If more than one mapping is found, and exception is thrown.
 
 ## Derived Target Mapping Scenario
 
-The next example shows how target types, deriving from a common base type, can be determined based on the source type.  This is useful when having mappings that are polymorphic.  For example, you can have a list of contacts (student, customer, consumer, ... entities) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary).  Using this approach you can map the collection of derived contacts to their corresponding model. 
+The next example shows how target types, deriving from a common base type, can be determined based on the source type.  This is useful when having mappings are polymorphic.  For example, you can have a list of contacts (student, customer, employee, ... entities) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary).  Using this approach you can map the collection of derived contacts to their corresponding models.
 
-1. **Create Example Models**
+1. Create Example Models
 
-Add the following models to the "Models" directory of the WebApiHost project:
+Add the following models to the *Models* directory of the *Demo.WebApi* project:
 
-* $ > ./src/WebApiHost/Models/ContactSummary.cs
-* $ nano ./src/WebApiHost/Models/ContactSummary.cs
+* $ > ./src/Demo.WebApi/Models/ContactSummary.cs
+* $ nano ./src/Demo.WebApi/Models/ContactSummary.cs
 
 ```C#
 namespace WebApiHost.Models
@@ -319,8 +354,8 @@ namespace WebApiHost.Models
 }
 ```
 
-* $ > ./src/WebApiHost/Models/StudentSummary.cs
-* $ nano ./src/WebApiHost/Models/StudentSummary.cs
+* $ > ./src/Demo.WebApi/Models/StudentSummary.cs
+* $ nano ./src/Demo.WebApi/Models/StudentSummary.cs
 
 ```C#
 namespace WebApiHost.Models
@@ -333,8 +368,8 @@ namespace WebApiHost.Models
 }
 ```
 
-* $ > ./src/WebApiHost/Models/CustomerSummary.cs
-* $ nano ./src/WebApiHost/Models/CustomerSummary.cs
+* $ > ./src/Demo.WebApi/Models/CustomerSummary.cs
+* $ nano ./src/Demo.WebApi/Models/CustomerSummary.cs
 
 ```C#
 namespace WebApiHost.Models
@@ -347,7 +382,7 @@ namespace WebApiHost.Models
 }
 ```
 
-2. **Create Example Entities**
+2. Create additional example entity:
 
 * $ > ./src/Demo.App/Entities/Customer.cs
 * $ nano ./src/Demo.App/Entities/Customer.cs
@@ -368,10 +403,10 @@ namespace Demo.App.Entities
 }
 ```
 
-3. **Create Mapping Strategy**
+3. Create the following Mapping Strategies:
 
-* $ > ./src/WebApiHost/Mappings/StudentContactMapping.cs
-* $ nano ./src/WebApiHost/Mappings/StudentContactMapping.cs
+* $ > ./src/Demo.WebApi/Mappings/StudentContactMapping.cs
+* $ nano ./src/Demo.WebApi/Mappings/StudentContactMapping.cs
 
 ```C#
 using System.Linq;
@@ -396,8 +431,8 @@ namespace WebApiHost.Mappings
 }
 ```
 
-* $ > ./src/WebApiHost/Mappings/CustomerContactMapping.cs
-* $ nano ./src/WebApiHost/Mappings/CustomerContactMapping.cs
+* $ > ./src/Demo.WebApi/Mappings/CustomerContactMapping.cs
+* $ nano ./src/Demo.WebApi/Mappings/CustomerContactMapping.cs
 
 ```C#
 using Demo.App.Entities;
@@ -412,7 +447,7 @@ namespace Demo.Infrastructure.Mappings
         {
             return new CustomerSummary
             {
-                FullName = source.FirstName + " -- " + source.LastName,
+                FullName = source.FirstName + " " + source.LastName,
                 State = source.State,
                 Zip =  source.Zip
             };
@@ -421,9 +456,9 @@ namespace Demo.Infrastructure.Mappings
 }
 ```
 
-4.  **Add Sample Entities to Service**
+4. Add the following method to the SampleEntityService that was created above:
 
-Add the following method to the SampleEntityService that was created above:
+* $ nano ./src/Demo.App/Services/SampleEntityService.cs
 
 ```C#
 public object[] GetContacts() {
@@ -448,45 +483,43 @@ public object[] GetContacts() {
 }
 ```
 
+5. Add the following method to the MappingController created above:
 
-5.  **Expose Scenario as WebApi method**
-
-Add the following method to the MappingController created above:
+* $ nano ./src/Demo.WebApi/Controllers/MappingController.cs
 
 ```C#
 [HttpGet("derived-targets")]
 public ContactSummary[] GetContactSummaries()
 {
     var contacts = _entityService.GetContacts();
+
     return contacts.Select(
         c => _objectMapper.Map<ContactSummary>(c)
     ).ToArray();
 }
 ```
 
-6.  **Run WebApiHost and Test**
+6. Run WebApiHost and Test
 
 From within the StartApp directory execute the following:
 
-* $ dotnet restore
-* $ dotnet run
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 * $ curl http://localhost:5000/api/mapping/derived-targets
 
-![image](./img/mapping/DerivedTargets.png)
+![image](./img/mapping/mapping.derived.results.png)
 
-Note in this example, both the student and customer are being mapped to target types deriving from **ContactSummary**.  When the above mapping is executed in the controller, the corresponding derived **ContactSummary** mapping will be used.  In this case the **StudentContactMapping** and the **CustomerContactMappings** will be respectively used.
-
+Note in this example, both the student and customer are being mapped to target types deriving from **ContactSummary**.  When the above mapping is executed in the controller, the corresponding derived **ContactSummary** mappings will be used.  In this case the **StudentContactMapping** and the **CustomerContactMappings** will be respectively used.
 
 ## Mapping Dependency-Injection Scenario
 
-After the type of the mapping strategy is determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should not be abused since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service should be synchronous.  If an asynchronous method is needed, the call should be placed in the calling code before the mapping is invoked.  The returned data from the asynchronous call can then be added to the source object being mapped.  For a simple example, the following following injects a service implementing the **IEntityIdGenerator** interface used to obtain a generated identity value (a more realistic example would be injecting know common formatting logic).
+After the type of the mapping strategy is determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should **not be abused** since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service should be synchronous.  If an asynchronous method is needed, the call should be placed in the calling code before the mapping is invoked.  The returned data from the asynchronous call can then be added to the source object being mapped.  For a simple example, the following following injects a service implementing the **IEntityIdGenerator** interface used to obtain a generated identity value.  A more realistic example would be injected common formatting functionality.
 
-1. **Create Example Models**
+1. Create Example Models
 
-Add the following models to the "Models" directory of the WebApiHost project:
+Add the following models to the *Models* directory of the *Demo.WebApi* project:
 
-* $ > ./src/WebApiHost/Models/StudentCalcSummary.cs
-* $ nano ./src/WebApiHost/Models/StudentCalcSummary.cs
+* $ > ./src/Demo.WebApi/Models/StudentCalcSummary.cs
+* $ nano ./src/Demo.WebApi/Models/StudentCalcSummary.cs
 
 ```C#
 using System.Collections.Generic;
@@ -502,7 +535,7 @@ namespace WebApiHost.Models
 }
 ```
 
-2.  **Create Service to be Injected**
+2. Create Service to be Injected
 
 * $ > ./src/Demo.App/Services/IEntityIdGenerator.cs
 * $ nano ./src/Demo.App/Services/IEntityIdGenerator.cs
@@ -540,18 +573,26 @@ Register the service by adding the following lines within the RegisterComponents
 * nano ./src/Demo.App/Services/ServiceModule.cs
 
 ```C#
-public override void RegisterComponents(ContainerBuilder builder)
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.App.Services
 {
-    builder.RegisterType<EntityIdGenerator>()
-        .As<IEntityIdGenerator>()
-        .SingleInstance();
+    public class ServiceModule : PluginModule
+    {
+        public override void RegisterServices(IServiceCollection services)
+        {
+            services.AddScoped<SampleEntityService>();
+            services.AddScoped<IEntityIdGenerator, EntityIdGenerator>();
+        }
+    }
 }
 ```
 
-3.  **Create Mapping Strategy**
+3. Create Mapping Strategy
 
-* $ > ./src/WebApiHost/Mappings/StudentCalcMapping.cs
-* $ nano ./src/WebApiHost/Mappings/StudentCalcMapping.cs
+* $ > ./src/Demo.WebApi/Mappings/StudentCalcMapping.cs
+* $ nano ./src/Demo.WebApi/Mappings/StudentCalcMapping.cs
 
 ```C#
 using Demo.App.Entities;
@@ -559,7 +600,7 @@ using WebApiHost.Models;
 using NetFusion.Mapping;
 using Demo.App.Services;
 
-namespace Demo.Infrastructure.Mappings
+namespace Demo.WebApi.Mappings
 {
     public class StudentCalcMapping : MappingStrategy<Student, StudentCalcSummary>
     {
@@ -585,9 +626,9 @@ namespace Demo.Infrastructure.Mappings
 }
 ```
 
-4.  **Add Sample Entities to Service**
-
 Add the following method to the SampleEntityService that was created above:
+
+* $ nano ./src/Demo.App/Services/SampleEntityService.cs
 
 ```C#
 public Student GetStudent()
@@ -603,9 +644,9 @@ public Student GetStudent()
 }
 ```
 
-5.  **Expose Scenario as WebApi method**
+5. Add the following method to the MappingController created above:
 
-Add the following method to the MappingController created above:
+* $ nano ./src/Demo.WebApi/Controllers/MappingController.cs
 
 ```C#
 [HttpGet("dependency-mapping")]
@@ -616,25 +657,23 @@ public StudentCalcSummary GetStudentSummary()
 }
 ```
 
-6.  **Run WebApiHost and Test**
+6. Run WebApiHost and Test
 
 From within the StartApp directory execute the following:
 
-* $ dotnet restore
-* $ dotnet run
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 * $ curl http://localhost:5000/api/mapping/dependency-mapping
 
-![image](./img/mapping/DependencyMapping.png)
-
+![image](./img/mapping/mapping.dependency.results.png)
 
 ## Open-Source Mapping Library Scenario
 
 The following shows an example of how to delegate mapping to an open-source mapping library.  A mapping strategy, as used in all prior examples, can delegate to an open-source mapping library.  This should be the preferred method for complex mappings that utilize specific library mapping features.  However, for mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes.
 
-1. **Create Example Models**
+1. Create Example Models
 
-* $ > ./src/WebApiHost/Models/CarSummary.cs
-* $ nano ./src/WebApiHost/Models/CarSummary.cs
+* $ > ./src/Demo.WebApi/Models/CarSummary.cs
+* $ nano ./src/Demo.WebApi/Models/CarSummary.cs
 
 ```C#
 namespace WebApiHost.Models
@@ -649,15 +688,15 @@ namespace WebApiHost.Models
 }
 ```
 
-2. **Create Example Entities**
+2. Create Example Entities
 
 * $ > ./src/Demo.App/Entities/Car.cs
 * $ nano ./src/Demo.App/Entities/Car.cs
 
 ```C#
-namespace Demo.App.Entities 
+namespace Demo.App.Entities
 {
-    public class Car 
+    public class Car
     {
         public string Make { get; set; }
         public string Model { get; set; }
@@ -671,10 +710,10 @@ namespace Demo.App.Entities
 }
 ```
 
-3. **Create Mapping Factory/Strategy**
+3. Create Mapping Factory/Strategy
 
-* $ > ./src/WebApiHost/Mappings/EntityMappingStrategyFactory.cs
-* $ nano ./src/WebApiHost/Mappings/EntityMappingStrategyFactory.cs
+* $ > ./src/Demo.WebApi/Mappings/EntityMappingStrategyFactory.cs
+* $ nano ./src/Demo.WebApi/Mappings/EntityMappingStrategyFactory.cs
 
 ```C#
 using System.Collections.Generic;
@@ -702,7 +741,9 @@ namespace WebApiHost.Mappings
 }
 ```
 
-4.  **Add Sample Entities to Service**
+4. Add the following method to the SampleEntityService that was created above:
+
+* $ nano ./src/Demo.App/Services/SampleEntityService.cs
 
 Add the following method to the SampleEntityService that was created above:
 
@@ -710,8 +751,8 @@ Add the following method to the SampleEntityService that was created above:
 public Car GetCar()
 {
     return new Car {
-        Make = "",
-        Model = "",
+        Make = "Honda",
+        Model = "Accord",
         Year = 2010,
         Price = 8000,
         WasSmokerCar = true,
@@ -720,9 +761,9 @@ public Car GetCar()
 }
 ```
 
-5.  **Expose Scenario as WebApi method**
+5. Add the following method to the MappingController created above:
 
-Add the following method to the MappingController created above:
+* $ nano ./src/Demo.WebApi/Controllers/MappingController.cs
 
 ```C#
 [HttpGet("opensource-mapping")]
@@ -733,13 +774,11 @@ public CarSummary GetStudentCalcSummary()
 }
 ```
 
-6.  **Run WebApiHost and Test**
+6. Run WebApiHost and Test
 
 From within the StartApp directory execute the following:
 
-* $ dotnet restore
-* $ dotnet run
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 * $ curl http://localhost:5000/api/mapping/opensource-mapping
 
-![image](./img/mapping/OpensourceMapping.png)
-
+![image](./img/mapping/mapping.library.results.png)

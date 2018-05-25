@@ -1,4 +1,4 @@
-# Bootstrap - Overview
+# Bootstrapping - Overview
 
 The bootstrap process builds an application container composed of plug-in components.
 A plug-in is an assembly, with a plug-in manifest definition, containing classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.  The end result of the bootstrap process is a populated Microsoft *ServiceCollection* from which a *ServiceProvider* is constructed and used by the host application and services defined by plugins.

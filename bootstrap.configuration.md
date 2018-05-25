@@ -1,4 +1,4 @@
-# Configuration
+# Bootstrapping - Configuration
 
 When the host application bootstraps the application container, plug-in configurations can be specified.  These configurations can be used by the associated plug-in module during initialization.  A plug-in configuration is defined by implementing the *IContainerConfig* interface.  Plugin configurations are used to provide configuration settings to a plugin to alter its runtime behaviors.  The following is an example of a configuration contained within the *NetFusion.Messaging* plugin:
 
