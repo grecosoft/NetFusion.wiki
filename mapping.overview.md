@@ -1,13 +1,13 @@
 # Mapping - Overview
 
-The mapping plug-in provides structure for mapping source to target objects.  This is a common occurrence at the public API and service boundaries where a publicly exposed model is mapped to internal aggregates and domain entities.
+The mapping plug-in provides structure for mapping source to target objects.  This is a common occurrence at the public API boundary where internal aggregates and domain entities are mapped to publicly exposed models.
 
 The *NetFusion.Mapping* plugin contains an implementation to help structure code responsible for mappings objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
 
 The implementation does not depend on any open-source mapping libraries and allows the application code to specify their mapping library of choice.  It should also be noted that the base implementation does not attempt to map the object's state and is only responsible for loading and resolving the mapping strategies responsible for performing the mappings.  The following will show examples of mapping domain entities to models.  These examples will use manual mappings with *Linq* and use the *TinyMapper* open source mapping library for demonstration purposes.
 
-The examples with this section is based on the finished source code from the *NetFusion* bootstrap section.
-Mapping will be demonstrated by code examples and any specific mapping topics will be discussed within the sample code.
+The examples with this section are based on the finished source code from the *NetFusion* bootstrap section.
+Mapping will be demonstrated by code examples and any specific mapping topics will be discussed.
 
 ## Configuration
 
@@ -21,7 +21,7 @@ Assuming that the *StartApp* solution is being used, add the following *NuGet* p
 
 The following code creates the needed entities and models that will be used by the mapping examples.
 
-### Create Example Entities**
+### Create Example Entities
 
 Within the Demo.App project, add the following class definitions to an *Entities* directory.
 
@@ -312,7 +312,7 @@ From within the *StartApp* directory execute the following:
 ### Mapping Strategy Notes
 
 * During the bootstrap process, the *NetFusion.Mapping* plugin locates all *IMappingStrategy* types and stores a lookup in memory.
-* The *MappingStrategy* base class implements the *IMappingStrategy* interface and takes generic parameters specifying the associated source and target types associated with the mapping.  This class provides the following two methods used to specify the mappings:
+* The *MappingStrategy* base class implements the *IMappingStrategy* interface and takes generic parameters specifying the associated source and target types.  This class provides the following two methods used to specify the mappings:
 
   * SourceToTarget: Is passed the source object and should return an instance of the corresponding target object.
   * TargetToSource: Is passed the target object and should return an instance of the corresponding source object.
@@ -325,7 +325,7 @@ var courseEntity = _entityService.GetCourse();
 return _objectMapper.Map<StudentListingSummary>(courseEntity);
 ```
 
-The implementation determines the mapping strategy to use for mapping a source to a target as follows:
+The implementation determines the mapping strategy to use for mapping a source to a target object as follows:
 
 * First, it is determined if there is a strategy where the associated source and target types are an exact match.  If so, the strategy is used and the *SourceToTarget* method is called.
 * Next, a reverse lookup is preformed.  This is completed by checking if a strategy exists where its associated target type exactly matches the source type being mapped and the source type exactly matches the target type.  If so, the strategy is used and the *TargetToSource* method is called.
@@ -508,11 +508,11 @@ From within the StartApp directory execute the following:
 
 ![image](./img/mapping/mapping.derived.results.png)
 
-Note in this example, both the student and customer are being mapped to target types deriving from **ContactSummary**.  When the above mapping is executed in the controller, the corresponding derived **ContactSummary** mappings will be used.  In this case the **StudentContactMapping** and the **CustomerContactMappings** will be respectively used.
+Note in this example, both the student and customer are being mapped to target types deriving from *ContactSummary*.  When the above mapping is executed in the controller, the corresponding derived *ContactSummary* mappings will be used.  In this case the *StudentContactMapping* and the *CustomerContactMappings* will be respectively used.
 
 ## Mapping Dependency-Injection Scenario
 
-After the type of the mapping strategy is determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should **not be abused** since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service should be synchronous.  If an asynchronous method is needed, the call should be placed in the calling code before the mapping is invoked.  The returned data from the asynchronous call can then be added to the source object being mapped.  For a simple example, the following following injects a service implementing the **IEntityIdGenerator** interface used to obtain a generated identity value.  A more realistic example would be injected common formatting functionality.
+After the type of the mapping strategy is determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should **not be abused** since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service should be synchronous.  If an asynchronous method is needed, the call should be placed in the calling code before the mapping is invoked.  The returned data from the asynchronous call can then be added to the source object being mapped.  For a simple example, the following following injects a service implementing the *IEntityIdGenerator* interface used to obtain a generated identity value.  A more realistic example would be injected common formatting functionality.
 
 1. Create Example Models
 
@@ -626,7 +626,7 @@ namespace Demo.WebApi.Mappings
 }
 ```
 
-Add the following method to the SampleEntityService that was created above:
+Add the following method to the *SampleEntityService* that was created above:
 
 * $ nano ./src/Demo.App/Services/SampleEntityService.cs
 
@@ -644,7 +644,7 @@ public Student GetStudent()
 }
 ```
 
-5. Add the following method to the MappingController created above:
+4. Add the following method to the *MappingController* created above:
 
 * $ nano ./src/Demo.WebApi/Controllers/MappingController.cs
 
@@ -657,7 +657,7 @@ public StudentCalcSummary GetStudentSummary()
 }
 ```
 
-6. Run WebApiHost and Test
+5. Run WebApiHost and Test
 
 From within the StartApp directory execute the following:
 
@@ -741,7 +741,7 @@ namespace WebApiHost.Mappings
 }
 ```
 
-4. Add the following method to the SampleEntityService that was created above:
+4. Add the following method to the *SampleEntityService* that was created above:
 
 * $ nano ./src/Demo.App/Services/SampleEntityService.cs
 
@@ -761,7 +761,7 @@ public Car GetCar()
 }
 ```
 
-5. Add the following method to the MappingController created above:
+5. Add the following method to the *MappingController* created above:
 
 * $ nano ./src/Demo.WebApi/Controllers/MappingController.cs
 
