@@ -8,7 +8,7 @@ If the host application doesn't want to use an alternative validation implementa
 
 ## Class Validation
 
-Regardless of the implementation, classes specify custom validations by implementing the *IValidatableType* interface.  This interface has a single method named *Validate* passed an instance of the *IObjectValidator* associated with the object's instance.   The following will provide examples using the default implementation based on Microsoft Data Annotations.  As with the other examples, the documentation will use code examples to illustrate different concepts.  The examples within this section assume that the finished code from the *Bootstrap* section is being used as a starting point.
+Regardless of the implementation, classes can specify custom validations by implementing the *IValidatableType* interface.  This interface has a single method named *Validate* passed an instance of the *IObjectValidator* associated with the object's instance.   The following will provide examples using the default implementation based on Microsoft Data Annotations.  As with the other examples, the documentation will use code examples to illustrate different concepts.  The examples within this section assume that the finished code from the *Bootstrap* section is being used as a starting point.
 
 Create the following two class examples implementing the *IObjectValidator* interface:
 
@@ -124,7 +124,7 @@ namespace Demo.WebApi.Controllers
 
 ## Validation Results
 
-The *Validate* method of *IValidationService* returns an instance of the *ValidationResultSet* class.  This class contains a flat list of all objects containing validation items.  This class also has properties to determine if the result is invalid.  The result is considered invalid if any of the validated objects contain items having an *Error* type.  The *ValidationResultSet* class also has a *ValidationType* property containing the maximum validation level.  If there are object having both *Information* and *Warning* validations, the validation result will be of type *Warning* since it is considered of higher importance.
+The *Validate* method of *IValidationService* returns an instance of the *ValidationResultSet* class.  This class contains a flat list of all objects containing validation items.  This class also has properties to determine if the result is invalid.  The result is considered invalid if any of the validated objects contain items having an *Error* type.  The *ValidationResultSet* class also has a *ValidationType* property containing the maximum validation level.  If there are objects having both *Information* and *Warning* validations, the validation result will be of type *Warning* since it is considered of higher importance.
 
 ## Test Validation
 
@@ -246,7 +246,7 @@ private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfigu
         })
         .Build();
 }
-``
+```
 
 ### Test Custom Validator
 
