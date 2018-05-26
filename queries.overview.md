@@ -1,12 +1,12 @@
 # Query - Overview
 
-The **IMessagingService** interface is used to dispatch Queries.  For in-process consumers, the query handler can be either synchronous or asynchronous.  From the publisher's perspective, all queries appear to be dispatched asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the query dispatcher.
+The *IMessagingService* interface is used to dispatch Queries.  For in-process consumers, the query handler can be either synchronous or asynchronous.  From the publisher's perspective, all queries appear to be dispatched asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the query dispatcher.
 
 ## NuGet Packages
 
 The query pattern is implemented within the following NuGet packages:
 
-* NetFusion.Messaging - Contains components that are responsible for carrying out the dispatching of queries.  The main service contained within this assembly is called: __IMessagingService__ and can be injected into application components needing to dispatch Queries.
+* NetFusion.Messaging - Contains components that are responsible for carrying out the dispatching of queries.  The main service contained within this assembly is called: *IMessagingService* and can be injected into application components needing to dispatch Queries.
 
 * NetFusion.Messaging.Types - Contains the base classes from which Queries are derived. 
 
@@ -153,7 +153,7 @@ namespace Demo.Infra
 }
 ```
 
-This example will locate the query consumer within a Port named *AutoSalesPort*.  Define this class as follows within the *Demo.App* project:
+This example will define a Port named **AutoSalesPort* as the query consumer.  Define this class as follows within the *Demo.App* project:
 
 * $ > ./src/Demo.App/Ports/AutoSalesPort.cs
 * $ nano ./src/Demo.App/Ports/AutoSalesPort.cs
