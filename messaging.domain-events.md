@@ -4,9 +4,9 @@ The *IMessagingService* interface is used to publish Domain-Events.  For in-proc
 
 ## Publishing Domain Events
 
-Publishing a domain event is similar to sending a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  There can be a combination of both synchronous and asynchronous handlers for a given domain event.  This example will publish a domain event to notify other application component of when an auto registration is valid or invalid.
+Publishing a domain event is similar to sending a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  There can be a combination of both synchronous and asynchronous handlers for a given domain event.  This example will publish a domain event to notify other application component of valid or invalid auto registrations.
 
-Create the following two domain event within the *Demo.App* project:
+Create the following two domain events within the *Demo.App* project:
 
 * $ mkdir ./src/Demo.App/DomainEvents
 * $ > ./src/Demo.App/DomainEvents/RegistrationPassedEvent.cs
@@ -280,4 +280,4 @@ Lastly, submit a request that will result in an exception being thrown from an e
 The following shows the detailed error log:
 ![image](./img/messaging/domainevent.error.log.png)
 
-Note that the above log shows the messages that were published that lead up to the exception.  In this case, a command was published that published a domain-event where the handler threw an exception.  In addition, the details of the exception is contained on the log written for the domain-event.
+Note that the above log shows the messages that were published that lead up to the exception.  In this case, a command was sent that published a domain-event where the handler threw an exception.  In addition, the details of the raised exception is contained on the log written for the domain-event.
