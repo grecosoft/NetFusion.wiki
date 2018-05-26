@@ -1,6 +1,6 @@
 # Messaging - Publishers
 
-Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to message subscribers contained within the same process and the publisher.  This is the publisher used by the messaging code examples.
+Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process and the publisher.  This is the publisher used by the messaging code examples.
 
 Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ* and/or *MassTransit*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
 
@@ -134,9 +134,9 @@ namespace Demo.WebApi.Controllers
         }
     }
 }
-``
+```
 
-3. Invoke test controller URL and verify results:
+3. Invoke test controller URL:
 
 * dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 * $ curl http://localhost:5000/api/messaging/extensions/new-customer
