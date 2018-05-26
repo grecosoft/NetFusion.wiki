@@ -2,7 +2,7 @@
 
 Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before it is sent to all registered message publishers.  By default two enrichers are added that set the date the event was published and a correlation value.  Since messages are based on the *IAttributedEntity* interface, messages support a dynamic set of values to which enrichers can add values.
 
-The following example will add the computer name to each published message.  Note that is example is a continuation of the code created in the *Publisher* section of the documentation.
+The following example will add the computer name to each published message.  Note that is example is a continuation of the code created in the *Message Publishers* section of the documentation.
 
 Add the following class to the Demo.App project.
 
