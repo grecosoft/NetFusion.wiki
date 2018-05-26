@@ -8,6 +8,7 @@ The *IMessagingService* interface is used to send *Commands*.  For in-process co
 
 * $ dotnet new classlib --output ./src/Demo.Api --name Demo.Api
 * $ rm ./src/Demo.Api/Class1.cs
+* $ dotnet sln add ./src/Demo.App/Demo.App.csproj
 
 ## Publishing Commands (Synchronous Handler)
 
@@ -17,7 +18,7 @@ Messages derive from interfaces and base classes defined within the *NetFusion.M
 
 * $ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Messaging.Types
 
-Create a command named *RegisterCustomerCommand* and add it to a directory named *Commands* within the *Domain.Api* project.  First define the return type by the command:
+Create a command named *RegisterCustomerCommand* and add it to a directory named *Commands* within the *Domain.Api* project.  First define the return type of the command:
 
 * mkdir ./src/Demo.Api/Commands
 * $ > ./src/Demo.Api/Commands/RegistrationStatus.cs
@@ -85,9 +86,9 @@ namespace Demo.Api.Models
 }
 ```
 
-The above example specifies *RegistrationStatus* as the return type for the command.  While most commands have a return type, it is not a requirement.  There is a non-generic base *Command* class that can be used by commands with out responses.
+The above example specifies *RegistrationStatus* as the return type for the command.  While most commands have a return type, it is not a requirement.  There is a non-generic base *Command* class that can be used for commands without responses.
 
-Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A port is a term defined by the *Ports and Adapters* design pattern for a service components handling commands submitted by adapters.  The port transforms the command into calls to services, domain services, domain entities, and/or repositories.  In this example, a Web Api controller will the adapter publishing the command (it is adapting the HTTP request defined by the *CustomerModel* into the command.
+Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A port is a term defined by the *Ports and Adapters* design pattern for a service components handling commands submitted by adapters.  The port transforms the command into calls to services, domain services, domain entities, and repositories.  In this example, a Web Api controller will the adapter publishing the command (it is adapting the HTTP request defined by the *CustomerModel* into the command.
 
 The port component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project:
 
@@ -102,8 +103,8 @@ If not already preset, add a reference to the Demo.Api project defining the comm
 Create a directory named *Ports* and add the following class definition:
 
 * mkdir ./src/Demo.App/Ports
-* > ./src/Demo.App/Ports/RegistrationPort.cs
-* nano ./src/Demo.App/Ports/RegistrationPort.cs
+* $ > ./src/Demo.App/Ports/RegistrationPort.cs
+* $ nano ./src/Demo.App/Ports/RegistrationPort.cs
 
 ```C#
 using System;
@@ -141,7 +142,7 @@ namespace Demo.App.Ports
 
 Note that any component can be a message consumer by implementing the *IMessageConsumer* marker interface and decorating the message handler method with *InProcessAttribute*.
 
-To test the above code, add the following controller to the *Demo.WebApi* project.  The following project and package also need to be added to the *Demo.WebApi* project (if not already done so):
+To test the above code, add a controller to the *Demo.WebApi* project.  The following project and package also need to be added to the *Demo.WebApi* project (if not already done so):
 
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Api/Demo.Api.csproj
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Messaging
@@ -322,60 +323,6 @@ namespace Demo.Infra
         private class AutoRegDataResponse
         {
             public AutoInfo[] AutoInfo { get; set; }
-        }
-    }
-}
-```
-
-Next, create the following port to handle the command:
-
-* $ > ./src/Demo.App/Ports/AutoRegistrationPort.cs
-* $ nano ./src/Demo.App/Ports/AutoRegistrationPort.cs
-
-```C#
-using System;
-using System.Threading.Tasks;
-using Demo.Api.Commands;
-using Demo.Infra;
-using System.Linq;
-using NetFusion.Messaging;
-
-namespace Demo.App.Ports
-{
-    public class AutoRegistrationPort : IMessageConsumer
-    {
-        private readonly IRegistrationDataAdapter _adapter;
-
-        public AutoRegistrationPort(
-            IRegistrationDataAdapter adapter)
-        {
-             _adapter = adapter;
-        }
-
-        [InProcessHandler]
-        public async Task<RegistrationStatus> RegisterAuto(RegisterAutoCommand command)
-        {
-            if (command.Year < 2000)
-            {
-                throw new InvalidOperationException(
-                    "Cars must be newer than the 2000 model year.");
-            }
-
-            AutoInfo[] validModels = await _adapter.GetValidModelsAsync(command.Year);
-
-            return new RegistrationStatus {
-                IsSuccess = IsValidMakeAndModel(command, validModels),
-                ReferenceNumber = Guid.NewGuid().ToString(),
-                DateAccountActive = DateTime.UtcNow
-            };
-        }
-
-        private static bool IsValidMakeAndModel(RegisterAutoCommand command,
-            AutoInfo[] validModels)
-        {
-            return validModels.Any(
-                m => m.Make == command.Make && 
-                m.Model == command.Model);
         }
     }
 }

@@ -8,11 +8,11 @@ Messaging is implemented within the following *NuGet* packages:
 
 * NetFusion.Messaging - Contains components that are responsible for carrying out the delivery of messages.  The main service contained within this assembly is called: *IMessagingService* and can be injected into application components needing to deliver *Commands* and *Domain Events*.
 
-* NetFusion.Messaging.Types - Contains the base classes from which *Commands* and *Domain Events* are derived.  Since application assemblies containing the API are usually composed of simple POCO type declarations, the base types are separate from the implementation contained within *NetFusion.Messaging*.
+* NetFusion.Messaging.Types - Contains the base classes from which *Commands* and *Domain Events* are derived.
 
 ## Message Types
 
-There are two types of messages that can be published:  *Commands* and *Domain-Events*.  Both types of messages derive from the base *IMessage* interface.  Publishers define messages by implementing the *ICommand* or *IDomainEvent* interfaces.  The *Command* and *DomainEvent* classes provide base implementations from which application specific commands and domain-events can derive.
+There are two types of messages that can be dispatched:  *Commands* and *Domain-Events*.  Both types of messages derive from the base *IMessage* interface.  Messages are defined by implementing the *ICommand* or *IDomainEvent* interfaces.  The *Command* and *DomainEvent* classes provide base implementations from which application specific commands and domain-events can derive.  Both of these base types implement the *IAttributedEntity* interface and can have a set of dynamically associated values in addition to their statically typed properties.
 
 ### Command
 
@@ -20,7 +20,7 @@ A command is a message indicating that an action is being requested that will al
 
 ### Domain-Event
 
-A domain-event is a message that notifies other application components that an action has taken place.  This allows one or more consumer event-handlers to react to the event.  Unlike a command, a domain-event can't have an associated response type but can have multiple event-handlers.
+A domain-event is a message that notifies other application components that an action has taken place.  This allows one or more consumer event-handlers to react to the event.  Unlike a command, a domain-event does not have an associated response type but can have multiple event-handlers.
 
 ### Domain-Event Source
 
@@ -28,11 +28,11 @@ A domain-event source is not a type of message but any domain-entity implementin
 
 ## Bootstrap Configuration/Message Publishers
 
-The *InProcessMessagePublisher* needs to be active within the application container.  The *InProcessMessagePublisher* is responsible for routing messages to consumers within the same process.  This is accomplished by adding the *MessageDispatchConfig* to the container.  By default, the *MessageDispatchConfig* automatically registers this publisher.   If only in-memory messaging is needed, the *MessageDispatchConfig* does not need to be specified.  If in-process messaging is not desired, the *ClearMessagePublishers* method should be called on the *MessageDispatchConfig* class before adding additional publishers.
+The *InProcessMessagePublisher* needs to be active within the application container.  The *InProcessMessagePublisher* is responsible for routing messages to consumers within the same process.  This is accomplished by adding the *MessageDispatchConfig* to the container.  By default, the *MessageDispatchConfig* automatically registers this publisher.   If only in-memory messaging is needed, the *MessageDispatchConfig* does not need to be specified.  If in-process messaging is not desired, the *ClearMessagePublishers* method should be called on the *MessageDispatchConfig* class before adding additional publishers.  The *Publishers* section shows an example of creating and registering a custom publisher.
 
 ## Consumers
 
-Consumers subscribe to messages and are called when the corresponding message is published.  A consumer component is identified by implementing the *IMessageConsumer* marker interface.  For in-process message handling, the methods need to be decorated with the *InProcessAttribute* attribute. The method also takes as a parameter the type of message to be handled:
+Consumers subscribe to messages and are called when the corresponding message is dispatched.  A consumer component is identified by implementing the *IMessageConsumer* marker interface.  For in-process message handling, the methods need to be decorated with the *InProcess* attribute. The method also takes as a parameter the type of message to be handled:
 
 ```C#
 public class CustomerService : IMessageConsumer
@@ -55,9 +55,9 @@ public class CustomerService : IMessageConsumer
 }
 ```
 
-The second event handler in the above example handles a published command message.  Since the *ChangeEmailStatusCommand* has a result type of *StatusResult*, the method handler can return a response and it will automatically be assigned as the commands result.  The *NetFusion.Messaging* plugin automatically registers all message consumers with the dependency-injection container with a *Scoped* lifetime.
+The second event handler in the above example handles a command message.  Since the *ChangeEmailStatusCommand* has a result type of *StatusResult*, the method handler can return a response and it will automatically be assigned as the commands result.  The *NetFusion.Messaging* plugin automatically registers all message consumers with the Service Collection with a *Scoped* lifetime.
 
-For asynchronous event handlers needing to monitor for task cancellations, the second parameter can be of type CancellationToken.  The following shows an example event handler with cancellation logic:
+For asynchronous event handlers needing to monitor for task cancellations, the second parameter can be of type *CancellationToken*.  The following shows an example event handler with cancellation logic:
 
 ```C#
 public class ExampleAsyncCancelHandler1 : IMessageConsumer
