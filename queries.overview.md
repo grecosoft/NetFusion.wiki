@@ -153,6 +153,10 @@ namespace Demo.Infra
 }
 ```
 
+The data returned from the above web request is as follows:
+
+![IMAGE](./img/messaging/query.async.data.png)
+
 Update the *AdapterModule* to the following:
 
 * $ nano ./src/Demo.Infra/AdapterModule.cs
