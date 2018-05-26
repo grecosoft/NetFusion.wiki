@@ -1,12 +1,12 @@
 # Messaging Overview
 
-The *NetFusion.Messaging* plug-in provides a technology independent in-memory implementation for publishing and subscribing to messages.  The implementation can be extended to support more advanced messaging patterns.  This base messaging plugin provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies while providing a consistent service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
+The *NetFusion.Messaging* plug-in provides a technology independent in-memory implementation for publishing and subscribing to messages.  The implementation can be extended to support more advanced messaging patterns.  This base messaging plugin provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies (such as *RabbitMQ*) while providing a consistent service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
 
 ## NuGet Packages
 
 Messaging is implemented within the following *NuGet* packages:
 
-* NetFusion.Messaging - Contains components that are responsible for carrying out the delivery of messages.  The main service contained within this assembly is called: __IMessagingService__ and can be injected into application components needing to deliver Commands and Domain Events.
+* NetFusion.Messaging - Contains components that are responsible for carrying out the delivery of messages.  The main service contained within this assembly is called: *IMessagingService* and can be injected into application components needing to deliver *Commands* and *Domain Events*.
 
 * NetFusion.Messaging.Types - Contains the base classes from which *Commands* and *Domain Events* are derived.  Since application assemblies containing the API are usually composed of simple POCO type declarations, the base types are separate from the implementation contained within *NetFusion.Messaging*.
 
@@ -16,11 +16,11 @@ There are two types of messages that can be published:  *Commands* and *Domain-E
 
 ### Command
 
-A command is a message indicating that an action is being requested.  A command can have one and only one consumer event-handler.  If more than one event-handler is found, the messaging plug-in will raise an exception.  Commands can also have an optional response set by the subscriber's event-handler.
+A command is a message indicating that an action is being requested that will alter the state of the application.  Commands can have one and only one consumer event-handler.  If more than one event-handler is found, the messaging plug-in will raise an exception.  Commands can also have an optional response set by the subscriber's event-handler.
 
 ### Domain-Event
 
-A domain-event is a message that notifies other application components that an action has taken place.  This allows one or more consumer event-handlers to react to the event.  Unlike a command, a domain-event can't have an associated response type.
+A domain-event is a message that notifies other application components that an action has taken place.  This allows one or more consumer event-handlers to react to the event.  Unlike a command, a domain-event can't have an associated response type but can have multiple event-handlers.
 
 ### Domain-Event Source
 
@@ -29,98 +29,6 @@ A domain-event source is not a type of message but any domain-entity implementin
 ## Bootstrap Configuration/Message Publishers
 
 The *InProcessMessagePublisher* needs to be active within the application container.  The *InProcessMessagePublisher* is responsible for routing messages to consumers within the same process.  This is accomplished by adding the *MessageDispatchConfig* to the container.  By default, the *MessageDispatchConfig* automatically registers this publisher.   If only in-memory messaging is needed, the *MessageDispatchConfig* does not need to be specified.  If in-process messaging is not desired, the *ClearMessagePublishers* method should be called on the *MessageDispatchConfig* class before adding additional publishers.
-
-The following code shows clearing all default message publishers and manually adding a publisher used for demonstration.  The demonstration publisher simply logs the correlation ID of the message.
-
-* $ > ./src/Demo.App/ExamplePublisher.cs
-* $ nano ./src/Demo.App/ExamplePublisher.cs
-
-```C#
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
-using NetFusion.Common.Extensions;
-using NetFusion.Messaging.Core;
-using NetFusion.Messaging.Types;
-
-namespace Demo.App
-{
-    public class ExamplePublisher : MessagePublisher
-    {
-        private readonly ILogger<ExamplePublisher> _logger;
-        public override IntegrationTypes IntegrationType => IntegrationTypes.Internal;
-
-        public ExamplePublisher(ILogger<ExamplePublisher> logger)
-        {
-            _logger = logger;
-        }
-
-        public override Task PublishMessageAsync(IMessage message, CancellationToken cancellationToken)
-        {
-            _logger.LogDebug($"Message Correlation ID ==> {message.GetCorrelationId()}");
-            _logger.LogDebug(message.ToIndentedJson());
-
-            return Task.CompletedTask;
-        }
-    }
-}
-```
-
-Next, add the *ExamplePublisher* to the bootstrap configuration using the *MessageDispatchConfig* application container configuration as follows:
-
-```C#
-using Autofac.Extensions.DependencyInjection;
-using Demo.App;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using NetFusion.Bootstrap.Container;
-using NetFusion.Bootstrap.Plugins;
-using NetFusion.Messaging.Config;
-
-namespace WebApiHost.Bootstrap
-{
-  public static class AppContainerSetup
-  {
-    public static void Bootstrap(IServiceCollection services) 
-    {
-      var typeResolver = new TypeResolver("WebApiHost", "Demo.*");
-      var loggerFactory = CreateLoggerFactory();
-
-      AppContainer.Create(typeResolver)
-       .WithConfig((LoggerConfig config) => {
-            config.UseLoggerFactory(loggerFactory);
-        })
-        .WithConfig((AutofacRegistrationConfig config) => {
-          config.Build = builder => 
-          {
-            builder.Populate(services);
-          };
-        })
-        .WithConfig((MessageDispatchConfig config) => {
-          config.ClearMessagePublishers();
-          config.AddMessagePublisher<ExamplePublisher>();
-        })
-        .Build()
-        .Start();
-    }
-
-    private static ILoggerFactory CreateLoggerFactory()
-    {
-        ILoggerFactory loggerFactory = new LoggerFactory();
-        loggerFactory.AddDebug(LogLevel.Trace);
-        loggerFactory.AddConsole(LogLevel.Trace);
-        return loggerFactory;
-    }
-  }
-}
-```
-
-Test the above configuration by making the following call:
-
-* $ curl http://localhost:5000/api/ranges/min/5/max/32
-
-Then verify that the log message written by the example publisher is written to the console:
-![image](./img/messaging/ExamplePublisherLog.png)
 
 ## Consumers
 
@@ -147,7 +55,7 @@ public class CustomerService : IMessageConsumer
 }
 ```
 
-The second event handler in the above example handles a published command message.  Since the *ChangeEmailStatusCommand* has a result type of *StatusResult*, the method handler can return a response and it will automatically be assigned as the commands result.  The *NetFusion.Messaging* plugin automatically registers all message consumers with the dependency-injection container.
+The second event handler in the above example handles a published command message.  Since the *ChangeEmailStatusCommand* has a result type of *StatusResult*, the method handler can return a response and it will automatically be assigned as the commands result.  The *NetFusion.Messaging* plugin automatically registers all message consumers with the dependency-injection container with a *Scoped* lifetime.
 
 For asynchronous event handlers needing to monitor for task cancellations, the second parameter can be of type CancellationToken.  The following shows an example event handler with cancellation logic:
 
@@ -182,7 +90,7 @@ public static class Worker
 }
 ```
 
-Consumer message handlers can also be invoked for a base message type.  By default, the message handler has to exactly match the published message type.  However, if the *IncludeDerivedMessages*  attribute is specified on the handler's message parameter of a base message type, it will be called for all derived message types:
+Consumer message handlers can also be invoked for a base message type.  By default, the message handler has to exactly match the published message type.  However, if the *IncludeDerivedMessages*  attribute is specified on the handler's message parameter for a base message type, it will be called for all derived message types:
 
 ```C#
 // Derived Event Definitions:
@@ -226,65 +134,3 @@ public Task PublishDerivedEvent()
     return Task.WhenAll(systemAlertTask, connAlertTask);
 }
 ```
-
-## Message Enrichers
-
-Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before it is sent to all registered message publishers.  By default two enrichers are added that set the date the event was published and a correlation value.  Since messages are based on the *IAttributedEntity* interface, messages support a dynamic set of values to which enrichers can add values.
-
-The following example will add the computer name to each published message.
-
-Add the following class to the Demo.App project.
-
-* $ > ./src/Demo.App/MachineNameEnricher.cs
-* $ nano ./src/Demo.App/MachineNameEnricher.cs
-
-```C#
-using System;
-using System.Threading.Tasks;
-using NetFusion.Messaging.Types;
-using NetFusion.Messaging.Enrichers;
-
-namespace Demo.App
-{
-    public class MachineNameEnricher : MessageEnricher
-    {
-        public override Task Enrich(IMessage message)
-        {
-            AddMessageProperty(message, "MachineName", Environment.MachineName);
-            return base.Enrich(message);
-        }
-    }
-}
-```
-
-Enrichers need to be registered during the bootstrap process as follows:
-
-```C#
-// ...
-
-AppContainer.Create(typeResolver)
-    .WithConfig((LoggerConfig config) => {
-        config.UseLoggerFactory(loggerFactory);
-    })
-    .WithConfig((AutofacRegistrationConfig config) => {
-        config.Build = builder => 
-        {
-        builder.Populate(services);
-        };
-    })
-    .WithConfig((MessageDispatchConfig config) => {
-        config.ClearMessagePublishers();
-        config.AddMessagePublisher<ExamplePublisher>();
-        config.AddMessageEnricher<MachineNameEnricher>();
-    })
-    .Build()
-    .Start();
-    }
-// ...
-```
-
-Test the above configuration by making the following call:
-* $ curl http://localhost:5000/api/ranges/min/5/max/32
-
-Then verify that the log message written by the example publisher shows the computer name being added to the message:
-![image](./img/messaging/ExampleEnricherLog.png)

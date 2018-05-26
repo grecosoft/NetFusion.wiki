@@ -16,8 +16,8 @@
   * [Messaging Overview](./messaging.overview)
   * [Commands](./messaging.commands)
   * [Domain Events](./messaging.domain-events)
-  * [Message Enrichers](./messaging.enrichers)
   * [Message Publishers](./messaging.publishers)
+  * [Message Enrichers](./messaging.enrichers)
   * [Queries Overview](./queries.overview)
   * [Query Filters](./queries.filters)
 * **Validation**

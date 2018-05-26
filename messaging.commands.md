@@ -1,124 +1,155 @@
-# Messaging: Commands
-The **IMessagingService** interface is used to send Commands.  For in-process command consumers, the command handler can be either synchronous or asynchronous.  From the publisher's perspective, all commands appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
+# Messaging - Commands
 
-# Create Demo.Api Project
- Commands are often part of the external API used to communicate with services and domain entities.  For this reason, this tutorial places the commands within the Demo.Api project.  Complete the following steps to add a project named Domain.Api to the StarterApp solution:
+The *IMessagingService* interface is used to send *Commands*.  For in-process command consumers, the command handler can be either synchronous or asynchronous.  From the publisher's perspective, all commands appear to be published asynchronously.  This completely decouples the publisher from the subscribing consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
+
+## Create Demo.Api Project
+
+ Commands are often part of the external API used to communicate with services and domain entities.  For this reason, these examples place the commands within the *Demo.Api* project.  Complete the following steps to add a project named *Domain.Api* to the solution:
 
 * $ dotnet new classlib --output ./src/Demo.Api --name Demo.Api
-* $ rm ./src/Demo.Api/Class1.cs 
+* $ rm ./src/Demo.Api/Class1.cs
 
-### Publishing Commands (Synchronous Handler)
-The first example will be publishing a command to a consumer having a synchronous message handler. 
+## Publishing Commands (Synchronous Handler)
 
-Messages derive from interfaces and base classes defined within the NetFusion.Messaging.Types assembly.  Add the corresponding NuGet package to the Demo.Api project:
+The first example will be publishing a command to a consumer having a synchronous message handler.
 
-* Navigate to the StarterApp directory
+Messages derive from interfaces and base classes defined within the *NetFusion.Messaging.Types* assembly.  Add the corresponding *NuGet* package to the Demo.Api project:
+
 * $ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Messaging.Types
 
-Create a command named **GetRange** and add it to a directory named "Commands" within the Domain.Api project.
+Create a command named *RegisterCustomerCommand* and add it to a directory named *Commands* within the *Domain.Api* project.  First define the return type by the command:
 
 * mkdir ./src/Demo.Api/Commands
-* $ > ./src/Demo.Api/Commands/GetRange.cs
-* $ nano ./src/Demo.Api/Commands/GetRange.cs
+* $ > ./src/Demo.Api/Commands/RegistrationStatus.cs
+* $ nano ./src/Demo.Api/Commands/RegistrationStatus.cs
 
 ```C#
-using Demo.Api.Models;
+using System;
+
+namespace Demo.Api.Commands
+{
+   public class RegistrationStatus
+   {
+       public string ReferenceNumber { get; set; }
+       public bool IsSuccess { get; set; }
+       public DateTime DateAccountActive { get; set; }
+   }
+}
+```
+
+Next, create the command:
+
+* $ > ./src/Demo.Api/Commands/RegisterCustomerCommand.cs
+* $ nano ./src/Demo.Api/Commands/RegisterCustomerCommand.cs
+
+```C#
+using NetFusion.Messaging;
 using NetFusion.Messaging.Types;
 
 namespace Demo.Api.Commands
 {
-    public class GetRange : Command<ValidRange>
+    public class RegisterCustomerCommand : Command<RegistrationStatus>
     {
-        public int MinValue { get; }
-        public int MaxValue { get; }
+        public string FirstName { get; }
+        public string LastName { get; }
+        public string State { get; }
 
-        public GetRange(
-            int minValue,
-            int maxValue)
+        public RegisterCustomerCommand(
+            string firstName, 
+            string lastName, 
+            string state)
         {
-            this.MinValue = minValue;
-            this.MaxValue = maxValue;
+            FirstName = firstName;
+            LastName = lastName;
+            State = state;
         }
     }
 }
 ```
 
-In addition, create a directory named "Models" then add the following class definition:
+In addition, create a directory named *Models* then add the following class definition:
 
 * mkdir ./src/Demo.Api/Models
-* $ > ./src/Demo.Api/Models/ValidRange.cs
-* nano ./src/Demo.Api/Models/ValidRange.cs
+* $ > ./src/Demo.Api/Models/CustomerModel.cs
+* nano ./src/Demo.Api/Models/CustomerModel.cs
 
 ```C#
 namespace Demo.Api.Models
 {
-    public class ValidRange
+    public class CustomerModel
     {
-        public int MinValue { get; set; }
-        public int MaxValue { get; set; }
-        public int[] Values { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string State { get; set; }
     }
 }
 ```
 
-The above two class definitions define a command with two properties and a response type of **ValidRange**.
+The above example specifies *RegistrationStatus* as the return type for the command.  While most commands have a return type, it is not a requirement.  There is a non-generic base *Command* class that can be used by commands with out responses.
 
-Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A port is a common term in DDD for a service component handling commands that are submitted by consumers.  The port transforms the command into calls to services, domain services, domain entities, and/or repositories.  In this example, a Web Api controller will be the component publishing the event.
+Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A port is a term defined by the *Ports and Adapters* design pattern for a service components handling commands submitted by adapters.  The port transforms the command into calls to services, domain services, domain entities, and/or repositories.  In this example, a Web Api controller will the adapter publishing the command (it is adapting the HTTP request defined by the *CustomerModel* into the command.
 
-The port component for this example will be placed in the Demo.App project.  Add the following NuGet packages to this project:
+The port component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project:
 
 * Navigate to the StarterApp directory.
 * $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging.Types
 * $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging
 
 If not already preset, add a reference to the Demo.Api project defining the command:
+
 * $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Api/Demo.Api.csproj
 
-Create a directory named "Ports" and add the following class definition:
+Create a directory named *Ports* and add the following class definition:
 
 * mkdir ./src/Demo.App/Ports
-* > ./src/Demo.App/Ports/RangePort.cs
-* nano ./src/Demo.App/Ports/RangePort.cs
+* > ./src/Demo.App/Ports/RegistrationPort.cs
+* nano ./src/Demo.App/Ports/RegistrationPort.cs
 
 ```C#
+using System;
 using Demo.Api.Commands;
-using Demo.Api.Models;
+using Microsoft.Extensions.Logging;
 using NetFusion.Messaging;
-using System.Linq;
 
 namespace Demo.App.Ports
 {
-    public class RangePort : IMessageConsumer
+    public class RegistrationPort : IMessageConsumer
     {
-        private static int[] Ranges = new int[] { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130 };
-    
-        [InProcessHandler]
-        public ValidRange WhenRangeRequested(GetRange command)
+        private readonly ILogger _logger;
+
+        public RegistrationPort(ILogger<RegistrationPort> logger)
         {
-            var range = new ValidRange {
-                Values = Ranges.Where(v => command.MinValue <= v && v <= command.MaxValue).ToArray()
+            _logger = logger;
+        }
+
+        public RegistrationStatus CreateNewCustomer(RegisterCustomerCommand command)
+        {
+            _logger.LogDebug("Registration Port Called");
+
+            // TODO:  Code calling Repositories, Domain Entity, and Services...
+
+            return new RegistrationStatus {
+                IsSuccess = command.FirstName != "Vern",
+                ReferenceNumber = Guid.NewGuid().ToString(),
+                DateAccountActive = DateTime.UtcNow.AddDays(2)
             };
+        }
 
-            range.MinValue = range.Values.Min();
-            range.MaxValue = range.Values.Max();
-
-            return range;
-        }  
     }
 }
 ```
 
-Note that any component can be a message consumer by implementing the **IMessageConsumer** marker interface and decorating the message handler method with **InProcessAttribute**.
+Note that any component can be a message consumer by implementing the *IMessageConsumer* marker interface and decorating the message handler method with *InProcessAttribute*.
 
-To test the above code, add the following controller to the WebApiHost project.  The following project and package also need to be added to the WebApiHost project (if not already done so):
+To test the above code, add the following controller to the *Demo.WebApi* project.  The following project and package also need to be added to the *Demo.WebApi* project (if not already done so):
 
-* $ dotnet add ./src/WebApiHost/WebApiHost.csproj reference ./src/Demo.Api/Demo.Api.csproj
-* $ dotnet add ./src/WebApiHost/WebApiHost.csproj package NetFusion.Messaging
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Api/Demo.Api.csproj
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Messaging
 
 Next, create the following controller:
 
-* $ > ./src/WebApiHost/Controllers/RangeController.cs
-* $ nano ./src/WebApiHost/Controllers/RangeController.cs
+* $ > ./src/Demo.WebApi/Controllers/RegistrationController.cs
+* $ nano ./src/DemoWebApi/Controllers/RegistrationController.cs
 
 ```C#
 using System.Threading.Tasks;
@@ -127,23 +158,38 @@ using Demo.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
-namespace WebApiHost.Controllers
+namespace Demo.WebApi.Controllers
 {
-    [Route("api/[controller]")]
-    public class RangeController : Controller
+    [Route("api/registration")]
+    public class RegistrationController : Controller
     {
-        private readonly IMessagingService _messagingSrv;
+        private readonly IMessagingService _messaging;
 
-        public RangeController(IMessagingService messagingSrv)
+        public RegistrationController(
+            IMessagingService messaging)
         {
-            _messagingSrv = messagingSrv;
+            _messaging = messaging;
         }
 
-        [HttpGet("min/{minValue}/max/{maxValue}")]
-        public Task<ValidRange> GetAcceptedRange(int minValue, int maxValue)
+        [HttpPost("customer")]
+        public async Task<IActionResult> RegisterCustomer(
+            [FromBody] CustomerModel model)
         {
-            var command = new GetRange(minValue, maxValue);
-            return _messagingSrv.SendAsync(command);
+            // Adapt the HTTP request model into command...
+            var command = new RegisterCustomerCommand(
+                model.FirstName,
+                model.LastName,
+                model.State);
+
+            // Send command to application and adapt result
+            // to the HTTP response:
+            var status = await _messaging.SendAsync(command);
+            if (!status.IsSuccess)
+            {
+                return BadRequest("Registration Failed");
+            }
+
+            return Ok(status);
         }
     }
 }
@@ -151,253 +197,327 @@ namespace WebApiHost.Controllers
 
 Lastly, submit a web request as follows after running the service:
 
-* dotnet run --project ./src/WebApiHost/WebApiHost.csproj
+* dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
-![image](./img/messaging/SynchronousCommandHandler.png)
+![image](./img/messaging/command.sync.request.png)
 
-When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.
+When verbose logging is enabled, the Messaging Plugin logs detailed information about the sent command and the consumer processing the command.  Also, if an exception is raised, a very detailed log of the command's execution and exception details are logged.  This will be demonstrated in the next section.
 
-![image](./img/messaging/CommandLogMessage.png)
+![image](./img/messaging/command.sync.log.png)
 
+It should also be be noted that even though the command's handler was synchronous, the *Send* command on the *IMessagingService* is still asynchronous.  This allows the implementation of the command handler to change overtime without having to refactor the caller.  Also, if a command is handled synchronous or asynchronous, should not be the concern of the caller.  This allows the caller to be loosely coupled to the message consumer.
 
-### Publishing Commands (Asynchronous Handler) 
-This method shows a command being handled by an asynchronous consumer method. 
+## Publishing Commands (Asynchronous Handler)
 
-Add a command response type named **RangeSummary** to the "Models" directory of the Demo.Api project.
+This example shows a command being handled by an asynchronous consumer method.  This example will create a new command that is based on the same result type as the previous example.  This will allow the examples to be separate from one another.  The command handler will invoke a URL to download a JSON file containing data used when processing the command.
 
-* $ > ./src/Demo.Api/Models/RangeSummary.cs
-* $ nano ./src/Demo.Api/Models/RangeSummary.cs
+Create a command named *RegisterAutoCommand* within the *Command* directory of the *Demo.Api* project:
 
-```C#
-namespace Demo.Api.Models
-{
-    public class ValidRange
-    {
-        public int MinValue { get; set; }
-        public int MaxValue { get; set; }
-        public int[] Values { get; set; }
-    }
-}
-```
-
-Create a command named **SetValidValues** within the "Command" directory of the Demo.Api project. 
-
-* $ > ./src/Demo.Api/Commands/SetValidValues.cs
-* $ nano ./src/Demo.Api/Commands/SetValidValues.cs
+* $ > ./src/Demo.Api/Commands/RegisterAutoCommand.cs
+* $ nano ./src/Demo.Api/Commands/RegisterAutoCommand.cs
 
 ```C#
-using Demo.Api.Models;
 using NetFusion.Messaging.Types;
 
 namespace Demo.Api.Commands
 {
-    public class SetValidValues : Command<RangeSummary>
+    public class RegisterAutoCommand : Command<RegistrationStatus>
     {
-        public int[] Values { get; }
+        public string Make { get; }
+        public string Model { get; }
+        public int Year { get; set; }
+        public string State { get; set;}
 
-        public SetValidValues(int[] values)
+        public RegisterAutoCommand(
+            string make,
+            string model,
+            int year,
+            string state)
         {
-            Values = values;
+            Make = make;
+            Model = model;
+            Year = year;
+            State = state;
         }
     }
 }
 ```
 
-The asynchronous call to download the JSON file, containing invalid range values, will be placed in an adapter to which the command handler will delegate.  The adapter will implement an interface named **IRangeDataAdapter**.  Within the Demo.App project, create a directory named "Contracts" and add the following:
+The port will inject and instance of the *IRegistrationDataAdapter* which will be implemented by a component that will load the data from the Internet.
 
-* $ mkdir ./src/Demo.App/Contracts
-* $ > ./src/Demo.App/Contracts/IRangeDataAdapter.cs
-* $ nano ./src/Demo.App/Contracts/IRangeDataAdapter.cs
+Create this interface within the *Demo.Infra* project as follows:
+
+* $ > ./src/Demo.Infra/AutoInfo.cs
+* $ nano ./src/Demo.Infra/AutoInfo.cs
 
 ```C#
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
-namespace Demo.App.Contracts
+namespace Demo.Infra
 {
-    public interface IRangeDataAdapter
+    public class AutoInfo
     {
-        Task<int[]> ReadInvalidRangeValues();
+        public string Make { get; set; }
+        public string Model { get; set; }
+        public int Year { get; set;}
     }
 }
 ```
 
-Create a directory named "Adapters" within the Demo.App project and add the following class:
-
-* $ mkdir ./src/Demo.App/Adapters
-* $ > ./src/Demo.App/Adapters/RangeDataAdapter.cs
-* $ nano ./src/Demo.App/Adapters/RangeDataAdapter.cs
+* $ > ./src/Demo.Infra/IRegistrationDataAdapter.cs
+* $ nano ./src/Demo.Infra/IRegistrationDataAdapter.cs
 
 ```C#
-using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Demo.Infra
+{
+    public interface IRegistrationDataAdapter
+    {
+        Task<AutoInfo[]> GetValidModelsAsync(int forYear);
+    }
+}
+```
+
+Implement this interface within the *Demo.Infra* project:
+
+* $ > ./src/Demo.Infra/RegistrationDataAdapter.cs
+* $ nano ./src/Demo.Infra/RegistrationDataAdapter.cs
+
+```C#
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Demo.App.Contracts;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
-namespace Demo.App.Adapters
+namespace Demo.Infra
 {
-    public class RangeDataAdapter : IRangeDataAdapter
+    public class RegistrationDataAdapter : IRegistrationDataAdapter
     {
-        private ILogger<RangeDataAdapter> _logger;
+        private readonly ILogger _logger;
 
-        public RangeDataAdapter(ILogger<RangeDataAdapter> logger)
+        public RegistrationDataAdapter(
+            ILoggerFactory loggerFactory)
         {
-            _logger = logger;
+            _logger = loggerFactory.CreateLogger("Registration Adapter");
         }
 
-        public async Task<int[]> ReadInvalidRangeValues()
+        public async Task<AutoInfo[]> GetValidModelsAsync(int forYear)
         {
+           _logger.LogDebug("Attempting to download data...");
+
             var httpClient = new HttpClient();
 
             HttpResponseMessage response = await httpClient.GetAsync(
-                @"https://raw.githubusercontent.com/grecosoft/NetFusion-Tools/master/Examples/Data/InvalidRanges.json");
-                
+                @"https://raw.githubusercontent.com/grecosoft/NetFusion/master/examples/data/valid_autos.json");
+
             response.EnsureSuccessStatusCode();
             string responseBody = await response.Content.ReadAsStringAsync();
 
             _logger.LogDebug(responseBody);
 
-            var data = JsonConvert.DeserializeObject<Dictionary<string, object>>(responseBody);
-            var jsonData = (JArray)data["invalidValues"];
-            return jsonData.Select(jv => (int)jv).ToArray();
-            
+            var data = JsonConvert.DeserializeObject<AutoRegDataResponse>(responseBody);
+            return data.AutoInfo.Where(a => a.Year == forYear).ToArray();
         }
-    }
-}
-```
 
-Register the above class and its associated contract within the dependency-injection container:
-
-* $ > ./src/Demo.App/Adapters/AdapterModule.cs
-* $ nano ./src/Demo.App/Adapters/AdapterModule.cs
-
-```C#
-using Autofac;
-using System.Collections.Generic;
-using NetFusion.Bootstrap.Plugins;
-using Demo.App.Contracts;
-
-namespace Demo.App.Adapters
-{
-    public class AdapterModule : PluginModule
-    {
-        public override void RegisterComponents(ContainerBuilder builder)
+        private class AutoRegDataResponse
         {
-            builder.RegisterType<RangeDataAdapter>()
-                .As<IRangeDataAdapter>()
-                .InstancePerLifetimeScope();
+            public AutoInfo[] AutoInfo { get; set; }
         }
     }
 }
-
 ```
 
-The port component will delegate to the **IRangeDataAdapter** implementation when handling the command. 
+Next, create the following port to handle the command:
 
-Lastly, add the asynchronous command message handler to the **RangePort** class contained within the "Ports" directory of the Demo.App project:
-
-* $ nano ./src/Demo.App/Ports/RangePort.cs
+* $ > ./src/Demo.App/Ports/AutoRegistrationPort.cs
+* $ nano ./src/Demo.App/Ports/AutoRegistrationPort.cs
 
 ```C#
-using Demo.Api.Commands;
-using Demo.Api.Models;
-using Demo.App.Contracts;
-using NetFusion.Messaging;
-using System.Linq;
+using System;
 using System.Threading.Tasks;
+using Demo.Api.Commands;
+using Demo.Infra;
+using System.Linq;
+using NetFusion.Messaging;
 
 namespace Demo.App.Ports
 {
-    public class RangePort : IMessageConsumer
+    public class AutoRegistrationPort : IMessageConsumer
     {
-        private static int[] Ranges = new int[] { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130 };
-        private readonly IRangeDataAdapter _rangeDataAdapter;
+        private readonly IRegistrationDataAdapter _adapter;
 
-
-        public RangePort(IRangeDataAdapter rangeDataAdapter)
+        public AutoRegistrationPort(
+            IRegistrationDataAdapter adapter)
         {
-            _rangeDataAdapter = rangeDataAdapter;
+             _adapter = adapter;
         }
-
-        // ...
-
 
         [InProcessHandler]
-        public async Task<RangeSummary> WhenRangeUpdated(SetValidValues command)
+        public async Task<RegistrationStatus> RegisterAuto(RegisterAutoCommand command)
         {
-            int[] invalidRangeValues = await _rangeDataAdapter.ReadInvalidRangeValues();
-            var invalidValues = invalidRangeValues.Where(v => command.Values.Contains(v));
-
-            Ranges = command.Values;
-            var summary = new RangeSummary
+            if (command.Year < 2000)
             {
-                Average = Ranges.Average(),
-                Min = Ranges.Min(),
-                Max = Ranges.Max()
-            };
-
-            if (invalidValues.Any())
-            {
-                throw new InvalidOperationException("Invalid value submitted.");
+                throw new InvalidOperationException(
+                    "Cars must be newer than the 2000 model year.");
             }
 
-            return summary;
+            AutoInfo[] validModels = await _adapter.GetValidModelsAsync(command.Year);
+
+            return new RegistrationStatus {
+                IsSuccess = IsValidMakeAndModel(command, validModels),
+                ReferenceNumber = Guid.NewGuid().ToString(),
+                DateAccountActive = DateTime.UtcNow
+            };
+        }
+
+        private static bool IsValidMakeAndModel(RegisterAutoCommand command,
+            AutoInfo[] validModels)
+        {
+            return validModels.Any(
+                m => m.Make == command.Make && 
+                m.Model == command.Model);
         }
     }
 }
 ```
 
-To test publishing the command, add the following controller to the WebApiHost project:
+The data returned from the above web request is as follows:
 
-* $ nano ./src/WebApiHost/Controllers/RangeController.cs
+![IMAGE](./img/messaging/command.async.data.png)
+
+Register the above adapter class and its associated contract within the service collection:
+
+* $ > ./src/Demo.Infra/AdapterModule.cs
+* $ nano ./src/Demo.Infra/AdapterModule.cs
 
 ```C#
-using System.Threading.Tasks;
-using Demo.Api.Commands;
-using Demo.Api.Models;
-using Microsoft.AspNetCore.Mvc;
-using NetFusion.Messaging;
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Bootstrap.Plugins;
 
-namespace WebApiHost.Controllers
+namespace Demo.Infra
 {
-    [Route("api/[controller]")]
-    public class RangesController : Controller
+    public class AdapterModule : PluginModule
     {
-        private readonly IMessagingService _messagingSrv;
-
-        public RangesController(IMessagingService messagingSrv)
+        public override void RegisterServices(IServiceCollection services)
         {
-            _messagingSrv = messagingSrv;
-        }
-
-        // ...
-
-        [HttpPut("accepted/values")]
-        public Task<RangeSummary> UpdateRanges([FromBody]ValueListChangeRequest changeRequest)
-        {
-            var command = new SetValidValues(changeRequest.Values);
-            return _messagingSrv.SendAsync(command);
+            services.AddSingleton<IRegistrationDataAdapter,
+                 RegistrationDataAdapter>();
         }
     }
 }
-
 ```
 
-Execute the following to make a call to the controller:
+The port component will delegate to the *IRegistrationDataAdapter* implementation when handling the command. Add the following port to the *Demo.App* project:
 
-![image](./img/messaging/AsyncCommandHandler.png)
+* $ > ./src/Demo.App/AutoRegistrationPort.cs
+* $ nano ./src/Demo.App/AutoRegistrationPort.cs
 
-When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.
+```C#
+using System;
+using System.Threading.Tasks;
+using Demo.Api.Commands;
+using Demo.Infra;
+using System.Linq;
+using NetFusion.Messaging;
 
-![image](./img/messaging/CommandLogMessage.png)
+namespace Demo.App.Ports
+{
+    public class AutoRegistrationPort : IMessageConsumer
+    {
+        private readonly IRegistrationDataAdapter _adapter;
 
-Next, submit a request containing an invalid value so an exception will be thrown and logged:
+        public AutoRegistrationPort(
+            IRegistrationDataAdapter adapter)
+        {
+             _adapter = adapter;
+        }
 
-![image](./img/messaging/ErrorCommandRequest.png)
+        [InProcessHandler]
+        public async Task<RegistrationStatus> RegisterAuto(RegisterAutoCommand command)
+        {
+            if (command.Year < 2000)
+            {
+                throw new InvalidOperationException(
+                    "Cars must be newer than the 2000 model year.");
+            }
+
+            AutoInfo[] validModels = await _adapter.GetValidModelsAsync(command.Year);
+
+            return new RegistrationStatus {
+                IsSuccess = IsValidMakeAndModel(command, validModels),
+                ReferenceNumber = Guid.NewGuid().ToString(),
+                DateAccountActive = DateTime.UtcNow
+            };
+        }
+
+        private static bool IsValidMakeAndModel(RegisterAutoCommand command,
+            AutoInfo[] validModels)
+        {
+            return validModels.Any(
+                m => m.Make == command.Make &&
+                m.Model == command.Model);
+        }
+    }
+}
+```
+
+Lastly, add the following model and controller method to test the above code:
+
+* $ > ./src/Demo.Api/Models/AutoRegistrationModel.cs
+* $ nano ./src/Demo.Api/Models/AutoRegistrationModel.cs
+
+```C#
+namespace Demo.Api.Models
+{
+    public class AutoRegistrationModel
+    {
+        public string Make { get; set; }
+        public string Model { get; set; }
+        public int Year { get; set; }
+        public string State { get; set; }
+    }
+}
+```
+
+```C#
+// ...
+[HttpPost("auto")]
+public async Task<IActionResult> RegisterAuto(
+    [FromBody] AutoRegistrationModel model)
+{
+    // Adapt the HTTP request model into command...
+    var command = new RegisterAutoCommand(
+        model.Make,
+        model.Model,
+        model.Year,
+        model.State);
+
+    // Send command to application and adapt result
+    // to the HTTP response:
+    var status = await _messaging.SendAsync(command);
+    if (!status.IsSuccess)
+    {
+        return BadRequest("Registration Failed");
+    }
+
+    return Ok(status);
+}
+// ...
+```
+
+Start the Web application and execute the following to make a call to the controller:
+
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+
+![image](./img/messaging/command.async.request.png)
+
+When verbose logging is enabled, the Messaging Plugin logs detailed information about the sent command and the consumer processing the command.
+
+![image](./img/messaging/command.async.log.png)
+
+Next, submit a request containing an invalid value to trigger an exception so the content of the log can be viewed:
+
+![image](./img/messaging/command.async.error.request.png)
 
 The following shows the detailed error log:
-![image](./img/messaging/ErrorCommandLog.png)
+![image](./img/messaging/command.async.error.log.png)

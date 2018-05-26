@@ -1,132 +1,283 @@
-# Messaging: Domain Events
-The **IMessagingService** interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  From the publisher's perspective, all domain-events appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
+# Messaging - Domain Events
 
-### Publishing Domain Events 
-Publishing a domain event is similar to publishing a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  There can be a combination of both synchronous and asynchronous handlers for a given domain event.  This example will publish a domain event when the **GetRange** command is handled to notify other application components.  
+The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  From the publisher's perspective, all domain-events appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.  Note that the code examples are a continuation of the examples completed within the *Commands* section.
 
-Add the NetFusion.Messaging.Types package to the Demo.App project:
-* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging.Types
+## Publishing Domain Events
 
-Create a domain event named **ValueRangeUpdated** within a directory named "Events" within the Demo.App project:
+Publishing a domain event is similar to sending a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  There can be a combination of both synchronous and asynchronous handlers for a given domain event.  This example will publish a domain event to notify other application component of when an auto registration is valid or invalid.
 
-* $ mkdir ./src/Demo.App/Events
-* $ > ./src/Demo.App/Events/NumberValueRangeUpdated.cs
-* $ nano ./src/Demo.App/Events/NumberValueRangeUpdated.cs
+Create the following two domain event within the *Demo.App* project:
+
+* $ mkdir ./src/Demo.App/DomainEvents
+* $ > ./src/Demo.App/DomainEvents/RegistrationPassedEvent.cs
+* $ nano ./src/Demo.App/DomainEvents/RegistrationPassedEvent.cs
 
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.App.Events
+namespace Demo.App.DomainEvents
 {
-    public class NumberValueRangeUpdated : DomainEvent
+    public class RegistrationPassedEvent : DomainEvent
     {
-        public int[] NewRangeValues { get; }
+        public string ReferenceNumber { get; }
+        public string State { get; }
 
-        public NumberValueRangeUpdated(int[] newRangeValues)
+        public RegistrationPassedEvent(
+            string referenceNumber,
+            string state)
         {
-            NewRangeValues = newRangeValues;
+            ReferenceNumber = referenceNumber;
+            State = state;
         }
     }
 }
 ```
 
-Update the **RangePort** class to publish a domain-event when a valid range is submitted.
-
-* $ nano ./src/Demo.App/Ports/RangePort.cs
+* $ > ./src/Demo.App/DomainEvents/RegistrationFailedEvent.cs
+* $ nano ./src/Demo.App/DomainEvents/RegistrationFailedEvent.cs
 
 ```C#
-using Demo.Api.Commands;
-using Demo.App.Events;
-using Demo.Api.Models;
-using Demo.App.Contracts;
-using NetFusion.Messaging;
+using Demo.Infra;
+using NetFusion.Messaging.Types;
+
+namespace Demo.App.DomainEvents
+{
+    public class RegistrationFailedEvent : DomainEvent
+    {
+        public string ReferenceNumber { get; }
+        public string Make { get; }
+        public string Model { get; }
+        public int Year { get; set; }
+
+        public RegistrationFailedEvent(
+            string referenceNumber, 
+            string make,
+            string model,
+            int year)
+        {
+            ReferenceNumber = referenceNumber;
+            Make = make;
+            Model = model;
+            Year = year;
+        }
+    }
+}
+```
+
+Update the *AutoRegistrationPort* class to publish a domain-event based on the resulting status.
+
+* $ nano ./src/Demo.App/Ports/AutoRegistrationPort.cs
+
+```C#
 using System;
-using System.Linq;
 using System.Threading.Tasks;
+using Demo.Api.Commands;
+using Demo.Infra;
+using System.Linq;
+using NetFusion.Messaging;
+using Demo.App.DomainEvents;
 
 namespace Demo.App.Ports
 {
-    public class RangePort : IMessageConsumer
+    public class AutoRegistrationPort : IMessageConsumer
     {
-        private static int[] Ranges = new int[] { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130 };
-        private readonly IMessagingService _messagingSrv;
-        private readonly IRangeDataAdapter _rangeDataAdapter;
+        private readonly IMessagingService _messaging;
+        private readonly IRegistrationDataAdapter _adapter;
 
-
-        public RangePort(
-            IMessagingService messagingSrv,
-            IRangeDataAdapter rangeDataAdapter)
+        public AutoRegistrationPort(
+            IMessagingService messaging,
+            IRegistrationDataAdapter adapter)
         {
-            _messagingSrv = messagingSrv;
-            _rangeDataAdapter = rangeDataAdapter;
+            _messaging = messaging;
+             _adapter = adapter;
         }
 
-		// ...
-
         [InProcessHandler]
-        public async Task<RangeSummary> WhenRangeUpdated(SetValidValues command)
+        public async Task<RegistrationStatus> RegisterAuto(RegisterAutoCommand command)
         {
-            int[] invalidRangeValues = await _rangeDataAdapter.ReadInvalidRangeValues();
-            var invalidValues = invalidRangeValues.Where(v => command.Values.Contains(v));
-
-            Ranges = command.Values;
-            var summary = new RangeSummary
+            if (command.Year < 2000)
             {
-                Average = Ranges.Average(),
-                Min = Ranges.Min(),
-                Max = Ranges.Max()
-            };
-
-            if (invalidValues.Any())
-            {
-                throw new InvalidOperationException("Invalid value submitted.");
+                throw new InvalidOperationException(
+                    "Cars must be newer than the 2000 model year.");
             }
 
-            var rangeUpdateEvent = new NumberValueRangeUpdated(command.Values);
-            await _messagingSrv.PublishAsync(rangeUpdateEvent);
+            AutoInfo[] validModels = await _adapter.GetValidModelsAsync(command.Year);
 
-            return summary;
+            var status = new RegistrationStatus {
+                IsSuccess = IsValidMakeAndModel(command, validModels),
+                ReferenceNumber = Guid.NewGuid().ToString(),
+                DateAccountActive = DateTime.UtcNow
+            };
+
+            await NotifyPassedRegistration(status, command);
+            await NotifyFailedRegistration(status, command);
+
+            return status;
+        }
+
+        private static bool IsValidMakeAndModel(RegisterAutoCommand command,
+            AutoInfo[] validModels)
+        {
+            return validModels.Any(
+                m => m.Make == command.Make &&
+                m.Model == command.Model);
+        }
+
+        private Task NotifyPassedRegistration(
+            RegistrationStatus status, 
+            RegisterAutoCommand command)
+        {
+            if (status.IsSuccess)
+            {
+                var passedEvent = new RegistrationPassedEvent(
+                    status.ReferenceNumber, command.State);
+
+                return _messaging.PublishAsync(passedEvent);
+            }
+            return Task.CompletedTask;
+        }
+
+        private Task NotifyFailedRegistration(
+            RegistrationStatus status, 
+            RegisterAutoCommand command)
+        {
+            if (!status.IsSuccess)
+            {
+                var failedEvent = new RegistrationFailedEvent(
+                    status.ReferenceNumber, 
+                    command.Make, command.Model,
+                    command.Year);
+
+                return _messaging.PublishAsync(failedEvent);
+            }
+            return Task.CompletedTask;
         }
     }
 }
 ```
 
-Create a new service named **RangeCalcService** that will subscribe to the **NumberValueRangeUpdated** domain event.  Within the Demo.App project, create a directory named "Services" and add the following class:
+Create two services to subscribe to the above domain-events:
 
 * $ mkdir ./src/Demo.App/Services
-* $ > ./src/Demo.App/Services/RangeCalcService.cs
-* $ nano ./src/Demo.App/Services/RangeCalcService.cs
+* $ > ./src/Demo.App/Services/FulfillmentService.cs
+* $ nano ./src/Demo.App/Services/FulfillmentService.cs
 
 ```C#
+using Demo.App.DomainEvents;
 using Microsoft.Extensions.Logging;
 using NetFusion.Messaging;
-using Demo.App.Events;
-using System.Linq;
 
-namespace Demo.App.Services
+namespace Demo.App.Service
 {
-    public class RangeCalcService : IMessageConsumer
+    public class FulfillmentService 
+        : IMessageConsumer
     {
-        private ILogger<RangeCalcService> _logger;
+        private readonly ILogger _logger;
 
-        public RangeCalcService(ILogger<RangeCalcService> logger)
+        public FulfillmentService(
+            ILoggerFactory loggerFactory)
         {
-            _logger = logger;
+            _logger = loggerFactory.CreateLogger(
+                "Registration Fulfillment");
         }
 
         [InProcessHandler]
-        public void OnApplyCalc(NumberValueRangeUpdated domainEvt)
+        public void FinishRegistration(
+            RegistrationPassedEvent passedEvent)
         {
-            int total = domainEvt.NewRangeValues.Sum();
-            _logger.LogDebug($"The total for submitted values: {total}");
+            _logger.LogDebug("Reference Number: {refNum}",
+                 passedEvent.ReferenceNumber);
+
+            // React to domain-event by calling repositories,
+            // services and domain-entities.
         }
     }
 }
 ```
 
-Execute the following to make a call to the controller and verify the log message:
+* $ > ./src/Demo.App/Services/FollowupService.cs
+* $ nano ./src/Demo.App/Services/FollowupService.cs
 
-![image](./img/messaging/CommandRequestToPublishEvent.png)
-![image](./img/messaging/DomainEventLog.png)
+```C#
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Demo.App.DomainEvents;
+using Demo.Infra;
+using Microsoft.Extensions.Logging;
+using NetFusion.Common.Extensions;
+using NetFusion.Messaging;
 
-Note that the verbose log shows the message and the consumers to which the message was dispatched.  If there were more than one handler for the domain event, the Dispatchers property would contain an entry for each consumer.
+namespace Demo.App.Service
+{
+    public class FollowupService
+        : IMessageConsumer
+    {
+        private readonly ILogger _logger;
+        private readonly IRegistrationDataAdapter _adapter;
+
+        public FollowupService(
+            ILoggerFactory loggerFactory,
+            IRegistrationDataAdapter adapter)
+        {
+            _logger = loggerFactory.CreateLogger("Registration Followup");
+            _adapter = adapter;
+        }
+
+        [InProcessHandler]
+        public async Task CheckSimilarModel(
+            RegistrationFailedEvent failedEvent)
+        {
+            if (failedEvent.Make == "Yugo")
+            {
+                // Exception used to show resulting log:
+                throw new InvalidOperationException(
+                    "Registration Failed.");
+            }
+
+            var models = await _adapter.GetValidModelsAsync(failedEvent.Year);
+
+            var makeModels = models.Where(m => m.Make == failedEvent.Make)
+                .ToArray();
+
+            // React to domain-event by calling repositories,
+            // services and domain-entities.
+            _logger.LogDebug(makeModels.ToIndentedJson());
+        }
+    }
+}
+```
+
+Note as for command handlers, a domain-event handler can be synchronous or asynchronous.  The second event handler shows an example of an asynchronous handler by issuing a HTTP request.
+
+Invoke the controller to verify that the above two services are called based on the status of the registration.  The below will also show the detailed log if an exception were to happen in one of the event handlers.
+
+Start the Web application and execute the following to make a call to the controller:
+
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+
+The following shows an example of submitting a request resulting in the publishing of the passed domain-event:
+
+![image](./img/messaging/domainevent.passed.request.png)
+
+When verbose logging is enabled, the Messaging Plugin logs detailed information about the published domain-event and the handlers:
+
+![image](./img/messaging/domainevent.passed.log.png)
+
+Next, submit a request that will result in the publishing of a failed domain-event:
+
+![image](./img/messaging/domainevent.failed.request.png)
+
+The following shows the corresponding log:
+
+![image](./img/messaging/domainevent.failed.log.png)
+![image](./img/messaging/domainevent.failed.log2.png)
+
+Lastly, submit a request that will result in an exception being thrown from an event handler:
+
+![image](./img/messaging/domainevent.error.request.png)
+
+The following shows the detailed error log:
+![image](./img/messaging/domainevent.error.log.png)
+
+Note that the above log shows the messages that were published that lead up to the exception.  In this case, a command was published that published a domain-event where the handler threw an exception.  In addition, the details of the exception is contained on the log written for the domain-event.
