@@ -68,7 +68,7 @@ namespace Demo.Api.Commands
 }
 ```
 
-In addition, create a directory named *Models* then add the following class definition:
+In addition, create a directory named *Models* with the following class definition:
 
 * mkdir ./src/Demo.Api/Models
 * $ > ./src/Demo.Api/Models/CustomerModel.cs
@@ -88,7 +88,7 @@ namespace Demo.Api.Models
 
 The above example specifies *RegistrationStatus* as the return type for the command.  While most commands have a return type, it is not a requirement.  There is a non-generic base *Command* class that can be used for commands without responses.
 
-Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A port is a term defined by the *Ports and Adapters* design pattern for a service components handling commands submitted by adapters.  The port transforms the command into calls to services, domain services, domain entities, and repositories.  In this example, a Web Api controller will the adapter publishing the command (it is adapting the HTTP request defined by the *CustomerModel* into the command.
+Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A port is a term defined by the *Ports and Adapters* design pattern for a service components handling commands submitted by adapters.  The port transforms the command into calls to services, domain services, domain entities, and repositories.  In this example, the Web Api controller is the adapter publishing the command (it is adapting the HTTP request defined by the *CustomerModel* into the command.
 
 The port component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project:
 
