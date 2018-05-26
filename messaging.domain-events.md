@@ -169,7 +169,7 @@ using NetFusion.Messaging;
 
 namespace Demo.App.Service
 {
-    public class FulfillmentService 
+    public class FulfillmentService
         : IMessageConsumer
     {
         private readonly ILogger _logger;

@@ -153,6 +153,31 @@ namespace Demo.Infra
 }
 ```
 
+Update the *AdapterModule* to the following:
+
+* $ nano ./src/Demo.Infra/AdapterModule.cs
+
+```C#
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.Infra
+{
+    public class AdapterModule : PluginModule
+    {
+        public override void RegisterServices(IServiceCollection services)
+        {
+            services.AddSingleton<IRegistrationDataAdapter,
+                 RegistrationDataAdapter>();
+
+            services.AddSingleton<ISalesDataAdapter,
+                 SalesDataAdapter>();
+        }
+    }
+}
+```
+
+
 This example will define a Port named **AutoSalesPort* as the query consumer.  Define this class as follows within the *Demo.App* project:
 
 * $ > ./src/Demo.App/Ports/AutoSalesPort.cs
