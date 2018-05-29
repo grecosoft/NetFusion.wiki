@@ -32,7 +32,7 @@
 <hr />
 
 * **REST/HAL**
-  * [Overview](./infrastructure.web.rest.overview)
+  * [Overview](./web.rest.overview)
   * [Server Overview](./web.rest.server.overview)
   * [Client Overview](./web.rest.client.overview)
   * [Server Examples](./web.rest.server.examples)
