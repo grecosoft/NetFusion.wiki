@@ -2,41 +2,42 @@
 <hr />
 
 * **Bootstrapping**
-  * [Overview](./bootstrap.overview)
-  * [Plugins](./bootstrap.plugins)
-  * [Modules](./bootstrap.modules)
-  * [Configuration](./bootstrap.configuration)
+  * [Overview](./core.bootstrap.overview)
+  * [Plugins](./core.bootstrap.plugins)
+  * [Modules](./core.bootstrap.modules)
+  * [Configuration](./core.bootstrap.configuration)
 * **Logging**
-  * [Overview](./logging.overview)
-  * [Composite](./logging.composite)
-  * [Execution](./logging.execution)
+  * [Overview](./core.logging.overview)
+  * [Composite](./core.logging.composite)
+  * [Execution](./core.logging.execution)
 * **Settings**
-  * [Overview](./settings.overview)
+  * [Overview](./core.settings.overview)
 * **Messaging/CQRS**
-  * [Messaging Overview](./messaging.overview)
-  * [Commands](./messaging.commands)
-  * [Domain Events](./messaging.domain-events)
-  * [Message Publishers](./messaging.publishers)
-  * [Message Enrichers](./messaging.enrichers)
-  * [Queries Overview](./queries.overview)
-  * [Query Filters](./queries.filters)
+  * [Messaging Overview](./core.messaging.overview)
+  * [Commands](./core.messaging.commands)
+  * [Domain Events](./core.messaging.domain-events)
+  * [Message Publishers](./core.messaging.publishers)
+  * [Message Enrichers](./core.messaging.enrichers)
+  * [Queries Overview](./core.queries.overview)
+  * [Query Filters](./core.queries.filters)
 * **Validation**
-  * [Overview](./validation.overview)
+  * [Overview](./common.validation.overview)
 * **Mappings**
-  * [Overview](./mapping.overview)
+  * [Overview](./common.mapping.overview)
 * **Scripting**
-  * [Overview](./scripting/overview)
-  * [Roslyn](./scripting.roslyn)
+  * [Overview](./common.scripting.overview)
+  * [Roslyn](./common.scripting.roslyn)
 
 ## NetFusion-Web
 <hr />
 
 * **REST/HAL**
   * [Overview](./infrastructure.web.rest.overview)
-  * [Quick-Start (Server)](./infrastructure.web.rest.server.quickstart)
-  * [Quick-Start (Client)](./infrastructure.web.rest.client.quickstart)
-  * [Server Reference](infrastructure.web.rest.reference-server)
-  * [Client Reference](infrastructure.web.rest.reference-client)
+  * [Server Overview](./web.rest.reference-server)
+  * [Client Overview](./web.rest.reference-client)
+  * [Server Examples](./web.rest.server.quickstart)
+  * [Client Examples](./web.rest.client.quickstart)
+
 
 ## Software Patterns
-[Microservice Summary](./patterns.microservices)
+[Microservice Summary](./design.patterns.microservices)
