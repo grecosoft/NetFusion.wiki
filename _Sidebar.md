@@ -33,10 +33,10 @@
 
 * **REST/HAL**
   * [Overview](./infrastructure.web.rest.overview)
-  * [Server Overview](./web.rest.reference-server)
-  * [Client Overview](./web.rest.reference-client)
-  * [Server Examples](./web.rest.server.quickstart)
-  * [Client Examples](./web.rest.client.quickstart)
+  * [Server Overview](./web.rest.server.overview)
+  * [Client Overview](./web.rest.client.overview)
+  * [Server Examples](./web.rest.server.examples)
+  * [Client Examples](./web.rest.client.examples)
 
 
 ## Software Patterns

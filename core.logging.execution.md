@@ -1,4 +1,4 @@
-# Execution Logging
+# Logging - Execution
 
 NetFusion logging is based on the Microsoft logging extensions open-source library.
 

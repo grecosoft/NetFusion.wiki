@@ -1,4 +1,4 @@
-# Messaging Overview
+# Messaging - Overview
 
 The *NetFusion.Messaging* plug-in provides a technology independent in-memory implementation for publishing and subscribing to messages.  The implementation can be extended to support more advanced messaging patterns.  This base messaging plugin provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies (such as *RabbitMQ*) while providing a consistent service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
 

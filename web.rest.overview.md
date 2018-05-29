@@ -1,4 +1,4 @@
-# WebApi - REST/HAL Plug-in
+# REST/HAL - Overview
 
 The WebApi REST/HAL implementation is built on top of ASP.NET Core and allows easily allows defining resources and their associated relations.  This allows an API to be easily discovered by clients since it is standards based.
 

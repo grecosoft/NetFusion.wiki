@@ -1,4 +1,4 @@
-# REST/HAL Client - Quick Start
+# REST/HAL Client - Examples
 
 This quick-start shows how to consume REST/HAL based API services from a .NET client.  This is the case when a ASP.NET Core server application needs to call another server's API.  The **NetFusion.Rest.Client** NuGet package can also be used from a .NET Console application as shown below.
 

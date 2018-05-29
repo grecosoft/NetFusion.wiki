@@ -1,4 +1,4 @@
-# Logging Overview
+# Logging - Overview
 
 Two types of logging can be utilized by a plug-in module:
 

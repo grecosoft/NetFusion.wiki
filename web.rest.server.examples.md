@@ -1,4 +1,4 @@
-# REST/HAL Server - Quick Start
+# REST/HAL Server - Examples
 
 The following sections provide the steps for configuring and returning resources with links using a variety of mapping methods. 
 

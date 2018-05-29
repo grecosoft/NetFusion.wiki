@@ -1,4 +1,5 @@
-# REST/HAL Client Side Usage
+# REST/HAL Client - Overview
+
 This document describes how .NET clients can invoke REST/HAL based API services.  A .NET client will most often be one of the following:
 
 * ASP.NET Core WebApi host needing to call services exposed by another WebApi host.
