@@ -1,4 +1,5 @@
-# Domain - Roslyn Integration
+# Roslyn - Overview
+
 The Domain.Roslyn assembly provides an implementation for executing scripts at runtime against a domain entity.  The domain entity can be an instance of a static class or an entity implementing the __IAttributedEntity__ interface.  If the domain-entity supports the __IAttributedEntity__ interface, newly calculated properties can be dynamically added at runtime.
 
 ## Resources
