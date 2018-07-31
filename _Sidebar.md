@@ -28,6 +28,17 @@
   * [Overview](./common.scripting.overview)
   * [Roslyn](./common.scripting.roslyn)
 
+## NetFusion-Integration
+<hr />
+
+* **RabbitMQ**
+  * [Overview](./integration.rabbitmq.overview)
+  * [Direct Exchanges](./integration.rabbitmq.direct)
+  * [Topic Exchanges](./integration.rabbitmq.topic)
+  * [Fanout Exchanges](./integration.rabbitmq.fanout)
+  * [Work Queues](./integration.rabbitmq.workqueue)
+  * [RPC Messaging Style](./integration.rabbitmq.rpc)
+
 ## NetFusion-Web
 <hr />
 
