@@ -143,10 +143,6 @@ namespace Demo.Client.Handlers
 }
 ```
 
-The above message handler definitions results in the following being created on the RabbitMQ broker:
-
-![IMAGE](./img/rabbitmq/topic.rabbit.config)
-
 ## Notes
 
 * If a message is published for which there are no queues with patterns matching the *RouteKey*, the message is discarded.
@@ -162,17 +158,16 @@ Then following shows an example posting a domain event with two application clie
 * Use an HTTP client to issue a POST.
 * View the messages being delivered to each of the clients round-robin.
 
-
 The following shows the exchanges and queues created within RabbitMQ for this example.
 
 Following are the details of the created topic exchange:
 
-![IMAGE](./img/rabbitmq/topic.created.exchange)
+![IMAGE](./img/rabbitmq/topic.created.exchange.png)
 
 And the following are the list of created queues on the exchange with their associated details:
 
-![IMAGE](./img/rabbitmq/topic.created.queues)
+![IMAGE](./img/rabbitmq/topic.created.queues.png)
 
-![IMAGE](./img/rabbitmq/topic.german-queue)
+![IMAGE](./img/rabbitmq/topic.german-queue.png)
 
-![IMAGE](./img/rabbitmq/topic.american-queue)
+![IMAGE](./img/rabbitmq/topic.american-queue.png)

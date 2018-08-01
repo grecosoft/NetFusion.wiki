@@ -108,7 +108,6 @@ Once a resource is loaded, the associated link relations can be used to navigate
 }
 ```
 
-
 ## Embedded Resources
 
 The server API can return embedded resources as defined by the HAL specification.  The following is an example of server side code returning an embedded resource:
