@@ -158,6 +158,10 @@ Then following shows an example posting a domain event with two application clie
 * Use an HTTP client to issue a POST.
 * View the messages being delivered to each of the clients round-robin.
 
+Following is the example data posted to the controller:
+
+![IMAGE](./img/rabbitmq/topic.exchange.post.png)
+
 The following shows the exchanges and queues created within RabbitMQ for this example.
 
 Following are the details of the created topic exchange:
@@ -168,6 +172,14 @@ And the following are the list of created queues on the exchange with their asso
 
 ![IMAGE](./img/rabbitmq/topic.created.queues.png)
 
+The following is the queue defined for German brands:
+
 ![IMAGE](./img/rabbitmq/topic.german-queue.png)
 
+And the following is the queue defined for American brands:
+
 ![IMAGE](./img/rabbitmq/topic.american-queue.png)
+
+The following shows two clients running and messaging being round-robin between them:
+
+![IMAGE](./img/rabbitmq/topic.running.clients.gif)
