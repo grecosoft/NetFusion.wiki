@@ -121,30 +121,44 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Container;
+using NetFusion.Rest.Server.Hal;
+using NetFusion.Web.Mvc;
+using NetFusion.Web.Mvc.Composite;
 using System;
 using NetFusion.Bootstrap.Configuration;
 
 namespace Demo.WebApi
 {
-    // Configures the HTTP request pipeline and bootstraps the NetFusion
+    // Configures the HTTP request pipeline and bootstraps the NetFusion 
     // application container.
     public class Startup
     {
         private readonly IConfiguration _configuration;
         private readonly ILoggerFactory _loggerFactory;
 
-        public Startup(IConfiguration configuration)
+        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory)
         {
-            _configuration = configuration;
-            _loggerFactory = CreateLoggerFactory(configuration);
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory)); 
         }
 
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
-            var builtContainer = CreateAppContainer(services,
-                                        _configuration,
-                                        _loggerFactory);
+            if (EnvironmentConfig.IsDevelopment)
+            {
+                services.AddCors();                
+            }
 
+            // Support REST/HAL based API responses.
+            services.AddMvc(options => {
+                options.UseHalFormatter();
+            });
+
+            // Create and NetFusion application container based on Microsoft's abstractions:
+            var builtContainer = CreateAppContainer(services, _configuration, _loggerFactory);
+
+            // Start all modules in the application container and return created service-provider.
+            // If an open-source DI container is needed, this is where it would be populated and returned.
             builtContainer.Start();
             return builtContainer.ServiceProvider;
         }
@@ -152,57 +166,54 @@ namespace Demo.WebApi
         public void Configure(IApplicationBuilder app, IHostingEnvironment env,
             IApplicationLifetime applicationLifetime)
         {
-            // This registers a method to be called when the Web Application
-            // is stopped.  In this case, we want to delegate to the NetFusion
-            // AppContainer so it can safely stopped.
+            // This registers a method to be called when the Web Application is stopped.
+            // In this case, we want to delegate to the NetFusion AppContainer so it can
+            // safely stopped.
             applicationLifetime.ApplicationStopping.Register(OnShutdown);
 
-            app.UseDeveloperExceptionPage();
+            app.UseAuthentication();
+
+            if (env.IsDevelopment())
+            {
+                string viewerUrl = _configuration.GetValue<string>("Netfusion:ViewerUrl");
+                if (! string.IsNullOrWhiteSpace(viewerUrl))
+                {
+                    app.UseCors(builder => builder.WithOrigins(viewerUrl)
+                        .AllowAnyMethod()
+                        .AllowAnyHeader());
+                }
+
+                app.UseDeveloperExceptionPage();
+
+                // https://github.com/grecosoft/NetFusion/wiki/core.logging.composite#accessing-composite-log-rest-api
+                app.UseCompositeQuerying();
+            }
         }
 
-        // Creates a NetFusion application container used to populate the
-        // service-collection for a set of discovered plug-ins.
-        private IBuiltContainer CreateAppContainer(IServiceCollection services,
-            IConfiguration configuration,
-            ILoggerFactory loggerFactory)
+        // Creates a NetFusion application container used to populate the service-collection 
+        // for a set of discovered plug-ins.
+        private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfiguration configuration, ILoggerFactory loggerFactory)
         {
-            // Creates an instance of a type resolver that will look for
-            // plug-ins within  the assemblies matching the passed patterns.
+            // Creates an instance of a type resolver that will look for plug-ins within 
+            // the assemblies matching the passed patterns.
             var typeResolver = new TypeResolver(
                 "StarterApp.WebApi",
                 "StarterApp.*");
 
-            return services.CreateAppBuilder(
-                        configuration,
-                        loggerFactory,
-                        typeResolver)
+            return services.CreateAppBuilder(configuration, loggerFactory, typeResolver)
+                .Bootstrap(c => {
+
+                    c.WithConfig((WebMvcConfig config) =>
+                     {
+                         config.EnableRouteMetadata = true;
+                         config.UseServices(services);
+                     })
+                     .WithServices(reg =>
+                     {
+                         //  Any additional services or overrides can be registered here.
+                     });
+                })
                 .Build();
-        }
-
-        private static ILoggerFactory CreateLoggerFactory(
-            IConfiguration configuration)
-        {
-            var minLogLevel = GetMinLogLevel(configuration);
-            var loggerFactory = new LoggerFactory();
-
-            if (EnvironmentConfig.IsDevelopment)
-            {
-                loggerFactory
-                    .AddDebug(minLogLevel)
-                    .AddConsole(minLogLevel);
-            }
-            else // PRODUCTION and STAGING/TEST
-            {
-
-            }
-
-            return loggerFactory;
-        }
-
-        private static LogLevel GetMinLogLevel(IConfiguration configuration)
-        {
-            return configuration.GetValue<LogLevel?>("Logging:MinLogLevel")
-                   ?? EnvironmentConfig.EnvironmentMinLogLevel;
         }
 
         private static void OnShutdown()
@@ -220,11 +231,12 @@ namespace Demo.WebApi
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Configuration;
 
 namespace Demo.WebApi
 {
-    // Initializes the application's configuration and logging then delegates
+    // Initializes the application's configuration and logging then delegates 
     // to the Startup class to initialize HTTP pipeline related settings.
     public class Program
     {
@@ -233,16 +245,51 @@ namespace Demo.WebApi
             BuildWebHost(args).Run();
         }
 
-        private static IWebHost BuildWebHost(string[] args) =>
-            WebHost.CreateDefaultBuilder(args)
-                .ConfigureAppConfiguration(
-                    (context, configBuilder) => SetupConfiguration(configBuilder))
+        private static IWebHost BuildWebHost(string[] args) 
+        {
+            var configuration = CreateConfiguration(args);
+
+            return WebHost.CreateDefaultBuilder(args)
+                .UseConfiguration(configuration)
+                .ConfigureLogging((context, logging) => SetupLogging(logging, configuration))            
                 .UseStartup<Startup>()
                 .Build();
+        }
 
-        private static void SetupConfiguration(IConfigurationBuilder configBuilder)
+        private static IConfiguration CreateConfiguration(string[] args)
         {
-            configBuilder.AddAppSettings();
+            var builder = new ConfigurationBuilder();
+            builder.AddDockerDefaultSettings();
+
+            if (EnvironmentConfig.IsDevelopment)
+            {
+                builder.AddCommandLine(args);
+            }
+
+            return builder.Build();
+        }
+
+        private static void SetupLogging(ILoggingBuilder logging, IConfiguration configuration)
+        {
+            var minLogLevel = GetMinLogLevel(configuration);
+            logging.ClearProviders();
+
+            if (EnvironmentConfig.IsDevelopment)
+            {
+                logging.AddDebug().SetMinimumLevel(minLogLevel);
+                logging.AddConsole().SetMinimumLevel(minLogLevel);
+            }
+
+            // Add additional logger specific to non-development environments.
+        }
+
+        // Determines the minimum log level that should be used.  First a configuration value used to specify the 
+        // minimum log level is checked.  If present, it will be used.  If not found, the minimum log level based 
+        // on the application's execution environment is used.
+        private static LogLevel GetMinLogLevel(IConfiguration configuration)
+        {
+            return configuration.GetValue<LogLevel?>("Logging:MinLogLevel")
+                   ?? EnvironmentConfig.EnvironmentMinLogLevel;
         }
     }
 }
