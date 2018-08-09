@@ -39,7 +39,7 @@ The following shows how to install and execute the template from source to creat
 
 * $ dotnet new --install /home/greco/_dev/git/NetFusion/tools/dotnet/Templates/MicroService
 
-![IMAGE](./img/templates/templates.microservice.installed.png)
+![IMAGE](./img/tools/templates.microservice.installed.png)
 
 3. Create directory named for the solution.
 
