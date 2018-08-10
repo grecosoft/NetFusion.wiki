@@ -6,10 +6,9 @@ Unlike the previous discussed exchanges and queues, that are completely asynchro
 
 This message pattern is more complex since it utilizes two queues.  One queue defined by the consumer is used to receive command message requests.  The other queue is dynamically created by the publisher and is used to receive replies to sent commands.  Ten seconds is the default time out that the client will wait for a reply to the command.  A different timeout value can be specified within the application's configuration.
 
-The service processing the command defines the name of the exchange and queue on which they will receive commands.  Unlike a work queue, however, the consumer receives commands on a direct exchange where the message's route-key is used to identify the command type.  When defining command message handler, the subscriber can use the same queue name for command types.  This allows the subscriber to group related commands into the same queue.  When the request arrives in the queue
+The service processing the command defines the name of queue on which they will receive commands.  The publisher then sends a command to the queue by setting the route-key of the command to the name of the queue.  This is also how a command is sent to a work-queue but for a RPC command, the publisher also specifies an *action-namespace*.  An namespace is just a string used to uniquely identify the action associated with the command within the queue.   When defining a RPC command message handler, the subscriber can use the same queue name for multiple command types and *action-namespaces*.  This allows the subscriber to group related commands into the same queue.  When the request arrives in the queue, the *action namespace* is used to determine which handler should be used to process the command.  This allows for an efficient use of queues since a group of related commands, identified by namespace, can be processing on a single queue.
 
-The publisher configures the exchange and route-key for each command on which the consumer will receive commands.  When a command is published, the message is sent to the specified exchange and tagged with the route-key.  
-
+The publisher configures the queue and *action-namespace* for each command on which the consumer will receive commands.  When a command is published, the message is sent to the specified queue and tagged with the namespace.  Also, the correlation id is set if not already present on the command.  For each RPC command queue, an underlying client is created that listens for replays to commands.  When the reply is received, the response message has the correlation id corresponding its associated command.  The correlation id is used to lookup the pending task and, based on the state of the response message, the task is either completed or placed in an error state.  If the response message is marked as being an error, the task is configured to throw an exception using the error information contained within the response message.
 
 The following is an example of a command that will be associated with a work queue.
 
@@ -18,25 +17,46 @@ using NetFusion.Messaging.Types;
 
 namespace Demo.App.Commands
 {
-    public class SendEmail : Command
+    public class CalculateAutoTax : Command<TaxCalc>
     {
-        public string Subject { get; set; }
-        public string FromAddress { get; set; }
-        public string[] ToAddresses { get; set; }
-        public string Message { get; set; }
+        public string Vin { get; set; }
+        public string ZipCode { get; set; }
+    }
+}
+
+using NetFusion.Messaging.Types;
+
+namespace Demo.App.Commands
+{
+    public class CalculatePropertyTax : Command<TaxCalc>
+    {
+        public string Address { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string Zip { get; set; }
+    }
+}
+
+using System;
+
+namespace Demo.App.Commands
+{
+    public class TaxCalc
+    {
+        public decimal Amount { get; set; }
+        public DateTime DateCalculated { get; set; }
     }
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *Commands* directory of the *Demo.App* project.
+Using the sample application as a reference, these classes are contained within the *Commands* directory of the *Demo.App* and *Demo.Client* projects.
 
 ## Publisher
 
-For the above command, the publisher defines a registry entry indicating the queue to which it should be sent.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
+For the above commands, the publisher defines the queue to which they should be delivered and their associated *action-namespace*.  For this example, both commands will be delivered to the same queue.  Add the following two entries to the *ExchangeRegistry* class:
 
 ```C#
 using Demo.App.Commands;
-using Demo.App.DomainEvents;
 using NetFusion.RabbitMQ.Publisher;
 
 namespace Demo.Infra
@@ -45,15 +65,14 @@ namespace Demo.Infra
     {
         protected override void OnRegister()
         {
-            DefineWorkQueue<SendEmail>("GeneratedAndSendEmail", "testBus");
+            DefineRpcQueue<CalculatePropertyTax>("TaxCalculations", "Business.Calcs.Taxes.Property", "testBus");
+            DefineRpcQueue<CalculateAutoTax>("TaxCalculations", "Business.Calcs.Taxes.Auto", "testBus");
         }
     }
 }
 ```
 
-This indicates that when the *SendEmail* command is published, it should be sent to the "GeneratedAndSendEmail" work queue defined on the broker referenced by the "testBus" rabbitmq application configuration.
-
-The following is an example of the command being published from an WebApi controller:
+The following is an example of the commands being published from an WebApi controller:
 
 ```C#
 using System;
@@ -65,20 +84,26 @@ using NetFusion.Messaging;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
-    public class SampleWorkQueueController : Controller
+    public class SampleRpcController : Controller
     {
         private readonly IMessagingService _messaging;
 
-        public SampleWorkQueueController(
+        public SampleRpcController(
             IMessagingService messaging)
         {
             _messaging = messaging ?? throw new ArgumentNullException(nameof(messaging));
         }
 
-        [HttpPost("send/email")]
-        public Task SendEmail([FromBody]SendEmail command)
+        [HttpPost("taxes/property")]
+        public async Task<TaxCalc> CalculatePropertyTax([FromBody]CalculatePropertyTax command)
         {
-            return _messaging.SendAsync(command);
+            return await _messaging.SendAsync(command);
+        }
+
+        [HttpPost("taxes/auto")]
+        public async Task<TaxCalc> CalculateAutoTax([FromBody]CalculateAutoTax command)
+        {
+            return await _messaging.SendAsync(command);
         }
     }
 }
@@ -86,29 +111,43 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *WorkQueueAttribute* is used to specify the queue name.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *FanOutQueueAttribute* is used to specify the following:
+Subscribing microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *RpcQueue* attribute is used to specify the queue name and associated command namespace.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *RpcQueueAttribute* is used to specify the following:
 
+* The name used to identify the broker configuration on which the queue should be created.
 * The queue name to which publishers can send commands.
-* Any command messages with a route-key value matching the queue name will be dispatched to the message handler.
-* Since a work queue is a means of allowing a microservice to define commands it knows how to process, the queue name needs to be communicated to publishers that will be sending commands.
+* The action-namespace to which publishers can send a command.
+* Any command messages with a route-key value matching the queue name will be dispatched to the message handler with the matching namespace.
+* Since a queue and action-namespaces are a means of allowing a microservice to define commands it knows how to process, the queue name and namespaces need to be communicated to publishers that will be sending commands.
 * No identifier is appended to the queue name.
 
-The following shows a handler subscribing to a fan-out exchange:
+The following shows a handler subscribing to a RPC queue:
 
 ```C#
+using System;
 using Demo.Client.Commands;
-using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;
 
 namespace Demo.Client.Handlers
 {
-    public class SampleWorkQueueHandler : IMessageConsumer
+    public class SampleRpcHandler : IMessageConsumer
     {
-        [WorkQueue("GeneratedAndSendEmail", BusName = "testBus")]
-        public void GenerateEmail(SendEmail email)
+        [RpcQueue("testBus", "TaxCalculations", "Business.Calcs.Taxes.Property")]
+        public TaxCalc CalculatePropertyTax(CalculatePropertyTax command)
         {
-            email.ToIndentedJson();
+            Console.WriteLine(command.State);
+
+            return command.State == "CT" ? new TaxCalc { Amount = 20_500 }
+                : new TaxCalc { Amount = 3_000 };
+        }
+
+        [RpcQueue("testBus", "TaxCalculations", "Business.Calcs.Taxes.Auto")]
+        public TaxCalc CalculateAutoTax(CalculateAutoTax command)
+        {
+            Console.WriteLine(command.ZipCode);
+
+            return command.ZipCode == "06410" ? new TaxCalc { Amount = 1_000 }
+                : new TaxCalc { Amount = 200 };
         }
     }
 }
@@ -116,15 +155,16 @@ namespace Demo.Client.Handlers
 
 ## Notes
 
-* If a command is published for which there are no connected clients the message will be stored in the queue.
-* The command message is sent to the queue with the name matching the message's route-key value.
+* If a command is published for which there are no connected clients the message will be discarded.
+* If there are no connected clients, the publisher will timeout after the specified number of seconds.  The default timeout value is for 10 seconds.
+* The command is sent to the queue with the name matching the message's route-key value.
 * Since the queue name is not unique for each running consumer, command messages will be delivered round-robin to executing clients.
-* Work-queues are defined on the default exchange.
-* When the publisher sends a command, the command message's route-key is automatically set.
+* When the command is received, the the associated action-namespace is used to search for an entry associated with the queue.  The entry will contain the information needed to call the matching in-process handler.  If the namespace is not found for the queue, an exception is raised.
+* When the publisher sends a command, the command message's route-key and action-namespace are automatically set.
 
 ## Example
 
-Then following shows an example posting a command with two application client subscribers executing.  Note how the messages are delivered round-robin between the two.
+Then following shows an example posting a RPC command with two application client subscribers executing.  Note how the commands are delivered round-robin between the two.
 
 * Start both the Client and Web applications.
 * Use an HTTP client to issue a POST.
@@ -132,16 +172,19 @@ Then following shows an example posting a command with two application client su
 
 Following is the example data posted to the controller:
 
-![IMAGE](./img/rabbitmq/workqueue.exchange.post.png)
+![IMAGE](./img/rabbitmq/rpc.exchange.post1.png)
+![IMAGE](./img/rabbitmq/rpc.exchange.post2.png)
 
-The following is the queue on the default exchange:
+The following are the two created queues for this example:
+![IMAGE](./img/rabbitmq/rpc.created.queues.png)
 
-![IMAGE](./img/rabbitmq/workqueue.created.queue.png)
+The following is the queue on the default exchange to which the commands can be sent for processing.
+![IMAGE](./img/rabbitmq/rpc.command.queue.png)
 
-The following are the details for the queue:
+The following are the details for the queue created by the publisher used to receive replies.
 
-![IMAGE](./img/rabbitmq/workqueue.details.png)
+![IMAGE](./img/rabbitmq/rpc.replay.queue.png)
 
 The following shows two clients running and messaging being received:
 
-![IMAGE](./img/rabbitmq/workqueue.running.clients.gif)
+![IMAGE](./img/rabbitmq/rpc.running.clients.gif)

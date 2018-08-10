@@ -1,6 +1,6 @@
 # RabbitMq - Fan-Out Exchanges
 
-Unlike the direct an topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events are published to fan-out exchanges and are often used for microservice notifications.  When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.  Domain-events with associated direct and topic exchanges are often used for microservice integration.  In this case, it is mandatory that the domain-event published by one microservice is received and processed by the other microservice.  Also, these type of domain-events are filtered and subscribed to by other microservices needing to integrate with the publishing service.  Such integration domain-events are used to update or synchronize the microservice's state.  
+Unlike the direct an topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges and are often used for microservice notifications.  When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.  Unlike Domain-events with associated direct and topic exchanges used for microservice integration, a fan-out event allows for microservice notifications.  These notifications are not queued and are only received when consumers are connected.  
 
 ## Overview
 
@@ -28,13 +28,14 @@ namespace Demo.App.DomainEvents
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *DomainEvents* directory of the *Demo.App* project.
+Using the sample application as a reference, this class is contained within the *DomainEvents* directory of the *Demo.App* and *Demo.Client* projects.
 
 ## Publisher
 
 For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
 
 ```C#
+using Demo.App.Commands;
 using Demo.App.DomainEvents;
 using NetFusion.RabbitMQ.Publisher;
 
@@ -44,13 +45,13 @@ namespace Demo.Infra
     {
         protected override void OnRegister()
         {
-            DefineFanOutExchange<TemperatureReading>("TemperatureReading", "testBus");
+            DefineFanoutExchange<TemperatureReading>("TemperatureReading", "testBus");
         }
     }
 }
 ```
 
-This indicates that when the *TemperatureReading* domain event is published, it should be sent to the "TemperatureReading"* exchange defined on the broker referenced by the "testBus" rabbitmq application configuration.
+This indicates that when the *TemperatureReading* domain event is published, it should be sent to the "TemperatureReading" exchange defined on the broker referenced by the "testBus" application broker configuration.
 
 The following is an example of the domain-event being published from an WebApi controller:
 
@@ -64,11 +65,12 @@ using NetFusion.Messaging;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
-    public class SampleFanOutController : Controller
+    public class SampleFanoutController : Controller
     {
         private readonly IMessagingService _messaging;
 
-        public SampleFanOutController(IMessagingService messaging)
+        public SampleFanoutController(
+            IMessagingService messaging)
         {
             _messaging = messaging ?? throw new ArgumentNullException(nameof(messaging));
         }
@@ -86,9 +88,9 @@ namespace Demo.WebApi.Controllers
 
 Subscribing microservices declare message handlers for the domain-events that are of interest.  When defining the message handler, the *FanOutQueueAttribute* is used to specify the exchange name.  Since this type of exchange does not specify any criteria, for filtering messages that are to be received, a queue name is not specified to describe the queue.  Instead, the exchange name will be used as the queue name (see note below).  The *FanOutQueueAttribute* is used to specify the following:
 
+* The name used to identify the broker configuration on which the exchange and queue should be created.
 * The associated exchange name.
 * A queue name will be the same as the exchange name but will have an unique GUID value appended.
-* The name used to identify the broker bus within the application configuration.
 
 The following shows a handler subscribing to a fan-out exchange:
 
@@ -101,9 +103,9 @@ using NetFusion.RabbitMQ.Subscriber;
 
 namespace Demo.Client.Handlers
 {
-    public class SampleFanOutHandler : IMessageConsumer
+    public class SampleFanoutHandler : IMessageConsumer
     {
-        [FanOutQueue("TemperatureReading", BusName = "testBus")]
+        [FanoutQueue("testBus", "TemperatureReading")]
         public void OnPriceDifference(TemperatureReading reading)
         {
             Console.WriteLine(reading.ToIndentedJson());

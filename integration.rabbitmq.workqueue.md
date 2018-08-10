@@ -8,8 +8,6 @@ Given that this style of communication does not define an exchange, the route-ke
 
 The route-key specified as a message property is used to determine the queue to which the command is sent.  A given work-queue can only be associated with a single type of command.  
 
-Domain-events associated with a fan-out exchange do not utilize the route-key.  Also, the subscribers are only notified of the domain-events when they are connected to the exchange and bound to a queue.  Since these type of domain-events are used for broadcasting notifications, subscribers are only concerned about the notifications occurring when connected.
-
 The following is an example of a command that will be associated with a work queue.
 
 ```C#
@@ -27,7 +25,7 @@ namespace Demo.App.Commands
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *Commands* directory of the *Demo.App* project.
+Using the sample application as a reference, this class is contained within the *Commands* directory of the *Demo.App* and *Domain.Client* projects.
 
 ## Publisher
 
@@ -50,7 +48,7 @@ namespace Demo.Infra
 }
 ```
 
-This indicates that when the *SendEmail* command is published, it should be sent to the "GeneratedAndSendEmail" work queue defined on the broker referenced by the "testBus" rabbitmq application configuration.
+This indicates that when the *SendEmail* command is published, it should be sent to the "GeneratedAndSendEmail" work queue defined on the broker referenced by the "testBus" application configuration.
 
 The following is an example of the command being published from an WebApi controller:
 
@@ -85,29 +83,31 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *WorkQueueAttribute* is used to specify the queue name.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *FanOutQueueAttribute* is used to specify the following:
+Subscribing microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *WorkQueueAttribute* is used to specify the queue name.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *WorkQueueAttribute* is used to specify the following:
 
+* The name used to identify the broker configuration on which the queue should be created.
 * The queue name to which publishers can send commands.
 * Any command messages with a route-key value matching the queue name will be dispatched to the message handler.
 * Since a work queue is a means of allowing a microservice to define commands it knows how to process, the queue name needs to be communicated to publishers that will be sending commands.
 * No identifier is appended to the queue name.
 
-The following shows a handler subscribing to a fan-out exchange:
+The following shows a handler subscribing to a work queue:
 
 ```C#
-using Demo.Client.Commands;
-using NetFusion.Common.Extensions;
+using System;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;
+using Demo.Client.Commands;
+using NetFusion.Common.Extensions;
 
 namespace Demo.Client.Handlers
 {
     public class SampleWorkQueueHandler : IMessageConsumer
     {
-        [WorkQueue("GeneratedAndSendEmail", BusName = "testBus")]
+    [WorkQueue("testBus", "GeneratedAndSendEmail")]
         public void GenerateEmail(SendEmail email)
         {
-            email.ToIndentedJson();
+            Console.WriteLine(email.ToIndentedJson());
         }
     }
 }
