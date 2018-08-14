@@ -123,6 +123,7 @@ namespace Demo.App.Ports
             _logger = logger;
         }
 
+        [InProcessHandler]
         public RegistrationStatus CreateNewCustomer(RegisterCustomerCommand command)
         {
             _logger.LogDebug("Registration Port Called");
