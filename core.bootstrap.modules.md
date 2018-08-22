@@ -392,7 +392,7 @@ namespace Demo.App
 ```
 
 2. Execute Web Process:
-* $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 Since the above writes logs, during the bootstrap process, the following logs should be seen in the console output:
 
@@ -528,7 +528,7 @@ namespace Demo.WebApi.Controllers
 ```
 
 5. Next run the Web process and make a request to the added controller method:
-* $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ```bash
 curl http://localhost:5000/api/values/calculate/service \
@@ -606,7 +606,7 @@ namespace Demo.App
 
 3. Execute the Web application and invoke the *api/values/calculate/service* route again and a different value should be returned.  This illustrates that the *ICalculateService* registered by the application centric plugin module is now being used instead of the default implementation registered by the core plugin.
 
-* $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ```bash
 curl http://localhost:5000/api/values/calculate/service \
@@ -703,7 +703,7 @@ namespace Demo.Infra
 
 4. Next, add the following MVC controller to inject the *INumberGenerator* instances and test their execution:
 * $ > ./src/Demo.WebApi/Controllers/GeneratorController.cs
-* $ > ./src/Demo.WebApi/Controllers/GeneratorController.cs
+* $ nano ./src/Demo.WebApi/Controllers/GeneratorController.cs
 
 ```C#
 using System.Collections.Generic;
@@ -737,7 +737,7 @@ namespace Demo.WebApi.Controllers
 ```
 
 5. Lastly, run the Web Api application and make a call to the added controller action:
-* $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ```bash
 curl http://localhost:5000/api/generators/numbers \
@@ -800,7 +800,7 @@ namespace Demo.App
 ```
 
 2. Run the Web Api application and observe the written logs:
-* $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 ![IMAGE](./img/bootstrap/modules.console.output6.png)
 

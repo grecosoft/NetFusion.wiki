@@ -34,6 +34,7 @@ Complete the following steps to create a WebApi host and a single application ce
 * $ dotnet new classlib --output ./src/Demo.Infra
 * $ dotnet sln add ./src/Demo.Infra/Demo.Infra.csproj
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Infra/Demo.Infra.csproj
+* $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Infra/Demo.Infra.csproj
 
 5. __Install NuGet Packages__
 
@@ -121,9 +122,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Container;
-using NetFusion.Rest.Server.Hal;
-using NetFusion.Web.Mvc;
-using NetFusion.Web.Mvc.Composite;
 using System;
 using NetFusion.Bootstrap.Configuration;
 
@@ -144,14 +142,9 @@ namespace Demo.WebApi
 
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
-            if (EnvironmentConfig.IsDevelopment)
-            {
-                services.AddCors();                
-            }
-
             // Support REST/HAL based API responses.
             services.AddMvc(options => {
-                options.UseHalFormatter();
+
             });
 
             // Create and NetFusion application container based on Microsoft's abstractions:
@@ -172,22 +165,7 @@ namespace Demo.WebApi
             applicationLifetime.ApplicationStopping.Register(OnShutdown);
 
             app.UseAuthentication();
-
-            if (env.IsDevelopment())
-            {
-                string viewerUrl = _configuration.GetValue<string>("Netfusion:ViewerUrl");
-                if (! string.IsNullOrWhiteSpace(viewerUrl))
-                {
-                    app.UseCors(builder => builder.WithOrigins(viewerUrl)
-                        .AllowAnyMethod()
-                        .AllowAnyHeader());
-                }
-
-                app.UseDeveloperExceptionPage();
-
-                // https://github.com/grecosoft/NetFusion/wiki/core.logging.composite#accessing-composite-log-rest-api
-                app.UseCompositeQuerying();
-            }
+            app.UseMvc();
         }
 
         // Creates a NetFusion application container used to populate the service-collection 
@@ -197,18 +175,13 @@ namespace Demo.WebApi
             // Creates an instance of a type resolver that will look for plug-ins within 
             // the assemblies matching the passed patterns.
             var typeResolver = new TypeResolver(
-                "StarterApp.WebApi",
-                "StarterApp.*");
+                "Demo.WebApi",
+                "Demo.*");
 
             return services.CreateAppBuilder(configuration, loggerFactory, typeResolver)
                 .Bootstrap(c => {
 
-                    c.WithConfig((WebMvcConfig config) =>
-                     {
-                         config.EnableRouteMetadata = true;
-                         config.UseServices(services);
-                     })
-                     .WithServices(reg =>
+                    c.WithServices(reg =>
                      {
                          //  Any additional services or overrides can be registered here.
                      });
@@ -236,7 +209,7 @@ using NetFusion.Bootstrap.Configuration;
 
 namespace Demo.WebApi
 {
-    // Initializes the application's configuration and logging then delegates 
+    // Initializes the application's configuration and logging then delegates
     // to the Startup class to initialize HTTP pipeline related settings.
     public class Program
     {
@@ -245,13 +218,13 @@ namespace Demo.WebApi
             BuildWebHost(args).Run();
         }
 
-        private static IWebHost BuildWebHost(string[] args) 
+        private static IWebHost BuildWebHost(string[] args)
         {
             var configuration = CreateConfiguration(args);
 
             return WebHost.CreateDefaultBuilder(args)
                 .UseConfiguration(configuration)
-                .ConfigureLogging((context, logging) => SetupLogging(logging, configuration))            
+                .ConfigureLogging((context, logging) => SetupLogging(logging, configuration))
                 .UseStartup<Startup>()
                 .Build();
         }
