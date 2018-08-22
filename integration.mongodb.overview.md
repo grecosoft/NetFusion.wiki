@@ -29,14 +29,6 @@ public class ExampleRepository : IExampleRepository
 
 The *IMongoDbClient* is a generic interface that accepts the database configuration for its parameter.  The database settings parameter derives from the *MongoSettings8 class containing the common MongoDB connection properties.  In turn, the *MongoSettings* class derives from  *IAppSettings* so all common implementations contained within NetFusion.Settings applies to database settings.  This means that database settings can be loaded like any other application settings class and are validated.
 
-Since the base *MongoSettings* settings class is decorated with the following attribute,
-
-```C#
-    [ConfigurationSection("netfusion:plugins:mongoDB")]
-    public abstract class MongoSettings : AppSettings
-```
-
-all MongoDB database settings must be specified within the "netfusion:plugins:mongoDB" configuration section.
 The following shows the ContactDB class and its corresponding settings specified within a JSON based configuration file.
 
 ```C#
@@ -49,14 +41,10 @@ public class ContactDB : MongoSettings
 
 ```JSON
 {
-    "netfusion": {
-        "mongoDB": {
-            "app": {
-                "contacts": {
-                    "MongoUrl": "mongodb://localhost:27017",
-                    "DatabaseName": "CompanyContacts"
-                }
-            }
+    "app": {
+        "contacts": {
+            "MongoUrl": "mongodb://localhost:27017",
+            "DatabaseName": "CompanyContacts"
         }
     }
 }
