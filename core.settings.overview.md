@@ -15,7 +15,7 @@ Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* w
 
 * $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Settings
 
-Next, update the *Startup* class defined within the *Demo.WebApi* project:
+Next, update the *Program* and *Startup* classes defined within the *Demo.WebApi* project:
 
 ```C#
 using Microsoft.AspNetCore;
@@ -41,7 +41,7 @@ namespace Demo.WebApi
 
             return WebHost.CreateDefaultBuilder(args)
                 .UseConfiguration(configuration)
-                .ConfigureLogging((context, logging) => SetupLogging(logging, configuration))            
+                .ConfigureLogging((context, logging) => SetupLogging(logging, configuration))
                 .UseStartup<Startup>()
                 .Build();
         }
@@ -49,7 +49,7 @@ namespace Demo.WebApi
         private static IConfiguration CreateConfiguration(string[] args)
         {
             var builder = new ConfigurationBuilder();
-            builder.AddDockerDefaultSettings();
+            builder.AddAppSettings();
 
             if (EnvironmentConfig.IsDevelopment)
             {
@@ -85,6 +85,89 @@ namespace Demo.WebApi
 }
 ```
 
+```C#
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Container;
+using System;
+using NetFusion.Bootstrap.Configuration;
+
+namespace Demo.WebApi
+{
+    // Configures the HTTP request pipeline and bootstraps the NetFusion 
+    // application container.
+    public class Startup
+    {
+        private readonly IConfiguration _configuration;
+        private readonly ILoggerFactory _loggerFactory;
+
+        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory)
+        {
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory)); 
+        }
+
+        public IServiceProvider ConfigureServices(IServiceCollection services)
+        {
+            // Support REST/HAL based API responses.
+            services.AddMvc(options => {
+
+            });
+
+            // Create and NetFusion application container based on Microsoft's abstractions:
+            var builtContainer = CreateAppContainer(services, _configuration, _loggerFactory);
+
+            // Start all modules in the application container and return created service-provider.
+            // If an open-source DI container is needed, this is where it would be populated and returned.
+            builtContainer.Start();
+            return builtContainer.ServiceProvider;
+        }
+
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env,
+            IApplicationLifetime applicationLifetime)
+        {
+            // This registers a method to be called when the Web Application is stopped.
+            // In this case, we want to delegate to the NetFusion AppContainer so it can
+            // safely stopped.
+            applicationLifetime.ApplicationStopping.Register(OnShutdown);
+
+            app.UseAuthentication();
+            app.UseMvc();
+        }
+
+        // Creates a NetFusion application container used to populate the service-collection 
+        // for a set of discovered plug-ins.
+        private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfiguration configuration, ILoggerFactory loggerFactory)
+        {
+            // Creates an instance of a type resolver that will look for plug-ins within 
+            // the assemblies matching the passed patterns.
+            var typeResolver = new TypeResolver(
+                "Demo.WebApi",
+                "Demo.*");
+
+            return services.CreateAppBuilder(configuration, loggerFactory, typeResolver)
+                .Bootstrap(c => {
+
+                    c.WithServices(reg =>
+                     {
+                         //  Any additional services or overrides can be registered here.
+                     });
+                })
+                .Build();
+        }
+
+        private static void OnShutdown()
+        {
+            AppContainer.Instance.Dispose();
+        }
+    }
+}
+```
+
+
 The important parts of the above code are the *CreateConfiguration* method and the passing of the returned *IConfiguration* to the *UseConfiguration* method of the *WebHost*.  The code within the *CreateConfiguration* method initializes a *ConfigurationBuilder* and returns a created *IConfiguration* instance.  Details on how to initialize a *ContainerBuilder* can be found online since they are not *NetFusion* specific.  However, *NetFusion* provides the following two *IConfigurationBuilder* extensions:
 
 * *AddAppSettings*:  This extension method initializes configuration based on the following convention where settings in each subsequent file will override any prior setting values:
@@ -97,6 +180,8 @@ The important parts of the above code are the *CreateConfiguration* method and t
 
   * Loads all settings specified as environment variables.
   * Then if the application is executing in *Development*, the above *AddAppSettings* is called to allows developers to override any settings specified as environment variables.  All configuration settings, when running in *Test* and *Production* environments, are sourced from environment variables.
+
+Within the *Startup* code file, the *IConfiguration* instance is passed to the *CreateAppBuilder* method when creating the *NetFusion* application container.  This is similar to passing the *ILoggerFactory* reference since the *NetFusion* application container is dependent only on *Microsoft's* service abstractions.
 
 ## Defining Application Settings
 
@@ -198,7 +283,7 @@ Note the following about this example:
 
 When a setting class is injected into a dependent component, the setting class's state is validated.  Since setting classes are simple structures, the default validation provided by *NetFusion* is used.  For more information on validation, refer to the *NetFusion* validation section.  Update the above settings class to include the following validations:
 
-* $ nano ./src/Demo.WebApi/Controllers/SettingsController.cs
+* $ nano ./src/Demo.App/ServiceSettings.cs
 
 ```C#
 using System.Linq;
@@ -237,6 +322,8 @@ Verify that the settings still correctly load by invoking the following two URL:
 * http://localhost:5000/api/settings
 
 Next, update the *appsetting.json* file to include invalid data and re-execute the above two URL to test the validation.
+
+* $ nano ./src/Demo.WebApi/appsettings.json
 
 ```JSON
 {

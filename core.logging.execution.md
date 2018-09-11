@@ -4,61 +4,67 @@ NetFusion logging is based on the Microsoft logging extensions open-source libra
 
 The host application is responsible for configuring logging and providing a configured instance of *ILoggerFactory* when configuring the *NetFusion* application container.  Outside of the bootstrap process, NetFusion provides no additional functionality to the core *Microsoft* logging extensions.
 
-The following shows the code relevant to configuring logging during the bootstrap process.
+The following shows the code relevant to configuring logging during the bootstrap process.  Below shows the Program file configuring the *ILoggingBuilder* when the Web host is created:
 
 ```C#
-// ...
+using Microsoft.AspNetCore;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Configuration;
 
 namespace Demo.WebApi
 {
-    public class Startup
+    // Initializes the application's configuration and logging then delegates
+    // to the Startup class to initialize HTTP pipeline related settings.
+    public class Program
     {
-        private readonly IConfiguration _configuration;
-        private readonly ILoggerFactory _loggerFactory;
-
-        public Startup(IConfiguration configuration)
+        public static void Main(string[] args)
         {
-            _configuration = configuration;
-            _loggerFactory = CreateLoggerFactory(configuration);
+            BuildWebHost(args).Run();
         }
 
-        // ...
-
-        private IBuiltContainer CreateAppContainer(IServiceCollection services,
-            IConfiguration configuration,
-            ILoggerFactory loggerFactory)
+        private static IWebHost BuildWebHost(string[] args)
         {
-            var typeResolver = new TypeResolver(
-                "Demo.WebApi",
-                "Demo.*");
+            var configuration = CreateConfiguration(args);
 
-            return services
-              .CreateAppBuilder(
-                  configuration,
-                  loggerFactory,
-                  typeResolver)
-              .Build();
+            return WebHost.CreateDefaultBuilder(args)
+                .UseConfiguration(configuration)
+                .ConfigureLogging((context, logging) => SetupLogging(logging, configuration))
+                .UseStartup<Startup>()
+                .Build();
         }
 
-        private static ILoggerFactory CreateLoggerFactory(IConfiguration configuration)
+        private static IConfiguration CreateConfiguration(string[] args)
         {
-            var minLogLevel = GetMinLogLevel(configuration);
-            var loggerFactory = new LoggerFactory();
+            var builder = new ConfigurationBuilder();
+            builder.AddAppSettings();
 
             if (EnvironmentConfig.IsDevelopment)
             {
-                loggerFactory
-                    .AddDebug(minLogLevel)
-                    .AddConsole(minLogLevel);
-            }
-            else // PRODUCTION and STAGING/TEST
-            {
-
+                builder.AddCommandLine(args);
             }
 
-            return loggerFactory;
+            return builder.Build();
         }
 
+        private static void SetupLogging(ILoggingBuilder logging, IConfiguration configuration)
+        {
+            var minLogLevel = GetMinLogLevel(configuration);
+            logging.ClearProviders();
+
+            if (EnvironmentConfig.IsDevelopment)
+            {
+                logging.AddDebug().SetMinimumLevel(minLogLevel);
+                logging.AddConsole().SetMinimumLevel(minLogLevel);
+            }
+
+            // Add additional logger specific to non-development environments.
+        }
+
+        // Determines the minimum log level that should be used.  First a configuration value used to specify the 
+        // minimum log level is checked.  If present, it will be used.  If not found, the minimum log level based 
+        // on the application's execution environment is used.
         private static LogLevel GetMinLogLevel(IConfiguration configuration)
         {
             return configuration.GetValue<LogLevel?>("Logging:MinLogLevel")
@@ -68,7 +74,78 @@ namespace Demo.WebApi
 }
 ```
 
-The *CreateAppBuilder* extension method of *IServiceCollection* takes a configured *ILoggerFactory* as a parameter.  The logger factory can be configured to best suit the needs of your application.  There is where open-source loggers supporting *Microsoft* logging extensions can also be configured.  *NetFusion* provides only simple and optional assistance when configuring logging.  The following optional extensions are provided:
+The following shows the *ILoggerFactory* instance be passed to *CreateAppBuilder* method so it can be used by the *NetFusion* application container:
+
+```C#
+namespace Demo.WebApi
+{
+    // Configures the HTTP request pipeline and bootstraps the NetFusion 
+    // application container.
+    public class Startup
+    {
+        private readonly IConfiguration _configuration;
+        private readonly ILoggerFactory _loggerFactory;
+
+        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory)
+        {
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory)); 
+        }
+
+        public IServiceProvider ConfigureServices(IServiceCollection services)
+        {
+            // Support REST/HAL based API responses.
+            services.AddMvc(options => {
+
+            });
+
+            // Create and NetFusion application container based on Microsoft's abstractions:
+            var builtContainer = CreateAppContainer(services, _configuration, _loggerFactory);
+
+            // Start all modules in the application container and return created service-provider.
+            // If an open-source DI container is needed, this is where it would be populated and returned.
+            builtContainer.Start();
+            return builtContainer.ServiceProvider;
+        }
+
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env,
+            IApplicationLifetime applicationLifetime)
+        {
+            // This registers a method to be called when the Web Application is stopped.
+            // In this case, we want to delegate to the NetFusion AppContainer so it can
+            // safely stopped.
+            applicationLifetime.ApplicationStopping.Register(OnShutdown);
+
+            app.UseMvc();
+        }
+
+        // Creates a NetFusion application container used to populate the service-collection 
+        // for a set of discovered plug-ins.
+        private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfiguration configuration, ILoggerFactory loggerFactory)
+        {
+            // Creates an instance of a type resolver that will look for plug-ins within 
+            // the assemblies matching the passed patterns.
+            var typeResolver = new TypeResolver(
+                "Demo.WebApi",
+                "Demo.*");
+
+            return services.CreateAppBuilder(configuration, loggerFactory, typeResolver)
+                .Bootstrap(c => {
+
+                })
+                .Build();
+        }
+
+        private static void OnShutdown()
+        {
+            AppContainer.Instance.Dispose();
+        }
+    }
+}
+```
+
+
+The *CreateAppBuilder* extension method of *IServiceCollection* takes a configured *ILoggerFactory* as a parameter.  *NetFusion* provides only simple and optional assistance when configuring logging.  The following optional extensions are provided:
 
 * The *EnvironmentConfig* has a property named *EnvironmentMinLogLevel* returns a log level based on the application's current configured environment as follows:
   * Development: Trace
@@ -164,7 +241,7 @@ curl http://localhost:5000/api/logger/test \
 
 ![IMAGE](./img/logging/execution.console.output2.png)
 
-The last area where *NetFusion* provides logging assistence is when log messages need to be written from a plugin module.  Within a plugin module, the *Logger* property on the *Context* references a *ILogger* configured so logs will contain the name of the module.  The following is such an example:
+The last area where *NetFusion* provides logging assistance is when log messages need to be written from a plugin module.  Within a plugin module, the *Logger* property on the *Context* references a *ILogger* configured so logs will contain the name of the module.  The following is such an example:
 
 1. Create a new plugin module named *TestModuleLogging* as follows:
 

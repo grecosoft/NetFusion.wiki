@@ -191,7 +191,7 @@ namespace Demo.WebApi
 
         private static void OnShutdown()
         {
-            AppContainer.Instance.Stop();
+            AppContainer.Instance.Dispose();
         }
     }
 }
@@ -232,7 +232,7 @@ namespace Demo.WebApi
         private static IConfiguration CreateConfiguration(string[] args)
         {
             var builder = new ConfigurationBuilder();
-            builder.AddDockerDefaultSettings();
+            builder.AddAppSettings();
 
             if (EnvironmentConfig.IsDevelopment)
             {
@@ -309,6 +309,6 @@ Since the logging configuration specified that logs should be written to the con
 
 * The application container must consist of one and only one application-host manifest.
 
-* The *Configure* method, defined within the *Startup* class, registers a delegate that is invoked when the web application is stopped.  This method stops the *NetFusion* application container.
+* The *Configure* method, defined within the *Startup* class, registers a delegate that is invoked when the web application is stopped.  This method disposes the *NetFusion* application container.
 
 * After the *NetFusion* application container is build and started, the only remaining items specific to *NetFusion* are any services added to the service container by the plugins.

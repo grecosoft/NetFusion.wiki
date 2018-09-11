@@ -125,7 +125,7 @@ This method is invoked after all modules have been initialized.  Any code depend
 
 ## Module Type Registration
 
-The methods in this section are invoked to allow the module to register types or object instances within the Microsoft Service Collection.  The below methods are called in the order discussed.
+The methods in this section are invoked to allow the module to register types or object instances within the *Microsoft Service Collection*.  The below methods are called in the order discussed.
 
 ### RegisterDefaultServices
 

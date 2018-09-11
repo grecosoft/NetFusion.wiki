@@ -215,6 +215,8 @@ namespace Demo.Infra
 
 3. Alter the *Startup* class to add the configuration to the container by manually added the shown *using* statement and the call within the container bootstrap to the *WithConfig* method.
 
+* $ nano ./src/Demo.WebApi/Startup.cs
+
 ```C#
 
 // ...

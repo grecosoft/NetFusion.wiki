@@ -1,6 +1,6 @@
 # Logging - Composite
 
-During the bootstrap process, each module can override the _Log_ method to provide detailed information about how the plug-in was initialized.  A dictionary containing string/object pairs is passed to each module to be populated with log information.  Outside of the *Log* method, a module can write logs using the *Logger* property provided by the module's *Context*.  Both of these logging methods are show by the below examples.  The examples within this tutorial are based on the final code from the *Configuration* documentation examples.
+During the bootstrap process, each module can override the _Log_ method to provide detailed information about how the plug-in was initialized.  A dictionary containing string/object pairs is passed to each module to be populated with log information. 
 
 ## Module Logging
 
@@ -43,21 +43,18 @@ namespace NetFusion.Messaging.Modules
 
 The above code finds all *IQueryFilter* definitions and logs detailed information about each one.
 
-The example Web application being used for illustration, has the *ILoggerFactory* configured to write verbose logs to the console.  With this configuration, a very detailed log will be dumped to the console.  The following information is automatically logged for each plugin and module:
+The example Web application being used for illustration, has the *ILoggerFactory* configured to write verbose logs to the console.  With this configuration, a very detailed log will be dumped to the console.  The following information is automatically logged:
 
 * The search patterns used to search assemblies containing plugins (Debug)
 * List of assemblies found matching the specified pattern (Debug)
 * List of discovered Host, Application and Core plugins (Debug)
-   * List of services registered by the plugin (Trace)
+  * List of services registered by the plugin (Trace)
 * For each plugin the following is logged (Trace):
   * Name of the plugin
   * The plugin's identity value
   * The name of the assembly containing the plugin
   * List of the configuration classes defined by the plugin
-  * List of modules defined by the plugin with the following details:
-    * The log details populated from the module's Log method
-    * List of known-type contracts defined by the plugin (see bootstrap documentation)
-    * List of known-type concrete definitions defined by the plugin (see bootstrap documentation)
+  * List of modules defined by the plugin with their individual log details.
 
 This example will create a plugin module that will add some details to the composite log.
 
@@ -94,52 +91,12 @@ namespace Demo.Infra
 }
 ```
 
-2. For illustration, define the following known-type contract within the *Demo.Infra* project:
+2. Run the Web application host and view the log written to the console window.  
 
-* $ > ./src/Demo.Infra/IValueFormatter.cs
-* nano > ./src/Demo.Infra/IValueFormatter.cs
-
-```C#
-using NetFusion.Base.Plugins;
-
-namespace Demo.Infra
-{
-    public interface IValueFormatter : IKnownPluginType
-    {
-        string FormatValues(object[] values);
-    }
-}
-```
-
-3.Within the *Demo.App* project, define an implementation of the known-type contract:
-
-* $ > ./src/Demo.App/CustomValueFormatter.cs
-* nano > ./src/Demo.App/CustomValueFormatter.cs
-
-```C#
-using Demo.Infra;
-
-namespace Demo.App
-{
-    public class CustomValueFormatter : IValueFormatter
-    {
-        public string FormatValues(object[] values)
-        {
-            throw new System.NotImplementedException();
-        }
-    }
-}
-```
-
-3. Lastly, run the Web application host and view the log written to the console window.  The above known-type contract and known-type concrete definitions will be reflected within the log.
+$ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 The following is log written for the core *Demo.Infra* plugin:
 ![IMAGE](./img/logging/composite.console.output1.png)
-
-And the following is the log written for the application *Domain.App* plugin:
-![IMAGE](./img/logging/composite.console.output2.png)
-
-Note that the second log for the application plugin lists the *CustomValueFormatter* class as a known-type definition.  Then under this entry, it lists the value *Infrastructure Component*.  This is showing that the *Infrastructure Component* has defined a base type on which this concrete type definition is based.  This means that during the bootstrap process, a module defined within the *Infrastructure Component* plugin will locate this type and use it as part if its implementation.  For example, the *NetFusion.Mapping* plugin finds all *IMappingStrategyFactory* and *IMappingStrategy* derived concrete types defined by all other plugins and uses them when mapping one object type to another.
 
 ## Access Composite Log (From Code)
 
@@ -178,11 +135,11 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-Note that the above code injects and instance of *IAppContainer* and access the *Log* property containing the log dictionary.
+Note that the above code injects and instance of *IAppContainer* and accesses the *Log* property containing the log dictionary.
 
 2. Run the Web application and navigate to the following URL:
 
-* $ > dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 * http://localhost:5000/api/logs/composite
 
 The following shows the composite log displayed within *Postman*:
@@ -205,72 +162,104 @@ Complete the following to configure the REST API when running in a development e
 
 1. Add the following *Nuget* package to the *Demo.WebApi* project:
 
-* $ > dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Web.Mvc
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Web.Mvc
 
 2. Update the *Startup* class to contain the following:
 
-* $ > nano ./src/Demo.WebApi/Startup.cs
+* $ nano ./src/Demo.WebApi/Startup.cs
 * Add the following namespace: using NetFusion.Web.Mvc.Composite
 * Update the Configure method to call the *UseCompositeLogQuerying* on the application builder.
 
 ```C#
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Container;
+using System;
+using Demo.Infra;
+using NetFusion.Web.Mvc;
 using NetFusion.Web.Mvc.Composite;
 
-public class Startup
+namespace Demo.WebApi
 {
-
-    // ...
-
-    public void Configure(IApplicationBuilder app, IHostingEnvironment env,
-        IApplicationLifetime applicationLifetime)
+    // Configures the HTTP request pipeline and bootstraps the NetFusion 
+    // application container.
+    public class Startup
     {
-        // This registers a method to be called when the Web Application is stopped.
-        // In this case, we want to delegate to the NetFusion AppContainer so it can
-        // safely stopped.
-        applicationLifetime.ApplicationStopping.Register(OnShutdown);
+        private readonly IConfiguration _configuration;
+        private readonly ILoggerFactory _loggerFactory;
 
-        if (env.IsDevelopment())
+        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory)
         {
-            app.UseDeveloperExceptionPage();
-            app.UseCompositeQuerying();
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory)); 
         }
 
-        app.UseMvc();
+        public IServiceProvider ConfigureServices(IServiceCollection services)
+        {
+            // Support REST/HAL based API responses.
+            services.AddMvc(options => {
+
+            });
+
+            // Create and NetFusion application container based on Microsoft's abstractions:
+            var builtContainer = CreateAppContainer(services, _configuration, _loggerFactory);
+
+            // Start all modules in the application container and return created service-provider.
+            // If an open-source DI container is needed, this is where it would be populated and returned.
+            builtContainer.Start();
+            return builtContainer.ServiceProvider;
+        }
+
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env,
+            IApplicationLifetime applicationLifetime)
+        {
+            // This registers a method to be called when the Web Application is stopped.
+            // In this case, we want to delegate to the NetFusion AppContainer so it can
+            // safely stopped.
+            applicationLifetime.ApplicationStopping.Register(OnShutdown);
+
+            if (env.IsDevelopment())
+            {
+                app.UseCompositeQuerying();
+            }
+
+            app.UseMvc();
+        }
+
+        // Creates a NetFusion application container used to populate the service-collection 
+        // for a set of discovered plug-ins.
+        private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfiguration configuration, ILoggerFactory loggerFactory)
+        {
+            // Creates an instance of a type resolver that will look for plug-ins within 
+            // the assemblies matching the passed patterns.
+            var typeResolver = new TypeResolver(
+                "Demo.WebApi",
+                "Demo.*");
+
+            return services.CreateAppBuilder(configuration, loggerFactory, typeResolver)
+                .Bootstrap(c => {
+                    c.WithConfig<ValidRangeConfig>(rc => rc.SetRange(100, 200));
+                    c.WithConfig((WebMvcConfig config) =>
+                    {
+                        config.UseServices(services);
+                    });
+                    c.WithServices(reg =>
+                     {
+                         //  Any additional services or overrides can be registered here.
+                     });
+                })
+                .Build();
+        }
+
+        private static void OnShutdown()
+        {
+            AppContainer.Instance.Dispose();
+        }
     }
-
-    //...
-
-    // Creates a NetFusion application container used to populate the service-collection
-    // for a set of discovered plug-ins.
-    private IBuiltContainer CreateAppContainer(
-        IServiceCollection services,
-        IConfiguration configuration,
-        ILoggerFactory loggerFactory)
-    {
-        // Creates an instance of a type resolver that will look for plug-ins within
-        // the assemblies matching the passed patterns.
-        var typeResolver = new TypeResolver(
-            "Demo.WebApi",
-            "Demo.*");
-
-        return services
-            .CreateAppBuilder(
-                configuration,
-                loggerFactory,
-                typeResolver)
-            .Bootstrap(c => {
-                c.WithConfig<ValidRangeConfig>(rc => rc.SetRange(100, 200));
-                c.WithConfig((WebMvcConfig config) =>
-                {
-                    config.UseServices(services);
-                });
-            })
-            .Build();
-    }
-
-    // ...
 }
-
 ```
 
 Note that the *UseCompositeQuerying* methods accepts an url at which the two API methods will be located.  The default value is: *api/netfusion/composite*.  Also note that the *WebMvcConfig* has been added to the bootstrap code.

@@ -2,32 +2,32 @@
 
 The *IMessagingService* interface is used to send *Commands*.  For in-process command consumers, the command handler can be either synchronous or asynchronous.  From the publisher's perspective, all commands appear to be published asynchronously.  This completely decouples the publisher from the subscribing consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
 
-## Create Demo.Api Project
+## Create Demo.Domain Project
 
- Commands are often part of the external API used to communicate with services and domain entities.  For this reason, these examples place the commands within the *Demo.Api* project.  Complete the following steps to add a project named *Domain.Api* to the solution:
+ Commands are often part of an application's domain.  For this reason, these examples place the commands within the *Demo.Domain* project.  Complete the following steps to add a project named *Demo.Domain* to the solution:
 
-* $ dotnet new classlib --output ./src/Demo.Api --name Demo.Api
-* $ rm ./src/Demo.Api/Class1.cs
-* $ dotnet sln add ./src/Demo.App/Demo.App.csproj
+* $ dotnet new classlib --output ./src/Demo.Domain --name Demo.Domain
+* $ rm ./src/Demo.Domain/Class1.cs
+* $ dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj
 
 ## Publishing Commands (Synchronous Handler)
 
 The first example will be publishing a command to a consumer having a synchronous message handler.
 
-Messages derive from interfaces and base classes defined within the *NetFusion.Messaging.Types* assembly.  Add the corresponding *NuGet* package to the Demo.Api project:
+Messages derive from interfaces and base classes defined within the *NetFusion.Messaging.Types* assembly.  Add the corresponding *NuGet* package to the Demo.Domain project:
 
-* $ dotnet add ./src/Demo.Api/Demo.Api.csproj package NetFusion.Messaging.Types
+* $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
 
-Create a command named *RegisterCustomerCommand* and add it to a directory named *Commands* within the *Domain.Api* project.  First define the return type of the command:
+Create a command named *RegisterCustomerCommand* and add it to a directory named *Commands* within the *Demo.Domain* project.  First define the return type of the command:
 
-* mkdir ./src/Demo.Api/Commands
-* $ > ./src/Demo.Api/Commands/RegistrationStatus.cs
-* $ nano ./src/Demo.Api/Commands/RegistrationStatus.cs
+* mkdir ./src/Demo.Domain/Entities
+* $ > ./src/Demo.Domain/Entities/RegistrationStatus.cs
+* $ nano ./src/Demo.Domain/Entities/RegistrationStatus.cs
 
 ```C#
 using System;
 
-namespace Demo.Api.Commands
+namespace Demo.Domain.Entities
 {
    public class RegistrationStatus
    {
@@ -40,14 +40,16 @@ namespace Demo.Api.Commands
 
 Next, create the command:
 
-* $ > ./src/Demo.Api/Commands/RegisterCustomerCommand.cs
-* $ nano ./src/Demo.Api/Commands/RegisterCustomerCommand.cs
+* mkdir ./src/Demo.Domain/Commands
+* $ > ./src/Demo.Domain/Commands/RegisterCustomerCommand.cs
+* $ nano ./src/Demo.Domain/Commands/RegisterCustomerCommand.cs
 
 ```C#
 using NetFusion.Messaging;
 using NetFusion.Messaging.Types;
+using Demo.Domain.Entities;
 
-namespace Demo.Api.Commands
+namespace Demo.Domain.Commands
 {
     public class RegisterCustomerCommand : Command<RegistrationStatus>
     {
@@ -56,8 +58,8 @@ namespace Demo.Api.Commands
         public string State { get; }
 
         public RegisterCustomerCommand(
-            string firstName, 
-            string lastName, 
+            string firstName,
+            string lastName,
             string state)
         {
             FirstName = firstName;
@@ -68,14 +70,14 @@ namespace Demo.Api.Commands
 }
 ```
 
-In addition, create a directory named *Models* with the following class definition:
+In addition, create a directory named *Models* within the *Demo.WebApi* project and add the following class:
 
-* mkdir ./src/Demo.Api/Models
-* $ > ./src/Demo.Api/Models/CustomerModel.cs
-* nano ./src/Demo.Api/Models/CustomerModel.cs
+* mkdir ./src/Demo.WebApi/Models
+* $ > ./src/Demo.WebApi/Models/CustomerModel.cs
+* nano ./src/Demo.WebApi/Models/CustomerModel.cs
 
 ```C#
-namespace Demo.Api.Models
+namespace Demo.WebApi.Models
 {
     public class CustomerModel
     {
@@ -88,37 +90,37 @@ namespace Demo.Api.Models
 
 The above example specifies *RegistrationStatus* as the return type for the command.  While most commands have a return type, it is not a requirement.  There is a non-generic base *Command* class that can be used for commands without responses.
 
-Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A port is a term defined by the *Ports and Adapters* design pattern for a service components handling commands submitted by adapters.  The port transforms the command into calls to services, domain services, domain entities, and repositories.  In this example, the Web Api controller is the adapter publishing the command (it is adapting the HTTP request defined by the *CustomerModel* into the command.
+Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A consumer handles sent commands and transforms the command into calls to services, domain services, domain entities, and repositories.  
 
-The port component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project:
+The command handler component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project:
 
-* Navigate to the StarterApp directory.
 * $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging.Types
 * $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging
 
-If not already preset, add a reference to the Demo.Api project defining the command:
+If not already preset, add a reference to the Demo.Domain project defining the command:
 
-* $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Api/Demo.Api.csproj
+* $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 
-Create a directory named *Ports* and add the following class definition:
+Create a directory named *Handlers* and add the following class definition:
 
-* mkdir ./src/Demo.App/Ports
-* $ > ./src/Demo.App/Ports/RegistrationPort.cs
-* $ nano ./src/Demo.App/Ports/RegistrationPort.cs
+* mkdir ./src/Demo.App/Handlers
+* $ > ./src/Demo.App/Handlers/RegistrationHandler.cs
+* $ nano ./src/Demo.App/Handlers/RegistrationHandler.cs
 
 ```C#
 using System;
-using Demo.Api.Commands;
+using Demo.Domain.Commands;
+using Demo.Domain.Entities;
 using Microsoft.Extensions.Logging;
 using NetFusion.Messaging;
 
-namespace Demo.App.Ports
+namespace Demo.App.Handlers
 {
-    public class RegistrationPort : IMessageConsumer
+    public class RegistrationHandler : IMessageConsumer
     {
         private readonly ILogger _logger;
 
-        public RegistrationPort(ILogger<RegistrationPort> logger)
+        public RegistrationHandler(ILogger<RegistrationHandler> logger)
         {
             _logger = logger;
         }
@@ -126,7 +128,7 @@ namespace Demo.App.Ports
         [InProcessHandler]
         public RegistrationStatus CreateNewCustomer(RegisterCustomerCommand command)
         {
-            _logger.LogDebug("Registration Port Called");
+            _logger.LogDebug("Registration Handler Called");
 
             // TODO:  Code calling Repositories, Domain Entity, and Services...
 
@@ -145,18 +147,18 @@ Note that any component can be a message consumer by implementing the *IMessageC
 
 To test the above code, add a controller to the *Demo.WebApi* project.  The following project and package also need to be added to the *Demo.WebApi* project (if not already done so):
 
-* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Api/Demo.Api.csproj
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Messaging
 
 Next, create the following controller:
 
 * $ > ./src/Demo.WebApi/Controllers/RegistrationController.cs
-* $ nano ./src/DemoWebApi/Controllers/RegistrationController.cs
+* $ nano ./src/Demo.WebApi/Controllers/RegistrationController.cs
 
 ```C#
 using System.Threading.Tasks;
-using Demo.Api.Commands;
-using Demo.Api.Models;
+using Demo.Domain.Commands;
+using Demo.WebApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
@@ -213,15 +215,16 @@ It should also be be noted that even though the command's handler was synchronou
 
 This example shows a command being handled by an asynchronous consumer method.  This example will create a new command that is based on the same result type as the previous example.  This will allow the examples to be separate from one another.  The command handler will invoke a URL to download a JSON file containing data used when processing the command.
 
-Create a command named *RegisterAutoCommand* within the *Command* directory of the *Demo.Api* project:
+Create a command named *RegisterAutoCommand* within the *Command* directory of the *Demo.Domain* project:
 
-* $ > ./src/Demo.Api/Commands/RegisterAutoCommand.cs
-* $ nano ./src/Demo.Api/Commands/RegisterAutoCommand.cs
+* $ > ./src/Demo.Domain/Commands/RegisterAutoCommand.cs
+* $ nano ./src/Demo.Domain/Commands/RegisterAutoCommand.cs
 
 ```C#
 using NetFusion.Messaging.Types;
+using Demo.Domain.Entities;
 
-namespace Demo.Api.Commands
+namespace Demo.Domain.Commands
 {
     public class RegisterAutoCommand : Command<RegistrationStatus>
     {
@@ -245,15 +248,16 @@ namespace Demo.Api.Commands
 }
 ```
 
-The port will inject and instance of the *IRegistrationDataAdapter* which will be implemented by a component that will load the data from the Internet.
+The command handler will inject and instance of the *IRegistrationDataAdapter* which will be implemented by a component that will load the data from the Internet.
 
-Create this interface within the *Demo.Infra* project as follows:
+Create this interface within the *Demo.Domain* project as follows:
 
-* $ > ./src/Demo.Infra/AutoInfo.cs
-* $ nano ./src/Demo.Infra/AutoInfo.cs
+* mkdir ./src/Demo.Domain/Adapters
+* $ > ./src/Demo.Domain/Adapters/AutoInfo.cs
+* $ nano ./src/Demo.Domain/Adapters/AutoInfo.cs
 
 ```C#
-namespace Demo.Infra
+namespace Demo.Domain.Adapters
 {
     public class AutoInfo
     {
@@ -264,13 +268,13 @@ namespace Demo.Infra
 }
 ```
 
-* $ > ./src/Demo.Infra/IRegistrationDataAdapter.cs
-* $ nano ./src/Demo.Infra/IRegistrationDataAdapter.cs
+* $ > ./src/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
+* $ nano ./src/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
 
 ```C#
 using System.Threading.Tasks;
 
-namespace Demo.Infra
+namespace Demo.Domain.Adapters
 {
     public interface IRegistrationDataAdapter
     {
@@ -281,6 +285,7 @@ namespace Demo.Infra
 
 Implement this interface within the *Demo.Infra* project:
 
+* $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 * $ > ./src/Demo.Infra/RegistrationDataAdapter.cs
 * $ nano ./src/Demo.Infra/RegistrationDataAdapter.cs
 
@@ -290,6 +295,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using Demo.Domain.Adapters;
 
 namespace Demo.Infra
 {
@@ -341,6 +347,7 @@ Register the above adapter class and its associated contract within the service 
 ```C#
 using Microsoft.Extensions.DependencyInjection;
 using NetFusion.Bootstrap.Plugins;
+using Demo.Domain.Adapters;
 
 namespace Demo.Infra
 {
@@ -355,26 +362,27 @@ namespace Demo.Infra
 }
 ```
 
-The port component will delegate to the *IRegistrationDataAdapter* implementation when handling the command. Add the following port to the *Demo.App* project:
+The command handler component will delegate to the *IRegistrationDataAdapter* implementation when handling the command. Add the following handler to the *Demo.App* project:
 
-* $ > ./src/Demo.App/AutoRegistrationPort.cs
-* $ nano ./src/Demo.App/AutoRegistrationPort.cs
+* $ > ./src/Demo.App/Handlers/AutoRegistrationHandler.cs
+* $ nano ./src/Demo.App/Handlers/AutoRegistrationHandler.cs
 
 ```C#
 using System;
 using System.Threading.Tasks;
-using Demo.Api.Commands;
-using Demo.Infra;
+using Demo.Domain.Commands;
+using Demo.Domain.Entities;
+using Demo.Domain.Adapters;
 using System.Linq;
 using NetFusion.Messaging;
 
-namespace Demo.App.Ports
+namespace Demo.App.Handlers
 {
-    public class AutoRegistrationPort : IMessageConsumer
+    public class AutoRegistrationHandler : IMessageConsumer
     {
         private readonly IRegistrationDataAdapter _adapter;
 
-        public AutoRegistrationPort(
+        public AutoRegistrationHandler(
             IRegistrationDataAdapter adapter)
         {
              _adapter = adapter;
@@ -409,13 +417,13 @@ namespace Demo.App.Ports
 }
 ```
 
-Lastly, add the following model and controller method to test the above code:
+Lastly, add the following model and updated the controller to include method to test the above code:
 
-* $ > ./src/Demo.Api/Models/AutoRegistrationModel.cs
-* $ nano ./src/Demo.Api/Models/AutoRegistrationModel.cs
+* $ > ./src/Demo.WebApi/Models/AutoRegistrationModel.cs
+* $ nano ./src/Demo.WebApi/Models/AutoRegistrationModel.cs
 
 ```C#
-namespace Demo.Api.Models
+namespace Demo.WebApi.Models
 {
     public class AutoRegistrationModel
     {
@@ -427,8 +435,12 @@ namespace Demo.Api.Models
 }
 ```
 
+* $ nano ./src/Demo.WebApi/Controllers/RegistrationController.cs
+
 ```C#
+
 // ...
+
 [HttpPost("auto")]
 public async Task<IActionResult> RegisterAuto(
     [FromBody] AutoRegistrationModel model)
@@ -450,7 +462,9 @@ public async Task<IActionResult> RegisterAuto(
 
     return Ok(status);
 }
+
 // ...
+
 ```
 
 Start the Web application and execute the following to make a call to the controller:
