@@ -1,6 +1,6 @@
 # RabbitMq - Work Queues
 
-Unlike the previous discussed exchanges and queues, work queues do not have a concept of an exchange.  In *RabbitMQ* terms, work queues are created on the default exchange.  Also, commands and not domain-events are published to work queues. Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where the other exchanges are used to allow one microservice to integrate with the microservice publishing the domain-event, a command is used to explicitly tell a microservice to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
+Unlike the previous discussed exchanges and queues, work queues do not have a concept of an exchange.  In *RabbitMQ* terms, work queues are created on the default exchange.  Also, commands and not domain-events are published to work queues. Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where the other exchanges are used to allow one microservice to integrate with another by publishing domain-events, a command is used to explicitly tell a microservice to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
 
 Given that this style of communication does not define an exchange, the route-key specified as a message property is used to identify the queue to which it should be published.  If multiple consumers are bound to the queue, the command will be delivered round-robin.
 
@@ -13,7 +13,7 @@ The following is an example of a command that will be associated with a work que
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.App.Commands
+namespace Demo.Domain.Commands
 {
     public class SendEmail : Command
     {
@@ -25,15 +25,19 @@ namespace Demo.App.Commands
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *Commands* directory of the *Demo.App* and *Domain.Client* projects.
+Using the sample application as a reference, this class is contained within the *Demo.Domain.Commands* directory of the *Demo.Infra* and *Domain.Client* projects.
+
+* Demo.Domain is referenced by the WebApi project that will be publishing the domain-event.
+* Demo.Client is a standalone console application representing a subscriber.
+
+Note that most microservice references suggest not sharing message types between the publisher and the subscriber to reduce coupling.
 
 ## Publisher
 
-For the above command, the publisher defines a registry entry indicating the queue to which it should be sent.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
+For the above command, the publisher defines a registry entry indicating the queue to which it should be sent.  This registry can be found within the *Demo.WebApi* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
 
 ```C#
-using Demo.App.Commands;
-using Demo.App.DomainEvents;
+using Demo.Domain.Commands;
 using NetFusion.RabbitMQ.Publisher;
 
 namespace Demo.Infra
@@ -48,14 +52,14 @@ namespace Demo.Infra
 }
 ```
 
-This indicates that when the *SendEmail* command is published, it should be sent to the "GeneratedAndSendEmail" work queue defined on the broker referenced by the "testBus" application configuration.
+This indicates that when the *SendEmail* command is sent, it should be delivered to the "GeneratedAndSendEmail" work queue defined on the broker referenced by the "testBus" application configuration setting.
 
 The following is an example of the command being published from an WebApi controller:
 
 ```C#
 using System;
 using System.Threading.Tasks;
-using Demo.App.Commands;
+using Demo.Domain.Commands;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
@@ -97,7 +101,7 @@ The following shows a handler subscribing to a work queue:
 using System;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;
-using Demo.Client.Commands;
+using Demo.Domain.Commands;
 using NetFusion.Common.Extensions;
 
 namespace Demo.Client.Handlers

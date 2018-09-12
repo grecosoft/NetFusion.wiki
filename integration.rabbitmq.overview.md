@@ -4,7 +4,8 @@ The *NetFusion.RabbitMq* plugin provides the publishing and receiving of message
 
 The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This open-source project implements features such as connection management and subscription threading on top of the official .NET *RabbitMq* library.  So these concerns don't need to be replicated within the plug-in implementation, the *EasyNetQ* library is used.  This library was selected since it provides interfaces at multiple levels of abstraction.  It provides a high level interface that will create exchanges and queues based on .NET types and an lower level advanced interface.  The lower level interface provides connection management and queue subscription threading but does not define exchanges and queues based on .NET types.
 
-the *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues.  This decision was based on implementing a design that is more declarative based so the consuming code simply sends a command or publishes a domain-event without regards to the delivery details.  For example, a domain-event might be initially handled in-process but to increase throughput, it is changed to be published to *RabbitMq* for asynchronous processing by consuming applications.
+the *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues.  This decision was based on implementing a design that is more declarative based so the consuming code simply sends a command or publishes a domain-event without regards to the delivery details.  For example, a domain-event might be initially handled in-process but to increase throughput, it i
+s changed to be published to *RabbitMq* for asynchronous processing by consuming applications.
 
 ## Design Features
 
@@ -56,38 +57,108 @@ The configuration file for both the publishing and subscribing applications are 
 
 ### Register RabbitMq Message publisher
 
-For messages with corresponding exchanges and queues to be published, the *RabbitMqPublisher* class must be registered during the bootstrapping of the *NetFusion* application container.  The following shows the publisher being added:
+For messages with corresponding exchanges and queues to be published, the *RabbitMqPublisher* class must be registered during the bootstrapping of the *NetFusion* application container.  This class is contained within the *NetFusion.RabbitMQ* Nuget package.   The following shows the publisher being added along with the *RabbitMqLoggerConfig* configuration specifying the logger to which the underlying *EasyNetQ* library should log.
+
+The following *Nuget* packages need to be added to the application host (normally a Web Api project):
+
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.RabbitMQ
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Serialization
 
 ```C#
-// Creates a NetFusion application container used to populate the service-collection
-// for a set of discovered plug-ins.
-private static IBuiltContainer CreateAppContainer(IServiceCollection services,
-    IConfiguration configuration, 
-    ILoggerFactory loggerFactory)
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using NetFusion.Bootstrap.Container;
+using System;
+using NetFusion.Bootstrap.Configuration;
+using NetFusion.Messaging.Config;
+using NetFusion.RabbitMQ.Publisher;
+using NetFusion.RabbitMQ.Logging;
+using NetFusion.Base.Serialization;
+using NetFusion.Serialization;
+
+namespace Demo.WebApi
 {
-    // Creates an instance of a type resolver that will look for plug-ins within
-    // the assemblies matching the passed patterns.
-    var typeResolver = new TypeResolver(
-        "Demo.WebApi",
-        "Demo.*");
+    // Configures the HTTP request pipeline and bootstraps the NetFusion 
+    // application container.
+    public class Startup
+    {
+        private readonly IConfiguration _configuration;
+        private readonly ILoggerFactory _loggerFactory;
 
-    return services.CreateAppBuilder(
-            configuration,
-            loggerFactory,
-            typeResolver)
+        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory)
+        {
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory)); 
+        }
 
-        .Bootstrap(c => {
-            c.WithConfig((MessageDispatchConfig mc) => {
-                mc.AddMessagePublisher<RabbitMqPublisher>();
+        public IServiceProvider ConfigureServices(IServiceCollection services)
+        {
+            // Support REST/HAL based API responses.
+            services.AddMvc(options => {
+
             });
 
-            c.WithConfig((RabbitMqLoggerConfig config) => {
-                config.SetLogFactory(loggerFactory);
-            });
-        })
-        .Build();
+            // Create and NetFusion application container based on Microsoft's abstractions:
+            var builtContainer = CreateAppContainer(services, _configuration, _loggerFactory);
+
+            // Start all modules in the application container and return created service-provider.
+            // If an open-source DI container is needed, this is where it would be populated and returned.
+            builtContainer.Start();
+            return builtContainer.ServiceProvider;
+        }
+
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env,
+            IApplicationLifetime applicationLifetime)
+        {
+            // This registers a method to be called when the Web Application is stopped.
+            // In this case, we want to delegate to the NetFusion AppContainer so it can
+            // safely stopped.
+            applicationLifetime.ApplicationStopping.Register(OnShutdown);
+
+            app.UseAuthentication();
+            app.UseMvc();
+        }
+
+        // Creates a NetFusion application container used to populate the service-collection 
+        // for a set of discovered plug-ins.
+        private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfiguration configuration, ILoggerFactory loggerFactory)
+        {
+            // Creates an instance of a type resolver that will look for plug-ins within 
+            // the assemblies matching the passed patterns.
+            var typeResolver = new TypeResolver(
+                "Demo.WebApi",
+                "Demo.*");
+
+            return services.CreateAppBuilder(configuration, loggerFactory, typeResolver)
+                .Bootstrap(c => {
+                    c.WithConfig((MessageDispatchConfig mc) => {
+                        mc.AddMessagePublisher<RabbitMqPublisher>();
+                    });
+
+                    c.WithConfig((RabbitMqLoggerConfig config) => {
+                        config.SetLogFactory(loggerFactory);
+                    });
+
+                    c.WithServices(reg =>
+                     {
+                        reg.AddSingleton<ISerializationManager, SerializationManager>();
+                     });
+                })
+                .Build();
+        }
+
+        private static void OnShutdown()
+        {
+            AppContainer.Instance.Dispose();
+        }
+    }
 }
 ```
+
+Also, the implementation to use for the *ISerializationManager* must be specified as a *singleton* service withing the service-collection.
 
 If exchanges and queues are defined without having this publisher registered, the following warning will be logged:
 
@@ -144,7 +215,7 @@ The above will result in the following error log message:
 
 ![IMAGE](./img/rabbitmq/duplicate.exchange-name.error.png)
 
-However, for a RPC style message exchange, the following is valid:
+However, for a RPC style message exchange, the following is valid since the specified action names are different.  RPC styles messages will be discussed within their respective section.  But in summary, a RPC style command is sent to a work-queue defined by the consumer of the command (RpcRequests in the below code).  When the command is send to this exchanged on the client, the command is tagged with the associated action name (in the below example this is the second argument being passed.)  The consumer uses this action name to invoke the correct handler.  This allows a single work-queue to be use for several related commands for increased efficiency.
 
 ```C#
 public class ExchangeRegistry : ExchangeRegistryBase
@@ -219,7 +290,7 @@ The first serialization type specified is used by searching in the following ord
 
 ## Message Publishing
 
-Domain-Events and commands are published to exchanges utilizing the same service used to dispatch in-process handled messages.  The same *IMessagingService* interface and methods are used used.  The below shows an example of publishing a domain-event:
+Domain-Events and commands are published/sent to exchanges utilizing the same service used to dispatch in-process handled messages.  The same *IMessagingService* interface and methods are used used.  The below shows an example of publishing a domain-event:
 
 ```C#
 public async Task DomainEvent()

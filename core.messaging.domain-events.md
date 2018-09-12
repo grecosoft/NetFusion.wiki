@@ -4,18 +4,18 @@ The *IMessagingService* interface is used to publish Domain-Events.  For in-proc
 
 ## Publishing Domain Events
 
-Publishing a domain event is similar to sending a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  There can be a combination of both synchronous and asynchronous handlers for a given domain event.  This example will publish a domain event to notify other application component of valid or invalid auto registrations.
+Publishing a domain event is similar to sending a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  There can be a combination of both synchronous and asynchronous handlers for a given domain event.  This example will publish a domain event to notify other application components of valid or invalid auto registrations.
 
-Create the following two domain events within the *Demo.App* project:
+Create the following two domain events within the *Demo.Domain* project:
 
-* $ mkdir ./src/Demo.App/DomainEvents
-* $ > ./src/Demo.App/DomainEvents/RegistrationPassedEvent.cs
-* $ nano ./src/Demo.App/DomainEvents/RegistrationPassedEvent.cs
+* $ mkdir ./src/Demo.Domain/Events
+* $ > ./src/Demo.Domain/Events/RegistrationPassedEvent.cs
+* $ nano ./src/Demo.Domain/Events/RegistrationPassedEvent.cs
 
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.App.DomainEvents
+namespace Demo.Domain.Events
 {
     public class RegistrationPassedEvent : DomainEvent
     {
@@ -33,14 +33,13 @@ namespace Demo.App.DomainEvents
 }
 ```
 
-* $ > ./src/Demo.App/DomainEvents/RegistrationFailedEvent.cs
-* $ nano ./src/Demo.App/DomainEvents/RegistrationFailedEvent.cs
+* $ > ./src/Demo.Domain/Events/RegistrationFailedEvent.cs
+* $ nano ./src/Demo.Domain/Events/RegistrationFailedEvent.cs
 
 ```C#
-using Demo.Infra;
 using NetFusion.Messaging.Types;
 
-namespace Demo.App.DomainEvents
+namespace Demo.Domain.Events
 {
     public class RegistrationFailedEvent : DomainEvent
     {
@@ -64,27 +63,28 @@ namespace Demo.App.DomainEvents
 }
 ```
 
-Update the *AutoRegistrationPort* class to publish a domain-event based on the resulting status.
+Update the *AutoRegistrationHandler* class to publish a domain-event based on the resulting status.
 
-* $ nano ./src/Demo.App/Ports/AutoRegistrationPort.cs
+* $ nano ./src/Demo.App/Handlers/AutoRegistrationHandler.cs
 
 ```C#
 using System;
 using System.Threading.Tasks;
-using Demo.Api.Commands;
-using Demo.Infra;
+using Demo.Domain.Commands;
+using Demo.Domain.Events;
+using Demo.Domain.Entities;
+using Demo.Domain.Adapters;
 using System.Linq;
 using NetFusion.Messaging;
-using Demo.App.DomainEvents;
 
-namespace Demo.App.Ports
+namespace Demo.App.Handlers
 {
-    public class AutoRegistrationPort : IMessageConsumer
+    public class AutoRegistrationHandler : IMessageConsumer
     {
         private readonly IMessagingService _messaging;
         private readonly IRegistrationDataAdapter _adapter;
 
-        public AutoRegistrationPort(
+        public AutoRegistrationHandler(
             IMessagingService messaging,
             IRegistrationDataAdapter adapter)
         {
@@ -163,14 +163,13 @@ Create two services to subscribe to the above domain-events:
 * $ nano ./src/Demo.App/Services/FulfillmentService.cs
 
 ```C#
-using Demo.App.DomainEvents;
+using Demo.Domain.Events;
 using Microsoft.Extensions.Logging;
 using NetFusion.Messaging;
 
 namespace Demo.App.Service
 {
-    public class FulfillmentService
-        : IMessageConsumer
+    public class FulfillmentService : IMessageConsumer
     {
         private readonly ILogger _logger;
 
@@ -202,7 +201,8 @@ namespace Demo.App.Service
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Demo.App.DomainEvents;
+using Demo.Domain.Events;
+using Demo.Domain.Adapters;
 using Demo.Infra;
 using Microsoft.Extensions.Logging;
 using NetFusion.Common.Extensions;
@@ -210,8 +210,7 @@ using NetFusion.Messaging;
 
 namespace Demo.App.Service
 {
-    public class FollowupService
-        : IMessageConsumer
+    public class FollowupService : IMessageConsumer
     {
         private readonly ILogger _logger;
         private readonly IRegistrationDataAdapter _adapter;

@@ -38,6 +38,9 @@
   * [Fanout Exchanges](./integration.rabbitmq.fanout)
   * [Work Queues](./integration.rabbitmq.workqueue)
   * [RPC Messaging Style](./integration.rabbitmq.rpc)
+* **Redis**
+  * [Overview](./integration.redis.overview)
+  * [Pub Sub](./integration.redis.pubsub)
 * **MongoDB**
   * [Overview](./integration.mongodb.overview)
   * [Example](./integration.mongodb.example)

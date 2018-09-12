@@ -51,14 +51,12 @@ As with any other type of application setting, the class definition can be decor
 
 ## Data Model
 
-1.  Define a class representing the model stored within the database.  For this example, the class will be placed in the *Demo.App* project and mapped directly to a *MongoDB* collection.  Add the following class to directory named "Entities":
+1.  Define a class representing the model stored within the database.  For this example, the class will be placed in the *Demo.Infra* project and mapped directly to a *MongoDB* collection.  Add the following class to directory named "Entities":
 
-* $ mkdir ./src/Demo.App/Entities
-* $ > ./src/Demo.App/Entities/StateInfo.cs
-* $ nano ./src/Demo.App/Entities/StateInfo.cs
+* $ > ./src/Demo.Infra/Repositories/StateInfo.cs
+* $ nano ./src/Demo.Infra/Repositories/StateInfo.cs
 
 ```C#
-namespace Demo.App.Entities
 {
     public class StateInfo
     {
@@ -77,7 +75,6 @@ namespace Demo.App.Entities
 
 ```C#
 using System;
-using Demo.Domain.Entities;
 using NetFusion.MongoDB;
 
 namespace Demo.Infra.Repositories
@@ -96,17 +93,15 @@ namespace Demo.Infra.Repositories
 
 ## Repository
 
-1. Since a repository usually returns domain entities, add the following repository contract to the "Repositories" directory of the Demo.App project:
+1. Add the following repository contract to the "Repositories" directory of the Demo.Infra project:
 
-    * $ mkdir ./src/Demo.App/Repositories
-    * $ > ./src/Demo.App/Repositories/IStateInfoRepository.cs
-    * $ nano ./src/Demo.App/Repositories/IStateInfoRepository.cs
+    * $ > ./src/Demo.Infra/Repositories/IStateInfoRepository.cs
+    * $ nano ./src/Demo.Infra/Repositories/IStateInfoRepository.cs
 
 ```C#
 using System.Threading.Tasks;
-using Demo.App.Entities;
 
-namespace Demo.App.Repositories
+namespace Demo.Infra.Repositories
 {
     public interface IStateInfoRepository
     {
@@ -124,8 +119,6 @@ namespace Demo.App.Repositories
 ```C#
 using System.Linq;
 using System.Threading.Tasks;
-using Demo.App.Entities;
-using Demo.App.Repositories;
 using MongoDB.Driver;
 using NetFusion.MongoDB;
 
@@ -181,15 +174,14 @@ namespace Demo.Infra.Repositories
 
 ## Consuming Repository
 
-1. The last step is to inject the repository.  This tutorial will inject the *IStateInfoRepostory* interface directly into a controller.  Add the following controller to the WebApiHost project:
+1. The last step is to inject the repository.  This tutorial will inject the *IStateInfoRepository* interface directly into a controller.  Add the following controller to the WebApiHost project:
 
 * $ > ./src/Demo.WebApi/Controllers/StateInfoController.cs
 * $ nano ./src/Demo.WebApi/Controllers/StateInfoController.cs
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
-using Demo.App.Repositories;
-using Demo.App.Entities;
+using Demo.Infra.Repositories;
 using System.Threading.Tasks;
 
 namespace Demo.WebApi.Controllers

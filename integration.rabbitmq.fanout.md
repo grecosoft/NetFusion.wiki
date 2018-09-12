@@ -1,6 +1,6 @@
 # RabbitMq - Fan-Out Exchanges
 
-Unlike the direct an topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges and are often used for microservice notifications.  When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.  Unlike Domain-events with associated direct and topic exchanges used for microservice integration, a fan-out event allows for microservice notifications.  These notifications are not queued and are only received when consumers are connected.  
+Unlike the direct an topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges and are often used for microservice notifications.  When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.  Unlike Domain-events with associated direct and topic exchanges, used for microservice integration, a fan-out event allows for microservice notifications.  These notifications are not queued and are only received when consumers are connected.  
 
 ## Overview
 
@@ -11,7 +11,7 @@ The following is an example of a domain-event used for sending a notification:
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.App.DomainEvents
+namespace Demo.Domain.Events
 {
     public class TemperatureReading : DomainEvent
     {
@@ -28,18 +28,22 @@ namespace Demo.App.DomainEvents
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *DomainEvents* directory of the *Demo.App* and *Demo.Client* projects.
+Using the sample application as a reference, this class is contained within the *Demo.Domain.Events* directory of the *Demo.WebApi* and *Demo.Client* projects.
+
+* Demo.Domain is referenced by the WebApi project that will be publishing the domain-event.
+* Demo.Client is a standalone console application representing a subscriber.
+
+Note that most microservice references suggest not sharing message types between the publisher and the subscriber to reduce coupling.
 
 ## Publisher
 
-For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
+For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.WebApi* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
 
 ```C#
-using Demo.App.Commands;
-using Demo.App.DomainEvents;
+using Demo.Domain.Events;
 using NetFusion.RabbitMQ.Publisher;
 
-namespace Demo.Infra
+namespace Demo.WebApi
 {
     public class ExchangeRegistry : ExchangeRegistryBase
     {
@@ -51,14 +55,14 @@ namespace Demo.Infra
 }
 ```
 
-This indicates that when the *TemperatureReading* domain event is published, it should be sent to the "TemperatureReading" exchange defined on the broker referenced by the "testBus" application broker configuration.
+This indicates that when the *TemperatureReading* domain event is published, it should be sent to the "TemperatureReading" exchange defined on the broker referenced by the "testBus" application configuration setting.
 
 The following is an example of the domain-event being published from an WebApi controller:
 
 ```C#
 using System;
 using System.Threading.Tasks;
-using Demo.App.DomainEvents;
+using Demo.Domain.Events;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
@@ -96,7 +100,7 @@ The following shows a handler subscribing to a fan-out exchange:
 
 ```C#
 using System;
-using Demo.Client.DomainEvents;
+using Demo.Domain.Events;
 using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;

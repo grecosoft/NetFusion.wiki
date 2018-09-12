@@ -8,14 +8,14 @@ Domain-events published to topic exchanges are often used for microservice integ
 
 The message publisher specifies a *RouteKey* containing a period delimited value based on an agreed pattern between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other microservices that an automobile has been sold:  VW.AllTrack.2017
 
-For the above example route-key, the following are valid matching patterns:  VW.*.2017, VW.AllTrack.*
+For the above example route-key, the following is a valid matching pattern:  VW.*.2017, VW.AllTrack.*
 
 The following is an example of a domain-event:
 
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.App.DomainEvents
+namespace Demo.Domain.Events
 {
     public class AutoSaleCompleted : DomainEvent
     {
@@ -28,11 +28,16 @@ namespace Demo.App.DomainEvents
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *DomainEvents* directory of the *Demo.App* and *Demo.Client* projects.
+Using the sample application as a reference, this class is contained within the *Demo.Domain.Events* directory of the *Demo.WebApi* and *Demo.Client* projects.
+
+* Demo.Domain is referenced by the WebApi project that will be publishing the domain-event.
+* Demo.Client is a standalone console application representing a subscriber.
+
+Note that most microservice references suggest not sharing message types between the publisher and the subscriber to reduce coupling.
 
 ## Publisher
 
-For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
+For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.WebApi* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
 
 ```C#
 using Demo.App.DomainEvents;
@@ -50,14 +55,14 @@ namespace Demo.Infra
 }
 ```
 
-This indicates that when the *AutoSaleCompleted* domain event is published, it should be sent to the "CompletedAutoSales"* exchange defined on the broker referenced by the "testBus" broker application configuration.
+This indicates that when the *AutoSaleCompleted* domain event is published, it should be sent to the "CompletedAutoSales"* exchange defined on the broker referenced by the "testBus" application configuration setting.
 
 The following is an example of the domain-event being published from an WebApi controller:
 
 ```C#
 using System;
 using System.Threading.Tasks;
-using Demo.App.DomainEvents;
+using Demo.Domain.Events;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 using NetFusion.Messaging.Types;
@@ -91,7 +96,7 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing microservices declare message handlers for the domain-events that are of interest.  When defining the message handler, the *TopicQueueAttribute* is used to specify the pattern used with the binding.  The *TopicQueueAttribute* is used to specify the following:
+Subscribing microservices declare message handlers for the domain-events that are of interest.  When defining the message handler, the *TopicQueueAttribute* is used to specify the pattern used for the binding.  The *TopicQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the exchange and queue should be created.
 * The name of the queue to be created that will be bound to the message handler.
@@ -101,7 +106,7 @@ The following shows two different event handlers being specified for the same qu
 
 ```C#
 using System;
-using Demo.Client.DomainEvents;
+using Demo.Domain.Events;
 using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;
@@ -110,15 +115,15 @@ namespace Demo.Client.Handlers
 {
     public class SampleTopicHandler : IMessageConsumer
     {
-        [TopicQueue("GermanAutosSales", "CompletedAutoSales",
-            "VW.*.2017", "BMW.*.2018", BusName = "testBus")]
+        [TopicQueue("testBus", "GermanAutosSales", "CompletedAutoSales",
+            "VW.*.2017", "BMW.*.2018")]
         public void GermanAutoSales(AutoSaleCompleted completedSale)
         {
             Console.WriteLine(completedSale.ToIndentedJson());
         }
 
-        [TopicQueue("AmericanAutosSales", "CompletedAutoSales",
-            "Chevy.*.2017", "Buick.*.2019", BusName = "testBus")]
+        [TopicQueue("testBus", "AmericanAutosSales", "CompletedAutoSales",
+            "Chevy.*.2017", "Buick.*.2019")]
         public void AmericanAutoSales(AutoSaleCompleted completedSale)
         {
             Console.WriteLine(completedSale.ToIndentedJson());

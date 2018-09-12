@@ -8,7 +8,7 @@ The query pattern is implemented within the following NuGet packages:
 
 * NetFusion.Messaging - Contains components that are responsible for carrying out the dispatching of queries.  The main service contained within this assembly is called: *IMessagingService* and can be injected into application components needing to dispatch Queries.
 
-* NetFusion.Messaging.Types - Contains the base classes from which Queries are derived. 
+* NetFusion.Messaging.Types - Contains the base classes from which Queries are derived.
 
 ## Queries
 
@@ -24,13 +24,13 @@ The following shows an example of declaring and dispatching a query.  When a que
 
 Note that the code examples are a continuation of the examples completed within the *Commands* and *Domain Events* sections.
 
-As with commands, queries are often located within an application component defining the API used to interact with the application.  Create the following model to be the return type of the query:
+As with commands, queries are often located within an application's project representing the domain.  Create the following entity to be the return type of the query:
 
-* $ > ./src/Demo.Api/Models/Car.cs
-* $ nano ./src/Demo.Api/Models/Car.cs
+* $ > ./src/Demo.Domain/Entities/Car.cs
+* $ nano ./src/Demo.Domain/Entities/Car.cs
 
 ```C#
-namespace Demo.Api.Models
+namespace Demo.Domain.Entities
 {
     public class Car
     {
@@ -45,15 +45,15 @@ namespace Demo.Api.Models
 
 Then create a query named *QueryCarsOnSale* by deriving from the based *Query* class:
 
-* $ mkdir ./src/Demo.Api/Queries
-* $ > ./src/Demo.Api/Queries/QueryCarsOnSale.cs
-* $ nano ./src/Demo.Api/Queries/QueryCarsOnSale.cs
+* $ mkdir ./src/Demo.Domain/Queries
+* $ > ./src/Demo.Domain/Queries/QueryCarsOnSale.cs
+* $ nano ./src/Demo.Domain/Queries/QueryCarsOnSale.cs
 
 ```C#
-using Demo.Api.Models;
+using Demo.Domain.Entities;
 using NetFusion.Messaging.Types;
 
-namespace Demo.Api.Queries
+namespace Demo.Domain.Queries
 {
     public class QueryCarsOnSale : Query<Car[]>
     {
@@ -73,11 +73,11 @@ namespace Demo.Api.Queries
 
 This example will download the data to be queried from the Internet.  Create the following adapter to download the data:
 
-* $ > ./src/Demo.Infra/AutoSalesInfo.cs
-* $ nano ./src/Demo.Infra/AutoSalesInfo.cs
+* $ > ./src/Demo.Domain/Adapters/AutoSalesInfo.cs
+* $ nano ./src/Demo.Domain/Adapters/AutoSalesInfo.cs
 
 ```C#
-namespace Demo.Infra
+namespace Demo.Domain.Adapters
 {
     public class AutoSalesInfo
     {
@@ -90,13 +90,14 @@ namespace Demo.Infra
 }
 ```
 
-* $ > ./src/Demo.Infra/ISalesDataAdapter.cs
-* $ nano ./src/Demo.Infra/ISalesDataAdapter.cs
+* $ > ./src/Demo.Domain/Adapters/ISalesDataAdapter.cs
+* $ nano ./src/Demo.Domain/Adapters/ISalesDataAdapter.cs
 
 ```C#
 using System.Threading.Tasks;
+using Demo.Domain.Entities;
 
-namespace Demo.Infra
+namespace Demo.Domain.Adapters
 {
     public interface ISalesDataAdapter
     {
@@ -114,6 +115,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using Demo.Domain.Adapters;
 
 namespace Demo.Infra
 {
@@ -182,27 +184,27 @@ namespace Demo.Infra
 ```
 
 
-This example will define a Port named **AutoSalesPort* as the query consumer.  Define this class as follows within the *Demo.App* project:
+This example will define a handler component named **AutoSalesHandler* as the query consumer.  Define this class as follows within the *Demo.App* project:
 
-* $ > ./src/Demo.App/Ports/AutoSalesPort.cs
-* $ nano ./src/Demo.App/Ports/AutoSalesPort.cs
+* $ > ./src/Demo.App/Handlers/AutoSalesHandler.cs
+* $ nano ./src/Demo.App/Handlers/AutoSalesHandler.cs
 
 ```C#
 using System.Threading.Tasks;
 using System.Linq;
-using Demo.Api.Models;
-using Demo.Api.Queries;
-using Demo.Infra;
+using Demo.Domain.Entities;
+using Demo.Domain.Queries;
+using Demo.Domain.Adapters;
 using NetFusion.Messaging;
 using System;
 
-namespace Demo.App.Ports
+namespace Demo.Domain.Handlers
 {
-    public class AutoSalesPort : IQueryConsumer
+    public class AutoSalesHandler : IQueryConsumer
     {
         private ISalesDataAdapter _adapter;
 
-        public AutoSalesPort(ISalesDataAdapter adapter)
+        public AutoSalesHandler(ISalesDataAdapter adapter)
         {
             _adapter = adapter;
         }
@@ -237,11 +239,10 @@ Add the following WebApi controller method to dispatch the query:
 * $ > ./src/Demo.WebApi/Controllers/InventoryController.cs
 * $ nano ./src/Demo.WebApi/Controllers/InventoryController.cs
 
-
 ```C#
 using System.Threading.Tasks;
-using Demo.Api.Models;
-using Demo.Api.Queries;
+using Demo.Domain.Entities;
+using Demo.Domain.Queries;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
@@ -267,6 +268,10 @@ namespace Demo.WebApi.Controllers
     }
 }
 ```
+
+Rung the server application and test the execution of the query:
+
+* dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 Test the dispatching of the query by invoking the WebApi method as follows:
 ![image](./img/messaging/query.request.png)

@@ -4,18 +4,18 @@ Unlike the previous discussed exchanges and queues, that are completely asynchro
 
 ## Overview
 
-This message pattern is more complex since it utilizes two queues.  One queue defined by the consumer is used to receive command message requests.  The other queue is dynamically created by the publisher and is used to receive replies to sent commands.  Ten seconds is the default time out that the client will wait for a reply to the command.  A different timeout value can be specified within the application's configuration.
+This message pattern is more complex since it utilizes two queues.  One queue defined by the consumer is used to receive command message requests.  The other queue is dynamically created by the publisher and is used to receive replies to sent commands.  Ten seconds is the default time out that the client will wait for a reply to the command.  A different timeout value can be specified within the application's configuration settings.
 
-The service processing the command defines the name of queue on which they will receive commands.  The publisher then sends a command to the queue by setting the route-key of the command to the name of the queue.  This is also how a command is sent to a work-queue but for a RPC command, the publisher also specifies an *action-namespace*.  An namespace is just a string used to uniquely identify the action associated with the command within the queue.   When defining a RPC command message handler, the subscriber can use the same queue name for multiple command types and *action-namespaces*.  This allows the subscriber to group related commands into the same queue.  When the request arrives in the queue, the *action namespace* is used to determine which handler should be used to process the command.  This allows for an efficient use of queues since a group of related commands, identified by namespace, can be processing on a single queue.
+The service processing the command defines the name of queue on which they will receive commands.  The publisher then sends a command to the queue by setting the route-key of the command to the name of the queue.  This is also how a command is sent to a work-queue but for a RPC command, the publisher also specifies an *action-namespace*.  An namespace is just a string used to uniquely identify the action associated with the command within the queue.   When defining a RPC command message handler, the subscriber can use the same queue name for multiple command types having different namespaces.  This allows the subscriber to group related commands into the same queue.  When the request arrives in the queue, the *action namespace* is used to determine which handler should be used to process the command.  This allows for an efficient use of queues since a group of related commands, identified by namespace, can be processed on a single queue.
 
-The publisher configures the queue and *action-namespace* for each command on which the consumer will receive commands.  When a command is published, the message is sent to the specified queue and tagged with the namespace.  Also, the correlation id is set if not already present on the command.  For each RPC command queue, an underlying client is created that listens for replays to commands.  When the reply is received, the response message has the correlation id corresponding its associated command.  The correlation id is used to lookup the pending task and, based on the state of the response message, the task is either completed or placed in an error state.  If the response message is marked as being an error, the task is configured to throw an exception using the error information contained within the response message.
+The publisher configures the queue and *action-namespace* for each command on which the subscriber will receive commands.  When a command is published, the message is sent to the specified queue and tagged with the namespace.  Also, the correlation id is set if not already present on the command.  For each RPC command queue, an underlying client is created that listens for replays to commands.  When the reply is received, the response message has the correlation id corresponding its associated command.  The correlation id is used to lookup the pending task and, based on the state of the response message, the task is either completed or placed in an error state.  If the response message is marked as being an error, the task is configured to throw an exception using the error information contained within the response message.
 
 The following is an example of a command that will be associated with a work queue.
 
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.App.Commands
+namespace Demo.Domain.Commands
 {
     public class CalculateAutoTax : Command<TaxCalc>
     {
@@ -26,7 +26,7 @@ namespace Demo.App.Commands
 
 using NetFusion.Messaging.Types;
 
-namespace Demo.App.Commands
+namespace Demo.Domain.Commands
 {
     public class CalculatePropertyTax : Command<TaxCalc>
     {
@@ -39,7 +39,7 @@ namespace Demo.App.Commands
 
 using System;
 
-namespace Demo.App.Commands
+namespace Demo.Domain.Commands
 {
     public class TaxCalc
     {
@@ -49,14 +49,19 @@ namespace Demo.App.Commands
 }
 ```
 
-Using the sample application as a reference, these classes are contained within the *Commands* directory of the *Demo.App* and *Demo.Client* projects.
+Using the sample application as a reference, these classes are contained within the *Demo.Domain.Commands* directory of the *Demo.WebApi* and *Demo.Client* projects.
+
+* Demo.Domain is referenced by the WebApi project that will be publishing the domain-event.
+* Demo.Client is a standalone console application representing a subscriber.
+
+Note that most microservice references suggest not sharing message types between the publisher and the subscriber to reduce coupling.
 
 ## Publisher
 
-For the above commands, the publisher defines the queue to which they should be delivered and their associated *action-namespace*.  For this example, both commands will be delivered to the same queue.  Add the following two entries to the *ExchangeRegistry* class:
+For the above commands, the publisher defines the queue to which they should be delivered and their associated *action-namespace*.  For this example, both commands will be delivered to the same queue.  Add the following two entries to the *ExchangeRegistry* class within the *Domain.WebApi* project.
 
 ```C#
-using Demo.App.Commands;
+using Demo.Demo.Commands;
 using NetFusion.RabbitMQ.Publisher;
 
 namespace Demo.Infra
@@ -77,7 +82,7 @@ The following is an example of the commands being published from an WebApi contr
 ```C#
 using System;
 using System.Threading.Tasks;
-using Demo.App.Commands;
+using Demo.Domain.Commands;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
@@ -124,7 +129,7 @@ The following shows a handler subscribing to a RPC queue:
 
 ```C#
 using System;
-using Demo.Client.Commands;
+using Demo.Domain.Commands;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;
 

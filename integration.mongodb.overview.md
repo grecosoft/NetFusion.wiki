@@ -27,7 +27,7 @@ public class ExampleRepository : IExampleRepository
 }
 ```
 
-The *IMongoDbClient* is a generic interface that accepts the database configuration for its parameter.  The database settings parameter derives from the *MongoSettings8 class containing the common MongoDB connection properties.  In turn, the *MongoSettings* class derives from  *IAppSettings* so all common implementations contained within NetFusion.Settings applies to database settings.  This means that database settings can be loaded like any other application settings class and are validated.
+The *IMongoDbClient* is a generic interface that accepts the database configuration for its parameter.  The database settings parameter derives from the *MongoSettings* class containing the common MongoDB connection properties.  In turn, the *MongoSettings* class derives from  *IAppSettings* so all common implementations contained within *NetFusion.Settings* applies to database settings.  This means that database settings can be loaded like any other application settings class and are validated.
 
 The following shows the ContactDB class and its corresponding settings specified within a JSON based configuration file.
 
@@ -90,7 +90,7 @@ public interface IMongoDbClient<out TSettings>
 }
 ```
 
-The above methods allow the referencing to MongoDb collections based on entity type without specifying the name of the corresponding collection.  If the collection name is not explicitly specified, the *IMongoDbClient* implementation will check the entity's corresponding mapping to see if the collection name is set.  The following shows a mapping where the collection name is specified:
+The above methods allow the referencing to MongoDb collections based on entity type without specifying the name of the corresponding collection's name.  If the collection name is not explicitly specified, the *IMongoDbClient* implementation will check the entity's corresponding mapping to see if the collection name is set.  The following shows a mapping where the collection name is specified:
 
 ```C#
 public class CustomerMapping : EntityClassMap<Customer>
@@ -123,7 +123,7 @@ If the mapping does not provide a collection name, the fully qualified type's na
 
 The NetFusion.MongoDB plug-in will automatically find all mapping classes and register them with the MongoDB driver.  
 
-Also, the bootstrap process will call the *AddKnownPluginTypes* method on map instances before they are registered.  This allows plug-in entity mappings to register any types that are derived from the type being mapped.  This is not specific to NetFusion is how the MongoDB driver knows how to deserialize derived types from a common base class.  The following is an example:
+Also, the bootstrap process will call the *AddKnownPluginTypes* method on map instances before they are registered.  This allows plug-in entity mappings to register any types that are derived from the type being mapped.  This is not specific to NetFusion and is how the MongoDB driver knows how to deserialize derived types from a common base class.  The following is an example:
 
 ```C#
 public class CustomerMapping : EntityClassMap<Customer>
