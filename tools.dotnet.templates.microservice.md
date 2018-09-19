@@ -30,6 +30,32 @@ When the project is generated, *Solution.Context* shown below and in the code ar
 
 * __Components/Solution.Infra__:  Contains components that are dependent on a specific technology.  A good example of such a component would be repositories that have dependencies on database access libraries.  Adapters are also commonly located here.  An adapter is a component that calls out to another service and adapts the response into domain-entities used within its solution.  For example, this is where a HTTP call to another service's REST Api would be placed.
 
+## Installing and Running Template
+
+The following shows how to install the template from a *Nuget* package and create a project.
+
+1.  Execute the following to install the template from *Nuget*:
+
+* $ dotnet new --install Netfusion.Templates.MicroService
+
+This will install the package and will now be listed as an available template:
+
+![IMAGE](./img/tools/templates.microservice.nuget.installed.png)
+
+2. Create directory named for the solution.
+
+* $ mkdir Claims.Notes
+
+3. Navigate to the directory and execute the template.
+
+* $ cd Claims.Notes
+* $ dotnet new nf.micro-srv
+
+4. Build to restore nugets and build solution.
+
+* dotnet build
+
+
 ## Executing Template from Source
 
 The following shows how to install and execute the template from source to create a new solution.
