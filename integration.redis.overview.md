@@ -193,7 +193,7 @@ The following will publish a domain-event to the *WebApi* controller and show th
 
 As shown in the following screen shot, the domain-event is delivered to both the console application and Redis Cli client:
 
-[!IMAGE](./redis/pubsub.gif)
+[!IMAGE](./img/redis/pubsub.gif)
 
 ## Saving Data to Redis
 
@@ -255,4 +255,4 @@ Not that the database with the number one must be specified as this is what is c
 As shown in the below example, call the API method to add data to the "autos" Redis data set.  The example shown in the screen shot makes three calls.
 Next, at the Redis-Cli command line type:  "SPOP autos 2" to pop the top two items from the set.  Lastly, the example shows calling the WebApi method to pop the last item off of the Redis set.
 
-[!IMAGE](./redis/set.add-pop.jpg)
+[!IMAGE](./img/redis/set.add-pop.jpg)
