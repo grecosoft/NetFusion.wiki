@@ -209,46 +209,6 @@ namespace Demo.WebApi.Controllers
 
 ![IMAGE](./img/infrastructure/rest/MappingControllerAndResource.png)
 
----
-
-#### Method: AutoMapSelfRelation and AutoMapUpdateRelations
-
-The *AutoMapSelfRelation* method will automatically determine the HAL "self" link based on conventions and define it for the resource.  Similarly, the *AutoMapUpdateRelations* method will automatically determine the HAL create, update and delete relation links based on conventions and define them for the resource. 
-
-See the table below for the convention details.
-
-```C#
-using Demo.Api.Resources;
-using NetFusion.Rest.Server.Hal;
-using Demo.WebApi.Controllers;
-
-namespace Demo.WebApi.HalMappings
-{
-#pragma warning disable CS4014
-    namespace ApiHost.Relations
-    {
-        public class ResourceMappings2: HalResourceMap
-        {
-            public override void OnBuildResourceMap()
-            {
-                Map<ListingResource>()
-                    .LinkMeta<ListingController>(meta => {
-                        meta.AutoMapSelfRelation();
-                        meta.AutoMapUpdateRelations();
-                });
-            }
-        }
-    }
-}
-```
-
-The following is the results when calling:  *AutoMapSelfRelation*
-![IMAGE](./img/infrastructure/rest/AutoSelfMapping.png)
-
-
-The following is the results when calling:  *AutoMapUpdateRelations*
-![IMAGE](./img/infrastructure/rest/AutoUpdateMapping.png)
-
 ### String Based Resource Link Mappings
 
 The following shows examples of specifying resource links using string URLs.
