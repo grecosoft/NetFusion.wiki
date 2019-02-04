@@ -39,6 +39,11 @@ services listed for the assigned resource group.  Obtain the above settings as f
 3. Next, select the policy named, *RootManageSharedAccessKey*.
 4. To the right, a panel will display containing the above settings.
 
+Note the following:
+
+* The *hostAddress* can be found within the beginning of the *Primary/Secondary Connection String* value.
+* The *password* can be found within the *Primary/Secondary Key* values.
+
 ![IMAGE](./img/amqp/azure.servicebus.namespace.png)
 
 With an Azure Service Bus Namespace, Queues and Topics are created to which messages can be published.  The examples in this documentation
