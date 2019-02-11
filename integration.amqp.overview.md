@@ -49,8 +49,8 @@ Note the following:
 With an Azure Service Bus Namespace, Queues and Topics are created to which messages can be published.  The examples in this documentation
 will be based on the domain for an insurance company's claims handling.  The following will be created within this namespace:
 
-* **ClaimSubmissions**: Queue to which new claims are published for processing.
-* **ClaimStatusNotification**: Topic to which messages are published when their status is updated.
+* **claim-submissions**: Queue to which new claims are published for processing.
+* **claim-status-notification**: Topic to which messages are published when their status is updated.
 
 Create the above Queue within the *claims-bus* namespace as follows:
 
@@ -76,7 +76,7 @@ in a real business solution, consumers will usually defined subscriptions specif
 Create a subscription on the *ClaimStatusNotification** topics as follows:
 
 1. Select the Topics from the left menu.
-2. Select the topic named: *ClaimStatusNotifications*.
+2. Select the topic named: *all-notifications*.
 3. Select the add *Subscriptions* button on the toolbar.
 4. Enter the following in the displayed panel:
 
