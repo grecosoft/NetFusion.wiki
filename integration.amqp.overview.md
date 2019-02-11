@@ -83,3 +83,8 @@ Create a subscription on the *ClaimStatusNotification** topics as follows:
 ![IMAGE](./img/amqp/servicebus.topic.subscription.png)
 
 The above created namespace, queue, topic, and subscription will be referenced in the Publisher and Subscriber sections.
+
+## Queue vs. Topic
+
+The different between a queue and a topic in Azure Service Bus is that a message published to a topic is delivered to all
+subscriptions created on the topic.  Whereas a queue delivers the message to only one subscriber and therefore is only handled once.
