@@ -124,4 +124,4 @@ for the published command.
 After the above is request is made, a log message should appear on the console of the *Service.Client* application
 for the published domain-event.
 
-![IMAGE](./img/amqp/amqp.consumer.png)
+![IMAGE](./img/amqp/amqp.consumer.gif)
