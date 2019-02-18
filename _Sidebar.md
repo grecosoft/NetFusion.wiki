@@ -11,10 +11,10 @@
   * [Composite](./core.logging.composite)
   * [Execution](./core.logging.execution)
 * **Settings**
+  * [Overview](./core.settings.overview)
 * **Base**
   * [Attributed Entity](./base.attributed.entity.md)
   * [Entity Scripting](./base.entity.scripting.md)
-  * [Overview](./core.settings.overview)
 * **Messaging/CQRS**
   * [Messaging Overview](./core.messaging.overview)
   * [Commands](./core.messaging.commands)
@@ -48,7 +48,7 @@
   * [Publisher](./integration.amqp.publisher)
   * [Subscriber](./integration.amqp.subscriber)
 * **Roslyn**
-  * [Scripting](./common.scripting.roslyn)
+  * [Scripting](./integration.scripting.roslyn)
 
 ## NetFusion-Web
 <hr />
