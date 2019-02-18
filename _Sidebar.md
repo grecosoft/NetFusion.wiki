@@ -11,6 +11,9 @@
   * [Composite](./core.logging.composite)
   * [Execution](./core.logging.execution)
 * **Settings**
+* **Base**
+  * [Attributed Entity](./base.attributed.entity.md)
+  * [Entity Scripting](./base.entity.scripting.md)
   * [Overview](./core.settings.overview)
 * **Messaging/CQRS**
   * [Messaging Overview](./core.messaging.overview)
@@ -24,9 +27,6 @@
   * [Overview](./common.validation.overview)
 * **Mappings**
   * [Overview](./common.mapping.overview)
-* **Scripting**
-  * [Overview](./common.scripting.overview)
-  * [Roslyn](./common.scripting.roslyn)
 
 ## NetFusion-Integration
 <hr />
@@ -47,6 +47,8 @@
   * [Overview](./integration.amqp.overview)
   * [Publisher](./integration.amqp.publisher)
   * [Subscriber](./integration.amqp.subscriber)
+* **Roslyn**
+  * [Scripting](./common.scripting.roslyn)
 
 ## NetFusion-Web
 <hr />

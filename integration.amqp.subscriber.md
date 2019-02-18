@@ -5,7 +5,7 @@ queues and topics by decorating handler methods with the *Queue* and *Topic* att
 is received, the corresponding handler is invoked having a parameter matching the command or domain-event.
 
 As with all message handlers in *NetFusion* the method can be synchronous or asynchronous and can be easily
-changed based on the handler's implementation.
+changed based on the handler's needed implementation.
 
 The handler methods, marked with the *Queue* and *Topic* attributes need to know which configured AMQP host
 to subscribe.  The AMQP host is specified by decorating the handler's class with the *Host* attribute.  The

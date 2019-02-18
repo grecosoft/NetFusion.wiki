@@ -2,10 +2,10 @@
 
 The NetFusion.AMQP plugin is based on the *AmqpNetLite* open-source library Nuget package.  This plugin provides the following features:
 
-* Consistent configuration.
+* Consistent configuration similar to other plugins.
 * Integrates with the base *NetFusion.Messaging* plugin allowing for similar configuration to other messaging technologies.
 * Provides an implementation of the *IMessagePublisher* interface allowing commands and domain-events to be published to an AMQP compliant broker.
-* Provides an extension points for AMQP known items such as *Subscriptions* but for their creation is not part of the AMQP standard.  While AMQP
+* Provides extension points for AMQP known items such as *Subscriptions* but for their creation is not part of the AMQP standard.  While AMQP
  can subscribe to subscriptions, it does not implement the creation of the subscriptions.  
 
 ## Configuration
@@ -66,17 +66,17 @@ Create the above Topic within the *claims-bus* namespace as follows:
 1. Navigate to the *claims-bus* namespace.
 2. From the left menu, select the *Topics* option.
 3. From the toolbar, select the add *Topic* button.
-4. A panel will display used to defined the queue:
+4. A panel will display used to defined the topic:
 
 ![IMAGE](./img/amqp/servicebus.topic.creation.png)
 
 Topic's also require that a subscription be created on the defined topic.  Note that the following will manually create a subscription.  However,
 in a real business solution, consumers will usually defined subscriptions specific to their needs.  This is discussed in the Azure specific section.
 
-Create a subscription on the *ClaimStatusNotification** topics as follows:
+Create a subscription on the *ClaimStatusNotification* topics as follows:
 
-1. Select the Topics from the left menu.
-2. Select the topic named: *all-notifications*.
+1. Select Topics from the left menu.
+2. Select the topic named: *claim-status-notification*.
 3. Select the add *Subscriptions* button on the toolbar.
 4. Enter the following in the displayed panel:
 

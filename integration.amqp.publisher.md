@@ -3,10 +3,10 @@
 This section demonstrates how to send/publish command and domain-event messages to the defined Queue and Topic.
 
 As with all messaging, regardless of implementation, commands and domain-events are sent/published using the
-*IMessagingService* service interface.  The consumer code publishing the message is not coupled to the underlying
+*IMessagingService* service interface.  The calling code publishing the message, is not coupled to the underlying
 implementation used to deliver the message.  For example, the underlying messaging implementation could be updated
-from *RabbitMQ* to *AMQP/Azure Service Bus* without having to change the consuming code.  In a addition, the message
-could be delivered over multiple implementations without consumer knowledge.
+from *RabbitMQ* to *AMQP/Azure Service Bus* without having to change the calling code.  In a addition, the message
+could be delivered over multiple implementations without the caller's knowledge.
 
 ## Sending Command to Queue
 
@@ -34,7 +34,7 @@ namespace Service.Domain.Commands
 }
 ```
 
-Once the command is defined, the publisher needs to map the command it its associated queue by defining an implementation
+Once the command is defined, the publisher needs to map the command to its associated queue by defining an implementation
 of the *IHostRegistry* interface.  The base class named, *HostRegistryBase* contains a base implementation from which the
 application can derive.  This derived class will usually be located within the infrastructure assembly of the host application.
 
@@ -98,7 +98,7 @@ namespace Service.WebApi.Controllers.Integration
 
 ## Publishing Domain-Event to Topic
 
-The following will define a *ClaimStatusUpdated* domain-event that is published when the status of an existing claims
+The following will define a *ClaimStatusUpdated* domain-event that is published when the status of an existing claim
 has been updated.  How the domain-event is handled is the responsibility fo the consumer that subscribes to the topic.
 Complete the following steps to define the domain-event and publish it to the topic.
 
