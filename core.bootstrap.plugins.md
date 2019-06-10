@@ -1,49 +1,93 @@
 # Bootstrapping - Plugins
 
 The bootstrap process builds an application container composed from plug-in components.  
-A plug-in is an assembly containing a manifest class definition.  There are three types of manifests that can be used to define plug-ins.  A manifest is a class definition implementing one of the following derived *IPluginManifest* interfaces:
+A plug-in is an assembly containing a **PluginBase** derived class definition.  There are three types of plugs defined by the *PluginTypes* enumeration.  
 
-* _IAppHostPluginManifest_: The assembly representing the application host.
-* _IAppComponentPluginManifest_: One or more assemblies containing application specific business logic.
-* _ICorePluginManifest_: One or more assemblies containing reusable infrastructure components.
+* _Host_: The assembly representing the application host.
+* _Application_: One or more assemblies containing application specific business logic.
+* _Core_: One or more assemblies containing reusable infrastructure components.
 
-The manifest class contains information describing the plug-in.  An example core plug-in manifest definition follows:
+The manifest class contains information describing the plug-in.  The following is a core plugin class definition taken from the *NetFusion.MongoDB* plugin:
 
 ```C#
-using NetFusion.Bootstrap.Manifests;
+using NetFusion.Bootstrap.Container;
+using NetFusion.Bootstrap.Plugins;
+using NetFusion.MongoDB.Plugin.Modules;
+using NetFusion.Settings.Plugin;
 
-namespace NetFusion.Messaging
+namespace NetFusion.MongoDB.Plugin
 {
-    public class MessagingManifest : PluginManifestBase,
-        ICorePluginManifest
+    public class MongoDbPlugin : PluginBase
     {
-        public MessagingManifest()
+        public override string PluginId => "4BE391F9-F687-4E49-90A3-D38300E3A751";
+        public override PluginTypes PluginType => PluginTypes.CorePlugin;
+        public override string Name => "MongoDb Plug-in";
+
+        public MongoDbPlugin()
         {
-            SourceUrl = "https://github.com/grecosoft/NetFusion/tree/master/src/Core/NetFusion.Messaging";
-            DocUrl = "https://github.com/grecosoft/NetFusion/wiki/core.messaging.overview";
+            AddModule<MongoModule>();
+            AddModule<MappingModule>();
+            
+            SourceUrl = "https://github.com/grecosoft/NetFusion-Plugins/tree/master/src/Infrastructure/NetFusion.MongoDB";
+            DocUrl = "https://github.com/grecosoft/NetFusion/wiki/infrastructure.mongodb.overview";
         }
-
-        public string PluginId => "4576D809-E216-4C03-BE43-737728047BAA";
-        public string Name => "Messaging Plug-in";
-
-        public string Description =>
-            "Contains common implementation for handling Commands, Domain-Events " +
-            "and Queries in-process that can be extended by other plug-ins to publish " +
-            "Commands and Domain-Event messages out of process.";
+    }
+    
+    public static class CompositeBuilderExtensions
+    {
+        /// <summary>
+        /// Adds a plugin to the composite container providing services to query MongoDb.
+        /// </summary>
+        /// <param name="composite">Reference to the composite container builder.</param>
+        /// <returns>Reference to the composite container builder.</returns>
+        public static ICompositeContainerBuilder AddMongoDb(this ICompositeContainerBuilder composite)
+        {
+            return composite.AddSettings()
+                .AddPlugin<MongoDbPlugin>();
+        }
     }
 }
 ```
 
-Only assemblies containing a manifest class definition will be included in the bootstrap process. There can only be one host plug-in.  However, there can be multiple application and core plug-ins.
+Only assemblies for which their defined plugin class has been added to the *ICompositeContainer* when the application is bootstrapped, will be included in the bootstrap process. There can only be one host plug-in.  However, there can be multiple application and core plug-ins.
 
-The type of a plug-in, identified by its manifest, is determined by the scope of components defined within the plug-in assembly.  Core plug-ins implement infrastructure components that can be used by other core and application plug-ins.  Core plug-ins will often be used by multiple applications whereas application plug-ins contain application specific components.  The difference between an application and core plug-in will be noted in the Plug-in Modules section.
+The type of a plug-in determines by the scope of components defined within the plug-in assembly.  Core plug-ins implement infrastructure components that can be used by other core and application plug-ins.  Core plug-ins will often be used by multiple applications whereas application plug-ins contain application specific components.  The difference between an application and core plug-in will be noted in the Plug-in Modules section.
 
 ## Notes
 
 * Each plugin has a unique PluginId.  If there are multiple plugins with the same value, the bootstrap process will throw an exception when the container is built.
-* Each manifest has a name and can provide a description.
-* Each manifest can also include source and documentation URLs.
+* Each plugin has a name and can provide a description.
+* Each plugin can also include source and documentation URLs.
+* There must be one and only one host plugin.
+* The MongoDB plugin adds two modules to the plugin by calling the base *AddPlugin* method. 
+* The MongoDB plugin defines the *CompositeBuilderExtensions* class providing an extension method used to add the plugin to the composite-container. 
+* Since the MongoDB plugin depends on the *NetFusion.Settings* plugin, it first adds this dependent plugin by calling the *AddSettings* extension method.
+* After any dependent plugins are added, the *MongoDbPlugin* class is added.
+* Classes deriving from *PluginModule*, and added to a plugin class definition, are invoked when the composite-container is bootstrapped.
+* Plugin modules add services and scan for types matching specific conventions for which the plugin is built. 
 
-The following shows an example of an exception received for an application without a defined Host plugin:
+The following shows the *NetFusion.MongoDB* plugin being added to an application's composite-container after referencing the *NetFusion.MongoDB* Nuget package:
 
-![IMAGE](./img/bootstrap/exception.missing.host.png)
+```C#
+public void ConfigureServices(IServiceCollection services)
+{           
+    services.CompositeAppBuilder(_loggerFactory, _configuration)
+
+        // TODO:  Add other plugins here:
+        .AddMongoDb()
+        
+        .AddPlugin<InfraPlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<DomainPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Build();
+
+    services.AddMvc();
+}
+```
+
+After the plugin is added, application specific plugins can inject any services provided by the *NetFusion.MongoDB* plugin.
+Also, the *NetFusion.MongoDB* and dependent *NetFusion.Settings* plugin will now appear in the composite log as follows:
+
+![IMAGE](./img/bootstrap/composite.log.plugins.png)
+
