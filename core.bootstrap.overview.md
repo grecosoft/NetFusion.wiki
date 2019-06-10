@@ -1,13 +1,18 @@
 # Bootstrapping - Overview
 
 The bootstrap process builds an application container composed of plug-in components.
-A plug-in is an assembly, with a plug-in manifest definition, containing classes based on a given set of conventions.  These convention based classes are instantiated during the bootstrap process and used to initialize the application container.  The end result of the bootstrap process is a populated Microsoft *ServiceCollection* from which a *ServiceProvider* is constructed and used by the host application and services defined by plugins.
+A plug-in is an assembly containing a class deriving from *PluginBase* with one or more classes deriving from *PluginModule*.  These convention based classes are specified using the *CompositeContainerBuilder* class instantiated during the bootstrap process.  The end result of the bootstrap process is a populated Microsoft *ServiceCollection* from which a *ServiceProvider* is constructed and used by the host application and services defined by plugins.
 
 The steps to create a WebApi service using the *CLI* are provided below.
 
 ## Quick-Start
 
-Complete the following steps to create a WebApi host and a single application centric plugin using the *CLI*.  Once completed, Visual Studio Code on Linux, Mac, and Windows can be used for development.  If developing on Windows or a Mac, Visual Studio can be used to complete the below steps from the IDE.
+The following provide steps for creating a solution that is no dependent on any specific operating system or development environment.  The created solutions is typical when creating Domain-Driven Design based microservice.  The created solution has the following projects:
+
+* __Demo.Domain__: Contains the application's domain model. 
+* __Demo.App__:  Contains the application services, event-handlers, command-handlers, and query-handlers.
+* __Demo.Infra__: Contains any classes that are implementation specific.
+* __Demo.WebApi__: The host application providing a REST Api.
 
 ### Create Project
 
@@ -15,300 +20,338 @@ Complete the following steps to create a WebApi host and a single application ce
 
 * $ mkdir StarterApp
 * $ cd StarterApp
-* $ mkdir src
 * $ dotnet new sln
+* $ mkdir src
 
-2. __Create WebApi Host__
+2. __Create Domain project:__
+* $ dotnet new classlib --output ./src/Demo.Domain
+* $ dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj
+* $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Bootstrap
+
+3. __Create WebApi Host__
 
 * $ dotnet new webapi --output ./src/Demo.WebApi
 * $ dotnet sln add ./src/Demo.WebApi/Demo.WebApi.csproj
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
+* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Builder
 
-3. __Create Application Component:__
+3. __Create Application Project:__
 
 * $ dotnet new classlib --output ./src/Demo.App
 * $ dotnet sln add ./src/Demo.App/Demo.App.csproj
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.App/Demo.App.csproj
+* $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
+* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
 
-4. __Create Core/Infrastructure Component:__
+4. __Create Core/Infrastructure Project:__
 
 * $ dotnet new classlib --output ./src/Demo.Infra
 * $ dotnet sln add ./src/Demo.Infra/Demo.Infra.csproj
 * $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Infra/Demo.Infra.csproj
-* $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Infra/Demo.Infra.csproj
-
-5. __Install NuGet Packages__
-
-* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Bootstrap
-* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
+* $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 * $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Bootstrap
 
-6. __Define Host Plug-in Manifests__
+### Define Project Plugin Classes
+For a project to be invoked during the bootstrap process, it must define a *PluginBase* derived class that is added to the *CompositeContainerBuilder* class.  In addition, the project should define one or more derived *PluginModule* classes containing bootstrap code specific to the plugin.  Each defined plugin is one of the following types:
 
-The manifest identifies the assembly as being the host plug-in by deriving from *IAppHostPluginManifest*:
+* __Host__: Indicates that the plugin project is the executing host.  This is the project that will build compose container for a set of plugin defined classes. 
+* __Application__: Indicates that the plugin project contains application specific classes and implementations that are specific to the application domain and not shared across domains.
+* __Core__: Indicates that the plugin project contains classes and implementations that are shared across multiple application domains.
 
-* $ > ./src/Demo.WebApi/Manifest.cs
-* $ nano ./src/Demo.WebApi/Manifest.cs
+Define a Plugin and Module derived classes in each of the four projects based on their purpose:
+
+#### Demo.Domain
+* mkdir ./src/Demo.Domain/Plugin
+* > ./src/Demo.Domain/Plugin/DomainPlugin.cs
+
+Add the following code the the *DomainPlugin* class:
 
 ```C#
-using NetFusion.Bootstrap.Manifests;
+using NetFusion.Bootstrap.Plugins;
 
-namespace Demo.WebApi
+namespace Demo.Domain.Plugin
 {
-    public class HostManifest : PluginManifestBase,
-        IAppHostPluginManifest
+    public class DomainPlugin : PluginBase
     {
-        public string PluginId => "AD13D4BB-87E4-4F73-8C6E-23BD03ABC433";
-        public string Name => "Example WebApi Host";
-        public string Description => "Test WebApi host application.";
+        public override string PluginId => "BD556571-695C-4F7E-B02F-811DA2ACB16C";
+        public override PluginTypes PluginType => PluginTypes.ApplicationPlugin;
+        public override string Name => "Domain Model Component";
+        
+        public DomainPlugin()
+        {
+            Description = "Plugin component containing the Microservice's domain model.";
+        }
     }
 }
 ```
 
-7. __Define Application Component Plug-in Manifest__
+#### Demo.App
+* mkdir ./src/Demo.App/Plugin
+* mkdir ./src/Demo.App/Plugin/Modules
+* > ./src/Demo.App/Plugin/AppPlugin.cs
+* > ./src/Demo.App/Plugin/Modules/ServiceModule.cs
 
-The manifest identifies the assembly as being a Application plug-in by deriving from *IAppComponentPluginManifest*:
-
-* $ > ./src/Demo.App/Manifest.cs
-* $ nano ./src/Demo.App/Manifest.cs
+Add the following code the *AppPlugin* and *ServiceModule* classes:
 
 ```C#
-using NetFusion.Bootstrap.Manifests;
+using Demo.App.Plugin.Modules;
+using NetFusion.Bootstrap.Plugins;
 
-namespace Demo.Infra
+namespace Demo.App.Plugin
 {
-  public class Manifest : PluginManifestBase,
-    IAppComponentPluginManifest
-  {
-    public string PluginId => "ABF99168-CFD0-4B7E-9704-4094C26FD019";
-    public string Name => "Core Infrastructure Services";
-    public string Description => "The plugin containing core services.";
-  }
+    public class AppPlugin : PluginBase
+    {
+        public override string PluginId => "C7D17C4B-2604-4310-97B7-7208AD8027F3";
+        public override PluginTypes PluginType => PluginTypes.ApplicationPlugin;
+        public override string Name => "Application Services Component";
+
+        public AppPlugin()
+        {
+            AddModule<ServiceModule>();
+
+            Description = "Plugin component containing the Microservice's application services.";
+        }   
+    }
 }
 ```
 
-8. __Define Core/Infrastructure Component Plug-in Manifest__
-
-The following manifest identifies the assembly as being a Core plug-in by deriving from *ICoreComponentPluginManifest*:
-
-* $ > ./src/Demo.Infra/Manifest.cs
-* $ nano ./src/Demo.Infra/Manifest.cs
-
 ```C#
-using NetFusion.Bootstrap.Manifests;
+using NetFusion.Bootstrap.Plugins;
 
-namespace Demo.Infra
+namespace Demo.App.Plugin.Modules
 {
-    public class Manifest : PluginManifestBase,
-        ICorePluginManifest
-  {
-    public string PluginId => "C7D17C4B-2604-4310-97B7-7208AD8027F3";
-    public string Name => "Application Services";
-    public string Description => "The plugin containing application services.";
-  }
+    public class ServiceModule : PluginModule
+    {
+        
+    }
 }
 ```
 
-9. __Add bootstrap code to host__
+#### Demo.Infra
+* mkdir ./src/Demo.Infra/Plugin
+* mkdir ./src/Demo.Infra/Plugin/Modules
+* > ./src/Demo.Infra/Plugin/InfraPlugin.cs
+* > ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
 
-The following code configures and bootstraps the application container.  Replace the contents of the *Startup.cs* and *Program.cs* files with the following code:
-
-* $ > ./src/Demo.WebApi/Startup.cs
-* $ nano ./src/Demo.WebApi/Startup.cs
+Add the following code the *InfraPlugin* and *RepositoryModule* classes:
 
 ```C#
+using Demo.Infra.Plugin.Modules;
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.Infra.Plugin
+{
+    public class InfraPlugin : PluginBase
+    {
+        public override string PluginId => "ABF99168-CFD0-4B7E-9704-4094C26FD019";
+        public override PluginTypes PluginType => PluginTypes.ApplicationPlugin;
+        public override string Name => "Infrastructure Application Component";
+
+        public InfraPlugin() {
+            AddModule<RepositoryModule>();
+
+            Description = "Plugin component containing the application infrastructure.";
+        }
+    }
+}
+```
+
+```C#
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Bootstrap.Dependencies;
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.Infra.Plugin.Modules
+{
+    public class RepositoryModule : PluginModule
+    {
+        public override void ScanPlugins(ITypeCatalog catalog)
+        {
+            catalog.AsImplementedInterface("Repository", ServiceLifetime.Scoped);
+        }
+    }
+}
+```
+
+#### Demo.WebApi
+* mkdir ./src/Demo.WebApi/Plugin
+* mkdir ./src/Demo.WebApi/Plugin/Modules
+* > ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
+* > ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
+
+Add the following code the *WebApiPlugin* and *ServiceModule* classes:
+
+```C#
+using Demo.App.Plugin.Modules;
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.WebApi.Plugin
+{
+    public class WebApiPlugin : PluginBase
+    {
+        public override string PluginId => "AD13D4BB-87E4-4F73-8C6E-23BD03ABC433";
+        public override PluginTypes PluginType => PluginTypes.HostPlugin;
+        public override string Name => "WebApi REST Host";
+
+        public WebApiPlugin()
+        {
+            AddModule<ServiceModule>();
+            
+            Description = "WebApi host exposing REST/HAL based Web API.";
+        }
+    }
+}
+```
+
+```C#
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.WebApi.Plugin.Modules
+{
+    public class ServiceModule : PluginModule
+    {
+        
+    }
+}
+```
+
+### Define WebApi Startup Class
+
+The *Startup* class is responsible calling the *CompositeAppBuilder* extension method of *IServiceCollection* 
+and adding one ore more plugin classes.  Replace the contents of the generated *Startup* class with the following:
+
+```C#
+using Demo.App.Plugin;
+using Demo.Domain.Plugin;
+using Demo.Infra.Plugin;
+using Demo.WebApi.Plugin;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using NetFusion.Bootstrap.Container;
-using System;
-using NetFusion.Bootstrap.Configuration;
+using NetFusion.Builder;
 
 namespace Demo.WebApi
 {
-    // Configures the HTTP request pipeline and bootstraps the NetFusion 
-    // application container.
+    // Configures the HTTP request pipeline and bootstraps the NetFusion application container.
     public class Startup
     {
+        // Microsoft Abstractions:
         private readonly IConfiguration _configuration;
         private readonly ILoggerFactory _loggerFactory;
+        private readonly IHostingEnvironment _hostingEnv;
 
-        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory)
+        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory, IHostingEnvironment hostingEnv)
         {
-            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory)); 
+            _configuration = configuration;
+            _loggerFactory = loggerFactory;
+            _hostingEnv = hostingEnv;
         }
+        
+        public void ConfigureServices(IServiceCollection services)
+        {        
+            services.CompositeAppBuilder(_loggerFactory, _configuration)
 
-        public IServiceProvider ConfigureServices(IServiceCollection services)
-        {
-            // Support REST/HAL based API responses.
-            services.AddMvc(options => {
-
-            });
-
-            // Create and NetFusion application container based on Microsoft's abstractions:
-            var builtContainer = CreateAppContainer(services, _configuration, _loggerFactory);
-
-            // Start all modules in the application container and return created service-provider.
-            // If an open-source DI container is needed, this is where it would be populated and returned.
-            builtContainer.Start();
-            return builtContainer.ServiceProvider;
-        }
-
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env,
-            IApplicationLifetime applicationLifetime)
-        {
-            // This registers a method to be called when the Web Application is stopped.
-            // In this case, we want to delegate to the NetFusion AppContainer so it can
-            // safely stopped.
-            applicationLifetime.ApplicationStopping.Register(OnShutdown);
-
-            app.UseAuthentication();
-            app.UseMvc();
-        }
-
-        // Creates a NetFusion application container used to populate the service-collection 
-        // for a set of discovered plug-ins.
-        private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfiguration configuration, ILoggerFactory loggerFactory)
-        {
-            // Creates an instance of a type resolver that will look for plug-ins within 
-            // the assemblies matching the passed patterns.
-            var typeResolver = new TypeResolver(
-                "Demo.WebApi",
-                "Demo.*");
-
-            return services.CreateAppBuilder(configuration, loggerFactory, typeResolver)
-                .Bootstrap(c => {
-
-                    c.WithServices(reg =>
-                     {
-                         //  Any additional services or overrides can be registered here.
-                     });
-                })
+                // TODO:  Add other plugins here:
+                
+                .AddPlugin<InfraPlugin>()
+                .AddPlugin<AppPlugin>()
+                .AddPlugin<DomainPlugin>()
+                .AddPlugin<WebApiPlugin>()
                 .Build();
+
+            services.AddMvc();
         }
 
-        private static void OnShutdown()
-        {
-            AppContainer.Instance.Dispose();
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env)
+        { 
+            app.UseMvc();
         }
     }
 }
 ```
 
-* $ > ./src/Demo.WebApi/Program.cs
-* $ nano ./src/Demo.WebApi/Program.cs
+### Define WebApi Program Class
+
+The *Program* class is responsible for creating the web host, initializing configuration and logging, then registering the *Startup* class.  After the web host is created, the StartUp method is invoked on the created container.  Replace the generated *Program* class with the following:
 
 ```C#
+using System;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using NetFusion.Bootstrap.Configuration;
+using NetFusion.Bootstrap.Container;
+using NetFusion.Builder;
 
 namespace Demo.WebApi
 {
-    // Initializes the application's configuration and logging then delegates
-    // to the Startup class to initialize HTTP pipeline related settings.
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task  Main(string[] args)
         {
-            BuildWebHost(args).Run();
+            IWebHost webHost = BuildWebHost(args);
+
+            // Start all of the plugin modules:
+            await CompositeContainer.Instance.StartAsync();
+            await webHost.RunAsync();
+
+            // Stop all plugin modules:
+            await CompositeContainer.Instance.StopAsync();
         }
-
-        private static IWebHost BuildWebHost(string[] args)
+        
+        private static IWebHost BuildWebHost(string[] args) 
         {
-            var configuration = CreateConfiguration(args);
-
             return WebHost.CreateDefaultBuilder(args)
-                .UseConfiguration(configuration)
-                .ConfigureLogging((context, logging) => SetupLogging(logging, configuration))
-                .UseStartup<Startup>()
-                .Build();
+              .ConfigureAppConfiguration((context, builder) => { 
+                  
+                  SetupConfiguration(builder, context.HostingEnvironment);
+              })
+              .ConfigureLogging(SetupLogging)
+              .ConfigureServices(services =>
+              {
+
+              })
+              .UseStartup<Startup>()
+              .Build();
         }
 
-        private static IConfiguration CreateConfiguration(string[] args)
+        private static void SetupConfiguration(IConfigurationBuilder builder, IHostingEnvironment hostingEnv)
         {
-            var builder = new ConfigurationBuilder();
-            builder.AddAppSettings();
+            builder.Sources.Clear();
+            builder.AddDockerDefaultSettings(hostingEnv);
 
-            if (EnvironmentConfig.IsDevelopment)
+            if (hostingEnv.IsDevelopment())
             {
-                builder.AddCommandLine(args);
+                builder.AddCommandLine(Environment.GetCommandLineArgs());
             }
-
-            return builder.Build();
         }
 
-        private static void SetupLogging(ILoggingBuilder logging, IConfiguration configuration)
+        private static void SetupLogging(WebHostBuilderContext context, ILoggingBuilder builder)
         {
-            var minLogLevel = GetMinLogLevel(configuration);
-            logging.ClearProviders();
+            builder.ClearProviders();
 
-            if (EnvironmentConfig.IsDevelopment)
+            if (context.HostingEnvironment.IsDevelopment())
             {
-                logging.AddDebug().SetMinimumLevel(minLogLevel);
-                logging.AddConsole().SetMinimumLevel(minLogLevel);
+                builder.AddDebug().SetMinimumLevel(LogLevel.Trace);
+                builder.AddConsole().SetMinimumLevel(LogLevel.Trace);
             }
-
-            // Add additional logger specific to non-development environments.
-        }
-
-        // Determines the minimum log level that should be used.  First a configuration value used to specify the 
-        // minimum log level is checked.  If present, it will be used.  If not found, the minimum log level based 
-        // on the application's execution environment is used.
-        private static LogLevel GetMinLogLevel(IConfiguration configuration)
-        {
-            return configuration.GetValue<LogLevel?>("Logging:MinLogLevel")
-                   ?? EnvironmentConfig.EnvironmentMinLogLevel;
+            else
+            {
+                builder.AddConsole().SetMinimumLevel(LogLevel.Warning);
+            }
         }
     }
 }
 ```
 
-### Startup Class
+#### Run the Web Host
 
-The *Startup* file contains a *CreateAppContainer* method that completes the following:
+Within the *StarterApp* directory, complete the following:
 
-1. Creates an instance of the *TypeResolver* class used to specify the patterns for which assemblies should be probed for potential plugin components.
-1. Calls the *CreateAppBuilder* extension method defined for *IServiceCollection* used to create a *NetFusion* application container that will populate the service collection from plugins when built.
-1. Since *NetFusion* is based on Microsoft's abstractions, the *CreateAppBuilder* method, in addition to the *ITypeResolver* instance, takes references to the *IConfiguration* and *ILoggerFactory* implementations.
-1. The last line of code invokes the *Build* method on the created application container instance.  This method populates the service collection with services, defined by all plug-in modules, and returns an instance of *IBuiltContainer* containing a reference to the created *IServiceProvider* instance.
-
-The *ConfigureServices* method defined within the *StartUp* file completes the following:
-
-1. Invokes the *CreateAppContainer* method to obtain the built *NetFusion* application container.
-1. Not needed in the above example code, but completes any other *ASP.NET Core* configurations.  After all additional configurations are completed, the *Start* method is called.  This is the last step in the *NetFusion* initialization process.
-1. Returns a reference to the created *IServiceProvider* to be used by the *ASP.NET Core* framework.
-
-### Program Class
-
-The only code in the *Program* that is specific to *NetFusion* is the call to *AddAppSettings* within the *SetupConfiguration* method.  This is just an extension method that adds the *appsettings.json* files to the configuration as follows:
-
-1. First settings are loaded from *appsettings.json*
-1. Any settings defined within a *appsettings.ENVIRONMENT.json* are used as overrides.
-1. Lastly, any settings defined within *appsettings.MACHINE_NAME.json* override any prior settings.
-
-### Execute the WebApi service
-
-The following will start the WebApi service to verify the the application starts and has been correctly configured.
-
-* dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
-
-Since the logging configuration specified that logs should be written to the console, a JSON document will be displayed showing you the structure of the composite application that was build from the discovered plugin components:
-
-![IMAGE](./img/bootstrap/composite.log.console.png)
-
-### Notes
-
-* The above is the minimal bootstrap code for a functioning web application.
-
-* The constructor of the *TypeResolver* accepts one or more patterns used to specify which assemblies should be scanned for plug-ins.  Note that a pattern matching any *NetFusion* associated plug-in is automatically added by the container.
-
-* The application container must consist of one and only one application-host manifest.
-
-* The *Configure* method, defined within the *Startup* class, registers a delegate that is invoked when the web application is stopped.  This method disposes the *NetFusion* application container.
-
-* After the *NetFusion* application container is build and started, the only remaining items specific to *NetFusion* are any services added to the service container by the plugins.
+* dotnet restore
+* dotnet build
+* cd ./src/Demo.WebApi
+* dotnet run
