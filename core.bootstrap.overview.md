@@ -91,7 +91,7 @@ namespace Demo.Domain.Plugin
 * &gt; ./src/Demo.App/Plugin/AppPlugin.cs
 * &gt; ./src/Demo.App/Plugin/Modules/ServiceModule.cs
 
-Add the following code the *AppPlugin* and *ServiceModule* classes:
+Add the following code to the *AppPlugin* and *ServiceModule* classes:
 
 ```C#
 using Demo.App.Plugin.Modules;
@@ -133,7 +133,7 @@ namespace Demo.App.Plugin.Modules
 * &gt; ./src/Demo.Infra/Plugin/InfraPlugin.cs
 * &gt; ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
 
-Add the following code the *InfraPlugin* and *RepositoryModule* classes:
+Add the following code to the *InfraPlugin* and *RepositoryModule* classes:
 
 ```C#
 using Demo.Infra.Plugin.Modules;
@@ -179,7 +179,7 @@ namespace Demo.Infra.Plugin.Modules
 * &gt; ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
 * &gt; ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
 
-Add the following code the *WebApiPlugin* and *ServiceModule* classes:
+Add the following code to the *WebApiPlugin* and *ServiceModule* classes:
 
 ```C#
 using Demo.App.Plugin.Modules;
