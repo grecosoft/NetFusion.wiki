@@ -88,8 +88,8 @@ namespace Demo.Domain.Plugin
 #### Demo.App
 * mkdir ./src/Demo.App/Plugin
 * mkdir ./src/Demo.App/Plugin/Modules
-* > ./src/Demo.App/Plugin/AppPlugin.cs
-* > ./src/Demo.App/Plugin/Modules/ServiceModule.cs
+* &gt; ./src/Demo.App/Plugin/AppPlugin.cs
+* &gt; ./src/Demo.App/Plugin/Modules/ServiceModule.cs
 
 Add the following code the *AppPlugin* and *ServiceModule* classes:
 
@@ -130,8 +130,8 @@ namespace Demo.App.Plugin.Modules
 #### Demo.Infra
 * mkdir ./src/Demo.Infra/Plugin
 * mkdir ./src/Demo.Infra/Plugin/Modules
-* > ./src/Demo.Infra/Plugin/InfraPlugin.cs
-* > ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
+* &gt; ./src/Demo.Infra/Plugin/InfraPlugin.cs
+* &gt; ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
 
 Add the following code the *InfraPlugin* and *RepositoryModule* classes:
 
@@ -176,8 +176,8 @@ namespace Demo.Infra.Plugin.Modules
 #### Demo.WebApi
 * mkdir ./src/Demo.WebApi/Plugin
 * mkdir ./src/Demo.WebApi/Plugin/Modules
-* > ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
-* > ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
+* &gt; ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
+* &gt; ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
 
 Add the following code the *WebApiPlugin* and *ServiceModule* classes:
 
@@ -351,7 +351,7 @@ namespace Demo.WebApi
 
 Complete the following to define a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON and shows details from the plugins the application is composed.
 
-* > ./src/Demo.WebApi/Controllers/LogController.cs
+* &gt; ./src/Demo.WebApi/Controllers/LogController.cs
 
 Define the *LogController* class as follows:
 
