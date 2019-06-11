@@ -7,11 +7,11 @@ The steps to create a WebApi service using the *CLI* are provided below.
 
 ## Quick-Start
 
-The following provide steps for creating a solution that is no dependent on any specific operating system or development environment.  The created solutions is typical when creating Domain-Driven Design based microservice.  The created solution has the following projects:
+The following provide steps for creating a solution not dependent on any specific operating system or development environment.  The created solution and projects are typical when creating Domain-Driven Design based microservice.  The created solution has the following projects:
 
 * __Demo.Domain__: Contains the application's domain model. 
 * __Demo.App__:  Contains the application services, event-handlers, command-handlers, and query-handlers.
-* __Demo.Infra__: Contains any classes that are implementation specific.
+* __Demo.Infra__: Contains any classes that are implementation specific such as repositories or calls to external services.
 * __Demo.WebApi__: The host application providing a REST Api.
 
 ### Create Project
