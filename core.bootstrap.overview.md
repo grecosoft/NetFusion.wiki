@@ -274,7 +274,7 @@ namespace Demo.WebApi
 
 ### Define WebApi Program Class
 
-The *Program* class is responsible for creating the web host, initializing configuration and logging, then registering the *Startup* class.  After the web host is created, the StartUp method is invoked on the created container.  Replace the generated *Program* class with the following:
+The *Program* class is responsible for creating the web host, initializing configuration and logging, then registering the *Startup* class.  After the web host is created, the *StartAsync* method is invoked on the created container.  Replace the generated *Program* class with the following:
 
 ```C#
 using System;
