@@ -62,7 +62,7 @@ Define a Plugin and Module derived classes in each of the four projects based on
 
 #### Demo.Domain
 * mkdir ./src/Demo.Domain/Plugin
-* > ./src/Demo.Domain/Plugin/DomainPlugin.cs
+* &gt; ./src/Demo.Domain/Plugin/DomainPlugin.cs
 
 Add the following code the the *DomainPlugin* class:
 
