@@ -349,7 +349,7 @@ namespace Demo.WebApi
 
 #### Add Test Controller
 
-Complete the following to define a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON and showing the plugin details from which an 
+Complete the following to define a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON showing the plugin details from which an 
 application is composed.
 
 * &gt; ./src/Demo.WebApi/Controllers/LogController.cs
@@ -395,9 +395,9 @@ The following can be observed from building the above same project.  View the co
 
 * A .NET Project becomes a plugin by defining a *PluginBase* derived class.
 * Each plugin must have an unique *PluginId*.
-* A plugin project can define one or more *PluginModule* derived classes that are added
-to a plugin by calling *AddModule* from the plugin's constructor.
-* From within the ASP.NET WebApi Startup class, a composite container application is created by invoking the *CompositeAppBuilder* extension method of the *IServiceCollection* interface.
+* A plugin project can define one or more *PluginModule* derived classes added
+to a plugin by calling *AddModule* within the plugin's constructor.
+* From within the ASP.NET WebApi *Startup* class, a composite container application is created by invoking the *CompositeAppBuilder* extension method on the *IServiceCollection* interface.
 * Plugins are added to the composite container by calling the *AddPlugin* method on the returned *ICompositeContainer* instance.
 * Additional NetFusion based plugins are used by adding the plugin's defined plugin class to the composite container.
-* All NetFusion based plugins provide an *ICompositeContainerBuilder* extension method than can be called to add the plugin without having to know the name of the defined plugin class.  For example, the NetFusion.Messaging core plugin defines an *ICompositeContainerBuilder* extension message named *AddMessaging*.
+* All NetFusion based plugins provide a *ICompositeContainerBuilder* extension method that can be called to add the plugin without having to know the name of the defined plugin class.  For example, the NetFusion.Messaging core plugin defines a *ICompositeContainerBuilder* extension message named *AddMessaging*.
