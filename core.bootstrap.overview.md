@@ -349,7 +349,8 @@ namespace Demo.WebApi
 
 #### Add Test Controller
 
-Complete the following to define a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON and shows details from the plugins the application is composed.
+Complete the following to define a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON and showing the plugin details from which an 
+application is composed.
 
 * &gt; ./src/Demo.WebApi/Controllers/LogController.cs
 
