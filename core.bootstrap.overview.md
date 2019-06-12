@@ -218,7 +218,7 @@ namespace Demo.WebApi.Plugin.Modules
 ### Define WebApi Startup Class
 
 The *Startup* class is responsible calling the *CompositeAppBuilder* extension method of *IServiceCollection* 
-and adding one ore more plugin classes.  Replace the contents of the generated *Startup* class with the following:
+and adding one or more plugin classes.  Replace the contents of the generated *Startup* class with the following:
 
 ```C#
 using Demo.App.Plugin;
