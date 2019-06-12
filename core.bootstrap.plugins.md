@@ -1,13 +1,13 @@
 # Bootstrapping - Plugins
 
-The bootstrap process builds an application container composed from plug-in components.  
-A plug-in is an assembly containing a **PluginBase** derived class definition.  There are three types of plugs defined by the *PluginTypes* enumeration.  
+The bootstrap process builds an application container composed from plugin components.  
+A plugin is an assembly containing a **PluginBase** derived class definition.  There are three types of plugs defined by the *PluginTypes* enumeration.  
 
 * _Host_: The assembly representing the application host.
 * _Application_: One or more assemblies containing application specific business logic.
 * _Core_: One or more assemblies containing reusable infrastructure components.
 
-The manifest class contains information describing the plug-in.  The following is a core plugin class definition taken from the *NetFusion.MongoDB* plugin:
+The plugin class contains information describing the plug-in.  The following is a core plugin class definition taken from the *NetFusion.MongoDB* plugin:
 
 ```C#
 using NetFusion.Bootstrap.Container;
