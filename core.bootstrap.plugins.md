@@ -49,9 +49,9 @@ namespace NetFusion.MongoDB.Plugin
 }
 ```
 
-Only assemblies for which their defined plugin class has been added to the *ICompositeContainer* when the application is bootstrapped, will be included in the bootstrap process. There can only be one host plug-in.  However, there can be multiple application and core plug-ins.
+Only assemblies for which their defined plugin class has been added to the *ICompositeContainer*, will be included in the bootstrap process. There can only be one host plug-in.  However, there can be multiple application and core plugins.
 
-The type of a plug-in determines by the scope of components defined within the plug-in assembly.  Core plug-ins implement infrastructure components that can be used by other core and application plug-ins.  Core plug-ins will often be used by multiple applications whereas application plug-ins contain application specific components.  The difference between an application and core plug-in will be noted in the Plug-in Modules section.
+The type of a plugin determines by the scope of components defined within the plug-in assembly.  Core plug-ins implement infrastructure components that can be used by other core and application plug-ins.  Core plug-ins will often be used by multiple applications whereas application plug-ins contain application specific components.  The difference between an application and core plug-in will be noted in the Plugin Modules section.
 
 ## Notes
 
@@ -86,7 +86,7 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
-After the plugin is added, application specific plugins can inject any services provided by the *NetFusion.MongoDB* plugin.
+After the plugin is added, application specific and coreplugins can inject any services provided by the *NetFusion.MongoDB* plugin.
 Also, the *NetFusion.MongoDB* and dependent *NetFusion.Settings* plugin will now appear in the composite log as follows:
 
 ![IMAGE](./img/bootstrap/composite.log.plugins.png)
