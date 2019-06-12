@@ -1,7 +1,7 @@
 # Bootstrapping - Plugins
 
 The bootstrap process builds an application container composed from plugin components.  
-A plugin is an assembly containing a **PluginBase** derived class definition.  There are three types of plugs defined by the *PluginTypes* enumeration.  
+A plugin is an assembly containing a **PluginBase** derived class definition.  There are three types of plugins defined by the *PluginTypes* enumeration.  
 
 * _Host_: The assembly representing the application host.
 * _Application_: One or more assemblies containing application specific business logic.
