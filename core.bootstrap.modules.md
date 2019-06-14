@@ -291,7 +291,7 @@ namespace Demo.Core.Plugin
         {
             AddModule<CalculatorModule>();
 
-            Description = "Plugin component containing the Microservice's core things.";
+            Description = "Plugin component containing core reusable implementations.";
         }
     }
 }
@@ -721,7 +721,7 @@ namespace Demo.Core.Plugin
             AddModule<CalculatorModule>();
             AddModule<NumberGeneratorModule>();
 
-            Description = "Plugin component containing the Microservice's core things.";
+            Description = "Plugin component containing core reusable implementations.";
         }
     }
 }
