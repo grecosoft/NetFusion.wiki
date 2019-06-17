@@ -126,3 +126,23 @@ Rerun the Web service and observe that the values are now set to those specified
 
 ![IMAGE](./img/bootstrap/configuration.override.values.png)
 
+## Plugin Extending
+
+Often one plugin will extend another by setting values on the configuration of a plugin being extended.  For example, the *NetFusion.RabbitMQ* plugin extends the base pipeline provided by the *NetFusion.Messaging* plugin by adding a *IMessagePublisher* implementation to the *MatchDispatchConfig* as follows:
+
+```C#
+public static class CompositeBuilderExtensions
+{
+    public static ICompositeContainerBuilder AddRabbitMq(this ICompositeContainerBuilder composite)
+    {
+        return composite
+            .AddSettings()
+            .AddMessaging()
+            .AddPlugin<RabbitMqPlugin>()
+            .InitPluginConfig<MessageDispatchConfig>(config => 
+                config.AddPublisher<RabbitMqPublisher>());
+    }
+}
+```
+
+Note that in the above code, the *RabbitMqPlugin* first adds any dependent services (Settings and Messaging) to the composite-container followed by adding the plugin defined by the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and add the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
