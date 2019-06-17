@@ -1,8 +1,13 @@
 # Bootstrapping - Configuration
 
-Often a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the * IPluginConfig* interface.  Plugin configurations are used to alter a plugin's runtime behavior.  
+Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the * IPluginConfig* interface.  Plugin configurations are used to alter a plugin's runtime behavior.  
 
 The following shows an example of a configuration being declared within a core plugin:
+
+```bash
+touch ./src/Demo.Core/ValidRangeConfig.cs
+nano ./src/Demo.Core/ValidRangeConfig.cs
+```
 
 ```C#
 using System;
@@ -34,6 +39,11 @@ namespace Demo.Core.Plugin.Configs
 
 A plugin configuration can be accessed within a module by using the *Context* property as follows:
 
+```bash
+touch ./src/Demo.Core/Plugin/Modules/RangeModule.cs
+nano ./src/Demo.Core/Plugin/Modules/RangeModule.cs
+```
+
 ```C#
 using Demo.Core.Plugin.Configs;
 using Microsoft.Extensions.Logging;
@@ -53,27 +63,34 @@ namespace Demo.Core.Plugin.Modules
 }
 ```
 
-Next, the *ValidRangeConfig* and *RangeModule* classes are added to the plugin as follows:
+Next, the *ValidRangeConfig* and *RangeModule* classes are added to the core plugin definition as follows:
+
+```bash
+nano ./src/Demo.Core/Plugin/CorePlugin.cs
+```
 
 ```C#
 using Demo.Core.Plugin.Configs;
 using Demo.Core.Plugin.Modules;
 using NetFusion.Bootstrap.Plugins;
 
-namespace Demo.Core.Plugin 
+namespace Demo.Core.Plugin
 {
     public class CorePlugin : PluginBase
     {
-        public override string PluginId => "56081378-8150-4623-8829-AE12F23D73E2";
+        public override string PluginId => "FAE04EC0-301F-11D3-BF4B-00C04F79EFBC";
         public override PluginTypes PluginType => PluginTypes.CorePlugin;
-        public override string Name => "Core Component";
-        
+        public override string Name => "Core Plugin Component";
+
         public CorePlugin()
         {
+            AddModule<CalculatorModule>();
+            AddModule<NumberGeneratorModule>();
+            
             AddConfig<ValidRangeConfig>();
             AddModule<RangeModule>();
 
-            Description = "Plugin component containing core reusable implementations.";
+            Description = "Plugin component containing core implementations.";
         }
     }
 }
@@ -89,7 +106,7 @@ Within the Web service's *Startup* class, this can be done in the *ConfigureServ
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{           
+{        
     services.CompositeAppBuilder(_loggerFactory, _configuration)
 
         .AddPlugin<CorePlugin>()
