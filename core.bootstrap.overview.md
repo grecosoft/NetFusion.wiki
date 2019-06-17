@@ -371,7 +371,7 @@ namespace Demo.WebApi
         private static void SetupConfiguration(IConfigurationBuilder builder, IHostingEnvironment hostingEnv)
         {
             builder.Sources.Clear();
-            builder.AddDockerDefaultSettings(hostingEnv);
+            builder.AddAppSettings(hostingEnv);
 
             if (hostingEnv.IsDevelopment())
             {

@@ -2,24 +2,32 @@
 
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  *NetFusion* is based on Microsoft's *Configuration Extensions* and provides the following:
 
-* The *NetFusion.Settings* plugin discovers all *IAppSettings* class definitions, representing application settings, from all discovered plugins.  The settings plugin automatically registers the setting classes in the Service Collection.  When injected into dependent components, the settings are loaded by delegating to *Microsoft's* Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
+* The *NetFusion.Settings* plugin discovers all *IAppSettings* class definitions, representing application settings, from all registered plugins.  The settings plugin automatically registers the setting classes in the Service-Collection.  When injected into dependent components, the settings are loaded by delegating to *Microsoft's* Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
 * Instead of specifying the settings section path within the *Start* class as is often shown in examples, the path can be specified directly on the settings type using the *ConfigurationSection* attribute.
 * After settings are loaded using the Configuration Extensions, the state of the object is validated.
 
-The use of settings will be illustrated by providing code examples.  The code within this section assumes that the finished code created by the *Bootstrap* section is used as a starting point.
+The use of settings will be illustrated by providing code examples.  The code within this section assumes that the finished code created by the *Bootstrap Overview* section is used as a starting point.
 
 ## Bootstrapping Configuration
 
 Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* were not being used.  Begin by adding the following *NetFusion.Settings* Nuget package to the *Demo.App* project.
 
+```bash
+dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Settings
+```
+
 Specify within the *ConfigureServices* method of the web application's *Start* class that the *NetFusion.Settings* plugin should be added to the composite container by calling the *AddSettings* method as follows:
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{           
+{        
     services.CompositeAppBuilder(_loggerFactory, _configuration)
-
+        
         .AddSettings()
+
+        .AddPlugin<CorePlugin>()
+        .InitPluginConfig<ValidRangeConfig>(
+            range => range.SetRange(1000, 5000))
         
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
@@ -31,12 +39,30 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
-Within the Web application's *Program* class, add configuration sources as normal when building the host.
+Within the Web application's *Program* class, add configuration sources as normal when building the host.  Below is an example:
+
+```C#
+private static void SetupConfiguration(IConfigurationBuilder builder, IHostingEnvironment hostingEnv)
+{
+    builder.Sources.Clear();
+    builder.AddAppSettings(hostingEnv);
+
+    if (hostingEnv.IsDevelopment())
+    {
+        builder.AddCommandLine(Environment.GetCommandLineArgs());
+    }
+}
+```
 
 
 ## Defining Application Settings
 
 After configuration has been initialized, the next step is to create one or more application settings.  Add the following example settings class to the *Demo.App* project as follows:
+
+```bash
+touch ./src/Demo.App/ServiceSettings.cs
+nano ./src/Demo.App/ServiceSettings.cs
+```
 
 ```C#
 using NetFusion.Settings;
@@ -82,6 +108,11 @@ Add the following JSON to the *appsettings.json* file contained within the *Demo
 
 Next, create a Web API controller injecting the settings class and return it from an action method:
 
+```bash
+touch ./src/Demo.WebApi/Controllers/SettingsController.cs
+nano ./src/Demo.WebApi/Controllers/SettingsController.cs
+```
+
 ```C#
 using Demo.App;
 using Microsoft.AspNetCore.Mvc;
@@ -126,6 +157,10 @@ Note the following about this example:
 ## Adding Validation
 
 When a setting class is injected into a dependent component, the setting class's state is validated.  Since setting classes are simple structures, the default validation provided by *NetFusion* is used.  For more information on validation, refer to the *NetFusion* validation section.  Update the above settings class to include the following validations:
+
+```bash
+nano ./src/Demo.App/ServiceSettings.cs
+```
 
 ```C#
 using System.Linq;
