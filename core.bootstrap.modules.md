@@ -15,15 +15,15 @@ public class ServiceModule : PluginModule
 
 The *IPluginModule* defines the following methods that can be overridden by a derived *PluginModule* class:
 
-* __Initialize__: The first method called on the module.  This method is called on all modules before the Configure method is called.
+* __Initialize__: The first method called on the module.  This method is called on all modules before the *Configure* method is called.
 * __Configure__: Called after all plug-in modules have been initialized.
-* __RegisterDefaultServices__: Called first for all plug-in modules to allow default service implementations to be registered.  These default services can be overridden by another plug-in module (usually by an application centric plugin).
-* __ScanPlugins__:  Allows the plug-in to scan for types to be registered with the service collection.
-* __RegisterServices__: Allows the plug-in to register specific types as services within the service collection.
+* __RegisterDefaultServices__: Called first for all plugin modules to allow default service implementations to be registered.  These default services can be overridden by another plugin module (usually by an application centric plugin).
+* __ScanPlugins__:  Allows the plug-in to scan for types to be registered with the service-collection.
+* __RegisterServices__: Allows the plug-in to register specific types as services within the service-collection.
 * __StartModuleAsync__:  Called after all services have been registered and the container has been created.  
 * __RunModuleAsync__:  Called after all modules have been started.  This method can contain logic that requires calling other module provided services that must have already been started.
 * __StopModuleAsync__: Called when the container is stopped.  Allows the module to complete any processing before the container is stopped.
-* __Log__: Called after the module is initialized and configured so that it can add module specific logs to the application composite log.
+* __Log__: Called after the module is initialized and configured so module specific logs can be added to the container composite log.
 
 Each plug-in module can access information associated with their plug-in by accessing the *Context* property.  The context property contains access to the following:
 
@@ -86,7 +86,7 @@ namespace NetFusion.MongoDB.Core
 
 Other plugins utilizing the MongoDB plugin, define *IEntityClassMap* implementations specifying the details of how a C# class type is mapped to a MongoDB collection.
 
-The *MappingModule* defined by the *NetFusion.MongoDB* plugin fines all *IEntityClassMap* derived concrete types by declaring the following property on the module:
+The *MappingModule* defined by the *NetFusion.MongoDB* plugin finds all *IEntityClassMap* derived concrete types by declaring the following property on the module:
 
 ```C#
 /// <summary>
@@ -99,6 +99,8 @@ public class MappingModule : PluginModule, IMongoMappingModule
 
     // Discovered Properties:
     public IEnumerable<IEntityClassMap> Mappings { get; private set; }
+    
+    ...
 }
 ```
 
@@ -112,7 +114,7 @@ When the composite-application is built, this property will be populated with in
 
 The other form of module-composition is known as Service-Composition.  This type of composition allows one plugin module to reference another plugin module.  For one plugin module to be referenced by another, the plugin module being referenced must define and implement an interface deriving from:  *IPluginModuleService*.
 
-The core *NetFusion.Messaging* plugin containing in-process messaging, can be extended by other plugins to send and receive messages out-of-process.  For example, the *NetFusion.RabbitMQ* plugins allows messages to be delivered and received over a message broker.  The *NetFusion.RabbitMQ* plugin, when receiving messages, needs to determine which in-process message handler should be called.  To search the defined message handlers, the *NetFusion.Messaging* plugin defines the *IMessageDispatchModule* that can be referenced by other plugin modules.  The following shows the interface definition:
+The core *NetFusion.Messaging* plugin, containing in-process messaging, can be extended by other plugins to send and receive messages out-of-process.  For example, the *NetFusion.Redis* plugins allows messages to be delivered and received over a channel.  The *NetFusion.Redis* plugin, when receiving messages, needs to determine which in-process message handler should be called.  To search the defined message handlers, the *NetFusion.Messaging* plugin defines the *IMessageDispatchModule* that can be referenced by other plugin modules.  The following shows the interface definition:
 
 ```C#
 namespace NetFusion.Messaging.Plugin
@@ -132,17 +134,14 @@ namespace NetFusion.Messaging.Plugin
 }
 ```
 
-The following shows a plugin-module defined within *NetFusion.RabbitMQ* referencing the above service:
+The following shows a plugin-module defined within *NetFusion.Redis* referencing the above service:
 
 ```C#
-namespace NetFusion.RabbitMQ.Plugin.Modules
+public class SubscriberModule : PluginModule
 {
-    public class SubscriberModule : PluginModule
-    {
-        // Dependent Modules:
-        private IBusModule _busModule;
-        private IMessageDispatchModule _messagingModule;
-    }
+    // Dependent Module Services:
+    private IConnectionModule ConnModule { get; set; }
+    private IMessageDispatchModule DispatchModule { get; set; }
 }
 ```
 
@@ -162,6 +161,7 @@ The *Initialize* method is invoked first on all plug-in modules.  The module wil
 * Lookup needed configurations.
 * Search for all types matching a specific criteria.
 * Use the information contained within the composed module properties.
+* Cache information queried using reflection.
 
 The following is an example module contained with the *NetFusion.Messaging* plug-in:
 
@@ -186,7 +186,68 @@ This allows the plug-in module to initialize anything that might be needed by ot
 
 This example shows how to define a *IKnownPluginType* within a core plugin that will have multiple derived concrete type definitions contained within the application and host plugins.  When the application bootstraps, the module defined in the core plugin will automatically have any property defined as an *IEnumeration* of *IKnowPluginType* automatically populated with all concrete defined instances.
 
+This example will add a core plugin to the example project created in the *Overview* section.  Complete the following to add a new core plugin project:
+
+```bash
+dotnet new classlib --output ./src/Demo.Core
+dotnet sln add ./src/Demo.Core/Demo.Core.csproj
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Core/Demo.Core.csproj
+dotnet add ./src/Demo.Core/Demo.Core.csproj package NetFusion.Bootstrap
+```
+
+Add the following Plugin and Module the the newly created core plugin project:
+
+```bash
+mkdir ./src/Demo.Core/Plugin
+mkdir ./src/Demo.Core/Plugin/Modules
+touch ./src/Demo.Core/Plugin/CorePlugin.cs
+nano ./src/Demo.Core/Plugin/CorePlugin.cs
+```
+
+```C#
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.Core.Plugin
+{
+    public class CorePlugin : PluginBase
+    {
+        public override string PluginId => "FAE04EC0-301F-11D3-BF4B-00C04F79EFBC";
+        public override PluginTypes PluginType => PluginTypes.CorePlugin;
+        public override string Name => "Core Plugin Component";
+
+        public CorePlugin()
+        {
+            Description = "Plugin component containing core implementations.";
+        }   
+    }
+}
+```
+
+Update the *Start.cs* class so the new *CorePlugin* is added to the composite container:
+
+```C#
+public void ConfigureServices(IServiceCollection services)
+{        
+    services.CompositeAppBuilder(_loggerFactory, _configuration)
+        
+        .AddPlugin<CorePlugin>()
+        .AddPlugin<InfraPlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<DomainPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Build();
+
+    services.AddMvc();
+}
+```
+
+
 The following shows an example of a derived *IKnownPluginType* defined within the core plugin for which other plugins can provided concrete implementations:
+
+```bash
+touch ./src/Demo.Core/IValueCalculator.cs
+nano  ./src/Demo.Core/IValueCalculator.cs
+```
 
 ```C#
 using NetFusion.Base.Plugins;
@@ -203,7 +264,16 @@ namespace Demo.Core
 
 Next, provide two implementations where one is defined within an *Application* plugin and the other within the *Host* plugin:
 
+```bash
+dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Core/Demo.Core.csproj
+touch ./src/Demo.App/MinCalculator.cs
+nano ./src/Demo.App/MinCalculator.cs
+```
+
 ```C#
+using System.Linq;
+using Demo.Core;
+
 namespace Demo.App
 {
     public class MinCalculator : IValueCalculator
@@ -218,7 +288,16 @@ namespace Demo.App
 }
 ```
 
+```bash
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Core/Demo.Core.csproj
+touch ./src/Demo.WebApi/MaxCalculator.cs
+nano ./src/Demo.WebApi/MaxCalculator.cs
+```
+
 ```C#
+using System.Linq;
+using Demo.Core;
+
 namespace Demo.WebApi
 {
     public class MaxCalculator : IValueCalculator
@@ -235,6 +314,11 @@ namespace Demo.WebApi
 
 For this example, the MVC controller used for testing will directly inject the module into the controller.  During the bootstrap process, any module implementing an interface(s) derived from *IPluginModuleService* will be automatically added to the Service Collection as that derived interface.
 
+```bash
+touch ./src/Demo.Core/Plugin/ICalculatorModule.cs
+nano ./src/Demo.Core/Plugin/ICalculatorModule.cs
+```
+
 ```C#
 using System.Collections.Generic;
 using NetFusion.Bootstrap.Plugins;
@@ -250,6 +334,11 @@ namespace Demo.Core
 ```
 
 Next, implement the *ICalculatorModule* interface which will iterate over the created *IValueCalculator* instances within the core plugin:
+
+```bash
+touch ./src/Demo.Core/Plugin/Modules/CalculatorModule.cs
+nano ./src/Demo.Core/Plugin/Modules/CalculatorModule.cs
+```
 
 ```C#
 using System.Collections.Generic;
@@ -278,20 +367,27 @@ namespace Demo.Core.Plugin.Modules
 
 Within the plugin class of the *Demo.Core* project, add the *CalculatorModule* by adding the following line to the constructor of the plugin:
 
+```bash
+nano ./src/Demo.Core/Plugin/CorePlugin.cs
+```
+
 ```C#
-namespace Demo.Core.Plugin 
+using Demo.Core.Plugin.Modules;
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.Core.Plugin
 {
     public class CorePlugin : PluginBase
     {
-        public override string PluginId => "56081378-8150-4623-8829-AE12F23D73E2";
+        public override string PluginId => "FAE04EC0-301F-11D3-BF4B-00C04F79EFBC";
         public override PluginTypes PluginType => PluginTypes.CorePlugin;
-        public override string Name => "Core Component";
-        
+        public override string Name => "Core Plugin Component";
+
         public CorePlugin()
         {
             AddModule<CalculatorModule>();
 
-            Description = "Plugin component containing core reusable implementations.";
+            Description = "Plugin component containing core implementations.";
         }
     }
 }
@@ -299,24 +395,30 @@ namespace Demo.Core.Plugin
 
 Create a Web API controller with a dependency on the *ICalculatorModule* contract containing a method to verify the bootstrap process:
 
+```bash
+touch ./src/Demo.WebApi/Controllers/CalcController.cs
+nano ./src/Demo.WebApi/Controllers/CalcController.cs
+```
+
 ```C#
 using Demo.Core;
+using Demo.Core.Plugin.Modules;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Demo.WebApi.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/calc")]
     [ApiController]
-    public class ValuesController : ControllerBase
+    public class CalcController : ControllerBase
     {
         private ICalculatorModule _calculator;
 
-        public ValuesController(ICalculatorModule calculator)
+        public CalcController(ICalculatorModule calculator)
         {
             _calculator = calculator;
         }
 
-        [HttpPost("calculate")]
+        [HttpPost("values")]
         public int Calculate([FromBody]ValueModel data)
         {
             return _calculator.CalculateValue(data.Values);
@@ -333,7 +435,7 @@ namespace Demo.WebApi.Controllers
 Next, run the service and execute the Web WebApi controller:
 
 ```bash
-curl http://localhost:5000/api/values/calculate \
+curl http://localhost:5000/api/calc/values \
 --header "Content-Type: application/json" \
 --request POST \
 --data '{"values": [5, 7, 8, 10, 15]}' \
@@ -344,9 +446,21 @@ The following will be returned:
 
 ![IMAGE](./img/bootstrap/modules.console.output1.png)
 
+### Summary
+
+This example illustrated the following points about *Known-Type Composition*:
+
+* A plugin type deriving from *IPluginModuleService* will automatically be populated on any module having a property declared as an enumerable of that type.  The *Calculators* property of the above *CalculatorModule* is an example.
+* The type of plugin (Application, Host, or Core) determines the plugins from which the know-type implementation are searched.  If the plugin is a Core plugin, such as the MongoDB plugin, all plugins registered with the composite-container are searched.  However, if the plugin is an application centric (Application/Host), only other registered application-centric plugins are searched.  This is by design since a core plugin provides core services that can be used by all plugin types.  However, an application-centric plugin never provides services used outside of a given application.
+
 ## Module Context
 
 This example illustrates accessing a module's *Context* and the calling of the *Initialize* and *Configure* module methods.  Add the following plugin module to the *Demo.App* project:
+
+```bash
+touch ./src/Demo.App/Plugin/Modules/LifeCycleModule.cs
+nono ./src/Demo.App/Plugin/Modules/LifeCycleModule.cs
+```
 
 ```C#
 using Microsoft.Extensions.Logging;
@@ -354,7 +468,7 @@ using NetFusion.Bootstrap.Plugins;
 
 namespace Demo.App.Plugin.Modules
 {
-    public class InitModuleExample: PluginModule
+    public class LifeCycleModule: PluginModule
     {
         public override void Initialize()
         {
@@ -373,6 +487,10 @@ namespace Demo.App.Plugin.Modules
 
 Also, open the *AppPlugin* class and add the module by calling the *AddModule* method from the constructor:
 
+```bash
+nano ./src/Demo.App/Plugin/AppPlugin.cs
+```
+
 ```C#
 using Demo.App.Plugin.Modules;
 using NetFusion.Bootstrap.Plugins;
@@ -388,7 +506,7 @@ namespace Demo.App.Plugin
         public AppPlugin()
         {
             AddModule<ServiceModule>();
-            AddModule<InitModuleExample>();
+            AddModule<LifeCycleModule>();
 
             Description = "Plugin component containing the Microservice's application services.";
         }   
@@ -406,6 +524,13 @@ This example will refactor the prior example by moving the calculation logic con
 
 Start by defining the following service contract within the Core plugin:
 
+```bash
+touch ./src/Demo.Core/ICalculateService.cs
+nano ./src/Demo.Core/ICalculateService.cs
+```
+
+
+
 ```C#
 namespace Demo.Core
 {
@@ -416,13 +541,17 @@ namespace Demo.Core
 }
 ```
 
-Also, within the Core plugin, define the following default implementation of this service contact
-using the code from the Calculator module.  Note that the service can inject and instance of *ICalculatorModule* since all modules interfaces deriving from *IPluginModuleService* are automatically added to the Service Collection.
+Also, within the Core plugin, define the following default implementation of this service contact using the code from the Calculator module.  Note that the service can inject and instance of *ICalculatorModule* since all modules interfaces deriving from *IPluginModuleService* are automatically added to the Service Collection.
+
+```bash
+touch ./src/Demo.Core/DefaultCalculateService.cs
+nano ./src/Demo.Core/DefaultCalculateService.cs
+```
 
 ```C#
 using System.Linq;
 
-namespace Demo.Infra
+namespace Demo.Core
 {
     public class DefaultCalculateService : ICalculateService
     {
@@ -450,18 +579,21 @@ namespace Demo.Infra
 
 Next, delete the *CalculateValue* method from the *CalculatorModule* and also remove the method from the *ICalculatorModule* interface.
 
+```bash
+nano ./src/Demo.Core/Plugin/Modules/CalculatorModule.cs
+nano ./src/Demo.Core/Plugin/ICalculatorModule.cs
+```
+
 Lastly, register the *DefaultCalculatorService* as the default implementation to be used for *ICalculatorService* by overriding the *RegisterDefaultServices* module method.  The *CalculatorModule* should now look as follows:
 
 ```C#
 using System.Collections.Generic;
-using Demo.Infra;
-using Microsoft.Extensions.DependencyInjection;
 using NetFusion.Bootstrap.Plugins;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Demo.Core.Plugin.Modules
 {
-    public class CalculatorModule : PluginModule,
-        ICalculatorModule
+        public class CalculatorModule : PluginModule, ICalculatorModule
     {
         public IEnumerable<IValueCalculator> Calculators { get; private set; }
 
@@ -475,25 +607,29 @@ namespace Demo.Core.Plugin.Modules
 
 To test the default service implementation, refactor the controller so it calls the service and no longer the module to preform the calculation as follows:
 
+```bash
+nano ./src/Demo.WebApi/Controllers/CalcController.cs
+```
+
 ```C#
 using Demo.Core;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Demo.WebApi.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/calc")]
     [ApiController]
-    public class ValuesController : ControllerBase
+    public class CalcController : ControllerBase
     {
-        private ICalculateService _calculateService;
+        private readonly ICalculateService _calculateService;
 
-        public ValuesController(
+        public CalcController(
             ICalculateService calculateService)
         {
             _calculateService = calculateService;
         }
 
-        [HttpPost("calculate")]
+        [HttpPost("values")]
         public int Calculate([FromBody]ValueModel data)
         {
             return _calculateService.CalculateValue(data.Values);
@@ -510,7 +646,7 @@ namespace Demo.WebApi.Controllers
 Next run the Web process and make a request to the added controller method:
 
 ```bash
-curl http://localhost:5000/api/values/calculate/service \
+curl http://localhost:5000/api/calc/values \
 --header "Content-Type: application/json" \
 --request POST \
 --data '{"values": [5, 7, 8, 10, 15]}' \
@@ -526,6 +662,11 @@ The output will be the same as the prior controller request since the logic cont
 This section will override the default service, defined within the prior section, by defining and registering an alternative implementation of *ICalculateService* within an application plugin. 
 
 Create another implementation of the *ICalculateService* and register it within a new module called *ServiceModule* defined within the *Demo.App* plugin.
+
+```bash
+touch ./src/Demo.App/CalculateService.cs
+nano ./src/Demo.App/CalculateService.cs
+```
 
 ```C#
 using System.Linq;
@@ -559,7 +700,12 @@ namespace Demo.App
 }
 ```
 
-Create a new plugin module named *ServiceModule* within the *Demo.App* project and register the above service:
+Edit the existing *ServiceModule* and register the new service by overriding the *RegisterServices* method:
+
+```bash
+nano ./src/Demo.App/Plugin/Modules/ServiceModule.cs
+```
+
 
 ```C#
 using Demo.Core;
@@ -578,10 +724,10 @@ namespace Demo.App.Plugin.Modules
 }	
 ```
 
-Execute the Web application and invoke the *api/values/calculate/service* route again and a different value will be returned.  This illustrates that the *ICalculateService* registered by the application-centric plugin module is now being used instead of the default implementation registered by the core plugin.
+Execute the Web application and invoke the *api/calc/values* route again and a different value will be returned.  This illustrates that the *ICalculateService* registered by the application-centric plugin module is now being used instead of the default implementation registered by the core plugin.
 
 ```bash
-curl http://localhost:5000/api/values/calculate/service \
+curl http://localhost:5000/api/calc/values \
 --header "Content-Type: application/json" \
 --request POST \
 --data '{"values": [5, 7, 8, 10, 15]}' \
@@ -592,7 +738,11 @@ curl http://localhost:5000/api/values/calculate/service \
 
 ## Module-Service Composition
 
-During the bootstrap process, one plugin module can reference another.  For example, the above *ICalculatorModule* interface derives from *IPluginModuleService* and therefore can be referenced by another module by simply declaring a property of type *ICalculatorModule*.  For demistration, the *InitModuleExample* will be updated as follows with a property referencing the module:
+During the bootstrap process, one plugin module can reference another.  For example, the above *ICalculatorModule* interface derives from *IPluginModuleService* and therefore can be referenced by another module by simply declaring a property of type *ICalculatorModule*.  For demonstration, the *LifeCycleModule* module will be updated as follows with a property referencing the module:
+
+```bash
+nano ./Demo.App/Plugin/Modules/LifeCycleModule.cs
+```
 
 ```C#
 using Demo.Core;
@@ -601,7 +751,7 @@ using NetFusion.Bootstrap.Plugins;
 
 namespace Demo.App.Plugin.Modules
 {
-    public class InitModuleExample: PluginModule
+    public class LifeCycleModule: PluginModule
     {
         public ICalculatorModule CalcModule { get; private set; }
 
@@ -625,13 +775,21 @@ namespace Demo.App.Plugin.Modules
 }
 ```
 
-It should go without saying that a core module would never reference a module contained within an application-centric plugin.  
+It should go without saying that a core module would never reference a module contained within an application-centric plugin.
+
+After running the WebApi service, a log will be written showing that the module property was automatically set during the bootstrap process:
+
+![IMAGE](./img/bootstrap/modules.console.output10.png)
 
 ## Scanned Type Registration
 
 This example shows scanning for types implementing a specific interface and registering them within the Service Collection.
 
 Create the following interface within the *Demo.Core* project for which concrete types can be derived and scanned:
+
+```bash
+touch ./src/Demo.Core/INumberGenerator.cs
+nano ./src/Demo.Core/INumberGenerator.cs
 
 ```C#
 namespace Demo.Core
@@ -644,6 +802,11 @@ namespace Demo.Core
 ```
 
 Next, create classes within the *Demo.App* and *Demo.WebApi* projects implementing this interface:
+
+```bash
+touch ./src/Demo.App/NumberGenerator.cs
+nano ./src//Demo.App/NumberGenerator.cs
+```
 
 ```C#
 using System;
@@ -660,6 +823,11 @@ namespace Demo.App
         }
     }
 }
+```
+
+```bash
+touch ./src/Demo.WebApi/NumberGenerator.cs
+nano ./src//Demo.WebApi/NumberGenerator.cs
 ```
 
 ```C#
@@ -680,6 +848,11 @@ namespace Demo.WebApi
 ```
 
 Add the following plugin module to the *Demo.Core* project as follows to scan for the *INumberGenerator* implementations:
+
+```bash
+touch ./src/Demo.Core/Plugin/Modules/NumberGeneratorModule.cs
+nano ./src/Demo.Core/Plugin/Modules/NumberGeneratorModule.cs
+```
 
 ```C#
 using Microsoft.Extensions.DependencyInjection;
@@ -708,26 +881,31 @@ Also, make sure that is module is added to the *Core.Demo* plugin by calling the
 using Demo.Core.Plugin.Modules;
 using NetFusion.Bootstrap.Plugins;
 
-namespace Demo.Core.Plugin 
+namespace Demo.Core.Plugin
 {
     public class CorePlugin : PluginBase
     {
-        public override string PluginId => "56081378-8150-4623-8829-AE12F23D73E2";
+        public override string PluginId => "FAE04EC0-301F-11D3-BF4B-00C04F79EFBC";
         public override PluginTypes PluginType => PluginTypes.CorePlugin;
-        public override string Name => "Core Component";
-        
+        public override string Name => "Core Plugin Component";
+
         public CorePlugin()
         {
             AddModule<CalculatorModule>();
             AddModule<NumberGeneratorModule>();
 
-            Description = "Plugin component containing core reusable implementations.";
+            Description = "Plugin component containing core implementations.";
         }
     }
 }
 ```
 
 Next, add the following MVC controller to inject the *INumberGenerator* instances and test their execution:
+
+```bash
+touch ./src/Demo.WebApi/Controllers/GeneratorController.cs
+nano ./src/Demo.WebApi/Controllers/GeneratorController.cs
+```
 
 ```C#
 using System.Collections.Generic;
@@ -778,16 +956,19 @@ The output shows that both the *INumberGenerator* where registered with the Serv
 
 Any plugin module can add plugin specific log information to the composite log by overriding the base *Log* method.  The following shows this method implemented within the *CalculatorModule* so the discovered calculator types are logged:
 
+```bash
+nano ./src/Demo.Core/Plugin/Modules/CalculatorModule.cs
+```
+
 ```C#
 using System.Collections.Generic;
 using System.Linq;
-using Demo.Infra;
-using Microsoft.Extensions.DependencyInjection;
 using NetFusion.Bootstrap.Plugins;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Demo.Core.Plugin.Modules
 {
-    public class CalculatorModule : PluginModule, ICalculatorModule
+        public class CalculatorModule : PluginModule, ICalculatorModule
     {
         public IEnumerable<IValueCalculator> Calculators { get; private set; }
 
@@ -800,23 +981,29 @@ namespace Demo.Core.Plugin.Modules
         {
             moduleLog["calculators"] = Calculators.Select(c => new { calcType = c.GetType().FullName});
         }
+
     }
 }
+
 ```
 
-The following shows the messages written to the compose log:
+The following shows the messages written to the composite log:
 
 ![IMAGE](./img/bootstrap/modules.logging.png) 
 
 ## Module Start, Run, and Stopping
 
-This example show the implementation of the module's Start, Run, and Stop methods.  Edit the existing *InitModuleExample* plugin module to add logs to the following methods:
+This example show the implementation of the module's Start, Run, and Stop methods.  Edit the existing *LifeCycleModule* plugin module to add logs to the following methods:
 
 * OnStartModuleAsync
 * OnRunModuleAsync
 * OnStopModuleAsync
 
-Change the the existing *InitModuleExample* plugin module as follows:
+Change the the existing * LifeCycleModule* plugin module as follows:
+
+```bash
+nano ./src/Demo.App/Plugin/Modules/LifeCycleModule.cs
+```
 
 ```C#
 using System;
@@ -827,7 +1014,7 @@ using NetFusion.Bootstrap.Plugins;
 
 namespace Demo.App.Plugin.Modules
 {
-    public class InitModuleExample: PluginModule
+    public class LifeCycleModule: PluginModule
     {
         public ICalculatorModule CalcModule { get; private set; }
 
@@ -837,7 +1024,8 @@ namespace Demo.App.Plugin.Modules
             Context.Logger.LogDebug(Context.AppHost.Name);
             Context.Logger.LogDebug(Context.Plugin.Name); 
 
-            if (CalcModule != null) {
+            if (CalcModule != null) 
+            {
                 Context.Logger.LogDebug("Module Reference Set!");
             }
         }
@@ -846,7 +1034,7 @@ namespace Demo.App.Plugin.Modules
         {
             Context.Logger.LogDebug("--Configure Called--");
         }
-
+        
         protected override Task OnStartModuleAsync(IServiceProvider services)
         {
             Context.Logger.LogDebug("--OnStartModuleAsync Called--");
@@ -868,10 +1056,6 @@ namespace Demo.App.Plugin.Modules
 }
 ```
 
-Run the Web Api application and observe the written logs:
+Run the Web Api application and observe the written logs.  Also, enter Ctrl-C to cancel the process.  The following will be logged:
 
 ![IMAGE](./img/bootstrap/modules.console.output6.png)
-
-At the console of the running Web application, enter Ctrl-C to cancel the process.  The following will be logged:
-
-![IMAGE](./img/bootstrap/modules.console.output7.png)
