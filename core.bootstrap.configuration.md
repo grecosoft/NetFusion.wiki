@@ -1,6 +1,6 @@
 # Bootstrapping - Configuration
 
-Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the * IPluginConfig* interface.  Plugin configurations are used to alter a plugin's runtime behavior.  
+Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the *IPluginConfig* interface.  Plugin configurations are used to alter a plugin's runtime behavior.  
 
 The following shows an example of a configuration being declared within a core plugin:
 
