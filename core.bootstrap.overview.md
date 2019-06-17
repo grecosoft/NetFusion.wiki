@@ -77,7 +77,7 @@ Add the following code the the *DomainPlugin* class:
 
 ```bash
 mkdir ./src/Demo.Domain/Plugin
-> ./src/Demo.Domain/Plugin/DomainPlugin.cs
+touch ./src/Demo.Domain/Plugin/DomainPlugin.cs
 nano ./src/Demo.Domain/Plugin/DomainPlugin.cs
 ```
 
@@ -106,7 +106,7 @@ Add the following code to the *AppPlugin* and *ServiceModule* classes:
 
 ```bash
 mkdir ./src/Demo.App/Plugin
-> ./src/Demo.App/Plugin/AppPlugin.cs
+touch ./src/Demo.App/Plugin/AppPlugin.cs
 nano ./src/Demo.App/Plugin/AppPlugin.cs
 ```
 
@@ -134,7 +134,7 @@ namespace Demo.App.Plugin
 
 ```bash
 mkdir ./src/Demo.App/Plugin/Modules
-> ./src/Demo.App/Plugin/Modules/ServiceModule.cs
+touch ./src/Demo.App/Plugin/Modules/ServiceModule.cs
 nano ./src/Demo.App/Plugin/Modules/ServiceModule.cs
 ```
 
@@ -156,7 +156,7 @@ Add the following code to the *InfraPlugin* and *RepositoryModule* classes:
 
 ```bash
 mkdir ./src/Demo.Infra/Plugin
-> ./src/Demo.Infra/Plugin/InfraPlugin.cs
+touch ./src/Demo.Infra/Plugin/InfraPlugin.cs
 nano ./src/Demo.Infra/Plugin/InfraPlugin.cs
 ```
 
@@ -183,7 +183,7 @@ namespace Demo.Infra.Plugin
 
 ```bash
 mkdir ./src/Demo.Infra/Plugin/Modules
-> ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
+touch ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
 nano ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
 ```
 
@@ -210,7 +210,7 @@ Add the following code to the *WebApiPlugin* and *ServiceModule* classes:
 
 ```bash
 mkdir ./src/Demo.WebApi/Plugin
-> ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
+touch ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
 nano ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
 ```
 
@@ -238,7 +238,7 @@ namespace Demo.WebApi.Plugin
 
 ```bash
 mkdir ./src/Demo.WebApi/Plugin/Modules
-> ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
+touch ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
 nano ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
 ```
 
@@ -260,7 +260,7 @@ The *Startup* class is responsible calling the *CompositeAppBuilder* extension m
 and adding one or more plugin classes.  Replace the contents of the generated *Startup* class with the following:
 
 ```bash
-> ./src/Demo.WebApi/Startup.cs
+touch ./src/Demo.WebApi/Startup.cs
 nano ./src/Demo.WebApi/Startup.cs
 ```
 
@@ -322,7 +322,7 @@ namespace Demo.WebApi
 The *Program* class is responsible for creating the web host, initializing configuration and logging, then registering the *Startup* class.  After the web host is created, the *StartAsync* method is invoked on the created container.  Replace the generated *Program* class with the following:
 
 ```bash
-> ./src/Demo.WebApi/Program.cs
+touch ./src/Demo.WebApi/Program.cs
 nano ./src/Demo.WebApi/Program.cs
 ```
 
@@ -404,7 +404,7 @@ Complete the following to define a WebApi controller that will return the applic
 Define the *LogController* class as follows:
 
 ```bash
-> ./src/Demo.WebApi/Controllers/LogController.cs
+touch ./src/Demo.WebApi/Controllers/LogController.cs
 nano ./src/Demo.WebApi/Controllers/LogController.cs
 ```
 
