@@ -18,53 +18,68 @@ The following provide steps for creating a solution not dependent on any specifi
 
 1. __Create project structure__
 
-* $ mkdir StarterApp
-* $ cd StarterApp
-* $ dotnet new sln
-* $ mkdir src
+```bash
+mkdir StarterApp 
+cd StarterApp 
+dotnet new sln 
+mkdir src
+```
 
 2. __Create Domain project:__
-* $ dotnet new classlib --output ./src/Demo.Domain
-* $ dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj
-* $ dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Bootstrap
+
+```bash
+dotnet new classlib --output ./src/Demo.Domain 
+dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj 
+dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Bootstrap
+```
 
 3. __Create WebApi Host__
 
-* $ dotnet new webapi --output ./src/Demo.WebApi
-* $ dotnet sln add ./src/Demo.WebApi/Demo.WebApi.csproj
-* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
-* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Builder
+```bash
+dotnet new webapi --output ./src/Demo.WebApi
+dotnet sln add ./src/Demo.WebApi/Demo.WebApi.csproj
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Builder
+```
 
 3. __Create Application Project:__
 
-* $ dotnet new classlib --output ./src/Demo.App
-* $ dotnet sln add ./src/Demo.App/Demo.App.csproj
-* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.App/Demo.App.csproj
-* $ dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
-* $ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
+```bash
+dotnet new classlib --output ./src/Demo.App
+dotnet sln add ./src/Demo.App/Demo.App.csproj
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.App/Demo.App.csproj
+dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
+dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
+```
 
 4. __Create Core/Infrastructure Project:__
 
-* $ dotnet new classlib --output ./src/Demo.Infra
-* $ dotnet sln add ./src/Demo.Infra/Demo.Infra.csproj
-* $ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Infra/Demo.Infra.csproj
-* $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
-* $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Bootstrap
+```bash
+dotnet new classlib --output ./src/Demo.Infra
+dotnet sln add ./src/Demo.Infra/Demo.Infra.csproj
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Infra/Demo.Infra.csproj
+dotnet add ./src/Demo.Infra/Demo.Infra.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
+dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Bootstrap
+```
 
 ### Define Project Plugin Classes
 For a project to be invoked during the bootstrap process, it must define a *PluginBase* derived class that is added to the *CompositeContainerBuilder* class.  In addition, the project should define one or more derived *PluginModule* classes containing bootstrap code specific to the plugin.  Each defined plugin is one of the following types:
 
-* __Host__: Indicates that the plugin project is the executing host.  This is the project that will build compose container for a set of plugin defined classes. 
+* __Host__: Indicates that the plugin project is the executing host.  This is the project that will build composite container for a set of plugin defined classes. 
 * __Application__: Indicates that the plugin project contains application specific classes and implementations that are specific to the application domain and not shared across domains.
 * __Core__: Indicates that the plugin project contains classes and implementations that are shared across multiple application domains.
 
 Define a Plugin and Module derived classes in each of the four projects based on their purpose:
 
 #### Demo.Domain
-* mkdir ./src/Demo.Domain/Plugin
-* &gt; ./src/Demo.Domain/Plugin/DomainPlugin.cs
 
 Add the following code the the *DomainPlugin* class:
+
+```bash
+mkdir ./src/Demo.Domain/Plugin
+> ./src/Demo.Domain/Plugin/DomainPlugin.cs
+nano ./src/Demo.Domain/Plugin/DomainPlugin.cs
+```
 
 ```C#
 using NetFusion.Bootstrap.Plugins;
@@ -86,12 +101,14 @@ namespace Demo.Domain.Plugin
 ```
 
 #### Demo.App
-* mkdir ./src/Demo.App/Plugin
-* mkdir ./src/Demo.App/Plugin/Modules
-* &gt; ./src/Demo.App/Plugin/AppPlugin.cs
-* &gt; ./src/Demo.App/Plugin/Modules/ServiceModule.cs
 
 Add the following code to the *AppPlugin* and *ServiceModule* classes:
+
+```bash
+mkdir ./src/Demo.App/Plugin
+> ./src/Demo.App/Plugin/AppPlugin.cs
+nano ./src/Demo.App/Plugin/AppPlugin.cs
+```
 
 ```C#
 using Demo.App.Plugin.Modules;
@@ -115,6 +132,12 @@ namespace Demo.App.Plugin
 }
 ```
 
+```bash
+mkdir ./src/Demo.App/Plugin/Modules
+> ./src/Demo.App/Plugin/Modules/ServiceModule.cs
+nano ./src/Demo.App/Plugin/Modules/ServiceModule.cs
+```
+
 ```C#
 using NetFusion.Bootstrap.Plugins;
 
@@ -128,12 +151,14 @@ namespace Demo.App.Plugin.Modules
 ```
 
 #### Demo.Infra
-* mkdir ./src/Demo.Infra/Plugin
-* mkdir ./src/Demo.Infra/Plugin/Modules
-* &gt; ./src/Demo.Infra/Plugin/InfraPlugin.cs
-* &gt; ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
 
 Add the following code to the *InfraPlugin* and *RepositoryModule* classes:
+
+```bash
+mkdir ./src/Demo.Infra/Plugin
+> ./src/Demo.Infra/Plugin/InfraPlugin.cs
+nano ./src/Demo.Infra/Plugin/InfraPlugin.cs
+```
 
 ```C#
 using Demo.Infra.Plugin.Modules;
@@ -156,6 +181,12 @@ namespace Demo.Infra.Plugin
 }
 ```
 
+```bash
+mkdir ./src/Demo.Infra/Plugin/Modules
+> ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
+nano ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
+```
+
 ```C#
 using Microsoft.Extensions.DependencyInjection;
 using NetFusion.Bootstrap.Dependencies;
@@ -174,12 +205,14 @@ namespace Demo.Infra.Plugin.Modules
 ```
 
 #### Demo.WebApi
-* mkdir ./src/Demo.WebApi/Plugin
-* mkdir ./src/Demo.WebApi/Plugin/Modules
-* &gt; ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
-* &gt; ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
 
 Add the following code to the *WebApiPlugin* and *ServiceModule* classes:
+
+```bash
+mkdir ./src/Demo.WebApi/Plugin
+> ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
+nano ./src/Demo.WebApi/Plugin/WebApiPlugin.cs
+```
 
 ```C#
 using Demo.App.Plugin.Modules;
@@ -203,6 +236,12 @@ namespace Demo.WebApi.Plugin
 }
 ```
 
+```bash
+mkdir ./src/Demo.WebApi/Plugin/Modules
+> ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
+nano ./src/Demo.WebApi/Plugin/Modules/ServiceModule.cs
+```
+
 ```C#
 using NetFusion.Bootstrap.Plugins;
 
@@ -219,6 +258,12 @@ namespace Demo.WebApi.Plugin.Modules
 
 The *Startup* class is responsible calling the *CompositeAppBuilder* extension method of *IServiceCollection* 
 and adding one or more plugin classes.  Replace the contents of the generated *Startup* class with the following:
+
+```bash
+> ./src/Demo.WebApi/Startup.cs
+nano ./src/Demo.WebApi/Startup.cs
+```
+
 
 ```C#
 using Demo.App.Plugin;
@@ -275,6 +320,11 @@ namespace Demo.WebApi
 ### Define WebApi Program Class
 
 The *Program* class is responsible for creating the web host, initializing configuration and logging, then registering the *Startup* class.  After the web host is created, the *StartAsync* method is invoked on the created container.  Replace the generated *Program* class with the following:
+
+```bash
+> ./src/Demo.WebApi/Program.cs
+nano ./src/Demo.WebApi/Program.cs
+```
 
 ```C#
 using System;
@@ -349,12 +399,14 @@ namespace Demo.WebApi
 
 #### Add Test Controller
 
-Complete the following to define a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON showing the plugin details from which an 
-application is composed.
-
-* &gt; ./src/Demo.WebApi/Controllers/LogController.cs
+Complete the following to define a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON showing the plugin details from which an application is composed.
 
 Define the *LogController* class as follows:
+
+```bash
+> ./src/Demo.WebApi/Controllers/LogController.cs
+nano ./src/Demo.WebApi/Controllers/LogController.cs
+```
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
@@ -378,10 +430,12 @@ namespace Demo.WebApi.Controllers
 
 Within the *StarterApp* directory, complete the following:
 
-* dotnet restore
-* dotnet build
-* cd ./src/Demo.WebApi
-* dotnet run
+```bash
+dotnet restore
+dotnet build
+cd ./src/Demo.WebApi
+dotnet run
+```
 
 Next, issue a HTTP GET to the following URL:  http://localhost:5000/api/log/composite
 
@@ -395,8 +449,7 @@ The following can be observed from building the above same project.  View the co
 
 * A .NET Project becomes a plugin by defining a *PluginBase* derived class.
 * Each plugin must have an unique *PluginId*.
-* A plugin project can define one or more *PluginModule* derived classes added
-to a plugin by calling *AddModule* within the plugin's constructor.
+* A plugin project can define one or more *PluginModule* derived classes added to a plugin by calling *AddModule* within the plugin's constructor.
 * From within the ASP.NET WebApi *Startup* class, a composite container application is created by invoking the *CompositeAppBuilder* extension method on the *IServiceCollection* interface.
 * Plugins are added to the composite container by calling the *AddPlugin* method on the returned *ICompositeContainer* instance.
 * Additional NetFusion based plugins are used by adding the plugin's defined plugin class to the composite container.
