@@ -8,9 +8,11 @@ Publishing a domain event is similar to sending a command.  However, a domain ev
 
 Create the following two domain events within the *Demo.Domain* project:
 
-* $ mkdir ./src/Demo.Domain/Events
-* $ > ./src/Demo.Domain/Events/RegistrationPassedEvent.cs
-* $ nano ./src/Demo.Domain/Events/RegistrationPassedEvent.cs
+``` bash
+mkdir ./src/Demo.Domain/Events
+touch ./src/Demo.Domain/Events/RegistrationPassedEvent.cs
+nano ./src/Demo.Domain/Events/RegistrationPassedEvent.cs
+```
 
 ```C#
 using NetFusion.Messaging.Types;
@@ -33,8 +35,10 @@ namespace Demo.Domain.Events
 }
 ```
 
-* $ > ./src/Demo.Domain/Events/RegistrationFailedEvent.cs
-* $ nano ./src/Demo.Domain/Events/RegistrationFailedEvent.cs
+``` bash
+touch ./src/Demo.Domain/Events/RegistrationFailedEvent.cs
+nano ./src/Demo.Domain/Events/RegistrationFailedEvent.cs
+```
 
 ```C#
 using NetFusion.Messaging.Types;
@@ -65,7 +69,9 @@ namespace Demo.Domain.Events
 
 Update the *AutoRegistrationHandler* class to publish a domain-event based on the resulting status.
 
-* $ nano ./src/Demo.App/Handlers/AutoRegistrationHandler.cs
+``` bash
+nano ./src/Demo.App/Handlers/AutoRegistrationHandler.cs
+```
 
 ```C#
 using System;
@@ -158,16 +164,18 @@ namespace Demo.App.Handlers
 
 Create two services to subscribe to the above domain-events:
 
-* $ mkdir ./src/Demo.App/Services
-* $ > ./src/Demo.App/Services/FulfillmentService.cs
-* $ nano ./src/Demo.App/Services/FulfillmentService.cs
+``` bash
+mkdir ./src/Demo.App/Services
+touch ./src/Demo.App/Services/FulfillmentService.cs
+nano ./src/Demo.App/Services/FulfillmentService.cs
+```
 
 ```C#
 using Demo.Domain.Events;
 using Microsoft.Extensions.Logging;
 using NetFusion.Messaging;
 
-namespace Demo.App.Service
+namespace Demo.App.Services
 {
     public class FulfillmentService : IMessageConsumer
     {
@@ -194,21 +202,22 @@ namespace Demo.App.Service
 }
 ```
 
-* $ > ./src/Demo.App/Services/FollowupService.cs
-* $ nano ./src/Demo.App/Services/FollowupService.cs
+```bash
+touch ./src/Demo.App/Services/FollowupService.cs
+nano ./src/Demo.App/Services/FollowupService.cs
+```
 
 ```C#
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Demo.Domain.Events;
 using Demo.Domain.Adapters;
-using Demo.Infra;
+using Demo.Domain.Events;
 using Microsoft.Extensions.Logging;
 using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 
-namespace Demo.App.Service
+namespace Demo.App.Services
 {
     public class FollowupService : IMessageConsumer
     {
@@ -251,10 +260,6 @@ Note as for command handlers, a domain-event handler can be synchronous or async
 
 Invoke the controller to verify that the above two services are called based on the status of the registration.  The below will also show the detailed log if an exception were to happen in one of the event handlers.
 
-Start the Web application and execute the following to make a call to the controller:
-
-* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
-
 The following shows an example of submitting a request resulting in the publishing of the passed domain-event:
 
 ![image](./img/messaging/domainevent.passed.request.png)
@@ -270,7 +275,6 @@ Next, submit a request that will result in the publishing of a failed domain-eve
 The following shows the corresponding log:
 
 ![image](./img/messaging/domainevent.failed.log.png)
-![image](./img/messaging/domainevent.failed.log2.png)
 
 Lastly, submit a request that will result in an exception being thrown from an event handler:
 
@@ -279,4 +283,4 @@ Lastly, submit a request that will result in an exception being thrown from an e
 The following shows the detailed error log:
 ![image](./img/messaging/domainevent.error.log.png)
 
-Note that the above log shows the messages that were published that lead up to the exception.  In this case, a command was sent that published a domain-event where the handler threw an exception.  In addition, the details of the raised exception is contained on the log written for the domain-event.
+Note that the above log shows the messages that were published that lead up to the exception.  In this case, a command was sent that published a domain-event where the handler threw an exception.  In addition, the details of the raised exception are contained on the log written for the domain-event.
