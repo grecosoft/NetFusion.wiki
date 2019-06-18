@@ -107,7 +107,7 @@ dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging
 
 Create a directory named *Handlers* and add the following class definition:
 
-```C#
+```bash
 mkdir ./src/Demo.App/Handlers
 touch ./src/Demo.App/Handlers/RegistrationHandler.cs
 nano ./src/Demo.App/Handlers/RegistrationHandler.cs
@@ -474,7 +474,9 @@ namespace Demo.WebApi.Models
 }
 ```
 
-* $ nano ./src/Demo.WebApi/Controllers/RegistrationController.cs
+```bash
+nano ./src/Demo.WebApi/Controllers/RegistrationController.cs
+```
 
 ```C#
 
@@ -519,4 +521,5 @@ Next, submit a request containing an invalid value to trigger an exception so th
 ![image](./img/messaging/command.async.error.request.png)
 
 The following shows the detailed error log:
+
 ![image](./img/messaging/command.async.error.log.png)
