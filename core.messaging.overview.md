@@ -46,9 +46,6 @@ public void ConfigureServices(IServiceCollection services)
         .AddMessaging()
 
         .AddPlugin<CorePlugin>()
-        .InitPluginConfig<ValidRangeConfig>(
-            range => range.SetRange(1000, 5000))
-        
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
