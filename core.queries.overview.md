@@ -16,7 +16,29 @@ The query implementation is based on the CQRS (Command Query Responsibility Segr
 
 ## Bootstrap Configuration
 
-The query implementation does not require the application container to be configured.  However, a configuration must be specified if filters are utilized.  These will be discussed in a later section.
+For queries to be dispatched, the messaging plugin must be added to the composite-container.  The following shows adding of the plugin within the WebApi project's *Startup* class:
+
+```C#
+public void ConfigureServices(IServiceCollection services)
+        {        
+            services.CompositeAppBuilder(_loggerFactory, _configuration)
+                
+                .AddSettings()
+                .AddMessaging()     
+                
+                .AddPlugin<CorePlugin>()
+                .InitPluginConfig<ValidRangeConfig>(
+                    range => range.SetRange(1000, 5000))
+                
+                .AddPlugin<InfraPlugin>()
+                .AddPlugin<AppPlugin>()
+                .AddPlugin<DomainPlugin>()
+                .AddPlugin<WebApiPlugin>()
+                .Build();
+
+            services.AddMvc();
+        }
+```
 
 ## Example
 
@@ -26,8 +48,10 @@ Note that the code examples are a continuation of the examples completed within 
 
 As with commands, queries are often located within an application's project representing the domain.  Create the following entity to be the return type of the query:
 
-* $ > ./src/Demo.Domain/Entities/Car.cs
-* $ nano ./src/Demo.Domain/Entities/Car.cs
+```bash
+touch ./src/Demo.Domain/Entities/Car.cs
+nano ./src/Demo.Domain/Entities/Car.cs
+```
 
 ```C#
 namespace Demo.Domain.Entities
@@ -45,9 +69,11 @@ namespace Demo.Domain.Entities
 
 Then create a query named *QueryCarsOnSale* by deriving from the based *Query* class:
 
-* $ mkdir ./src/Demo.Domain/Queries
-* $ > ./src/Demo.Domain/Queries/QueryCarsOnSale.cs
-* $ nano ./src/Demo.Domain/Queries/QueryCarsOnSale.cs
+```bash
+mkdir ./src/Demo.Domain/Queries
+touch ./src/Demo.Domain/Queries/QueryCarsOnSale.cs
+nano ./src/Demo.Domain/Queries/QueryCarsOnSale.cs
+```
 
 ```C#
 using Demo.Domain.Entities;
@@ -73,8 +99,10 @@ namespace Demo.Domain.Queries
 
 This example will download the data to be queried from the Internet.  Create the following adapter to download the data:
 
-* $ > ./src/Demo.Domain/Adapters/AutoSalesInfo.cs
-* $ nano ./src/Demo.Domain/Adapters/AutoSalesInfo.cs
+```bash
+touch ./src/Demo.Domain/Adapters/AutoSalesInfo.cs
+nano ./src/Demo.Domain/Adapters/AutoSalesInfo.cs
+```
 
 ```C#
 namespace Demo.Domain.Adapters
@@ -90,8 +118,12 @@ namespace Demo.Domain.Adapters
 }
 ```
 
-* $ > ./src/Demo.Domain/Adapters/ISalesDataAdapter.cs
-* $ nano ./src/Demo.Domain/Adapters/ISalesDataAdapter.cs
+The following contract represents a call to an external data-data source:
+
+```bash
+touch ./src/Demo.Domain/Adapters/ISalesDataAdapter.cs
+nano ./src/Demo.Domain/Adapters/ISalesDataAdapter.cs
+```
 
 ```C#
 using System.Threading.Tasks;
@@ -106,8 +138,12 @@ namespace Demo.Domain.Adapters
 }
 ```
 
-* $ > ./src/Demo.Infra/SalesDataAdapter.cs
-* $ nano ./src/Demo.Infra/SalesDataAdapter.cs
+The following adapter class implements the adapter interface by invoking an external web-api and converts the response into the *AutoSalesInfo* class contained within the domain:
+
+``` bash
+touch ./src/Demo.Infra/SalesDataAdapter.cs
+nano ./src/Demo.Infra/SalesDataAdapter.cs
+```
 
 ```C#
 using System.Linq;
@@ -161,23 +197,23 @@ The data returned from the above web request is as follows:
 
 Update the *AdapterModule* to the following:
 
-* $ nano ./src/Demo.Infra/AdapterModule.cs
+```bash
+nano ./src/Demo.Infra/AdapterModule.cs
+```
 
 ```C#
+using Demo.Domain.Adapters;
 using Microsoft.Extensions.DependencyInjection;
 using NetFusion.Bootstrap.Plugins;
 
-namespace Demo.Infra
+namespace Demo.Infra.Plugin.Modules
 {
     public class AdapterModule : PluginModule
     {
         public override void RegisterServices(IServiceCollection services)
         {
-            services.AddSingleton<IRegistrationDataAdapter,
-                 RegistrationDataAdapter>();
-
-            services.AddSingleton<ISalesDataAdapter,
-                 SalesDataAdapter>();
+            services.AddSingleton<IRegistrationDataAdapter, RegistrationDataAdapter>();
+            services.AddSingleton<ISalesDataAdapter, SalesDataAdapter>();
         }
     }
 }
@@ -186,29 +222,32 @@ namespace Demo.Infra
 
 This example will define a handler component named **AutoSalesHandler* as the query consumer.  Define this class as follows within the *Demo.App* project:
 
-* $ > ./src/Demo.App/Handlers/AutoSalesHandler.cs
-* $ nano ./src/Demo.App/Handlers/AutoSalesHandler.cs
+```bash
+touch ./src/Demo.App/Handlers/AutoSalesHandler.cs
+nano ./src/Demo.App/Handlers/AutoSalesHandler.cs
+```
 
 ```C#
-using System.Threading.Tasks;
+using System;
 using System.Linq;
+using System.Threading.Tasks;
+using Demo.Domain.Adapters;
 using Demo.Domain.Entities;
 using Demo.Domain.Queries;
-using Demo.Domain.Adapters;
 using NetFusion.Messaging;
-using System;
 
-namespace Demo.Domain.Handlers
+namespace Demo.App.Handlers
 {
     public class AutoSalesHandler : IQueryConsumer
     {
-        private ISalesDataAdapter _adapter;
+        private readonly ISalesDataAdapter _adapter;
 
         public AutoSalesHandler(ISalesDataAdapter adapter)
         {
             _adapter = adapter;
         }
 
+        [InProcessHandler]
         public async Task<Car[]> Search(QueryCarsOnSale query)
         {
             var results = await _adapter.GetInventory(query.Make, query.Year);
@@ -232,12 +271,14 @@ namespace Demo.Domain.Handlers
 }
 ```
 
-Notice that query consumers are any component implementing the *IQueryConsumer* maker interface.  The *NetFusion.Messaging* plug-in automatically registers all query consumers with the Service Collection as scoped lifetime components.  All the application needs to declare is the component.  There can only be one query consumer for a query.
+Notice that query consumer handlers are any component implementing the *IQueryConsumer* maker interface with a method accepting a parameter of the query's type decorated with the *InProcessHandler* attribute.  The *NetFusion.Messaging* plug-in automatically registers all query consumers with the Service Collection as scoped lifetime components.  All the application needs to declare is the query-handler.  There can only be one query-handler for a query.
 
 Add the following WebApi controller method to dispatch the query:
 
-* $ > ./src/Demo.WebApi/Controllers/InventoryController.cs
-* $ nano ./src/Demo.WebApi/Controllers/InventoryController.cs
+```bash
+touch ./src/Demo.WebApi/Controllers/InventoryController.cs
+nano ./src/Demo.WebApi/Controllers/InventoryController.cs
+```
 
 ```C#
 using System.Threading.Tasks;
@@ -269,9 +310,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-Rung the server application and test the execution of the query:
-
-* dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
+Run the WebApi server application and test the execution of the query:
 
 Test the dispatching of the query by invoking the WebApi method as follows:
 ![image](./img/messaging/query.request.png)
