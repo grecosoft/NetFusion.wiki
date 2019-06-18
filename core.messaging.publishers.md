@@ -2,15 +2,17 @@
 
 Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process and the publisher.  This is the publisher used by the messaging code examples.
 
-Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ* and/or *Redis*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
+Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Redis*, and/or *AMQP*  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
 
 The following code shows clearing all default message publishers and manually adding a publisher used for demonstration.  The demonstration publisher simply logs the correlation ID of the message.
 
 Create the following message publisher:
 
-* $ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging
-* $ > ./src/Demo.Infra/ExamplePublisher.cs
-* $ nano ./src/Demo.Infra/ExamplePublisher.cs
+```bash
+dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging
+touch ./src/Demo.Infra/ExamplePublisher.cs
+nano ./src/Demo.Infra/ExamplePublisher.cs
+```
 
 ```C#
 using System.Threading;
@@ -48,99 +50,42 @@ Next, add the *ExamplePublisher* to the bootstrap configuration using the *Messa
 * $ nano ./src/Demo.WebApi/Startup.cs
 
 ```C#
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using NetFusion.Bootstrap.Container;
-using System;
-using NetFusion.Bootstrap.Configuration;
-using NetFusion.Messaging.Config;
-using Demo.Infra;
-
-namespace Demo.WebApi
-{
-    // Configures the HTTP request pipeline and bootstraps the NetFusion 
-    // application container.
-    public class Startup
-    {
-        private readonly IConfiguration _configuration;
-        private readonly ILoggerFactory _loggerFactory;
-
-        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory)
+public void ConfigureServices(IServiceCollection services)
+{        
+    services.CompositeAppBuilder(_loggerFactory, _configuration)
+        
+        .AddSettings()
+        .AddMessaging()
+        .InitPluginConfig<MessageDispatchConfig>(config =>
         {
-            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory)); 
-        }
+            config.ClearPublishers();
+            config.AddPublisher<ExamplePublisher>();
+        })
 
-        public IServiceProvider ConfigureServices(IServiceCollection services)
-        {
-            // Support REST/HAL based API responses.
-            services.AddMvc(options => {
+        .AddPlugin<CorePlugin>()
+        .InitPluginConfig<ValidRangeConfig>(
+            range => range.SetRange(1000, 5000))
+        
+        .AddPlugin<InfraPlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<DomainPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Build();
 
-            });
-
-            // Create and NetFusion application container based on Microsoft's abstractions:
-            var builtContainer = CreateAppContainer(services, _configuration, _loggerFactory);
-
-            // Start all modules in the application container and return created service-provider.
-            // If an open-source DI container is needed, this is where it would be populated and returned.
-            builtContainer.Start();
-            return builtContainer.ServiceProvider;
-        }
-
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env,
-            IApplicationLifetime applicationLifetime)
-        {
-            // This registers a method to be called when the Web Application is stopped.
-            // In this case, we want to delegate to the NetFusion AppContainer so it can
-            // safely stopped.
-            applicationLifetime.ApplicationStopping.Register(OnShutdown);
-
-            app.UseAuthentication();
-            app.UseMvc();
-        }
-
-        // Creates a NetFusion application container used to populate the service-collection 
-        // for a set of discovered plug-ins.
-        private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfiguration configuration, ILoggerFactory loggerFactory)
-        {
-            // Creates an instance of a type resolver that will look for plug-ins within 
-            // the assemblies matching the passed patterns.
-            var typeResolver = new TypeResolver(
-                "Demo.WebApi",
-                "Demo.*");
-
-            return services.CreateAppBuilder(configuration, loggerFactory, typeResolver)
-                .Bootstrap(c => {
-                        c.WithConfig<MessageDispatchConfig>(dc => {
-                        dc.ClearMessagePublishers();
-                        dc.AddMessagePublisher<ExamplePublisher>();
-                    });
-
-                    c.WithServices(reg =>
-                     {
-                         //  Any additional services or overrides can be registered here.
-                     });
-                })
-                .Build();
-        }
-
-        private static void OnShutdown()
-        {
-            AppContainer.Instance.Dispose();
-        }
-    }
+    services.AddMvc();
 }
 ```
 
+**NOTE:  After running this example, make sure that the call to clear any registered providers and adding the example provider are removed or commented out.  If not, other examples will not correctly function.**
+
 Test the above configuration by completing the following:
 
-1. Create the following test domain-event:
+Create the following test domain-event:
 
-* $ > ./src/Demo.Domain/Events/NewCustomerDomainEvent.cs
-* $ nano ./src/Demo.Domain/Events/NewCustomerDomainEvent.cs
+```bash
+touch ./src/Demo.Domain/Events/NewCustomerDomainEvent.cs
+nano ./src/Demo.Domain/Events/NewCustomerDomainEvent.cs
+```
 
 ```C#
 using NetFusion.Messaging.Types;
@@ -161,10 +106,12 @@ namespace Demo.Domain.Events
 }
 ```
 
-2. Create the following test WebApi controller:
+Next, create the following test WebApi controller:
 
-* $ > ./src/Demo.WebApi/Controllers/ExtensionsController.cs
-* $ nano ./src/Demo.WebApi/Controllers/ExtensionsController.cs
+```bash
+touch ./src/Demo.WebApi/Controllers/ExtensionsController.cs
+nano ./src/Demo.WebApi/Controllers/ExtensionsController.cs
+```
 
 ```C#
 using System.Threading.Tasks;
@@ -194,10 +141,11 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-3. Invoke test controller URL:
+Invoke test controller URL after running the WebApi project:
 
-* dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
-* $ curl http://localhost:5000/api/messaging/extensions/new-customer
+```bash
+curl http://localhost:5000/api/messaging/extensions/new-customer
+```
 
 Then verify that the log message written by the example publisher is written to the console:
 
