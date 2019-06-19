@@ -1,16 +1,21 @@
 # RabbitMq - Direct Exchanges
 
-A direct message exchange is based on a string value comparison used to determine the associated queues to which the message should be delivered.  Domain-Events are published to direct exchanges and are often used for microservice integration.  
+A direct message exchange is based on a string value comparison used to determine the associated queues to which the message should be delivered.  Domain-Events are published to direct exchanges and are often used for micro-service integration.  
 
 Note that this is very similar to a topic exchange but the string value is not based on a pattern comparison.   A domain-event will be delivered to a queue if a binding route-key exactly matches the route-key associated with the published message.
 
 ## Overview
 
-Domain events published to direct exchanges are often used for microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
+Domain events published to direct exchanges are often used for micros-ervice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
 
-The message publisher specifies a *RouteKey* containing a simple string value based on an agreed convention between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other microservices that an property sale has been completed in a given state:  WV
+The message publisher specifies a *RouteKey* containing a simple string value based on an agreed convention between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other micro-services that an property sale has been completed in a given state:  WV
 
 The following is an example of a domain-event.  Note that for this example, the domain-event will be directly bound to the posted HTTP state and published.  The route-key will be specified within the Web controller.  This is a developer decision, however, most resources suggest making domain-events non-mutable.
+
+```bash
+touch ./src/Demo.Domain/Events/PropertySold.cs
+nano ./src/Demo.Domain/Events/PropertySold.cs
+```
 
 ```C#
 using NetFusion.Messaging.Types;
@@ -29,22 +34,22 @@ namespace Demo.Domain.Events
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *Demo.Domain.Events* directory of the *Demo.WebApi* and *Demo.Client* projects.
-
-* Demo.Domain is referenced by the WebApi project that will be publishing the domain-event.
-* Demo.Client is a standalone console application representing a subscriber.
-
-Note that most microservice references suggest not sharing message types between the publisher and the subscriber to reduce coupling.
+Using the sample application as a reference, this class is contained within the events directory of the *Demo.Domain* project.
 
 ## Publisher
 
-For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.WebApi* project of the sample application.  The file is named *ExchangeRegistry* and contains the following direct exchange declaration:
+For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following direct exchange declaration:
+
+```bash
+touch ./src/Demo.Infra/ExchangeRegistry.cs
+nano ./src/Demo.Infra/ExchangeRegistry.cs
+```
 
 ```C#
 using Demo.Domain.Events;
 using NetFusion.RabbitMQ.Publisher;
 
-namespace Demo.WebApi
+namespace Demo.Infra
 {
     public class ExchangeRegistry : ExchangeRegistryBase
     {
@@ -56,9 +61,14 @@ namespace Demo.WebApi
 }
 ```
 
-This indicates that when the *PropertySold* domain event is published, it should be sent to the "RealEstate"* exchange defined on the broker referenced by the "testBus" application configuration setting.
+This indicates that when the *PropertySold* domain event is published, it should be sent to the "RealEstate" exchange defined on the broker referenced by the "testBus" application configuration setting.
 
 The following is an example of the domain-event being published from an WebApi controller:
+
+```bash
+touch ./src/Demo.WebApi/Controllers/SampleDirectController.cs
+nano ./src/Demo.WebApi/Controllers/SampleDirectController.cs
+```
 
 ```C#
 using System;
@@ -93,7 +103,7 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing microservices declare message handlers for the domain-events that are of interest.  When defining the message handler, the *DirectQueueAttribute* is used to specify the route-key(s) used with the binding.  The *DirectQueueAttribute* is used to specify the following:
+Subscribing micro-services declare message handlers for the domain-events that are of interest.  When defining the message handler, the *DirectQueueAttribute* is used to specify the route-key(s) used with the binding.  The *DirectQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the exchange and queue should be created.
 * The name of the queue to be created that will be bound to the message handler.
@@ -102,14 +112,43 @@ Subscribing microservices declare message handlers for the domain-events that ar
 
 The following shows two different event handlers being specified for the same exchange but for different queues bound by a set of route-key values:
 
+```bash
+mkdir ./src/Demo.Subscriber/Events
+touch ./src/Demo.Subscriber/Events/PropertySold.cs
+nano ./src/Demo.Subscriber/Events/PropertySold.cs
+```
+
+```C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Subscriber.Events
+{
+    public class PropertySold : DomainEvent
+    {
+        public string Address { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string Zip { get; set; }
+        public decimal AskingPrice { get; set; }
+        public decimal SoldPrice { get; set; }
+    }
+}
+
+```
+
+```bash
+touch ./src/Demo.Subscriber/SampleDirectHandler.cs
+nano ./src/Demo.Subscriber/SampleDirectHandler.cs
+```
+
 ```C#
 using System;
-using Demo.Domain.Events;
+using Demo.Subscriber.Events;
 using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;
 
-namespace Demo.Client.Handlers
+namespace Demo.Subscriber
 {
     public class SampleDirectHandler : IMessageConsumer
     {
