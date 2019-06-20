@@ -12,7 +12,13 @@ The publisher configures the queue and *action-namespace* for each command on wh
 
 The following is an example of a command that will be associated with a work queue.
 
+```bash
+touch ./src/Demo.Domain/Commands/CalculateAutoTax.cs
+nano ./src/Demo.Domain/Commands/CalculateAutoTax.cs
+```
+
 ```C#
+using Demo.Domain.Entities;
 using NetFusion.Messaging.Types;
 
 namespace Demo.Domain.Commands
@@ -23,7 +29,15 @@ namespace Demo.Domain.Commands
         public string ZipCode { get; set; }
     }
 }
+```
 
+```bash
+touch ./src/Demo.Domain/Commands/CalculatePropertyTax.cs
+nano ./src/Demo.Domain/Commands/CalculatePropertyTax.cs
+```
+
+```C#
+using Demo.Domain.Entities;
 using NetFusion.Messaging.Types;
 
 namespace Demo.Domain.Commands
@@ -36,10 +50,17 @@ namespace Demo.Domain.Commands
         public string Zip { get; set; }
     }
 }
+```
 
+```bash
+touch ./src/Demo.Domain/Entities/TaxCalc.cs
+nano ./src/Demo.Domain/Entities/TaxCalc.cs
+```
+
+```C#
 using System;
 
-namespace Demo.Domain.Commands
+namespace Demo.Domain.Entities
 {
     public class TaxCalc
     {
@@ -49,19 +70,18 @@ namespace Demo.Domain.Commands
 }
 ```
 
-Using the sample application as a reference, these classes are contained within the *Demo.Domain.Commands* directory of the *Demo.WebApi* and *Demo.Client* projects.
-
-* Demo.Domain is referenced by the WebApi project that will be publishing the domain-event.
-* Demo.Client is a standalone console application representing a subscriber.
-
-Note that most microservice references suggest not sharing message types between the publisher and the subscriber to reduce coupling.
+Using the sample application as a reference, these classes are contained within the *Commands* and *Entities* directories of the *Demo.Domain* project.
 
 ## Publisher
 
-For the above commands, the publisher defines the queue to which they should be delivered and their associated *action-namespace*.  For this example, both commands will be delivered to the same queue.  Add the following two entries to the *ExchangeRegistry* class within the *Domain.WebApi* project.
+For the above commands, the publisher defines the queue to which they should be delivered and their associated *action-namespace*.  For this example, both commands will be delivered to the same queue.  Add the following two entries to the *ExchangeRegistry* class within the *Domain.Infra* project.
+
+```bash
+nano ./src/Demo.Infra/ExchangeRegistry.cs
+```
 
 ```C#
-using Demo.Demo.Commands;
+using Demo.Domain.Commands;
 using NetFusion.RabbitMQ.Publisher;
 
 namespace Demo.Infra
@@ -79,10 +99,16 @@ namespace Demo.Infra
 
 The following is an example of the commands being published from an WebApi controller:
 
+```bash
+touch ./src/Demo.WebApi/Controllers/SampleRpcController.cs
+nano ./src/Demo.WebApi/Controllers/SampleRpcController.cs
+```
+
 ```C#
 using System;
 using System.Threading.Tasks;
 using Demo.Domain.Commands;
+using Demo.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
@@ -116,24 +142,91 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *RpcQueue* attribute is used to specify the queue name and associated command namespace.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *RpcQueueAttribute* is used to specify the following:
+Subscribing micro-services declare message handlers for the commands they understand how to process.  When defining the message handler, the *RpcQueue* attribute is used to specify the queue name and associated command namespace.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *RpcQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the queue should be created.
 * The queue name to which publishers can send commands.
 * The action-namespace to which publishers can send a command.
 * Any command messages with a route-key value matching the queue name will be dispatched to the message handler with the matching namespace.
-* Since a queue and action-namespaces are a means of allowing a microservice to define commands it knows how to process, the queue name and namespaces need to be communicated to publishers that will be sending commands.
+* Since a queue and action-namespaces are a means of allowing a micro-service to define commands it knows how to process, the queue name and namespaces need to be communicated to publishers that will be sending commands.
 * No identifier is appended to the queue name.
 
-The following shows a handler subscribing to a RPC queue:
+To keep the subscriber decoupled from the publisher, define the following commands and domain entity:
+
+```bash
+touch ./src/Demo.Subscriber/Commands/CalculateAutoTax.cs
+nano ./src/Demo.Subscriber/Commands/CalculateAutoTax.cs
+```
+
+```C#
+using Demo.Subscriber.Entities;
+using NetFusion.Messaging.Types;
+
+namespace Demo.Subscriber.Commands
+{
+    public class CalculateAutoTax : Command<TaxCalc>
+    {
+        public string Vin { get; set; }
+        public string ZipCode { get; set; }
+    }
+}
+```
+
+```bash
+touch ./src/Demo.Subscriber/Commands/CalculatePropertyTax.cs
+nano ./src/Demo.Subscriber/Commands/CalculatePropertyTax.cs
+```
+
+```C#
+using Demo.Subscriber.Entities;
+using NetFusion.Messaging.Types;
+
+namespace Demo.Subscriber.Commands
+{
+    public class CalculatePropertyTax : Command<TaxCalc>
+    {
+        public string Address { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string Zip { get; set; }
+    }
+}
+```
+
+```bash
+mkdir ./src/Demo.Subscriber/Entities
+touch ./src/Demo.Subscriber/Entities/TaxCalc.cs
+nano ./src/Demo.Subscriber/Entities/TaxCalc.cs
+```
 
 ```C#
 using System;
-using Demo.Domain.Commands;
+
+namespace Demo.Subscriber.Entities
+{
+    public class TaxCalc
+    {
+        public decimal Amount { get; set; }
+        public DateTime DateCalculated { get; set; }
+    }
+}
+```
+
+The following shows a handler subscribing to a RPC queue:
+
+```bash
+touch ./src/Demo.Subscriber/SampleRpcHandler.cs
+nano ./src/Demo.Subscriber/SampleRpcHandler.cs
+```
+
+```C#
+using System;
+using Demo.Subscriber.Commands;
+using Demo.Subscriber.Entities;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;
 
-namespace Demo.Client.Handlers
+namespace Demo.Subscriber
 {
     public class SampleRpcHandler : IMessageConsumer
     {

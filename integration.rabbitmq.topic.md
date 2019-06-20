@@ -1,16 +1,21 @@
 # RabbitMq - Topic Exchanges
 
-A topic message exchange is based on a string value consisting of a pattern used to determine the associated queues to which the message should be delivered.  Domain-events are published to topic exchanges and are often used for microservice integration.  The values within the *RouteKey* are often based on property values of the associated domain-event.
+A topic message exchange is based on a string value consisting of a pattern used to determine the associated queues to which the message should be delivered.  Domain-events are published to topic exchanges and are often used for micro-service integration.  The values within the *RouteKey* are often based on property values of the associated domain-event.
 
 ## Overview
 
-Domain-events published to topic exchanges are often used for microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching the specified route-key patterns.  If a consumer is not executing, the message will be queued and delivered the next the is starts.
+Domain-events published to topic exchanges are often used for micro-service integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching the specified route-key patterns.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
 
-The message publisher specifies a *RouteKey* containing a period delimited value based on an agreed pattern between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other microservices that an automobile has been sold:  VW.AllTrack.2017
+The message publisher specifies a *RouteKey* containing a period delimited value based on an agreed pattern between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other micro-services that an automobile has been sold:  VW.AllTrack.2017
 
-For the above example route-key, the following is a valid matching pattern:  VW.*.2017, VW.AllTrack.*
+For the above example route-key, the following is a valid matching pattern:  VW.*.2017, VW.AllTrack.* for all years of the same make and model.
 
 The following is an example of a domain-event:
+
+```bash
+touch ./src/Demo.Domain/Events/AutoSalesCompleted.cs
+nano ./src/Demo.Domain/Events/AutoSalesCompleted.cs
+```
 
 ```C#
 using NetFusion.Messaging.Types;
@@ -28,16 +33,15 @@ namespace Demo.Domain.Events
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *Demo.Domain.Events* directory of the *Demo.WebApi* and *Demo.Client* projects.
-
-* Demo.Domain is referenced by the WebApi project that will be publishing the domain-event.
-* Demo.Client is a standalone console application representing a subscriber.
-
-Note that most microservice references suggest not sharing message types between the publisher and the subscriber to reduce coupling.
+Using the sample application as a reference, this class is contained within the *Events* directory of the *Demo.Domain* project.
 
 ## Publisher
 
-For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.WebApi* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
+For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call the the *DefineTopicExchange* method:
+
+```bash
+nano ./src/Demo.Infra/ExchangeRegistry.cs
+```
 
 ```C#
 using Demo.App.DomainEvents;
@@ -55,9 +59,14 @@ namespace Demo.Infra
 }
 ```
 
-This indicates that when the *AutoSaleCompleted* domain event is published, it should be sent to the "CompletedAutoSales"* exchange defined on the broker referenced by the "testBus" application configuration setting.
+This indicates that when the *AutoSaleCompleted* domain event is published, it should be sent to the "CompletedAutoSales" exchange defined on the broker referenced by the "testBus" application configuration setting.
 
 The following is an example of the domain-event being published from an WebApi controller:
+
+```bash
+touch ./src/Demo.WebApi/Controllers/SampleTopicController.cs
+nano ./src/Demo.WebApi/Controllers/SampleTopicController.cs
+```
 
 ```C#
 using System;
@@ -96,22 +105,50 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing microservices declare message handlers for the domain-events that are of interest.  When defining the message handler, the *TopicQueueAttribute* is used to specify the pattern used for the binding.  The *TopicQueueAttribute* is used to specify the following:
+Subscribing micro-services declare message handlers for the domain-events that are of interest.  When defining the message handler, the *TopicQueueAttribute* is used to specify the pattern used for the binding.  The *TopicQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the exchange and queue should be created.
 * The name of the queue to be created that will be bound to the message handler.
 * The pattern, based on the *RouteKey* value used to determine which messages should be placed within the queue when delivered to the exchange.
 
+Define the event that will be used by the subscriber's event handlers:
+
+```
+touch ./src/Demo.Subscriber/Events/AutoSalesCompleted.cs
+nano ./src/Demo.Subscriber/Events/AutoSalesCompleted.cs
+```
+
+```C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Subscriber.Events
+{
+    public class AutoSaleCompleted : DomainEvent
+    {
+        public string Make { get; set; }
+        public string Model { get; set; }
+        public int Year { get; set; }
+        public string Color { get; set; }
+        public bool IsNew { get; set; }
+    }
+}
+```
+
 The following shows two different event handlers being specified for the same queue but for different patterns:
+
+```bash 
+touch ./src/Demo.Subscriber/SampleTopicHandler.cs
+nano ./src/Demo.Subscriber/SampleTopicHandler.cs
+```
 
 ```C#
 using System;
-using Demo.Domain.Events;
+using Demo.Subscriber.Events;
 using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;
 
-namespace Demo.Client.Handlers
+namespace Demo.Handlers
 {
     public class SampleTopicHandler : IMessageConsumer
     {

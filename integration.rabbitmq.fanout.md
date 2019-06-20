@@ -1,12 +1,17 @@
 # RabbitMq - Fan-Out Exchanges
 
-Unlike the direct an topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges and are often used for microservice notifications.  When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.  Unlike Domain-events with associated direct and topic exchanges, used for microservice integration, a fan-out event allows for microservice notifications.  These notifications are not queued and are only received when consumers are connected.  
+Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges are often used for micro-service notifications.  When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.  Unlike Domain-events with associated direct and topic exchanges, used for micro-service integration, a fan-out event allows for micro-service notifications.  These notifications are not queued and are only received when consumers are connected.  
 
 ## Overview
 
 Domain-events associated with a fan-out exchange do not utilize the route-key.  Also, the subscribers are only notified of the domain-events when they are connected to the exchange and bound to a queue.  Since these type of domain-events are used for broadcasting notifications, subscribers are only concerned about the notifications occurring when connected.
 
 The following is an example of a domain-event used for sending a notification:
+
+```bash
+touch ./src/Demo.Domain/Events/TemperatureReading.cs
+nano ./src/Demo.Domain/Events/TemperatureReading.cs
+```
 
 ```C#
 using NetFusion.Messaging.Types;
@@ -28,22 +33,21 @@ namespace Demo.Domain.Events
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *Demo.Domain.Events* directory of the *Demo.WebApi* and *Demo.Client* projects.
-
-* Demo.Domain is referenced by the WebApi project that will be publishing the domain-event.
-* Demo.Client is a standalone console application representing a subscriber.
-
-Note that most microservice references suggest not sharing message types between the publisher and the subscriber to reduce coupling.
+Using the sample application as a reference, this class is contained within the *Events* directory of the *Demo.Domain* project.
 
 ## Publisher
 
-For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.WebApi* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
+For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
+
+```bash
+nano ./src/Demo.Infra/ExchangeRegistry.cs
+```
 
 ```C#
 using Demo.Domain.Events;
 using NetFusion.RabbitMQ.Publisher;
 
-namespace Demo.WebApi
+namespace Demo.Infra
 {
     public class ExchangeRegistry : ExchangeRegistryBase
     {
@@ -58,6 +62,11 @@ namespace Demo.WebApi
 This indicates that when the *TemperatureReading* domain event is published, it should be sent to the "TemperatureReading" exchange defined on the broker referenced by the "testBus" application configuration setting.
 
 The following is an example of the domain-event being published from an WebApi controller:
+
+```bash
+touch ./src/Demo.WebApi/Controllers/SampleFanoutController.cs
+nano ./src/Demo.WebApi/Controllers/SampleFanoutController.cs
+```
 
 ```C#
 using System;
@@ -90,13 +99,45 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing microservices declare message handlers for the domain-events that are of interest.  When defining the message handler, the *FanOutQueueAttribute* is used to specify the exchange name.  Since this type of exchange does not specify any criteria, for filtering messages that are to be received, a queue name is not specified to describe the queue.  Instead, the exchange name will be used as the queue name (see note below).  The *FanOutQueueAttribute* is used to specify the following:
+Subscribing micro-services declare message handlers for the domain-events that are of interest.  When defining the message handler, the *FanOutQueueAttribute* is used to specify the exchange name.  Since this type of exchange does not specify any criteria, for filtering messages that are to be received, a queue name is not specified to describe the queue.  Instead, the exchange name will be used as the queue name (see note below).  The *FanOutQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the exchange and queue should be created.
 * The associated exchange name.
 * A queue name will be the same as the exchange name but will have an unique GUID value appended.
 
+The following is the definition for the domain-event used by the subscriber:
+
+```bash
+touch ./src/Demo.Subscriber/Events/TemperatureReader.cs
+nano ./src/Demo.Subscriber/Events/TemperatureReader.cs
+```
+
+```C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Domain.Events
+{
+    public class TemperatureReading : DomainEvent
+    {
+        public string Zip { get; set; }
+        public decimal Reading { get; set; }
+        public Coordinates Coordinates { get; set; }
+    }
+
+    public class Coordinates
+    {
+        public decimal North { get; set; }
+        public decimal West { get; set; }
+    }
+}
+```
+
 The following shows a handler subscribing to a fan-out exchange:
+
+```bash
+touch ./src/Demo.Subscriber/SampleFanoutHandler.cs
+nano ./src/Demo.Subscriber/SampleFanoutHandler.cs
+```
 
 ```C#
 using System;
@@ -105,7 +146,7 @@ using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;
 
-namespace Demo.Client.Handlers
+namespace Demo.Subscriber
 {
     public class SampleFanoutHandler : IMessageConsumer
     {
