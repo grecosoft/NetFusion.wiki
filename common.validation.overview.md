@@ -12,9 +12,10 @@ Regardless of the implementation, classes can specify custom validations by impl
 
 Create the following two class examples implementing the *IObjectValidator* interface:
 
-* $ mkdir ./src/Demo.App/Entities
-* $ > ./src/Demo.App/Entities/Customer.cs
-* $ nano ./src/Demo.App/Entities/Customer.cs
+```bash
+touch ./src/Demo.Domain/Entities/Customer.cs
+nano ./src/Demo.Domain/Entities/Customer.cs
+```
 
 ```C#
 using System.Collections.Generic;
@@ -56,8 +57,10 @@ namespace Demo.App.Entities
 }
 ```
 
-* $ > ./src/Demo.App/Entities/Address.cs
-* $ nano ./src/Demo.App/Entities/Address.cs
+```bash
+touch ./src/Demo.Domain/Entities/Address.cs
+nano ./src/Demo.Domain/Entities/Address.cs
+```
 
 ```C#
 using System.ComponentModel.DataAnnotations;
@@ -93,8 +96,10 @@ These examples show specifying validation attributes on the properties and also 
 
 Add the following controller to invoke the validation code:
 
-* $ > ./src/Demo.WebApi/Controllers/ValidationController.cs
-* $ nano ./src/Demo.WebApi/Controllers/ValidationController.cs
+```bash
+touch ./src/Demo.WebApi/Controllers/ValidationController.cs
+nano ./src/Demo.WebApi/Controllers/ValidationController.cs
+```
 
 ```C#
 using Demo.App.Entities;
@@ -130,8 +135,6 @@ The *Validate* method of *IValidationService* returns an instance of the *Valida
 
 Enter the URL and the data shown in the following images to test a valid entity, an entity with invalid properties, and an entity with an invalid custom validation:
 
-* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
-
 ### Valid Entity
 
 ![IMAGE](./img/validation/valid.entity.response.png)
@@ -150,8 +153,10 @@ This section shows how to implement the *IObjectValidator* interface and registe
 
 ### Create Custom Validator
 
-* $ > ./src/Demo.Infra/CustomObjectValidator.cs
-* $ nano ./src/Demo.Infra/CustomObjectValidator.cs
+```bash
+touch ./src/Demo.Infra/CustomObjectValidator.cs
+nano ./src/Demo.Infra/CustomObjectValidator.cs
+```
 
 ```C#
 using System.Collections.Generic;
@@ -161,7 +166,7 @@ using System.Linq;
 namespace Demo.Infra
 {
     public class CustomObjectValidator : IObjectValidator
-    {
+    {      
         public object Object { get; }
         public bool IsValid { get; private set; }
 
@@ -184,6 +189,14 @@ namespace Demo.Infra
             return childValidator;
         }
 
+        public void AddChildren(IEnumerable<object> childObjects)
+        {
+            foreach (var childObj in childObjects)
+            {
+                AddChild(childObj);
+            }
+        }
+        
         public ValidationResultSet Validate()
         {
             var objProperties = Object.GetType().GetProperties();
@@ -193,8 +206,8 @@ namespace Demo.Infra
 
             if (IsValid) 
             {
-                string firstName = Object.GetType().GetProperty("FirstName").GetValue(Object) as string;
-                string lastName = Object.GetType().GetProperty("LastName").GetValue(Object) as string;
+                string firstName = Object.GetType().GetProperty("FirstName")?.GetValue(Object) as string;
+                string lastName = Object.GetType().GetProperty("LastName")?.GetValue(Object) as string;
 
                 IsValid = firstName == "Mark" && lastName == "Twain";
             }
@@ -212,7 +225,7 @@ namespace Demo.Infra
             return ValidationResultSet.ValidResult(Object);
         }
 
-        public bool Verify(bool predicate, string message, ValidationTypes level = ValidationTypes.Error)
+        public bool Verify(bool predicate, string message, ValidationTypes level = ValidationTypes.Error, params string[] propertyNames)
         {
             if (!predicate)
             {
@@ -220,6 +233,7 @@ namespace Demo.Infra
             }
             return predicate;
         }
+
     }
 }
 ```
@@ -229,28 +243,27 @@ namespace Demo.Infra
 The custom validator to use is specified during bootstrap using the *ValidationConfig* configuration.  The following shows the updated relevant bootstrap code:
 
 ```C#
-private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfiguration configuration, ILoggerFactory loggerFactory)
-{
-    var typeResolver = new TypeResolver(
-        "Demo.WebApi",
-        "Demo.*");
-
-    return services
-        .CreateAppBuilder(
-            configuration,
-            loggerFactory,
-            typeResolver)
-        .Bootstrap(c => {
-            c.WithConfig<ValidationConfig>(
-                vc => vc.UseValidatorType<CustomObjectValidator>());
+public void ConfigureServices(IServiceCollection services)
+{        
+    services.CompositeAppBuilder(_loggerFactory, _configuration)
+        
+        .InitContainerConfig<ValidationConfig>(config =>
+        {
+            config.UseValidatorType<CustomObjectValidator>();
         })
+
+        .AddPlugin<CorePlugin>()
+        .AddPlugin<InfraPlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<DomainPlugin>()
+        .AddPlugin<WebApiPlugin>()
         .Build();
+
+    services.AddMvc();
 }
 ```
 
 ### Test Custom Validator
-
-* $ dotnet run --project ./src/Demo.WebApi/Demo.WebApi.csproj
 
 The following shows posting data that will result in the custom validator reporting errors:
 
