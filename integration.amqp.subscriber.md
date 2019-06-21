@@ -4,7 +4,7 @@ This section discusses how to subscribe to Queues and Topics.  The consuming app
 queues and topics by decorating handler methods with the *Queue* and *Topic* attributes.  When a message
 is received, the corresponding handler is invoked having a parameter matching the command or domain-event.
 
-As with all message handlers in *NetFusion* the method can be synchronous or asynchronous and can be easily
+As with all message handlers in *NetFusion*, the method can be synchronous or asynchronous and can be easily
 changed based on the handler's needed implementation.
 
 The handler methods, marked with the *Queue* and *Topic* attributes need to know which configured AMQP host
@@ -15,18 +15,19 @@ this example, the host name would be: *claims-bus*.
 ## Subscribing to Messages
 
 This section defines a class that will handle the *CreateClaimSubmission* command and *ClaimStatusUpdated*
-domain-event.  Within the *Service.Client* project, define the handler as follows:
+domain-event.  Within the *Demo.Subscriber* project, define the follows:
 
-1. So there is no coupling between the publishing and subscribing applications, define versions of the
-  command and domain-event with the same structure as declared within the *Service.Domain* assembly.  The
-  *Service.Client* can optionally reference the *Service.Domain* project.  This is not being done within
-  this example since the publisher and subscriber will often not be part of the same business application.
-  Define the following within the *Commands* and *Events* directories of the *Service.Client* project:
+So there is no coupling between the publishing and subscribing applications, define versions of the command and domain-event with the same structure as declared within the *Demo.Domain* assembly.  The *Demo.Subscriber* can optionally reference the *Demo.Domain* project.  This is not being done within this example since the publisher and subscriber will often not be part of the same business application.  Define the following within the *Commands* and *Events* directories of the *Demo.Subscriber* project:
+
+```bash
+touch ./src/Demo.Subscriber/Commands/CreateClaimSubmission.cs
+nano ./src/Demo.Subscriber/Commands/CreateClaimSubmission.cs
+```
 
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Service.Client.Commands
+namespace Demo.Subscriber.Commands
 {
     public class CreateClaimSubmission : Command
     {
@@ -40,11 +41,16 @@ namespace Service.Client.Commands
 }
 ```
 
+```bash
+touch ./src/Demo.Subscriber/Events/ClaimStatusUpdated.cs
+nano ./src/Demo.Subscriber/Events/ClaimStatusUpdated.cs
+```
+
 ```C#
 using System;
 using NetFusion.Messaging.Types;
 
-namespace Service.Client.Events
+namespace Demo.Subscriber.Events
 {
     public class ClaimStatusUpdated : DomainEvent
     {
@@ -56,17 +62,23 @@ namespace Service.Client.Events
 }
 ```
 
-2. Next, define the message handler class as follows within the *Handlers* directory:
+Next, define the message handler class:
+
+```bash
+dotnet add ./src/Demo.Subscriber/Demo.Subscriber.csproj package NetFusion.AMQP
+touch ./src/Demo.Subscriber/SampleAmqpHandler.cs
+nano ./src/Demo.Subscriber/SampleAmqpHandler.cs
+```
 
 ```C#
 using System;
 using NetFusion.AMQP.Subscriber;
 using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
-using Service.Domain.Commands;
-using Service.Domain.Events;
+using Demo.Subscriber.Commands;
+using Demo.Subscriber.Events;
 
-namespace Service.Client.Handlers
+namespace Demo.Subscriber
 {
     [Host("claims-bus")]
     public class SampleAmqpHandler : IMessageConsumer
@@ -87,8 +99,7 @@ namespace Service.Client.Handlers
 }
 ```
 
-3. Lastly, the client needs the same AMQP as contained within the publishing Web application.  Add the
-  the following configuration to the *appsettings.json* within the *Service.Client* project:
+Lastly, the client needs the same AMQP as contained within the publishing Web application.  Add the the following configuration to the *appsettings.json* within the *Service.Client* project:
 
 ```json
 {
@@ -99,8 +110,8 @@ namespace Service.Client.Handlers
         {
           "hostName": "claims-bus",
           "hostAddress": "claims-bus.servicebus.windows.net",
-          "username": "RootManageSharedAccessKey",
-          "password": "7Uyd8M3G9DKEPxKa2uqKDnZxmRsdWkRp6+FJzi0k2K4="
+          "username": "Service-Bus-User",
+          "password": "Service-Bus-User-Password"
         }
       ]
     }
@@ -108,20 +119,36 @@ namespace Service.Client.Handlers
 }
 ```
 
+Also, the *NetFusion.AMQP* nuget containing the AMQP plugin must be referenced and added to the composite-container by calling the *AddAmqp* method:
+
+```C#
+public void ConfigureServices(IServiceCollection services)
+{        
+    services.CompositeAppBuilder(_loggerFactory, _configuration)
+        
+        .AddAmqp()
+
+        .AddPlugin<WebApiPlugin>()
+        .Build();
+
+    services.AddMvc();
+}
+```
+
 ## Publishing Messages
 
-This section publishes command and domain-event messages to the *SampleAmqpController* defined within the
-*Service.WebApi* project.  Before executing the below examples, make sure the *Service.Client* application
-is running.  After starting the *Service.WebApi* project, execute the following within Postman:
+This section publishes command and domain-event messages to the *AmqpController* defined within the
+*Demo.WebApi* project.  Before executing the below examples, make sure the *Demo.Subscriber* application
+is running.  After starting the *Demo.WebApi* project, execute the following within Postman:
 
 ![IMAGE](./img/amqp/send.queue.command.png)
 
-After the above is request is made, a log message should appear on the console of the *Service.Client* application
+After the above is request is made, a log message should appear on the console of the *Demo.Subscriber* application
 for the published command.
 
 ![IMAGE](./img/amqp/send.topic.domainevent.png)
 
-After the above is request is made, a log message should appear on the console of the *Service.Client* application
+After the above is request is made, a log message should appear on the console of the *Demo.Subscriber* application
 for the published domain-event.
 
 ![IMAGE](./img/amqp/amqp.consumer.gif)

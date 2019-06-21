@@ -14,16 +14,17 @@ The examples provided are based on *Azure Service Bus* which is AMQP compliant.
 
 The following show an example configuration:
 
-``` json
+```json
 {
   "netfusion": {
+
     "amqp": {
       "hosts": [
         {
           "hostName": "claims-bus",
           "hostAddress": "claims-bus.servicebus.windows.net",
-          "username": "RootManageSharedAccessKey",
-          "password": "PASSWORD"
+          "username": "Service-Bus-User",
+          "password": "Service-Bus-User-Password"
         }
       ]
     }
