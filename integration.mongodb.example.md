@@ -4,17 +4,19 @@ This tutorial will show configuring and accessing a MongoDB database.  An applic
 
 ## Configuration
 
-1. Add the *NetFusion.MongoDB* NuGet package to the Demo.Infra project by typing the following:
+Add the *NetFusion.MongoDB* NuGet package to the Demo.Infra project by typing the following:
 
-  * Navigate to the StartApp directory.
-  * dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.MongoDB
-  * dotnet restore
+```bash
+dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.MongoDB
+```
 
-2. Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a "Repositories" directory within the Demo.Infrastructure project:
+Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a "Repositories" directory within the *Demo.Infra* project:
 
-* $ mkdir ./src/Demo.Infra/Repositories
-* $ > ./src/Demo.Infra/Repositories/GeographicDB.cs
-* $ nano ./src/Demo.Infra/Repositories/GeographicDB.cs
+```bash
+mkdir ./src/Demo.Infra/Repositories
+touch ./src/Demo.Infra/Repositories/GeographicDB.cs
+nano ./src/Demo.Infra/Repositories/GeographicDB.cs
+```
 
 ```C#
  using NetFusion.MongoDB.Settings;
@@ -32,16 +34,18 @@ This tutorial will show configuring and accessing a MongoDB database.  An applic
 
 As with any other type of application setting, the class definition can be decorated with the *ConfigurationSection* attribute to specify the location of the settings within the configuration store.  
 
-3. Add the following to the host's appsettings.json file to specify the database connection:
+Add the following to the host's appsettings.json file to specify the database connection:
 
-    * $ nano ./src/Demo.WebApi/appsettings.json
+```bash
+$ nano ./src/Demo.WebApi/appsettings.json
+```
 
 ```JSON
 {
     "netfusion": {
         "mongoDB": {
             "geographicDB": {
-                "MongoUrl": "mongodb://localhost:27017",
+                "MongoUrl": "mongodb://localhost:27027",
                 "DatabaseName": "geographic"
             }
         }
@@ -51,31 +55,34 @@ As with any other type of application setting, the class definition can be decor
 
 ## Data Model
 
-1.  Define a class representing the model stored within the database.  For this example, the class will be placed in the *Demo.Infra* project and mapped directly to a *MongoDB* collection.  Add the following class to directory named "Entities":
+Define a class representing the model stored within the database.  For this example, the class will be placed in the *Demo.Domain* project and mapped directly to a *MongoDB* collection.  Add the following class to directory named "Entities":
 
-* $ > ./src/Demo.Infra/Repositories/StateInfo.cs
-* $ nano ./src/Demo.Infra/Repositories/StateInfo.cs
+```bash
+touch ./src/Demo.Domain/Entities/StateInfo.cs
+nano ./src/Demo.Domain/Entities/StateInfo.cs
+```
 
 ```C#
+public class StateInfo
 {
-    public class StateInfo
-    {
-        public string Id { get; set; }
-        public string State { get; set; }
-        public string Capital { get; set; }
-        public string ZipCode { get; set; }  
-    }
+    public string Id { get; set; }
+    public string State { get; set; }
+    public string Capital { get; set; }
+    public string ZipCode { get; set; }  
 }
 ```
 
-2. Next, the above entity needs to be mapped to a *MongoDB* collection.  The mapping class is an infrastructure concern and can be placed in "Repositories" directory of the Demo.Infra project:
+Next, the above entity needs to be mapped to a *MongoDB* collection.  The mapping class is an infrastructure concern and can be placed in "Repositories" directory of the Demo.Infra project:
 
-* $ > ./src/Demo.Infra/Repositories/StateInfoMap.cs
-* $ nano ./src/Demo.Infra/Repositories/StateInfoMap.cs
+```bash
+touch ./src/Demo.Infra/Repositories/StateInfoMap.cs
+nano ./src/Demo.Infra/Repositories/StateInfoMap.cs
+```
 
 ```C#
 using System;
 using NetFusion.MongoDB;
+using Demo.Domain.Entities;
 
 namespace Demo.Infra.Repositories
 {
@@ -93,15 +100,18 @@ namespace Demo.Infra.Repositories
 
 ## Repository
 
-1. Add the following repository contract to the "Repositories" directory of the Demo.Infra project:
+Add the following repository contract to the "Repositories" directory of the *Demo.Domain* project:
 
-    * $ > ./src/Demo.Infra/Repositories/IStateInfoRepository.cs
-    * $ nano ./src/Demo.Infra/Repositories/IStateInfoRepository.cs
+```bash
+mkdir ./src/Demo.Domain/Repositories
+touch ./src/Demo.Domain/Repositories/IStateInfoRepository.cs
+nano ./src/Demo.Domain/Repositories/IStateInfoRepository.cs
+```
 
 ```C#
 using System.Threading.Tasks;
 
-namespace Demo.Infra.Repositories
+namespace Demo.Domain.Repositories
 {
     public interface IStateInfoRepository
     {
@@ -111,16 +121,20 @@ namespace Demo.Infra.Repositories
 }
 ```
 
-2.  Next, inject the *IMongoDbClient* interface into the repository for the needed database and reference the collection to be updated and queried.  Within the "Repositories" directory of the *Demo.Infra* project, add the following repository class:
+Next, inject the *IMongoDbClient* interface into the repository for the needed database and reference the collection to be updated and queried.  Within the "Repositories" directory of the *Demo.Infra* project, add the following repository class:
 
-* $ > ./src/Demo.Infra/Repositories/StateInfoRepository.cs
-* $ nano ./src/Demo.Infra/Repositories/StateInfoRepository.cs
+```bash
+touch ./src/Demo.Infra/Repositories/StateInfoRepository.cs
+nano ./src/Demo.Infra/Repositories/StateInfoRepository.cs
+```
 
 ```C#
 using System.Linq;
 using System.Threading.Tasks;
 using MongoDB.Driver;
 using NetFusion.MongoDB;
+using Demo.Domain.Entities;
+using Demo.Domain.Repositories;
 
 namespace Demo.Infra.Repositories
 {
@@ -150,23 +164,25 @@ namespace Demo.Infra.Repositories
 }
 ```
 
-3.  To register the repository with the dependency-injection container.  Add the following convention based plug-in module to the "Repositories" directory of the Demo.Infra project.
+To register the repository with the dependency-injection container.  Add the following convention based plug-in module to the "Repositories" directory of the Demo.Infra project.
 
-* $ > ./src/Demo.Infra/Repositories/RepositoryModule.cs
-* $ nano ./src/Demo.Infra/Repositories/RepositoryModule.cs
+```bash
+touch ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
+nano ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
+```
 
 ```C#
 using Microsoft.Extensions.DependencyInjection;
 using NetFusion.Bootstrap.Dependencies;
 using NetFusion.Bootstrap.Plugins;
 
-namespace Demo.Infra.Repositories
+namespace Demo.Infra.Plugin.Modules
 {
-    public class ServiceModule : PluginModule
+    public class RepositoryModule : PluginModule
     {
-        public override void ScanPlugin(ITypeCatalog catalog)
+        public override void ScanPlugins(ITypeCatalog catalog)
         {
-            catalog.AsImplementedInterfaces("Repository", ServiceLifetime.Scoped);
+            catalog.AsImplementedInterface("Repository", ServiceLifetime.Scoped);
         }
     }
 }
@@ -174,15 +190,19 @@ namespace Demo.Infra.Repositories
 
 ## Consuming Repository
 
-1. The last step is to inject the repository.  This tutorial will inject the *IStateInfoRepository* interface directly into a controller.  Add the following controller to the WebApiHost project:
+The last step is to inject the repository.  This tutorial will inject the *IStateInfoRepository* interface directly into a controller.  Add the following controller to the WebApiHost project:
 
-* $ > ./src/Demo.WebApi/Controllers/StateInfoController.cs
-* $ nano ./src/Demo.WebApi/Controllers/StateInfoController.cs
+```bash
+touch ./src/Demo.WebApi/Controllers/StateInfoController.cs
+nano ./src/Demo.WebApi/Controllers/StateInfoController.cs
+```
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
 using Demo.Infra.Repositories;
 using System.Threading.Tasks;
+using Demo.Domain.Entities;
+using Demo.Domain.Repositories;
 
 namespace Demo.WebApi.Controllers
 {
@@ -210,3 +230,9 @@ namespace Demo.WebApi.Controllers
     }
 }
 ```
+
+Test the above example by posting data to the API controller followed by a query as follows:
+
+![IMAGE](./img/mongodb/update.repository.png)
+
+![IMAGE](./img/mongodb/query.repository.png)
