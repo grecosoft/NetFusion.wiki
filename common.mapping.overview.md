@@ -2,6 +2,23 @@
 
 The mapping plug-in provides structure for mapping source to target objects.  This is a common occurrence at the public API boundary where internal aggregates and domain entities are mapped to publicly exposed resource models.
 
+<table>
+	<tr>
+		<td><img src="./img/plugin.png" /></td>
+		<td>NetFusion.Mapping</td>
+	</tr>
+	<tr>
+		<td><img src="./img/container.png" /></td>
+		<td>
+			<pre>services.CompositeAppBuilder().AddMapping().Build();</pre>
+		</td>
+	</tr>
+	<tr>
+		<td><img src="./img/configuration.png" /></td>
+		<td>MappingStrategy</td>
+	</tr>
+</table>
+
 The *NetFusion.Mapping* plugin contains an implementation to help structure code responsible for mappings objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
 
 The implementation does not depend on any open-source mapping libraries and allows the application code to specify their mapping library of choice.  It should also be noted that the base implementation does not attempt to map the object's state and is only responsible for loading and resolving the mapping strategies responsible for performing the mappings.  The following will show examples of mapping domain entities to models.  These examples will use manual mappings with *Linq* and use the *TinyMapper* open source mapping library for demonstration purposes.

@@ -1,5 +1,22 @@
 # RabbitMq Overview
 
+<table>
+	<tr>
+		<td><img src="./img/plugin.png" /></td>
+		<td>NetFusion.RabbitMQ</td>
+	</tr>
+	<tr>
+		<td><img src="./img/container.png" /></td>
+		<td>
+			<pre>services.CompositeAppBuilder().AddRabbitMq().Build();</pre>
+		</td>
+	</tr>
+	<tr>
+		<td><img src="./img/configuration.png" /></td>
+		<td>ExchangeRegistryBase, IMessageConsumer, [DirectQueue], [FanOutQueue], [RpcQueue], [ToppicQueue], [WorkQueue] </td>
+	</tr>
+</table>
+
 The *NetFusion.RabbitMq* plugin provides the publishing and receiving of messages from *RabbitMq* queues.  The same service and methods used to dispatch in-process commands and domain-events are used to send messages to *RabbitMq*.  This allows changing an application's behavior without having to change the calling code.  All that is required is to define an exchange/queue for the associated message type.
 
 The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This open-source project implements features such as connection management and subscription threading on top of the official .NET *RabbitMq* library.  So these concerns don't need to be replicated within the plug-in implementation, the *EasyNetQ* library is used.  This library was selected since it provides interfaces at multiple levels of abstraction.  It provides a high level interface that will create exchanges and queues based on .NET types and a lower level advanced interface.  The lower level interface provides connection management and queue subscription threading but does not define exchanges and queues based on .NET types.
@@ -224,7 +241,7 @@ public async Task DomainEvent()
 Subscribers specify that a message handler should be bound to a queue by decorating the method with an attribute deriving from: *SubscriberQueueAttribute*.  Each of the derived attributes will be discussed within the documentation specific to a given type of exchange/queue.  The following shows an example of a message handler being bound to a *Topic* exchange queue:
 
 ```C#
-TopicQueue("GermanAutos", "AutoSales",
+[TopicQueue("GermanAutos", "AutoSales",
            "AUDI.*", "BMW.*", BusName = "testBus")]
 public void GermanAutoSold(TestDomainEvent evt)
 {

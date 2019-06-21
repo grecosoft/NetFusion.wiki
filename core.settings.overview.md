@@ -1,5 +1,7 @@
 # Settings - Overview
 
+This plugin extends Microsoft's *Configuration Extensions* and allows for validation and direct injection of settings in dependent components.
+
 <table>
 	<tr>
 		<td><img src="./img/plugin.png" /></td>
@@ -13,7 +15,7 @@
 	</tr>
 	<tr>
 		<td><img src="./img/configuration.png" /></td>
-		<td>None</td>
+		<td>IAppSettings, [ConfigurationSection]</td>
 	</tr>
 </table>
 
