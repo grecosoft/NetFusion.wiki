@@ -8,8 +8,7 @@
 	<tr>
 		<td><img src="./img/container.png" /></td>
 		<td>
-			<pre>
-services.CompositeAppBuilder().AddSettings().Build();			</pre>
+			<pre>services.CompositeAppBuilder().AddSettings().Build();</pre>
 		</td>
 	</tr>
 	<tr>
