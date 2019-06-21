@@ -9,7 +9,9 @@ The *NetFusion.RabbitMq* plugin provides the publishing and receiving of message
 	</tr>
 	<tr>
 		<td><img src="./img/container.png" /></td>
-		<td><pre>services.CompositeAppBuilder().AddRabbitMq().Build();</pre></td>
+		<td>
+			<pre>services.CompositeAppBuilder().AddRabbitMq().Build();</pre>
+		</td>
 	</tr>
 	<tr>
 		<td><img src="./img/configuration.png" /></td>
