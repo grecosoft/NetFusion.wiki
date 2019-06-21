@@ -10,6 +10,26 @@ Add the *NetFusion.MongoDB* NuGet package to the Demo.Infra project by typing th
 dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.MongoDB
 ```
 
+Add the *NetFusion.MongoDB* plugin to the composite-container by adding the following code to the *Startup* class:
+
+```C#
+public void ConfigureServices(IServiceCollection services)
+{        
+    services.CompositeAppBuilder(_loggerFactory, _configuration)
+        
+    .AddMongoDb()
+
+    .AddPlugin<CorePlugin>()
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Build();
+
+    services.AddMvc();
+}
+``` 
+
 Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a "Repositories" directory within the *Demo.Infra* project:
 
 ```bash
