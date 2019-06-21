@@ -1,5 +1,24 @@
 # Settings - Overview
 
+<table>
+	<tr>
+		<td><img src="./img/plugin.png" /></td>
+		<td>NetFusion.Settings</td>
+	</tr>
+	<tr>
+		<td><img src="./img/container.png" /></td>
+		<td>
+			<pre>
+services.CompositeAppBuilder().AddSettings().Build();
+			</pre>
+		</td>
+	</tr>
+	<tr>
+		<td><img src="./img/configuration.png" /></td>
+		<td>None</td>
+	</tr>
+</table>
+
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  *NetFusion* is based on Microsoft's *Configuration Extensions* and provides the following:
 
 * The *NetFusion.Settings* plugin discovers all *IAppSettings* class definitions, representing application settings, from all registered plugins.  The settings plugin automatically registers the setting classes in the Service-Collection.  When injected into dependent components, the settings are loaded by delegating to *Microsoft's* Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
