@@ -1,12 +1,14 @@
 # Bootstrapping - Modules
 
-Modules contain code required to initialize a plug-in and are invoked during the bootstrap process.  A plug-in can have multiple modules organizing its logic.
+Modules contain code required to initialize a plugin and are invoked during the bootstrap process.  A plugin can have multiple modules organizing its logic.
 
 ## Module Definitions
 
 Modules implement the *IPluginModule*  interface containing methods called during the bootstrap process.  Since modules usually only implement a subset of these methods, the *PluginModule* class provides a default implementation from which modules can derive.  These methods will be discussed below.  The following is an example of a module definition:
 
 ```C#
+using NetFusion.Bootstrap.Plugins;
+
 public class ServiceModule : PluginModule
 {
 
@@ -16,10 +18,10 @@ public class ServiceModule : PluginModule
 The *IPluginModule* defines the following methods that can be overridden by a derived *PluginModule* class:
 
 * __Initialize__: The first method called on the module.  This method is called on all modules before the *Configure* method is called.
-* __Configure__: Called after all plug-in modules have been initialized.
-* __RegisterDefaultServices__: Called first for all plugin modules to allow default service implementations to be registered.  These default services can be overridden by another plugin module (usually by an application centric plugin).
-* __ScanPlugins__:  Allows the plug-in to scan for types to be registered with the service-collection.
-* __RegisterServices__: Allows the plug-in to register specific types as services within the service-collection.
+* __Configure__: Called after all plugin modules have been initialized.
+* __RegisterDefaultServices__: Called first for all plugin modules to allow default service implementations to be registered.  These default services can be overridden by another plugin module (usually an application centric plugin).
+* __ScanPlugins__:  Allows the plugin to scan for types to be registered with the service-collection.
+* __RegisterServices__: Allows the plugin to register specific types as services within the service-collection.
 * __StartModuleAsync__:  Called after all services have been registered and the container has been created.  
 * __RunModuleAsync__:  Called after all modules have been started.  This method can contain logic that requires calling other module provided services that must have already been started.
 * __StopModuleAsync__: Called when the container is stopped.  Allows the module to complete any processing before the container is stopped.
@@ -30,25 +32,24 @@ Each plug-in module can access information associated with their plug-in by acce
 * _AppHost_: Reference to the plug-in representing the application host.
 * _Plugin_:  Reference to the plug-in containing the module.
 * _Logger_:  Reference to the logger that can be used to log module messages. 
-* _AllPluginTypes_: The plug-in types that can be accessed by the module limited to a set based on its type of plug-in.
-* _AllAppPluginTypes_:  The plug-in types limited to just those associated with application centric plug-ins.  If the module is within an application centric plug-in, then this list will be the same as *AllPluginTypes*.
+* _AllPluginTypes_: The plugin types that can be accessed by the module limited to a set based on its type of plugin.
+* _AllAppPluginTypes_:  The plugin types limited to just those associated with application centric plugins.  If the module is within an application centric plug-in, then this list will be the same as *AllPluginTypes*.
 
 ## Known-Type Composition
 
 Composition allows a plugin module to automatically instantiate concrete classes based on interface and abstract types defined within its plugin.  These object instances can be used to implement the plugin's runtime behaviors.
 
-**Known Type:**  An interface or abstract class defined within a plugin assembly deriving from the *IKnownPluginType* marker interface.  Other plugins define concrete types implementing another plugin's known types.  During the bootstrap process, a plugin module will automatically have any of its properties referencing known plugin types instantiated.  Plug-ins integrate with one another by providing concrete implementations based on the another plugin's abstract known type definitions.
+**Known Type:**  An interface or abstract class defined within a plugin assembly deriving from the *IKnownPluginType* marker interface.  Other plugins define concrete types implementing another plugin's known types.  During the bootstrap process, a plugin module will automatically have any of its properties referencing known plugin types instantiated.  Plugins integrate with one another by providing concrete implementations based on the another plugin's abstract known type definitions.
 
 The following is an example of known type composition contained within the *NetFusion.MongoDB*.  The *NetFusion.MongoDB* plugin defines the following known type definition:
 
 ```C#
-
-using MongoDB.Bson.Serialization;
-using NetFusion.Base.Plugins;
 using System;
 using System.Collections.Generic;
+using MongoDB.Bson.Serialization;
+using NetFusion.Base.Plugins;
 
-namespace NetFusion.MongoDB.Core
+namespace NetFusion.MongoDB.Internal
 {
     /// <summary>
     /// Identifies classes that are responsible for mapping types 
@@ -180,7 +181,7 @@ public override void Initialize()
 }
 ```
 
-This allows the plug-in module to initialize anything that might be needed by other plug-ins.  Other plug-ins can be assured that all modules have been initialized before their *configure* and subsequent module methods are called.
+This allows the plugin module to initialize anything that might be needed by other plugins.  Other plugins can be assured that all modules have been initialized before their *configure* and subsequent module methods are called.
 
 ## Known-Type Composition
 
@@ -312,7 +313,7 @@ namespace Demo.WebApi
 }
 ```
 
-For this example, the MVC controller used for testing will directly inject the module into the controller.  During the bootstrap process, any module implementing an interface(s) derived from *IPluginModuleService* will be automatically added to the Service Collection as that derived interface.
+For this example, the MVC controller used for testing will directly inject the module into the controller.  During the bootstrap process, any module implementing interface(s) derived from *IPluginModuleService* will be automatically added to the Service Collection as that derived interface.
 
 ```bash
 touch ./src/Demo.Core/Plugin/ICalculatorModule.cs
@@ -450,7 +451,8 @@ The following will be returned:
 
 This example illustrated the following points about *Known-Type Composition*:
 
-* A plugin type deriving from *IPluginModuleService* will automatically be populated on any module having a property declared as an enumerable of that type.  The *Calculators* property of the above *CalculatorModule* is an example.
+* A plugin type deriving from *IKnownPluginType* will automatically be populated on any module having a property declared as an enumerable of that type.  The *Calculators* property of the above *CalculatorModule* is an example.
+* Any plugin module implementing an interface deriving from *IPluginModuleService* will automatically be added the service-collection and can be injected into dependent components.
 * The type of plugin (Application, Host, or Core) determines the plugins from which the know-type implementation are searched.  If the plugin is a Core plugin, such as the MongoDB plugin, all plugins registered with the composite-container are searched.  However, if the plugin is an application centric (Application/Host), only other registered application-centric plugins are searched.  This is by design since a core plugin provides core services that can be used by all plugin types.  However, an application-centric plugin never provides services used outside of a given application.
 
 ## Module Context
@@ -470,18 +472,20 @@ namespace Demo.App.Plugin.Modules
 {
     public class LifeCycleModule: PluginModule
     {
+        public ICalculatorModule CalcModule { get; private set; }
+
         public override void Initialize()
         {
-            Context.Logger.LogDebug("--Initialize Called--");   
-            Context.Logger.LogDebug(Context.AppHost.Name);
-            Context.Logger.LogDebug(Context.Plugin.Name); 
+            Context.BootstrapLogger.Add(LogLevel.Debug, "--Initialize Called--");   
+            Context.BootstrapLogger.Add(LogLevel.Debug, Context.AppHost.Name);
+            Context.BootstrapLogger.Add(LogLevel.Debug, Context.Plugin.Name);
         }
 
         public override void Configure()
         {
-            Context.Logger.LogDebug("--Configure Called--");
+            Context.BootstrapLogger.Add(LogLevel.Debug, "--Configure Called--");
         }
-    }
+	}
 }
 ```
 
@@ -757,19 +761,19 @@ namespace Demo.App.Plugin.Modules
 
         public override void Initialize()
         {
-            Context.Logger.LogDebug("--Initialize Called--");   
-            Context.Logger.LogDebug(Context.AppHost.Name);
-            Context.Logger.LogDebug(Context.Plugin.Name); 
+            Context.BootstrapLogger.Add(LogLevel.Debug, "--Initialize Called--");   
+            Context.BootstrapLogger.Add(LogLevel.Debug, Context.AppHost.Name);
+            Context.BootstrapLogger.Add(LogLevel.Debug, Context.Plugin.Name); 
 
             if (CalcModule != null) 
             {
-                Context.Logger.LogDebug("Module Reference Set!");
+                Context.BootstrapLogger.Add(LogLevel.Debug, "Module Reference Set!");
             }
         }
 
         public override void Configure()
         {
-            Context.Logger.LogDebug("--Configure Called--");
+            Context.BootstrapLogger.Add(LogLevel.Debug, "--Configure Called--");
         }
     }
 }
@@ -790,6 +794,7 @@ Create the following interface within the *Demo.Core* project for which concrete
 ```bash
 touch ./src/Demo.Core/INumberGenerator.cs
 nano ./src/Demo.Core/INumberGenerator.cs
+```
 
 ```C#
 namespace Demo.Core
@@ -856,7 +861,7 @@ nano ./src/Demo.Core/Plugin/Modules/NumberGeneratorModule.cs
 
 ```C#
 using Microsoft.Extensions.DependencyInjection;
-using NetFusion.Bootstrap.Dependencies;
+using NetFusion.Bootstrap.Catalog;
 using NetFusion.Bootstrap.Plugins;
 using NetFusion.Common.Extensions.Reflection;
 
@@ -875,7 +880,7 @@ namespace Demo.Core.Plugin.Modules
 }
 ```
 
-Also, make sure that is module is added to the *Core.Demo* plugin by calling the *AddPlugin* method:
+Also, make sure that is module is added to the *Core.Demo* plugin by calling the *AddModule* method:
 
 ```C#
 using Demo.Core.Plugin.Modules;
@@ -1020,19 +1025,19 @@ namespace Demo.App.Plugin.Modules
 
         public override void Initialize()
         {
-            Context.Logger.LogDebug("--Initialize Called--");   
-            Context.Logger.LogDebug(Context.AppHost.Name);
-            Context.Logger.LogDebug(Context.Plugin.Name); 
+            Context.BootstrapLogger.Add(LogLevel.Debug, "--Initialize Called--");   
+            Context.BootstrapLogger.Add(LogLevel.Debug, Context.AppHost.Name);
+            Context.BootstrapLogger.Add(LogLevel.Debug, Context.Plugin.Name); 
 
             if (CalcModule != null) 
             {
-                Context.Logger.LogDebug("Module Reference Set!");
+                Context.BootstrapLogger.Add(LogLevel.Debug, "Module Reference Set!");
             }
         }
 
         public override void Configure()
         {
-            Context.Logger.LogDebug("--Configure Called--");
+            Context.BootstrapLogger.Add(LogLevel.Debug, "--Configure Called--");
         }
         
         protected override Task OnStartModuleAsync(IServiceProvider services)

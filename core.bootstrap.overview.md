@@ -1,13 +1,12 @@
 # Bootstrapping - Overview
 
-The bootstrap process builds an application container composed from plug-in modules.
-A plug-in is an assembly containing a class deriving from *PluginBase* and one or more classes deriving from *PluginModule*.  These convention based classes are specified using the *CompositeContainerBuilder* class instantiated during the bootstrap process.  The end result of the bootstrap process is a populated Microsoft *ServiceCollection* from which a *ServiceProvider* is constructed.
+The bootstrap process builds an application container composed from plug-in modules.  A plug-in is an assembly containing a class deriving from *PluginBase* and one or more classes deriving from *PluginModule*.  These convention based classes are specified using the *ICompositeContainerBuilder* class during the bootstrap process.  A reference to the *ICompositeContainerBuilder* is obtained by calling the *CompositeContainer* extension method defined for *IServiceCollection*.   The end result of the bootstrap process is a *ServiceCollection* populated from all the plugin modules.  Before the *ServiceProvider* is created, the *ICompositeApp* service is added representing the built composite-application.  
 
 The steps to create a WebApi service using the *CLI* are provided below.
 
 ## Quick-Start
 
-The following provide steps for creating a solution not dependent on any specific operating system or development environment.  The created solution and projects are typical when creating Domain-Driven Design based microservice.  The created solution has the following projects:
+The following steps create a solution not dependent on any specific operating system or development environment.  The created solution and projects are typical when creating Domain-Driven Design based micro-service.  The created solution has the following projects:
 
 * __Demo.Domain__: Contains the application's domain model. 
 * __Demo.App__:  Contains the application services, event-handlers, command-handlers, and query-handlers.
@@ -63,9 +62,9 @@ dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Bootstrap
 ```
 
 ### Define Project Plugin Classes
-For a project to be invoked during the bootstrap process, it must define a *PluginBase* derived class that is added to the *CompositeContainerBuilder* class.  In addition, the project should define one or more derived *PluginModule* classes containing bootstrap code specific to the plugin.  Each defined plugin is one of the following types:
+For a project to be invoked during the bootstrap process, it must define a *PluginBase* derived class that is added to the *CompositeContainerBuilder*.  In addition, the project should define one or more derived *PluginModule* classes containing bootstrap code specific to the plugin.  Each defined plugin is one of the following types:
 
-* __Host__: Indicates that the plugin project is the executing host.  This is the project that will build composite container for a set of plugin defined classes. 
+* __Host__: Indicates that the plugin project is the executing host.  This is the project that will build the composite-container for a set of plugin defined classes. 
 * __Application__: Indicates that the plugin project contains application specific classes and implementations that are specific to the application domain and not shared across domains.
 * __Core__: Indicates that the plugin project contains classes and implementations that are shared across multiple application domains.
 
@@ -256,7 +255,7 @@ namespace Demo.WebApi.Plugin.Modules
 
 ### Define WebApi Startup Class
 
-The *Startup* class is responsible calling the *CompositeAppBuilder* extension method of *IServiceCollection* 
+The *Startup* class is responsible calling the *CompositeContainer* extension method of *IServiceCollection* 
 and adding one or more plugin classes.  Replace the contents of the generated *Startup* class with the following:
 
 ```bash
@@ -274,7 +273,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using NetFusion.Builder;
 
 namespace Demo.WebApi
@@ -284,27 +282,20 @@ namespace Demo.WebApi
     {
         // Microsoft Abstractions:
         private readonly IConfiguration _configuration;
-        private readonly ILoggerFactory _loggerFactory;
-        private readonly IHostingEnvironment _hostingEnv;
 
-        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory, IHostingEnvironment hostingEnv)
+        public Startup(IConfiguration configuration)
         {
             _configuration = configuration;
-            _loggerFactory = loggerFactory;
-            _hostingEnv = hostingEnv;
         }
         
         public void ConfigureServices(IServiceCollection services)
         {        
-            services.CompositeAppBuilder(_loggerFactory, _configuration)
-
-                // TODO:  Add other plugins here:
-                
+            services.CompositeContainer(_configuration)
                 .AddPlugin<InfraPlugin>()
                 .AddPlugin<AppPlugin>()
                 .AddPlugin<DomainPlugin>()
                 .AddPlugin<WebApiPlugin>()
-                .Build();
+                .Compose();
 
             services.AddMvc();
         }
@@ -319,7 +310,7 @@ namespace Demo.WebApi
 
 ### Define WebApi Program Class
 
-The *Program* class is responsible for creating the web host, initializing configuration and logging, then registering the *Startup* class.  After the web host is created, the *StartAsync* method is invoked on the created container.  Replace the generated *Program* class with the following:
+The *Program* class is responsible for creating the web host, initializing configuration and logging, then registering the *Startup* class.  After the web host is created, the *StartAsync* method is invoked on the created composite-application.  Replace the generated *Program* class with the following:
 
 ```bash
 touch ./src/Demo.WebApi/Program.cs
@@ -332,6 +323,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Container;
 using NetFusion.Builder;
@@ -343,13 +335,19 @@ namespace Demo.WebApi
         public static async Task  Main(string[] args)
         {
             IWebHost webHost = BuildWebHost(args);
+            
+            var compositeApp = webHost.Services.GetService<ICompositeApp>();
+            var lifetime = webHost.Services.GetService<IApplicationLifetime>();
 
-            // Start all of the plugin modules:
-            await CompositeContainer.Instance.StartAsync();
-            await webHost.RunAsync();
-
-            // Stop all plugin modules:
-            await CompositeContainer.Instance.StopAsync();
+            lifetime.ApplicationStopping.Register(() =>
+            {
+                compositeApp.Stop();
+            });
+                  
+            await compositeApp.StartAsync();
+            await webHost.RunAsync();  
+            
+            Console.WriteLine("Web Api Services Stopped.");
         }
         
         private static IWebHost BuildWebHost(string[] args) 
@@ -417,10 +415,17 @@ namespace Demo.WebApi.Controllers
     [Route("api/log")]
     public class LogController : Controller
     {
+        private readonly ICompositeApp _compositeApp;
+        
+        public LogController(ICompositeApp compositeApp)
+        {
+            _compositeApp = compositeApp;
+        }
+        
         [HttpGet("composite")]
         public IActionResult GetLog()
         {
-            return Ok(CompositeContainer.Instance.Log);
+            return Ok(_compositeApp.Log);
         }
     }
 }
@@ -445,12 +450,12 @@ The following is an example executing the URL from PostMan:
 
 ## Summary
 
-The following can be observed from building the above same project.  View the corresponding sections for details on defining plugin modules and configurations.
+The following can be observed from building the above sample project.  View the corresponding sections for details on defining plugin modules and configurations.
 
 * A .NET Project becomes a plugin by defining a *PluginBase* derived class.
 * Each plugin must have an unique *PluginId*.
 * A plugin project can define one or more *PluginModule* derived classes added to a plugin by calling *AddModule* within the plugin's constructor.
-* From within the ASP.NET WebApi *Startup* class, a composite container application is created by invoking the *CompositeAppBuilder* extension method on the *IServiceCollection* interface.
-* Plugins are added to the composite container by calling the *AddPlugin* method on the returned *ICompositeContainer* instance.
+* From within the ASP.NET WebApi *Startup* class, a composite container application is created by invoking the *CompositeContainer* extension method on the *IServiceCollection* interface.
+* Plugins are added to the composite container by calling the *AddPlugin* method on the returned *ICompositeContainerBuilder* instance.
 * Additional NetFusion based plugins are used by adding the plugin's defined plugin class to the composite container.
 * All NetFusion based plugins provide a *ICompositeContainerBuilder* extension method that can be called to add the plugin without having to know the name of the defined plugin class.  For example, the NetFusion.Messaging core plugin defines a *ICompositeContainerBuilder* extension message named *AddMessaging*.

@@ -3,9 +3,9 @@
 The bootstrap process builds an application container composed from plugin components.  
 A plugin is an assembly containing a *PluginBase* derived class definition.  There are three types of plugins defined by the *PluginTypes* enumeration.  
 
-* _Host_: The assembly representing the application host.
-* _Application_: One or more assemblies containing application specific business logic.
-* _Core_: One or more assemblies containing reusable infrastructure components.
+* __Host__: The assembly representing the application host.
+* __Application__: One or more assemblies containing application specific business logic.
+* __Core__: One or more assemblies containing reusable infrastructure components.
 
 The plugin class contains information describing the plug-in.  The following is a core plugin class definition taken from the *NetFusion.MongoDB* plugin:
 
@@ -21,7 +21,7 @@ namespace NetFusion.MongoDB.Plugin
     {
         public override string PluginId => "4BE391F9-F687-4E49-90A3-D38300E3A751";
         public override PluginTypes PluginType => PluginTypes.CorePlugin;
-        public override string Name => "MongoDb Plug-in";
+        public override string Name => "NetFusion: MongoDB Plugin";
 
         public MongoDbPlugin()
         {
@@ -49,9 +49,9 @@ namespace NetFusion.MongoDB.Plugin
 }
 ```
 
-Only assemblies for which their defined plugin class has been added to the *ICompositeContainer*, will be included in the bootstrap process. There can only be one host plug-in.  However, there can be multiple application and core plugins.
+Only assemblies for which their defined plugin class has been added to the *ICompositeContainerBuilder*, will be included in the bootstrap process. There can only be one host plug-in.  However, there can be multiple application and core plugins.
 
-The type of a plugin determines by the scope of components defined within the plug-in assembly.  Core plug-ins implement infrastructure components that can be used by other core and application plug-ins.  Core plug-ins will often be used by multiple applications whereas application plug-ins contain application specific components.  The difference between an application and core plug-in will be noted in the Plugin Modules section.
+The type of a plugin determines by the scope of components defined within the plugin assembly.  Core plugins implement infrastructure components that can be used by other core and application plugins.  Core plugins will often be used by multiple applications whereas application plug-ins contain application specific components.  The difference between an application and core plugin will be noted in the *Plugin Modules* section.
 
 ## Notes
 
@@ -64,7 +64,7 @@ The type of a plugin determines by the scope of components defined within the pl
 * Since the MongoDB plugin depends on the *NetFusion.Settings* plugin, it first adds this dependent plugin by calling the *AddSettings* extension method.
 * After any dependent plugins are added, the *MongoDbPlugin* class is added.
 * Classes deriving from *PluginModule*, and added to a plugin class definition, are invoked when the composite-container is bootstrapped.
-* Plugin modules add services and scan for types matching specific conventions for which the plugin is built. 
+* Plugin modules add services and scan for types matching specific conventions from which the plugin is built. 
 
 The following shows the *NetFusion.MongoDB* plugin being added to an application's composite-container after referencing the *NetFusion.MongoDB* Nuget package:
 
