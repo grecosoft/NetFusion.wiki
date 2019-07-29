@@ -56,8 +56,8 @@ namespace Demo.Core.Plugin.Modules
     {
         public override void Initialize() 
         {
-            var config = this.Context.Plugin.GetConfig<ValidRangeConfig>();
-            Context.Logger.LogDebug(config.ToIndentedJson());
+            var config = Context.Plugin.GetConfig<ValidRangeConfig>();
+            Context.BootstrapLogger.Add(LogLevel.Debug, config.ToIndentedJson());
         }
     }
 }
@@ -107,7 +107,7 @@ Within the Web service's *Startup* class, this can be done in the *ConfigureServ
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
+    services.CompositeContainer(_configuration)
 
         .AddPlugin<CorePlugin>()
         .InitPluginConfig<ValidRangeConfig>(
@@ -128,7 +128,7 @@ Rerun the Web service and observe that the values are now set to those specified
 
 ## Plugin Extending
 
-Often one plugin will extend another by setting values on the configuration of a plugin being extended.  For example, the *NetFusion.RabbitMQ* plugin extends the base pipeline provided by the *NetFusion.Messaging* plugin by adding a *IMessagePublisher* implementation to the *MatchDispatchConfig* as follows:
+Often one plugin will extend another by setting information on a configuration of a plugin being extended.  For example, the *NetFusion.RabbitMQ* plugin extends the base pipeline provided by the *NetFusion.Messaging* plugin by adding a *IMessagePublisher* implementation to the *MessageDispatchConfig* as follows:
 
 ```C#
 public static class CompositeBuilderExtensions
