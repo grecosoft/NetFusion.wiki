@@ -8,7 +8,9 @@ Domain-events published to topic exchanges are often used for micro-service inte
 
 The message publisher specifies a *RouteKey* containing a period delimited value based on an agreed pattern between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other micro-services that an automobile has been sold:  VW.AllTrack.2017
 
-For the above example route-key, the following is a valid matching pattern:  VW.*.2017, VW.AllTrack.* for all years of the same make and model.
+For the above example route-key, the following is a valid matching pattern:  VW.\*.2017, VW.AllTrack.\* for all years of the same make and model.
+
+![IMAGE](./img/rabbitmq/topic_exchange.png)
 
 The following is an example of a domain-event:
 
@@ -64,11 +66,6 @@ This indicates that when the *AutoSaleCompleted* domain event is published, it s
 The following is an example of the domain-event being published from an WebApi controller:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/SampleTopicController.cs
-nano ./src/Demo.WebApi/Controllers/SampleTopicController.cs
-```
-
-```C#
 using System;
 using System.Threading.Tasks;
 using Demo.Domain.Events;
@@ -79,7 +76,8 @@ using NetFusion.Messaging.Types;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
-    public class SampleTopicController : Controller
+    [ApiController]
+    public class SampleTopicController : ControllerBase
     {
         private readonly IMessagingService _messaging;
 

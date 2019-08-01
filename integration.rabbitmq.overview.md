@@ -30,7 +30,7 @@ the *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscri
 The following lists of the the details of the implemented design.
 
 * As mentioned above, the responsibility of how a message is published is moved from the code dispatching the message to a configuration based on the message's type.
-* The *NetFusion.RabbitMQ* plugin delegates to the core *NetFusion.Messaging* plugin to find the associated message handler to which a received messaged should be dispatched.
+* The *NetFusion.RabbitMQ* plugin delegates to the core *NetFusion.Messaging* plugin to find the associated message handler to which a received message should be dispatched.
 * One issue with message based applications is the discovering of the message types and how they are handled.  The plugin, as part of the bootstrap process, logs all message types and how they are delivered with their associated exchange/queue.
 * Within a micro-service based architecture, it is considered a best practice to share message serialization formats and not shared types between services.  For this reason, JSON is the default message serialization.  When publishing a message, the type of the message is used to determine if there is an associated exchange/queue.  On the receiving end of a message, the message parameter type for the subscribed handler method is used to determine the type into which the message is deserialized.
 
@@ -88,15 +88,15 @@ Next, add the *RabbitMQ* plugin to the composite-container by calling the *AddRa
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
-       
-        .AddRabbitMq()
+    services.CompositeContainer(_configuration)
         
+        .AddRabbitMq()
+                
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Build();
+        .Compose();
 
     services.AddMvc();
 }
