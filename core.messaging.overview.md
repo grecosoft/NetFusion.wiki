@@ -58,21 +58,43 @@ Within the *Startup* class of the *Demo.WebApi* project, add the *NetFusion.Mess
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
-        
-        .AddSettings()
-        .AddMessaging()
+        {        
+            services.CompositeContainer(_configuration)
+                
+                .AddSettings()
+                .AddMessaging()     
+                .AddRabbitMq()
+                .AddMapping()
+                .AddMongoDb()
+                .AddRedis()
+                //.AddAmqp()
+                
+                // This should be added for the validation example showing how to specify custom validation:
+                //.InitContainerConfig<ValidationConfig>(config =>
+                //{
+                //    config.UseValidatorType<CustomObjectValidator>();
+                //})
+                
+                // !! THIS SHOULD ONLY BE UNCOMMENTED FOR THE CUSTOM MESSAGE-PUBLISHER OR ENRICHER EXAMPLES. !!
+                //.InitPluginConfig<MessageDispatchConfig>(config =>
+                //{
+                //    config.ClearPublishers();
+                //    config.AddPublisher<ExamplePublisher>();
+                //    config.AddEnricher<MachineNameEnricher>();
+                //})
 
-        .AddPlugin<CorePlugin>()
-        .AddPlugin<InfraPlugin>()
-        .AddPlugin<AppPlugin>()
-        .AddPlugin<DomainPlugin>()
-        .AddPlugin<WebApiPlugin>()
-        .Build();
+                .AddPlugin<CorePlugin>()
+                .InitPluginConfig<ValidRangeConfig>(
+                    range => range.SetRange(1000, 5000))
+                
+                .AddPlugin<InfraPlugin>()
+                .AddPlugin<AppPlugin>()
+                .AddPlugin<DomainPlugin>()
+                .AddPlugin<WebApiPlugin>()
+                .Compose();
 
-    services.AddMvc();
-}
+            services.AddMvc();
+        }
 ```
 
 When the *NetFusion.Messaging* plugin is added to the composite-container, the *MessageDispatchConfig* configuration is also added.  This configuration contains the list of *IMessagePublisher* classes that should be called when messages are dispatched.  By default, the *MessageDispatchConfig* class adds the *InProcessMessagePublisher* to the list of publishers to be called.  The *InProcessMessagePublisher* dispatches messages to subscribers contained within the same process as the running host.
@@ -84,19 +106,16 @@ Below is an example of the bootstrap code required to clear all default publishe
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
+    services.CompositeContainer(_configuration)
         
         .AddSettings()
-        .AddMessaging()
-        .InitPluginConfig<MessageDispatchConfig>(
-        	config => config.ClearPublishers())
-
-        .AddPlugin<CorePlugin>()
+        .AddMessaging()     
+        
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Build();
+        .Compose();
 
     services.AddMvc();
 }

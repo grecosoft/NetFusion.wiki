@@ -1,6 +1,6 @@
 # Messaging - Enrichers
 
-Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before it is sent to all registered message publishers.  By default two enrichers are added that set the date the event was published and a correlation value.  Since messages are based on the *IAttributedEntity* interface, messages support a dynamic set of values to which enrichers can add values.
+Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before it is sent to all registered message publishers.  By default, two enrichers are added that set the date the event was published and a correlation value.  Since messages are based on the *IAttributedEntity* interface, messages support a dynamic set of values to which enrichers can add values.
 
 The following example will add the computer name to each published message.  Note that is example is a continuation of the code created in the *Message Publishers* section of the documentation.
 
@@ -39,10 +39,11 @@ nano ./src/Demo.WebApi/Startup.cs
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
+    services.CompositeContainer(_configuration)
         
         .AddSettings()
-        .AddMessaging()              
+        .AddMessaging()     
+        
         .InitPluginConfig<MessageDispatchConfig>(config =>
         {
             config.ClearPublishers();
@@ -50,15 +51,11 @@ public void ConfigureServices(IServiceCollection services)
             config.AddEnricher<MachineNameEnricher>();
         })
 
-        .AddPlugin<CorePlugin>()
-        .InitPluginConfig<ValidRangeConfig>(
-            range => range.SetRange(1000, 5000))
-        
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Build();
+        .Compose();
 
     services.AddMvc();
 }

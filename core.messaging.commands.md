@@ -2,13 +2,6 @@
 
 The *IMessagingService* interface is used to send *Commands*.  For in-process command consumers, the command handler can be either synchronous or asynchronous.  From the publisher's perspective, all commands appear to be published asynchronously.  This completely decouples the publisher from the subscribing consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
 
-## Create Demo.Domain Project
-
-  Add the *NetFusion.Messaging.Types* Nuget package to the project:
-
-```bash
-
-```
 
 ## Publishing Commands (Synchronous Handler)
 

@@ -22,8 +22,8 @@ This plugin extends Microsoft's *Configuration Extensions* and allows for valida
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  *NetFusion* is based on Microsoft's *Configuration Extensions* and provides the following:
 
 * The *NetFusion.Settings* plugin discovers all *IAppSettings* class definitions, representing application settings, from all registered plugins.  The settings plugin automatically registers the setting classes in the Service-Collection.  When injected into dependent components, the settings are loaded by delegating to *Microsoft's* Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
-* Instead of specifying the settings section path within the *Start* class as is often shown in examples, the path can be specified directly on the settings type using the *ConfigurationSection* attribute.
-* After settings are loaded using the Configuration Extensions, the state of the object is validated.
+* Instead of specifying the settings section path within the *Start* class as is often shown in examples, the path is specified directly on the settings type using the *ConfigurationSection* attribute.
+* After settings are loaded, the state of the object is validated.
 
 The use of settings will be illustrated by providing code examples.  The code within this section assumes that the finished code created by the *Bootstrap Overview* section is used as a starting point.
 
@@ -35,24 +35,20 @@ Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* w
 dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Settings
 ```
 
-Specify within the *ConfigureServices* method of the web application's *Start* class that the *NetFusion.Settings* plugin should be added to the composite container by calling the *AddSettings* method as follows:
+Specify within the *ConfigureServices* method of the web application's *Start* class that the *NetFusion.Settings* plugin should be added to the composite-container by calling the *AddSettings* method as follows:
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
+    services.CompositeContainer(_configuration)
         
         .AddSettings()
-
-        .AddPlugin<CorePlugin>()
-        .InitPluginConfig<ValidRangeConfig>(
-            range => range.SetRange(1000, 5000))
-        
+               
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Build();
+        .Compose();
 
     services.AddMvc();
 }
@@ -175,7 +171,7 @@ Note the following about this example:
 
 ## Adding Validation
 
-When a setting class is injected into a dependent component, the setting class's state is validated.  Since setting classes are simple structures, the default validation provided by *NetFusion* is used.  For more information on validation, refer to the *NetFusion* validation section.  Update the above settings class to include the following validations:
+When a setting class is injected into a dependent component, the setting class's state is validated.  Since setting classes are simple structures, the default validation provided by *NetFusion* is used (which optionally uses Microsoft Data Annotations).  For more information on validation, refer to the *NetFusion* validation section.  Update the above settings class to include the following validations:
 
 ```bash
 nano ./src/Demo.App/ServiceSettings.cs

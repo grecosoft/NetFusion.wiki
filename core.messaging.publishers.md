@@ -1,8 +1,8 @@
 # Messaging - Publishers
 
-Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process and the publisher.  This is the publisher used by the messaging code examples.
+Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process and the publisher.  This is the publisher used by the messaging code examples shown thus far.
 
-Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Redis*, and/or *AMQP*  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
+Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Redis*, and/or *AMQP*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
 
 The following code shows clearing all default message publishers and manually adding a publisher used for demonstration.  The demonstration publisher simply logs the correlation ID of the message.
 
@@ -52,25 +52,22 @@ Next, add the *ExamplePublisher* to the bootstrap configuration using the *Messa
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
+    services.CompositeContainer(_configuration)
         
         .AddSettings()
-        .AddMessaging()
+        .AddMessaging()     
+               
         .InitPluginConfig<MessageDispatchConfig>(config =>
         {
             config.ClearPublishers();
             config.AddPublisher<ExamplePublisher>();
         })
 
-        .AddPlugin<CorePlugin>()
-        .InitPluginConfig<ValidRangeConfig>(
-            range => range.SetRange(1000, 5000))
-        
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Build();
+        .Compose();
 
     services.AddMvc();
 }
@@ -122,7 +119,8 @@ using NetFusion.Messaging;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/messaging/extensions")]
-    public class ExtensionsController : Controller
+    [ApiController]
+    public class ExtensionsController : ControllerBase
     {
         private readonly IMessagingService _messaging;
 

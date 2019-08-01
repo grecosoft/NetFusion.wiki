@@ -13,17 +13,13 @@ Regardless of the implementation, classes can specify custom validations by impl
 Create the following two class examples implementing the *IObjectValidator* interface:
 
 ```bash
-touch ./src/Demo.Domain/Entities/Customer.cs
-nano ./src/Demo.Domain/Entities/Customer.cs
-```
-
-```C#
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using NetFusion.Base.Validation;
 using System.Linq;
+using Demo.App.Entities;
+using NetFusion.Base.Validation;
 
-namespace Demo.App.Entities
+namespace Demo.Domain.Entities
 {
     public class Customer : IValidatableType
     {
@@ -43,15 +39,13 @@ namespace Demo.App.Entities
         {
            Addresses.Add(address);
         }
+        
         public void Validate(IObjectValidator validator)
         {
             validator.Verify(FirstName != LastName, "First Name cannot Equal Last Name!");
-            validator.Verify(Addresses.Count() > 0, "Must have at least one address.");
-
-            foreach(Address address in Addresses)
-            {
-                validator.AddChild(address);
-            }
+            validator.Verify(Addresses.Any(), "Must have at least one address.");
+            
+            validator.AddChildren(Addresses);
         }
     }
 }
@@ -66,7 +60,7 @@ nano ./src/Demo.Domain/Entities/Address.cs
 using System.ComponentModel.DataAnnotations;
 using NetFusion.Base.Validation;
 
-namespace Demo.App.Entities
+namespace Demo.Domain.Entities
 {
     public class Address : IValidatableType
     {
@@ -86,12 +80,12 @@ namespace Demo.App.Entities
 }
 ```
 
-These examples show specifying validation attributes on the properties and also providing custom validation logic within the *Validate* methods.  Objects such as these can be validated by injecting the singleton *IValidationService* and passing the object to the *validate* method.  The validation returns an instance of the *ValidationResultSet* class containing the results of the validation.  The *DataAnnotationsValidator* class, providing the default implementation of *IObjectValidator* is implemented as follows:
+These examples show specifying validation attributes on the properties and also providing custom validation logic within the *Validate* methods.  Objects such as these can be validated by injecting the singleton *IValidationService* and passing the object to the *validate* method.  The validation returns an instance of the *ValidationResultSet* class containing the results of the validation.  The *DataAnnotationsValidator* class, providing the default implementation of *IObjectValidator*, is implemented as follows:
 
 1. The associated object is first validated using Microsoft's Validation Attributes.
 2. If the object does not pass attribute validation, the validation stops and the results returned.
 3. However, if the object does pass attribute validation and implements the *IValidatableType* interface, the *Validate* method is called and passed an instance of the object's associated *IObjectValidator* instance.
-4. The *Validate* method can provide custom validations in code by passing a predicate condition to the *Verify* method of the passed *validator*.  In addition, the *Validate* method can validate one or more related child objects by passing references to the passed validator's *AddChild* method.  This will repeat the same validation steps on the passed child object.
+4. The *Validate* method can provide custom validations in code by passing a predicate condition to the *Verify* method of the passed *validator*.  In addition, the *Validate* method can validate one or more related child objects by passing a collection to the validator's *AddChildren* method.  This will repeat the same validation steps on the passed child object.
 5. The above process recursively repeats until an invalid object is encountered having a validation item with an *Error* validation type.  Objects with *Information* and *Warning* validation items are considered valid.
 
 Add the following controller to invoke the validation code:
@@ -245,19 +239,18 @@ The custom validator to use is specified during bootstrap using the *ValidationC
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
+    services.CompositeContainer(_configuration)
         
         .InitContainerConfig<ValidationConfig>(config =>
         {
             config.UseValidatorType<CustomObjectValidator>();
         })
-
-        .AddPlugin<CorePlugin>()
+                        
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Build();
+        .Compose();
 
     services.AddMvc();
 }

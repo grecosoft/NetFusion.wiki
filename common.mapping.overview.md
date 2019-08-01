@@ -39,15 +39,15 @@ After adding the above Nuget package, the mapping plugin needs to be added to th
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)              
+    services.CompositeContainer(_configuration)
+        
         .AddMapping()
-                        
-        .AddPlugin<CorePlugin>()               
+                       
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Build();
+        .Compose();
 
     services.AddMvc();
 }
@@ -229,20 +229,20 @@ nano ./src/Demo.WebApi/Models/StudentListingSummary.cs
 using System;
 namespace Demo.WebApi.Models
 {
-    public class StudentListingSummary
-    {
-    public string Instructor { get; set; }
-    public string Name { get; set; }
-    public int Year { get; set; }
-    public int Semester { get; set; }
-        public int HighestScore { get; set; }
-        public StudentAverage[] Averages { get; set; }
+   public class StudentListingSummary
+	{
+		public string Instructor { get; set; }
+		public string Name { get; set; }
+		public int Year { get; set; }
+		public int Semester { get; set; }
+		public int HighestScore { get; set; }
+		public StudentAverage[] Averages { get; set; }
     }
 
     public class StudentAverage
     {
-        public string Name { get; set; }
-        public double AverageScore { get; set; }
+    	public string Name { get; set; }
+    	public double AverageScore { get; set; }
     }
 }
 ```
@@ -257,7 +257,6 @@ nano ./src/Demo.WebApi/Controllers/MappingController.cs
 ```
 
 ```C#
-using Demo.WebApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Mapping;
 using Demo.App.Services;
@@ -266,7 +265,8 @@ using System.Linq;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
-    public class MappingController : Controller
+    [ApiController]
+    public class MappingController : ControllerBase
     {
         private readonly SampleEntityService _entityService;
         private readonly IObjectMapper _objectMapper;
@@ -278,15 +278,15 @@ namespace Demo.WebApi.Controllers
             _entityService = entityService;
             _objectMapper = objectMapper;
         }
-    }
+	}
 }
 ```
 
 ## Code-Based Mapping Scenario
 
-This example shows a typical mapping example where the mapping is specified with C# code without the use of any open-source mapping library.  This is the best choice when performance is the greatest importance or a dependency on an open-source mapping library is not desired.
+This example shows a typical mapping example where the mapping is specified with C# code without the use of an open-source mapping library.  This is the best choice when performance is the greatest importance or a dependency on an open-source mapping library is not desired.
 
-Create Mapping Strategy
+### Create Mapping Strategy
 
 Add the following mapping strategy that is implemented with C# and Linq to the *Mappings* directory of the *Demo.WebApi* project:
 
@@ -332,7 +332,7 @@ namespace Demo.WebApi.Mappings
 }
 ```
 
-2. Expose Scenario as WebApi method:
+### Expose Scenario as WebApi method:
 
 Add the following method to the *MappingController* class created above:
 
@@ -349,7 +349,7 @@ public StudentListingSummary GetStudentListingSummary()
 }
 ```
 
-3. Run Web application and Test:
+### Run Web application and Test:
 
 Run the example WebApi application service and test the code by calling the controller's method:
 
@@ -359,14 +359,14 @@ curl http://localhost:5000/api/mapping/code-mapping
 
 ![image](./img/mapping/mapping.results.png)
 
-### Mapping Strategy Notes
+## Mapping Strategy Notes
 
 * During the bootstrap process, the *NetFusion.Mapping* plugin locates all *IMappingStrategy* types and stores a lookup in memory.
 * The *MappingStrategy* base class implements the *IMappingStrategy* interface and takes generic parameters specifying the associated source and target types.  This class provides the following two methods used to specify the mappings:
 
   * __SourceToTarget__: Is passed the source object and should return an instance of the corresponding target object.
   * __TargetToSource__: Is passed the target object and should return an instance of the corresponding source object.
-  * __Mapper__: This property is of type *IObjectMapper* is a reference to the service used to map one object to another.  This can be used within the above two mapping methods to map objects related to the source object being mapped within the strategy.
+  * __Mapper__: This property is of type *IObjectMapper* is a reference to the service used to map one object to another.  This can be used within the above two mapping methods to map objects related to the source or targets objects being mapped within the strategy.
 
 Mapping is preformed by the *IObjectMapper* instance and can be injected into the component needing to apply a mapping.  Following is an example of mapping a source object to a specific target type:
 
@@ -379,9 +379,9 @@ The implementation determines the mapping strategy to use for mapping a source t
 
 * First, it is determined if there is a strategy where the associated source and target types are an exact match.  If so, the strategy is used and the *SourceToTarget* method is called.
 * Next, a reverse lookup is preformed.  This is completed by checking if a strategy exists where its associated target type exactly matches the source type being mapped and the source type exactly matches the target type.  If so, the strategy is used and the *TargetToSource* method is called.
-* If no mapping strategy is found, the last check determines if there is a mapping strategy, for the specified source type, where the associated target type is a base type of the target type being mapped to.  If so, the *SourceToTarget* method is invoked.
+* If no mapping strategy is found, the last check determines if there is a mapping strategy for the specified source type where the associated target type is derived from the target type being mapped into.  If so, the *SourceToTarget* method is invoked.
 * If no mapping can be determined, an exception is thrown.
-* If more than one mapping is found, and exception is thrown.
+* If more than one mapping is found, an exception is thrown.
 
 ## Derived Target Mapping Scenario
 
@@ -577,9 +577,9 @@ Note in this example, both the student and customer are being mapped to target t
 
 ## Mapping Dependency-Injection Scenario
 
-After the type of the mapping strategy is determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should **not be abused** since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service should be synchronous.  If an asynchronous method is needed, the call should be placed in the calling code before the mapping is invoked.  The returned data from the asynchronous call can then be added to the source object being mapped.  For a simple example, the following following injects a service implementing the *IEntityIdGenerator* interface used to obtain a generated identity value.  A more realistic example would be injected common formatting functionality.
+After the type of the mapping strategy is determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should **not be abused** since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service should be synchronous.  If an asynchronous method is needed, the call should be placed in the calling code before the mapping is invoked.  The returned data from the asynchronous call can then be added to the source object being mapped.  For a simple example, the following following injects a service implementing the *IEntityIdGenerator* interface used to obtain a generated identity value.  A more realistic example would be injecting common formatting functionality.
 
-Create Example Models
+### Create Example Models
 
 Add the following models to the *Models* directory of the *Demo.WebApi* project:
 
@@ -668,7 +668,7 @@ namespace Demo.App.Plugin.Modules
 }
 ```
 
-Create Mapping Strategy:
+### Create Mapping Strategy:
 
 ```bash
 touch ./src/Demo.WebApi/Mappings/StudentCalcMapping.cs
@@ -754,7 +754,7 @@ curl http://localhost:5000/api/mapping/dependency-mapping
 
 The following shows an example of how to delegate mapping to an open-source mapping library.  A mapping strategy, as used in all prior examples, can delegate to an open-source mapping library.  This should be the preferred method for complex mappings that utilize specific library mapping features.  However, for mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes.
 
-Create Example Models:
+### Create Example Models
 
 ```bash
 touch ./src/Demo.WebApi/Models/CarSummary.cs
@@ -798,7 +798,7 @@ namespace Demo.Domain.Entities
 }
 ```
 
-Create Mapping Factory/Strategy
+### Create Mapping Factory/Strategy
 
 ```bash
 touch ./src/Demo.WebApi/Mappings/EntityMappingStrategyFactory.cs

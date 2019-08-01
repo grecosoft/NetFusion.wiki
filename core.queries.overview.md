@@ -20,24 +20,20 @@ For queries to be dispatched, the messaging plugin must be added to the composit
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-        {        
-            services.CompositeAppBuilder(_loggerFactory, _configuration)
-                
-                .AddSettings()
-                .AddMessaging()     
-                
-                .AddPlugin<CorePlugin>()
-                .InitPluginConfig<ValidRangeConfig>(
-                    range => range.SetRange(1000, 5000))
-                
-                .AddPlugin<InfraPlugin>()
-                .AddPlugin<AppPlugin>()
-                .AddPlugin<DomainPlugin>()
-                .AddPlugin<WebApiPlugin>()
-                .Build();
+{        
+    services.CompositeContainer(_configuration)
+        
+        .AddSettings()
+        .AddMessaging()     
 
-            services.AddMvc();
-        }
+        .AddPlugin<InfraPlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<DomainPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Compose();
+
+    services.AddMvc();
+}
 ```
 
 ## Example
@@ -220,7 +216,7 @@ namespace Demo.Infra.Plugin.Modules
 ```
 
 
-This example will define a handler component named **AutoSalesHandler* as the query consumer.  Define this class as follows within the *Demo.App* project:
+This example will define a handler component named *AutoSalesHandler* as the query consumer.  Define this class as follows within the *Demo.App* project:
 
 ```bash
 touch ./src/Demo.App/Handlers/AutoSalesHandler.cs
@@ -290,7 +286,8 @@ using NetFusion.Messaging;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
-    public class InventoryController : Controller
+    [ApiController]
+    public class InventoryController : ControllerBase
     {
         private readonly IMessagingService _messagingSrv;
 
