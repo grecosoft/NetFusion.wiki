@@ -4,18 +4,18 @@ The *NetFusion.Redis* plugin is based on the *StackExchange.Redis* Nuget package
 
 * Consistent configuration.
 * Exposes the configured underlying database and subscriber interfaces provided by *StackExchange.Redis*.
-* Provides an implementation of the *IMessagePublisher* interface allowing domain-events to be published to *Redis*.
+* Provides an implementation of the *IMessagePublisher* interface allowing domain-events to be published to *Redis* channels.
 * Implements subscribing in-process domain-event handlers to *Redis* channels that will be invoked when a message matching the specified channel pattern is published.
 
 Beyond configuration, this plugin does not extend the already provided *StackExchange.Redis* database and subscriber interfaces.  Most of the extensions are centered around providing a declarative method for specifying which *Redis* channel a domain-event should be published and allowing subscribers to bind in-process event handlers.
 
-Note that the *StackExchange.Redis* Nuget package is also used by Microsoft for providing an implementation of the *IDistributedCache* interface for caching data to *Redis*.
+Note that the *StackExchange.Redis* NuGet package is also used by Microsoft for providing an implementation of the *IDistributedCache* interface for caching data to *Redis*.
 
 ## Configuration
 
 Configuring the *NetFusion.Redis* plugin is similar to the other plugins.  This section will discuss the *Redis* specific configuration settings.  
 
-Add the *NetFusion.Redis* plugin nuget package to the *Demo.Infra* project as follows:
+Add the *NetFusion.Redis* plugin nuGet package to the *Demo.Infra* project as follows:
 
 ```bash
 dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Redis
@@ -28,20 +28,19 @@ nano ./src/Demo.WebApi/Startup.cs
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
-        
-        .AddRedis()
+        {        
+            services.CompositeContainer(_configuration)
+                
+                .AddRedis()
+                               
+                .AddPlugin<InfraPlugin>()
+                .AddPlugin<AppPlugin>()
+                .AddPlugin<DomainPlugin>()
+                .AddPlugin<WebApiPlugin>()
+                .Compose();
 
-        .AddPlugin<CorePlugin>()
-        .AddPlugin<InfraPlugin>()
-        .AddPlugin<AppPlugin>()
-        .AddPlugin<DomainPlugin>()
-        .AddPlugin<WebApiPlugin>()
-        .Build();
-
-    services.AddMvc();
-}
+            services.AddMvc();
+        }
 ```
 
 The following shows an abbreviated configuration file:
@@ -91,7 +90,8 @@ using StackExchange.Redis;
 namespace Demo.WebApi.Controllers 
 {
     [Route("api/[controller]")]
-    public class RedisExampleController : Controller
+    [ApiController]
+    public class RedisExampleController : ControllerBase
     {
         private readonly IRedisService _redis;
         private readonly IDatabase _database;
@@ -117,7 +117,7 @@ The following example shows the extensions for publishing and subscribing to dom
 
 The following code is an example a publisher implemented as a *Demo.WebApi* service.  The *WebApi* host application should have an *appsettings.json* file containing the settings shown in the *Configuration* sections above.
 
-The same *IMessaging* interface used to publish in-process domain-events is used to publish domain-events to *Redis*.  This approach removes the specifics of how a domain-event will be delivered from the caller and moves it to the Redis message publisher.  Publishing a domain-event in-process, to RabbitMQ, or to Redis is exactly the same from the perspective of the calling code.  A domain-event may start out being delivered to subscribers using *RabbitMQ* but can be easily changed or extended to use *Redis* without having to change any of the calling code.  Additionally, the same domain-event can be delivered using multiple implementation technologies.
+The same *IMessagingService* interface used to publish in-process domain-events is used to publish domain-events to *Redis*.  This approach removes the specifics of how a domain-event will be delivered from the caller and moves it to the Redis message publisher.  Publishing a domain-event in-process, to RabbitMQ, or to Redis is exactly the same from the perspective of the calling code.  A domain-event may start out being delivered to subscribers using *RabbitMQ* but can be easily changed or extended to use *Redis* without having to change any of the calling code.  Additionally, the same domain-event can be delivered using multiple implementation technologies.
 
 A publisher specifies that a domain-event should be published to a *Redis* channel by declaring one or more derived *ChannelRegistryBase* classes.  The derived class overrides the *OnRegister* method and calls the *AddChannel* method specifying the channel metadata for a specific domain-event type.  The following is an example:
 
@@ -154,7 +154,7 @@ using Demo.Domain.Events;
 using NetFusion.Base;
 using NetFusion.Redis.Publisher;
 
-namespace Demo.WebApi
+namespace Demo.Infra
 {
     public class ChannelRegistry : ChannelRegistryBase
     {
@@ -184,7 +184,9 @@ using NetFusion.Messaging;
 
 namespace Demo.WebApi.Controllers
 {
-    public class RedisExamplePubController : Controller
+    [Route("api/publisherexample")]
+    [ApiController]
+    public class RedisExamplePubController : ControllerBase
     {
         private static IMessagingService _messaging;
 
@@ -260,7 +262,7 @@ namespace Demo.Subscriber
 }
 ```
 
-The above handler will be called for all published order domain-events submitted from "CT" for all part numbers.  As with *RabbitMQ* and in-process message handlers, the class must be marked with the *IMessageConsumer* interface.
+The above handler will be called for all published order domain-events submitted from "CT" for all part numbers.  As with in-process message handlers, the class must be marked with the *IMessageConsumer* interface.
 
 ### Testing Pub/Sub Example Code
 
@@ -288,7 +290,8 @@ using StackExchange.Redis;
 namespace Demo.WebApi.Controllers 
 {
     [Route("api/databaseexample")]
-    public class RedisExampleDataController : Controller
+    [ApiController]
+    public class RedisExampleDataController : ControllerBase
     {
         private readonly IDatabase _database;
 

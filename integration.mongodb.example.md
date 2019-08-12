@@ -15,16 +15,15 @@ Add the *NetFusion.MongoDB* plugin to the composite-container by adding the foll
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
+    services.CompositeContainer(_configuration)
         
-    .AddMongoDb()
-
-    .AddPlugin<CorePlugin>()
-    .AddPlugin<InfraPlugin>()
-    .AddPlugin<AppPlugin>()
-    .AddPlugin<DomainPlugin>()
-    .AddPlugin<WebApiPlugin>()
-    .Build();
+        .AddRabbitMq()
+                       
+        .AddPlugin<InfraPlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<DomainPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Compose();
 
     services.AddMvc();
 }
@@ -227,7 +226,8 @@ using Demo.Domain.Repositories;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
-    public class StateInfoController : Controller
+    [ApiController]
+    public class StateInfoController : ControllerBase
     {
         private IStateInfoRepository StateInfoRep { get; }
 

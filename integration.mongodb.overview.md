@@ -1,20 +1,19 @@
 # MongoDB Overview
 
-The NetFusion.MongoDb plug-in allows an instance of the *IMongoDbClient* implementation to be injected into a component for a given database settings class.  This component is most often a repository.  The *Mongo DB* plugin is implemented by the *NetFusion.MongoDB* nuget package.  The plugin is added to the composite-container as follows within the applications *Startup* class:
+The NetFusion.MongoDb plug-in allows an instance of the *IMongoDbClient* implementation to be injected into a component for a given database settings class.  This component is most often a repository.  The *Mongo DB* plugin is implemented by the *NetFusion.MongoDB* NugGet package.  The plugin is added to the composite-container as follows within the applications *Startup* class:
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
+    services.CompositeContainer(_configuration)
         
-        .AddMongoDb()
-
-        .AddPlugin<CorePlugin>()
+        .AddRabbitMq()
+                       
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Build();
+        .Compose();
 
     services.AddMvc();
 }
