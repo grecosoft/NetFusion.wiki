@@ -2,11 +2,7 @@
 
 This section demonstrates how to send/publish command and domain-event messages to the defined Queue and Topic.
 
-As with all messaging, regardless of implementation, commands and domain-events are sent/published using the
-*IMessagingService* service interface.  The calling code publishing the message, is not coupled to the underlying
-implementation used to deliver the message.  For example, the underlying messaging implementation could be updated
-from *RabbitMQ* to *AMQP* without having to change the calling code.  In a addition, the message
-could be delivered over multiple implementations without the caller's knowledge.
+As with all messaging, regardless of implementation, commands and domain-events are sent/published using the *IMessagingService* service interface.  The calling code publishing the message, is not coupled to the underlying implementation used to deliver the message.  For example, the underlying messaging implementation could be updated from *RabbitMQ* to *AMQP* without having to change the calling code.  In a addition, the message could be delivered over multiple implementations without the caller's knowledge.
 
 The below configuration within the *appsettings.json* is needed by the publishing application.
 
@@ -28,20 +24,20 @@ The below configuration within the *appsettings.json* is needed by the publishin
 }
 ```
 
-Also, the *NetFusion.AMQP* nuget containing the AMQP plugin must be referenced and added to the composite-container by calling the *AddAmqp* method:
+Also, the *NetFusion.AMQP* NuGet containing the AMQP plugin must be referenced and added to the composite-container by calling the *AddAmqp* method:
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
-    services.CompositeAppBuilder(_loggerFactory, _configuration)
+    services.CompositeContainer(_configuration)
         
-        .AddAmqp()
-
+    	 .AddAmqp()
+                
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Build();
+        .Compose();
 
     services.AddMvc();
 }
@@ -49,10 +45,7 @@ public void ConfigureServices(IServiceCollection services)
 
 ## Sending Command to Queue
 
-The following defines a *CreateClaimSubmission* command representing a new insurance claim submission.  The command
-will contain the information required to establish the new claim within the system.  How the command is actually handled
-is the responsibility of the consumer that subscribes to the queue.  Complete the following steps to define the command
-and send it to the queue:
+The following defines a *CreateClaimSubmission* command representing a new insurance claim submission.  The command will contain the information required to establish the new claim within the system.  How the command is actually handled is the responsibility of the consumer that subscribes to the queue.  Complete the following steps to define the command and send it to the queue:
 
 Define the command as follows within the *Commands* directory contained within the *Demo.Domain* project:
 
@@ -78,9 +71,7 @@ namespace Demo.Domain.Commands
 }
 ```
 
-Once the command is defined, the publisher needs to map the command to its associated queue by defining an implementation
-of the *IHostRegistry* interface.  The base class named, *HostRegistryBase* contains a base implementation from which the
-application can derive.  This derived class will usually be located within the infrastructure assembly of the host application.
+Once the command is defined, the publisher needs to map the command to its associated queue by defining an implementation of the *IHostRegistry* interface.  The base class named, *HostRegistryBase* contains a base implementation from which the application can derive.  This derived class will usually be located within the infrastructure assembly of the host application.
 
 Define the following derived class within the *Demo.Infra* project:
 
@@ -107,8 +98,7 @@ namespace Demo.Infra
 }
 ```
 
-The above specifies that when the *CreateClaimSubmission* command is sent, it should be delivered to the *claims-submissions* queue
-defined within the *claims-bus* namespace.
+The above specifies that when the *CreateClaimSubmission* command is sent, it should be delivered to the *claims-submissions* queue defined within the *claims-bus* namespace.
 
 Define WebApi controller to send the command as follows to the *Demo.WebApi* project:
 
@@ -121,13 +111,15 @@ nano ./src/Demo.WebApi/Controllers/AmqpController.cs
 using System;
 using System.Threading.Tasks;
 using Demo.Domain.Commands;
+using Demo.Domain.Events;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
 namespace Demo.WebApi.Controllers
 {
     [Route("api/integration/amqp")]
-    public class AmqpController : Controller
+    [ApiController]
+    public class AmqpController : ControllerBase
     {
         private readonly IMessagingService _messaging;
 
@@ -146,13 +138,9 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-
-
 ## Publishing Domain-Event to Topic
 
-The following will define a *ClaimStatusUpdated* domain-event that is published when the status of an existing claim
-has been updated.  How the domain-event is handled is the responsibility fo the consumer that subscribes to the topic.
-Complete the following steps to define the domain-event and publish it to the topic.
+The following will define a *ClaimStatusUpdated* domain-event that is published when the status of an existing claim has been updated.  How the domain-event is handled is the responsibility fo the consumer that subscribes to the topic.  Complete the following steps to define the domain-event and publish it to the topic.
 
 Define the domain-event as follows within the *Events* directory contained within the *Demo.Domain* project:
 
@@ -177,10 +165,7 @@ namespace Demo.Domain.Events
 }
 ```
 
-Once the domain-event is defined, the publisher needs to map the domain-event to its associated topic by defining an
-implementation of the *IHostRegistry* interface.  The base class named, *HostRegistryBase* contains a base implementation
-from which the application can derive.  This derived class will usually be located within the infrastructure assembly of
-the host application.
+Once the domain-event is defined, the publisher needs to map the domain-event to its associated topic by defining an implementation of the *IHostRegistry* interface.  The base class named, *HostRegistryBase* contains a base implementation from which the application can derive.  This derived class will usually be located within the infrastructure assembly of the host application.
 
 Update the *HostItemRegistry* by registering the *ClaimStatusUpdated* domain-event:
 
@@ -206,8 +191,7 @@ namespace Demo.Infra
 }
 ```
 
-The above specifies that when the *ClaimStatusUpdated* domain-event is published, it should be delivered to the
-*claim-status-notification* topic defined within the *claims-bus* namespace.
+The above specifies that when the *ClaimStatusUpdated* domain-event is published, it should be delivered to the *claim-status-notification* topic defined within the *claims-bus* namespace.
 
 Updated the *AmqpController* controller to publish the domain-event as follows:
 
@@ -218,6 +202,7 @@ nano ./src/Demo.WebApi/Controllers/AmqpController.cs
 ```C#
 using System;
 using System.Threading.Tasks;
+using Demo.Domain.Commands;
 using Demo.Domain.Events;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
@@ -225,7 +210,8 @@ using NetFusion.Messaging;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/integration/amqp")]
-    public class AmqpController : Controller
+    [ApiController]
+    public class AmqpController : ControllerBase
     {
         private readonly IMessagingService _messaging;
 
@@ -233,7 +219,7 @@ namespace Demo.WebApi.Controllers
         {
             _messaging = messaging ?? throw new ArgumentNullException(nameof(messaging));
         }
-
+        
         [HttpPost("status-updated")]
         public async Task<IActionResult> PublishClaimStatus([FromBody] ClaimStatusUpdated status)
         {
