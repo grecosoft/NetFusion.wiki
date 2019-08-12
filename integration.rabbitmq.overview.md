@@ -21,13 +21,13 @@ The *NetFusion.RabbitMq* plugin provides the publishing and receiving of message
 
 The same service and methods used to dispatch in-process commands and domain-events are used to send messages to *RabbitMq*.  This allows changing an application's behavior without having to change the calling code.  All that is required is to define an exchange/queue for the associated message type.
 
-The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This open-source project implements features such as connection management and subscription threading on top of the official .NET *RabbitMq* library.  So these concerns don't need to be replicated within the plug-in implementation, the *EasyNetQ* library is used.  This library was selected since it provides interfaces at multiple levels of abstraction.  It provides a high level interface that will create exchanges and queues based on .NET types and a lower level advanced interface.  The lower level interface provides connection management and queue subscription threading but does not define exchanges and queues based on .NET types.
+The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This library was selected since it provides interfaces at multiple levels of abstraction.  It provides a high level interface that will create exchanges and queues based on .NET types and a lower level advanced interface.  The lower level interface provides connection management but does not define exchanges and queues based on .NET types.
 
 the *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues. 
 
 ## Design Features
 
-The following lists of the the details of the implemented design.
+The following lists the details of the implemented design.
 
 * As mentioned above, the responsibility of how a message is published is moved from the code dispatching the message to a configuration based on the message's type.
 * The *NetFusion.RabbitMQ* plugin delegates to the core *NetFusion.Messaging* plugin to find the associated message handler to which a received message should be dispatched.
@@ -77,7 +77,7 @@ The configuration file for both the publishing and subscribing applications are 
 
 For message types with corresponding exchanges and queues to be published, the *RabbitMqPublisher* class must be registered with the base *NetFusion.Messaging* plugin.  When the *RabbitMQ* plugin is added to the composite-container, this registration automatically happens.
 
-Since the use of *RabbitMQ* is an infrastructure decision, the following will add the corresponding Nuget package to the *Demo.Infra* project:
+Since the use of *RabbitMQ* is an infrastructure decision, the following will add the corresponding NuGet package to the *Demo.Infra* project:
 
 ```bash
 dotnet add ./src/Demo.infra/Demo.Infra.csproj package NetFusion.RabbitMQ
@@ -153,7 +153,7 @@ The above will result in the following error log message:
 
 ![IMAGE](./img/rabbitmq/duplicate.exchange-name.error.png)
 
-However, for a RPC style message exchange, the following is valid since the specified action names are different.  RPC styles messages will be discussed within their respective section.  But in summary, a RPC style command is sent to a work-queue defined by the consumer of the command (RpcRequests in the below code).  When the command is send to this exchange on the client, the command is tagged with the associated action name (in the below example this is the second argument being passed.)  The consumer uses this action name to invoke the correct handler.  This allows a single work-queue to be use for several related commands for increased efficiency.
+However, for a RPC style message exchange, the following is valid since the specified action names are different.  RPC styles messages will be discussed within their respective section.  In summary, a RPC style command is sent to a work-queue defined by the consumer of the command (RpcRequests in the below code).  When the command is send to this exchange on the client, the command is tagged with the associated action name (in the below example this is the second argument being passed.)  The consumer uses this action name to invoke the correct handler.  This allows a single work-queue to be use for several related commands for increased efficiency.
 
 ```C#
 public class ExchangeRegistry : ExchangeRegistryBase

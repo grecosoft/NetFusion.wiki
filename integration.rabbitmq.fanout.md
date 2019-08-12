@@ -6,6 +6,8 @@ Unlike the direct and topic exchanges, a fan-out message exchange does not use t
 
 Domain-events associated with a fan-out exchange do not utilize the route-key.  Also, the subscribers are only notified of the domain-events when they are connected to the exchange and bound to a queue.  Since these type of domain-events are used for broadcasting notifications, subscribers are only concerned about the notifications occurring when connected.
 
+![IMAGE](./img/rabbitmq/fanout_exchange.png)
+
 The following is an example of a domain-event used for sending a notification:
 
 ```bash
@@ -78,7 +80,8 @@ using NetFusion.Messaging;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
-    public class SampleFanoutController : Controller
+    [ApiController]
+    public class SampleFanoutController : ControllerBase
     {
         private readonly IMessagingService _messaging;
 
@@ -99,7 +102,7 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing micro-services declare message handlers for the domain-events that are of interest.  When defining the message handler, the *FanOutQueueAttribute* is used to specify the exchange name.  Since this type of exchange does not specify any criteria, for filtering messages that are to be received, a queue name is not specified to describe the queue.  Instead, the exchange name will be used as the queue name (see note below).  The *FanOutQueueAttribute* is used to specify the following:
+Subscribing micro-services declare message handlers for the domain-events that are of interest.  When defining the message handler, the *FanOutQueueAttribute* is used to specify the exchange name.  Since this type of exchange does not specify any criteria for filtering messages that are to be received, a queue name is not specified to describe the queue.  Instead, the exchange name will be used as the queue name (see note below).  The *FanOutQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the exchange and queue should be created.
 * The associated exchange name.

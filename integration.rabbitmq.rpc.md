@@ -10,6 +10,8 @@ The service processing the command defines the name of queue on which they will 
 
 The publisher configures the queue and *action-namespace* for each command on which the subscriber will receive commands.  When a command is published, the message is sent to the specified queue and tagged with the namespace.  Also, the correlation id is set if not already present on the command.  For each RPC command queue, an underlying client is created that listens for replays to commands.  When the reply is received, the response message has the correlation id corresponding its associated command.  The correlation id is used to lookup the pending task and, based on the state of the response message, the task is either completed or placed in an error state.  If the response message is marked as being an error, the task is configured to throw an exception using the error information contained within the response message.
 
+![IMAGE](./img/rabbitmq/rpc_exchange.png)
+
 The following is an example of a command that will be associated with a work queue.
 
 ```bash
@@ -115,7 +117,8 @@ using NetFusion.Messaging;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
-    public class SampleRpcController : Controller
+    [ApiController]
+    public class SampleRpcController : ControllerBase
     {
         private readonly IMessagingService _messaging;
 

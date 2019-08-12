@@ -107,6 +107,7 @@ Subscribing micro-services declare message handlers for the domain-events that a
 
 * The name used to identify the broker configuration on which the exchange and queue should be created.
 * The name of the queue to be created that will be bound to the message handler.
+* The associated exchange name.
 * The pattern, based on the *RouteKey* value used to determine which messages should be placed within the queue when delivered to the exchange.
 
 Define the event that will be used by the subscriber's event handlers:

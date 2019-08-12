@@ -8,6 +8,8 @@ Given that this style of communication does not define an exchange, the route-ke
 
 The route-key specified as a message property is used to determine the queue to which the command is sent.  A given work-queue can only be associated with a single type of command.  
 
+![IMAGE](./img/rabbitmq/workqueue_exchange.png)
+
 The following is an example of a command that will be associated with a work queue.
 
 ```bash
@@ -75,7 +77,8 @@ using NetFusion.Messaging;
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
-    public class SampleWorkQueueController : Controller
+    [ApiController]
+    public class SampleWorkQueueController : ControllerBase
     {
         private readonly IMessagingService _messaging;
 
