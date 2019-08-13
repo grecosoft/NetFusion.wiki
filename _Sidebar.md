@@ -7,8 +7,6 @@
   * [Configuration](./core.bootstrap.configuration)
 * **Logging**
   * [Overview](./core.logging.overview)
-  * [Composite](./core.logging.composite)
-  * [Execution](./core.logging.execution)
 * **Settings**
   * [Overview](./core.settings.overview)
 * **Base**
