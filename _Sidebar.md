@@ -64,8 +64,6 @@
 
 * **Templates**
   * [Microservice](./tools.dotnet.templates.microservice)
-* **CLI**
-  * [Nougat](./tools.cli.nougat)
 
 ## Software Patterns
 [Microservice Summary](./design.patterns.microservices)
