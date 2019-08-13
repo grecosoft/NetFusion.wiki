@@ -1,5 +1,4 @@
 ## NetFusion-Core
-<hr />
 
 * **Bootstrapping**
   * [Overview](./core.bootstrap.overview)
