@@ -28,7 +28,6 @@
   * [Overview](./common.mapping.overview)
 
 ## NetFusion-Integration
-<hr />
 
 * **RabbitMQ**
   * [Overview](./integration.rabbitmq.overview)
@@ -50,7 +49,6 @@
   * [Scripting](./integration.scripting.roslyn)
 
 ## NetFusion-Web
-<hr />
 
 * **REST/HAL**
   * [Overview](./web.rest.overview)
@@ -59,7 +57,6 @@
   * [Server Examples](./web.rest.server.examples)
 
 ## NetFusion-Tools
-<hr />
 
 * **Templates**
   * [Microservice](./tools.dotnet.templates.microservice)
