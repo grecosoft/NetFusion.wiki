@@ -17,7 +17,7 @@ public void ConfigureServices(IServiceCollection services)
 {        
     services.CompositeContainer(_configuration)
         
-        .AddMongoDb)
+        .AddMongoDb()
                        
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
