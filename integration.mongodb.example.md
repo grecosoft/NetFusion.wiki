@@ -17,7 +17,7 @@ public void ConfigureServices(IServiceCollection services)
 {        
     services.CompositeContainer(_configuration)
         
-        .AddRabbitMq()
+        .AddMongoDb)
                        
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
