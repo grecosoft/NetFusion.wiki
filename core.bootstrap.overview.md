@@ -19,22 +19,32 @@ To increase developer productivity, a custom project template has been created s
 
 Complete the following to create a new microservice:
 
-1. Install the .NET Core CLI Microservice template
+1. Install the .NET Core CLI Microservice template.  After installed, a new project type of *nf.micro-srv* will be listed.
+
+```bash
 $ dotnet new --install Netfusion.Templates.MicroService
+```
 
-Now a new project template named *nf.micro-srv* will be listed.
+2.  Create a directory with the name of your microservice.  All of the documentation is based on an example microservice named *Demo*.
 
-2.  Create a directory with the name of your microservice.  All of the documentation is based on an example microservice named *Demo*
+```bash
 $ mkdir Demo
 $ cd Demo
+````
 
 3.  Run the following command to create the microservice based solution:
+
+```bash
 $ dotnet new nf.micro-srv
+```
 
 4.  Build and Run microservice:
+
+```bash
 $ dotnet build
 $ cd src/Demo.WebApi
 $ dotnet run
+```
 
 1. __Create project structure__
 
