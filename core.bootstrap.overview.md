@@ -6,18 +6,35 @@ The plug-ins used by a microservice are specified using the *ICompositeContainer
 
 The end result of the bootstrap process is a *ServiceCollection* populated from all the plugin modules.  Before the *ServiceProvider* is created, the *ICompositeApp* service is added representing the built composite-application.  
 
-The steps to create a WebApi service using the *CLI* are provided below.
+## Creating Microservice
 
-## Quick-Start
+To increase developer productivity, a custom project template has been created similar to Microsoft's *WebApi* template.  However, this template will create a solution consisting of the following projects:
 
-The following steps create a solution not dependent on any specific operating system or development environment.  The created solution and projects are typical when creating Domain-Driven Design based micro-service.  The created solution has the following projects:
+* __Domain__: Contains the application's domain model. 
+* __App__:  Contains the application services, event-handlers, command-handlers, and query-handlers.
+* __Infra__: Contains any classes that are implementation specific such as repositories or calls to external services.
+* __WebApi__: The host application providing a REST Api.
 
-* __Demo.Domain__: Contains the application's domain model. 
-* __Demo.App__:  Contains the application services, event-handlers, command-handlers, and query-handlers.
-* __Demo.Infra__: Contains any classes that are implementation specific such as repositories or calls to external services.
-* __Demo.WebApi__: The host application providing a REST Api.
+### Create Solution
 
-### Create Project
+Complete the following to create a new microservice:
+
+1. Install the .NET Core CLI Microservice template
+$ dotnet new --install Netfusion.Templates.MicroService
+
+Now a new project template named *nf.micro-srv* will be listed.
+
+2.  Create a directory with the name of your microservice.  All of the documentation is based on an example microservice named *Demo*
+$ mkdir Demo
+$ cd Demo
+
+3.  Run the following command to create the microservice based solution:
+$ dotnet new nf.micro-srv
+
+4.  Build and Run microservice:
+$ dotnet build
+$ cd src/Demo.WebApi
+$ dotnet run
 
 1. __Create project structure__
 
