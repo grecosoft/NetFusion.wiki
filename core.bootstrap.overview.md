@@ -55,43 +55,6 @@ dotnet new sln
 mkdir src
 ```
 
-2. __Create Domain project:__
-
-```bash
-dotnet new classlib --output ./src/Demo.Domain 
-dotnet sln add ./src/Demo.Domain/Demo.Domain.csproj 
-dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Bootstrap
-```
-
-3. __Create WebApi Host__
-
-```bash
-dotnet new webapi --output ./src/Demo.WebApi
-dotnet sln add ./src/Demo.WebApi/Demo.WebApi.csproj
-dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
-dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Builder
-```
-
-3. __Create Application Project:__
-
-```bash
-dotnet new classlib --output ./src/Demo.App
-dotnet sln add ./src/Demo.App/Demo.App.csproj
-dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.App/Demo.App.csproj
-dotnet add ./src/Demo.App/Demo.App.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
-dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Bootstrap
-```
-
-4. __Create Core/Infrastructure Project:__
-
-```bash
-dotnet new classlib --output ./src/Demo.Infra
-dotnet sln add ./src/Demo.Infra/Demo.Infra.csproj
-dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj reference ./src/Demo.Infra/Demo.Infra.csproj
-dotnet add ./src/Demo.Infra/Demo.Infra.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
-dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Bootstrap
-```
-
 ### Define Project Plugin Classes
 For a project to be invoked during the bootstrap process, it must define a *PluginBase* derived class that is added to the *CompositeContainerBuilder*.  In addition, the project should define one or more derived *PluginModule* classes containing bootstrap code specific to the plugin.  Each defined plugin is one of the following types:
 
