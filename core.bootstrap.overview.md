@@ -1,6 +1,8 @@
 # Bootstrapping - Overview
 
-The bootstrap process builds an application container composed from plug-in modules.  A plug-in is an assembly containing a class deriving from *PluginBase* and one or more classes deriving from *PluginModule*.  These convention based classes are specified using the *ICompositeContainerBuilder* class during the bootstrap process.  A reference to the *ICompositeContainerBuilder* is obtained by calling the *CompositeContainer* extension method defined for *IServiceCollection*.   The end result of the bootstrap process is a *ServiceCollection* populated from all the plugin modules.  Before the *ServiceProvider* is created, the *ICompositeApp* service is added representing the built composite-application.  
+The bootstrap process builds an application container composed from plug-in modules.  A plug-in is an assembly containing a class deriving from *PluginBase* and one or more classes deriving from *PluginModule*.  These convention based classes are specified using the *ICompositeContainerBuilder* class during the bootstrap process.  A reference to the *ICompositeContainerBuilder* is obtained by calling the *CompositeContainer* extension method defined for *IServiceCollection*.   
+
+The end result of the bootstrap process is a *ServiceCollection* populated from all the plugin modules.  Before the *ServiceProvider* is created, the *ICompositeApp* service is added representing the built composite-application.  
 
 The steps to create a WebApi service using the *CLI* are provided below.
 
