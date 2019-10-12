@@ -96,5 +96,5 @@ The following is an example executing the URL from PostMan:
 
 ## Summary
 
-The steps within this section, excluding the adding of the test controller, are followed when creating a new Microservice.  Once the new Microservice solution is created, technology specific plugins can be added.  For a detailed explanation of each of the created projects, view the section:  Templates/Project Structure.
+The steps within this section, excluding the adding of the test controller, are followed when creating a new Microservice.  Once the new Microservice solution is created, technology specific plugins can be added.  For a detailed explanation of each of the created projects, view the section:  **[Templates/Project Structure](./tools.dotnet.templates.microservice#project-structure)**
  

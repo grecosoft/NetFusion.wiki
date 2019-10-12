@@ -1,6 +1,6 @@
 ## NetFusion-Core
 
-  * [Microservice Solution Template!](./microservice.solution.template)
+  * **[Microservice Solution Template!](./microservice.solution.template)**
 
 * **Bootstrapping**
   * [Plugins](./core.bootstrap.plugins)
