@@ -10,7 +10,7 @@
 
 ## Problem
 
-As more developers move towards developing Microservice based solutions, the need to assure services can be quickly created and consistently configured is important.  Also, it is important that the overall structure be consistent between all Microservices that are part of a solution.  If not, each Microservice will vary overtime and become difficult to maintain and extend.
+As more developers move towards implementing Microservice based solutions, it is important for these services to be quickly created and consistently configured.  Also, it is important that the overall structure be consistent between all Microservices that are part of a solution.  If not, each Microservice will vary overtime and become difficult to maintain and extend.
 
 ## Solution
 
