@@ -1,7 +1,8 @@
 ## NetFusion-Core
 
+  * [Microservice Solution Template!](./microservice.solution.template)
+
 * **Bootstrapping**
-  * [Overview](./core.bootstrap.overview)
   * [Plugins](./core.bootstrap.plugins)
   * [Modules](./core.bootstrap.modules)
   * [Configuration](./core.bootstrap.configuration)
@@ -54,7 +55,7 @@
   * [Client Overview](./web.rest.client.overview)
   * [Server Examples](./web.rest.server.examples)
 
-## NetFusion-Tools
+## Tools
 
 * **Templates**
   * [Microservice](./tools.dotnet.templates.microservice)
