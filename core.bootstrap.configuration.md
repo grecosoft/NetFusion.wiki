@@ -1,12 +1,12 @@
 # Bootstrapping - Configuration
 
-Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the *IPluginConfig* interface.  Plugin configurations are used to alter a plugin's runtime behavior.  
+Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the *IPluginConfig* interface.  Plugin configurations are used to alter a plugin's configuration. Plugin configurations are used during the bootstrap process and are separate from .NET Core configuration settings.  
 
-The following shows an example of a configuration being declared within a core plugin:
+The following shows an example of a configuration being declared within the core plugin:
 
 ```bash
-touch ./src/Demo.Core/ValidRangeConfig.cs
-nano ./src/Demo.Core/ValidRangeConfig.cs
+touch ./src/Components/Demo.Core/ValidRangeConfig.cs
+nano ./src/Components/Demo.Core/ValidRangeConfig.cs
 ```
 
 ```C#
@@ -40,8 +40,8 @@ namespace Demo.Core.Plugin.Configs
 A plugin configuration can be accessed within a module by using the *Context* property as follows:
 
 ```bash
-touch ./src/Demo.Core/Plugin/Modules/RangeModule.cs
-nano ./src/Demo.Core/Plugin/Modules/RangeModule.cs
+touch ./src/Components/Demo.Core/Plugin/Modules/RangeModule.cs
+nano ./src/Components/Demo.Core/Plugin/Modules/RangeModule.cs
 ```
 
 ```C#
@@ -66,7 +66,7 @@ namespace Demo.Core.Plugin.Modules
 Next, the *ValidRangeConfig* and *RangeModule* classes are added to the core plugin definition as follows:
 
 ```bash
-nano ./src/Demo.Core/Plugin/CorePlugin.cs
+nano ./src/Components/Demo.Core/Plugin/CorePlugin.cs
 ```
 
 ```C#
@@ -96,7 +96,7 @@ namespace Demo.Core.Plugin
 }
 ```
 
-Run the Web-Api application and observe the logging of the configuration's default values.
+Run the WebApi application and observe the logging of the configuration's default values.
 
 ![IMAGE](./img/bootstrap/configuration.default.values.png)
 
@@ -122,13 +122,13 @@ public void ConfigureServices(IServiceCollection services)
     services.AddMvc();
 }
 ```
-Rerun the Web service and observe that the values are now set to those specified:
+Rerun the WebApi service and observe that the values are now set to those specified:
 
 ![IMAGE](./img/bootstrap/configuration.override.values.png)
 
 ## Plugin Extending
 
-Often one plugin will extend another by setting information on a configuration of a plugin being extended.  For example, the *NetFusion.RabbitMQ* plugin extends the base pipeline provided by the *NetFusion.Messaging* plugin by adding a *IMessagePublisher* implementation to the *MessageDispatchConfig* as follows:
+Often one plugin will extend another by setting information on a configuration of the plugin being extended.  For example, the *NetFusion.RabbitMQ* plugin extends the base pipeline provided by the *NetFusion.Messaging* plugin by adding a *IMessagePublisher* implementation to the *MessageDispatchConfig* as follows:
 
 ```C#
 public static class CompositeBuilderExtensions
@@ -145,4 +145,8 @@ public static class CompositeBuilderExtensions
 }
 ```
 
-Note that in the above code, the *RabbitMqPlugin* first adds any dependent services (Settings and Messaging) to the composite-container followed by adding the plugin defined by the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and add the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
+Note that in the above code, the *RabbitMqPlugin* first adds any dependent services (Settings and Messaging) to the composite-container.  Then this is followed by adding the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and add the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
+
+# Summary
+
+Plugin configurations provide a simple way for the host to configure plugins.  This allows the settings to be specified fluently in the same area where plugins are added to the *ICompositeContainerBuilder*.  
