@@ -1,6 +1,6 @@
 ![image](./img/netfusionlogo.png)
 
-# Composite Plugin Architecture for .NET Core
+# Composite Plugin Microservice Architecture for .NET Core
 
 *Great things are done by a series of small things that are brought together* - *Vincent Van Gogh*
 
