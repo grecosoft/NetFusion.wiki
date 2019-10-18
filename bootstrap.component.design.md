@@ -19,18 +19,18 @@ The following shows the main components that are responsible for bootstrapping t
 
 Contains code implemented by the Plugin that should be executed at specific stages during the bootstrap process.  Modules preform the following:
 
-<p style="line-height: 1.1;background:lightgray;padding:5px;color:darkblue;border:solid 2px;border-radius:5px">
+<div style="line-height: 1.1;background:lightgray;padding:5px;color:darkblue;border:solid 2px;border-radius:5px">
   - Registers services with IServiceCollection. </br>
   - Scan for types to register with IServiceCollection.
-</p>
+</div>
 
-<p style="line-height: 1.1;background:lightgray;padding:5px;color:darkblue;border:solid 2px;border-radius:5px">
+<div style="line-height: 1.1;background:lightgray;padding:5px;color:darkblue;border:solid 2px;border-radius:5px">
  - Preform initialization logic based on found concrete types implementing an abstract interface defined by the plugin.  This is how one plugin integrates with another.  (i.e.: Plugin defines IWidget and the bootstrap process finds all concrete implementations, defined by plugins, and creates instances..
-</p>
+</div>
 
-<p style="line-height: 1.1;background:lightgray;padding:5px;color:darkblue;border:solid 2px;border-radius:5px">
+<div style="line-height: 1.1;background:lightgray;padding:5px;color:darkblue;border:solid 2px;border-radius:5px">
  - Preforms reflective code on found types and caches information used by the plugin.  (i.e. Find all classes marked with a specific attribute and store information that can be used at run-time in a dictionary).
-</p>
+</div>
 
 ## CompositeContainerBuilder
 
