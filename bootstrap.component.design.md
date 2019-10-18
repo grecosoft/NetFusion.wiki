@@ -6,10 +6,22 @@ The following shows the main components that are responsible for bootstrapping t
 
 ## Plugin
 
-* Contains metadata about the plugin such as Name, ID, Description, Source Url, and Documentation url.
-* Registers one or more *Modules*.
-* Registers zero or more Plugin Configurations.
-* Defines Extension method used to add Plugin to the *CompositeBuilder*.
+<ul>
+  <li>Contains metadata about the plugin such as Name, ID, Description, Source Url, and Documentation url.</li>
+  <li>Registers one or more <em>Modules</em>.</li>
+  <li>Registers zero or more Plugin Configurations.</li>
+  <li>Defines Extension method used to add Plugin to the <em>CompositeBuilder</em>.</li>
+  <li>Plugins can are defined as one of the following types:</li>
+  <ul>
+    <li>host</li>
+  </ul>
+</ul>
+
+
+* 
+* 
+* 
+* 
 * Plugins can are defined as one of the following types:
   * *Host*:  There can only be one.  This is either a WebApi or Console executable.
   * *Application*:  One or more plugins containing application specific code.
