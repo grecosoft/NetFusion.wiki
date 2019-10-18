@@ -3,7 +3,8 @@
 **[Microservice Solution Template!](./microservice.solution.template)**
 
 * **Bootstrapping**
-  * [Container Builder](./core.bootstrap.builder) 
+  [(Design)](./bootstrap.component.design)
+  * [Container Builder](./core.bootstrap.builder)
   * [Plugins](./core.bootstrap.plugins)
   * [Modules](./core.bootstrap.modules)
   * [Configuration](./core.bootstrap.configuration)
