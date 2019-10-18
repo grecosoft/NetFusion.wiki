@@ -1,6 +1,9 @@
-# Component Diagram
+# Bootstrap Component Design
 
-The following shows the main components that are responsible for bootstrapping the Microservice from a registered set of Plugins.  The main objective of the plugin design is to allow easy configuration and sharing of Plugins between Microservices.  This allows the consuming Host application to simply register the plugin and consume the plugin's provided services.  The host does not need to understand the internal implementation or how the services should be registered.  Since all plugins consist of modules that are bootstrapped the same, sharing and understanding plugins becomes much easier.
+The following shows the main components that are responsible for bootstrapping the Microservice from a registered set of Plugins.  The main objective of the plugin design is to allow easy configuration and sharing of Plugins between Microservices.  This allows the consuming Host application to simply register the plugin and consume the plugin's provided services.  The host does not need to understand the internal implementation or how the services should be registered.  Since all plugins consist of modules that are bootstrapped the same, sharing and understanding plugins becomes much easier.  The below discussed classes are within the following Nuget Packages:
+
+* NetFusion.Bootstrap
+* NetFusion.Builder
 
 ![IMAGE](./img/bootstrap/component.design.png)
 
