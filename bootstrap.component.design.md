@@ -19,6 +19,10 @@ The following shows the main components that are responsible for bootstrapping t
 
 Contains code implemented by the Plugin that should be executed at specific stages during the bootstrap process.  Modules preform the following:
 
+<ul>
+  <li>sdfsdf</li>
+</ul>
+
 <div style="line-height: 1.1;background:lightgray;padding:5px;color:darkblue;border:solid 2px;border-radius:5px">
   - Registers services with IServiceCollection. </br>
   - Scan for types to register with IServiceCollection.
