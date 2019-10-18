@@ -16,6 +16,7 @@
   * [Attributed Entity](./base.attributed.entity.md)
   * [Entity Scripting](./base.entity.scripting.md)
 * **Messaging/CQRS**
+    [(Design)](./core.messaging.component.design)
   * [Messaging Overview](./core.messaging.overview)
   * [Commands](./core.messaging.commands)
   * [Domain Events](./core.messaging.domain-events)
