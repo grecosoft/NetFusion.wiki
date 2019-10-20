@@ -3,7 +3,7 @@
 **[Microservice Solution Template!](./microservice.solution.template)**
 
 * **Bootstrapping**
-  [(Design)](./bootstrap.component.design)
+  [(Design)](./core.bootstrap.design)
   * [Container Builder](./core.bootstrap.builder)
   * [Plugins](./core.bootstrap.plugins)
   * [Modules](./core.bootstrap.modules)
@@ -16,12 +16,13 @@
   * [Attributed Entity](./base.attributed.entity.md)
   * [Entity Scripting](./base.entity.scripting.md)
 * **Messaging/CQRS**
-    [(Design)](./core.messaging.component.design)
+  [(Design)](./core.messaging.design)
   * [Messaging Overview](./core.messaging.overview)
   * [Commands](./core.messaging.commands)
   * [Domain Events](./core.messaging.domain-events)
   * [Message Publishers](./core.messaging.publishers)
   * [Message Enrichers](./core.messaging.enrichers)
+  [(Design)](./core.query.design)
   * [Queries Overview](./core.queries.overview)
   * [Query Filters](./core.queries.filters)
 * **Validation**
