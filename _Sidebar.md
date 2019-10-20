@@ -15,16 +15,18 @@
 * **Base**
   * [Attributed Entity](./base.attributed.entity.md)
   * [Entity Scripting](./base.entity.scripting.md)
-* **Messaging/CQRS**
-  [(Design)](./core.messaging.design)
-  * [Messaging Overview](./core.messaging.overview)
-  * [Commands](./core.messaging.commands)
-  * [Domain Events](./core.messaging.domain-events)
-  * [Message Publishers](./core.messaging.publishers)
-  * [Message Enrichers](./core.messaging.enrichers)
-  [(Design)](./core.query.design)
-  * [Queries Overview](./core.queries.overview)
-  * [Query Filters](./core.queries.filters)
+* **CQRS**
+  * ***Messaging*** 
+    [(Design)](./core.messaging.design)
+    * [Messaging Overview](./core.messaging.overview)
+    * [Commands](./core.messaging.commands)
+    * [Domain Events](./core.messaging.domain-events)
+    * [Message Publishers](./core.messaging.publishers)
+    * [Message Enrichers](./core.messaging.enrichers)
+  * ***Queries***
+    [(Design)](./core.query.design)
+    * [Queries Overview](./core.queries.overview)
+    * [Query Filters](./core.queries.filters)
 * **Validation**
   * [Overview](./common.validation.overview)
 * **Mappings**
