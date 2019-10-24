@@ -34,6 +34,8 @@
 
 ## NetFusion-Integration
 
+* **Serialization**
+  * [Overview](./integration.serialization.overview)
 * **RabbitMQ**
   * [Overview](./integration.rabbitmq.overview)
   * [Direct Exchanges](./integration.rabbitmq.direct)
