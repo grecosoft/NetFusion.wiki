@@ -1,5 +1,7 @@
 # Messaging Component Design
 
+As part of the CQRS pattern, queries are separated from commands. The core messaging plugin supports sending commands and publishing domain events.  In process delivery of messages is supported by default.  Other technology specific technologies, such as RabbitMQ, can extend the pipeline by implementing custom publishers. 
+
 ![IMAGE](./img/messaging/component.design.png)
 
 ## IMessage
