@@ -10,4 +10,11 @@ The class implementing the *ISerializationManager* interface registers the follo
 
 * *MessagePackSerializer*:  Delegates to an open source message pack serializer.
 
+The serialization manager determines the serializer based on a requested Content and Encoding types.  A lookup based on these values to find the matching serializer is completed as follows:
+
+1.  If both the content and encoding types are specified, a lookup to find an exact matching serializer is preformed.
+2.  If a serializer is not found, or the encoding type is not specified, a lookup is preformed based only on content type.  If zero or more serializers are found, an exception is thrown.
+3.  A serializer can also be located based on Web MIME types / Internet Media Types such as: application/json; charset=utf-8.  If the charset is not specified, the serializer based on only the content-type is found.
+
+
  
