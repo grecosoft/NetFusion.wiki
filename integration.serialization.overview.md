@@ -1,6 +1,6 @@
 # Serialization Overview
 
-NetFusion abstracts out the process of serialization so various implementations can be used.  The *ISerializationManager* service manages a set of serializer classes and determines the one used based on context-type and encoding-type. By default, the *SerializationManager* registers serializers for JSON and Message Pack.  The host application can override, remove, and add serializers.  The main use of the serialization manager is when messages(commands and domain-events) are published out of process.  This is the case when the RabbitMQ, Redis, and/or AMQP plugins are used. 
+NetFusion abstracts out the process of serialization so various implementations can be used.  The *ISerializationManager* service manages a set of serializer classes and determines the one used based on context-type and encoding-type. By default, the *SerializationManager* registers serializers for JSON and Message Pack.  The host application can override, remove, and add serializers.  The main use of the serialization manager is when messages(commands and domain-events) are published out of process.  This is the case when the RabbitMQ, Redis, and AMQP plugins are used. 
 
 ## Serialization Manager
 
