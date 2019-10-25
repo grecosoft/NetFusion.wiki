@@ -1,6 +1,6 @@
 # Serialization Overview
 
-NetFusion abstracts out the process of serialization so various implementations can be used.  The *ISerializationManager* service manages a set of serializer classes and determines the one to use based on context-type and encoding-type. By default, the *SerializationManager* registers serializers for JSON and Message Pack.  The host application when configured can override, remove, and add serializers.  The main use of the serialization manager is when messages(commands and domain-events) are published out of process.  This is the case when the RabbitMQ, Redis, and/or AMQP plugins are used. 
+NetFusion abstracts out the process of serialization so various implementations can be used.  The *ISerializationManager* service manages a set of serializer classes and determines the one used based on context-type and encoding-type. By default, the *SerializationManager* registers serializers for JSON and Message Pack.  The host application can override, remove, and add serializers.  The main use of the serialization manager is when messages(commands and domain-events) are published out of process.  This is the case when the RabbitMQ, Redis, and/or AMQP plugins are used. 
 
 ## Serialization Manager
 
@@ -24,10 +24,45 @@ By default, NetFusion automatically registers a default implementation of the *I
 * Override an existing registered serializer.
 * Register a new serializer.
 
-After the serialization manager is configured, the instance is then registered as the *ISerializationManager* service overriding the default registration.
+After the serialization manager is configured, the instance is registered as the *ISerializationManager* service and overrides the default registration.
 
 Below shows how this is preformed by clearing all message serializers and adding back just the Message Pack serializer:
 
 ```C#
+public class Startup
+{
+    // Microsoft Abstractions:
+    private readonly IConfiguration _configuration;
+
+    public Startup(IConfiguration configuration)
+    {
+        _configuration = configuration;
+    }
+    
+    public void ConfigureServices(IServiceCollection services)
+    {
+        var serializer = new SerializationManager();
+        serializer.ClearSerializers();
+        serializer.AddSerializer(new MessagePackSerializer());
+
+        services.CompositeContainer(_configuration)
+            .AddSettings()
+
+            .AddPlugin<InfraPlugin>()
+            .AddPlugin<AppPlugin>()
+            .AddPlugin<DomainPlugin>()
+            .AddPlugin<WebApiPlugin>()
+            .Compose(overrides => {
+                overrides.AddSingleton<ISerializationManager>(serializer);
+            });
+        
+        services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+    }
+
+    // ...
+}
 ```
- 
+
+## Summary
+
+Plugins such as RabbitMQ, AMQP, and Redis will indicate how the content and encoding can be specified to determine how the message is serialized.  In all cases, the content and encoding types are stored as dynamic properties on the message.  This allows the subscriber to correctly deserialize the message.
