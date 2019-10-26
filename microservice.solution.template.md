@@ -43,7 +43,7 @@ dotnet run
 
 The following command line parameters were specified above:
 
-* **port**:  Specifies the port on which the WebApi process will listen for requests.  If running in docker, the same port will be mapped to exposed port 80.  Using the same port for running as a process or within Docker allows the developer to easily work.  In a Microservice based solution consisting of several services, the developer can run all services that are not currently being coded within docker and run the service being worked on within an IDE of their choice.  Since the same port is used, any calling code need not be modified.
+* **port**:  Specifies the port on which the WebApi process will listen for requests.  If running in Docker, the same port will be mapped to exposed port 80.  Using the same port for running as a process or within Docker allows the developer to easily work.  In a Microservice based solution consisting of several services, the developer can run all services that are not currently being coded within docker and run the service being developed within an IDE of their choice.  Since the same port is used, any calling code need not be modified.
 * **service-name**:  Specifies the name of the service listed within the generated *docker-compose.yml* file.
 
 ### Generated Solution
@@ -122,10 +122,10 @@ The following is an example executing the URL:
 
 Running the generated Microservice in Docker is optional.  The generated solution contains the following Docker required files:
 
-* **Dockerfile**:  The created Docker file builds the solution and a corresponding Docker image from which a container can be created.  Building the source within a container and not locally, assures that there are no local dependencies being referenced.  The *Dockerfile* can also be used as part of the build process to generate the Microservice's image.  Using the same docker file as part of the automated build process assures that the build does not require local installations of the correct .NET Core Framework.  The first part of the *Dockerfile* uses the base .NET Core SDK image to build the source, run tests, and publish the service's binaries.  After this, the non-SDK version of the .NET Core image is used to build the image containing the binaries from the build step.  This results in the final image being smaller.
+* **Dockerfile**:  This created Docker file builds the solution and a corresponding Docker image from which a container can be created.  Building the source within a container and not locally, assures that there are no local dependencies being referenced.  The *Dockerfile* can also be used as part of the build process to generate the Microservice's image.  Using the same docker file as part of the automated build process assures that the build does not require local installations of the correct .NET Core Framework.  The first part of the *Dockerfile* uses the base .NET Core SDK image to build the source, run tests, and publish the service's binaries.  After this, the non-SDK version of the .NET Core image is used to build the image containing the binaries from the build step.  This results in the final image being smaller.
 * **docker-compose.yml**:  This file contains instructions to invoke the *Dockerfile* and to also create a container running the service.  
 
-Make sure that the service is non currently running outside of Docker as discussed in the prior section.  As mentioned before, when running locally or within Docker, the same port is used so any clients accessing the Microservice need not be changed.  Complete the following to run the Microservice within Docker from within the *Demo* directory:
+Make sure that the service is non currently running outside of Docker as discussed in the prior section.  As mentioned before, when running locally or within Docker, the same port is used so any clients accessing the Microservice need not be changed.  Complete the following to run the Microservice as a Docker container from within the *Demo* directory:
 
 ```bash
 docker-compose up -d
@@ -155,6 +155,8 @@ Below you will see the image and also the corresponding running container:
 
 ![IMAGE](./img/tools/vscode.docker.png)
 
+Requesting the http://localhost:8081/api/log/composite will again show the composite log for the Microservice running as a Docker container.
+
 ## Summary
 
-The steps within this section, excluding the adding of the test controller, are followed when creating a new Microservice.  Once the new Microservice solution is created, technology specific plugins can be added.  For a detailed explanation of each created project, view the section:  **[Templates/Project Structure](./tools.dotnet.templates.microservice#project-structure)**
+Once the new Microservice solution is created, technology specific plugins can be added.  For a detailed explanation of each created project, view the section:  **[Templates/Project Structure](./tools.dotnet.templates.microservice#project-structure)**
