@@ -87,7 +87,8 @@ namespace Demo.WebApi.Controllers
 
         public CompositeController(ICompositeApp compositeApp)
         {
-            _compositeApp = compositeApp ?? throw new ArgumentNullException(nameof(compositeApp));
+            _compositeApp = compositeApp ??
+                throw new ArgumentNullException(nameof(compositeApp));
         }
 
         [HttpGet("log")]
@@ -118,6 +119,41 @@ The following is an example executing the URL:
 ![IMAGE](./img/tools/composite.log.get.png)
 
 ## Running Web Host as Docker Container
+
+Running the generated Microservice in Docker is optional.  The generated solution contains the following Docker required files:
+
+* **Dockerfile**:  The created Docker file builds the solution and a corresponding Docker image from which a container can be created.  Building the source within a container and not locally, assures that there are no local dependencies being referenced.  The *Dockerfile* can also be used as part of the build process to generate the Microservice's image.  Using the same docker file as part of the automated build process assures that the build does not require local installations of the correct .NET Core Framework.  The first part of the *Dockerfile* uses the base .NET Core SDK image to build the source, run tests, and publish the service's binaries.  After this, the non-SDK version of the .NET Core image is used to build the image containing the binaries from the build step.  This results in the final image being smaller.
+* **docker-compose.yml**:  This file contains instructions to invoke the *Dockerfile* and to also create a container running the service.  
+
+Make sure that the service is non currently running outside of Docker as discussed in the prior section.  As mentioned before, when running locally or within Docker, the same port is used so any clients accessing the Microservice need not be changed.  Complete the following to run the Microservice within Docker from within the *Demo* directory:
+
+```bash
+docker-compose up -d
+```
+
+After this command is executed, the created Docker image can be seen by running the following command:
+
+```bash
+docker images
+```
+
+![IMAGE](./img/tools/docker.images.png)
+
+The Microservice will be running within Docker on port 8081.  The running container can be seen by typing the following at the command line:
+
+```bash
+docker ps -a
+```
+
+![IMAGE](./img/tools/docker.ps.png)
+
+Docker images and containers can also be viewed within *VSCode* using the following extension:
+
+![IMAGE](./img/tools/vscode.docker.extension.png)
+
+Below you will see the image and also the corresponding running container:
+
+![IMAGE](./img/tools/vscode.docker.png)
 
 ## Summary
 
