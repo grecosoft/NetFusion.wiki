@@ -115,7 +115,7 @@ Next, issue a HTTP GET to the following URL:  http://localhost:8081/api/log/comp
 
 The following is an example executing the URL:
 
-![IMAGE](./img/tools/composite.log.request.png)
+![IMAGE](./img/tools/composite.log.get.png)
 
 ## Running Web Host as Docker Container
 
