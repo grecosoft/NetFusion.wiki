@@ -37,6 +37,7 @@
 * **Serialization**
   * [Overview](./integration.serialization.overview)
 * **RabbitMQ**
+	[(Design)](./infrastructure.rabbitmq.design)
   * [Overview](./integration.rabbitmq.overview)
   * [Direct Exchanges](./integration.rabbitmq.direct)
   * [Topic Exchanges](./integration.rabbitmq.topic)
