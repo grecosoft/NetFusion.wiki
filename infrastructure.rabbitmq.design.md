@@ -1,8 +1,8 @@
 # RabbitMQ Component Design
 
-This section describes the 3 plugin modules that are part of the RabbitMQ Plugin.  The NetFusion MongoDB Plugin uses the open-soruce EasyNetQ client.  This client in turn is built on top of the official RabbitMQ Client providing better connection management and features for subscribing to queues.  The EasyNetQ library consists of a higher level API and a low level API that is closser to the official client library. 
+This section describes the 3 plugin modules that are part of the RabbitMQ Plugin.  The NetFusion MongoDB Plugin uses the open-source EasyNetQ client.  This client in turn is built on top of the official RabbitMQ Client providing better connection management and features for subscribing to queues.  The EasyNetQ library consists of a higher level API and a low level API that is closer to the official client library. 
 
-NetFusion uses the connection and subscription higher level services.  However, the creation of exchanges and queues delegates to the library's low level API.  This allows creating message related items consistent accross all NetFusion message related plugins.
+NetFusion uses the connection and subscription higher level services.  However, the creation of exchanges and queues delegates to the library's low level API.  This allows creating message related items consistent across all NetFusion message related plugins.
 
 ## Bus Plugin Module
 
@@ -56,3 +56,7 @@ The Subscriber Plugin Module encapsulates all of the message consuming concerns.
 * Delegates to the *Messaging Plugin* to find all message handler methods filtered to those marked with a derived *SubscriberQueueAttribute*.  The derived attribute describes the queue to which the message handler method should be bound.
 * For each derived *SubscriberQueueAttribute*, the corresponding queue is created and bound to the specified exchange using the listed route keys (where applicable).
 * After the queue is created, a callback delegate is specified that is invoked when a message arrives in the queue.  This callback calls the *QueueMeta’s* associated *ISubscriberStrategy* responsible for dispatching the received message to the in-process message handler. 
+
+## Summary
+
+This section described each of the RabbitMQ plugin modules responsible for publishing messages and subscribing to queues.  The following sections provided detailed examples illustrating each message and exchange type.
