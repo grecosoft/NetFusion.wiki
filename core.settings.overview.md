@@ -32,51 +32,93 @@ The use of settings will be illustrated by providing code examples.  The code wi
 Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* were not being used.  Begin by adding the following *NetFusion.Settings* Nuget package to the *Demo.App* project.
 
 ```bash
-dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Settings
+dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Settings -v x.x.x
 ```
 
 Specify within the *ConfigureServices* method of the web application's *Start* class that the *NetFusion.Settings* plugin should be added to the composite-container by calling the *AddSettings* method as follows:
 
+```bash
+nano ./src/Demo.WebApi/Startup.cs
+```
+
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
-    services.CompositeContainer(_configuration)
-        
-        .AddSettings()
-               
-        .AddPlugin<InfraPlugin>()
-        .AddPlugin<AppPlugin>()
-        .AddPlugin<DomainPlugin>()
-        .AddPlugin<WebApiPlugin>()
-        .Compose();
+public class Startup
+{
+    // Microsoft Abstractions:
+    private readonly IConfiguration _configuration;
 
-    services.AddMvc();
+    public Startup(IConfiguration configuration)
+    {
+        _configuration = configuration;
+    }
+
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.CompositeContainer(_configuration)
+            .AddSettings()
+
+            .AddPlugin<InfraPlugin>()
+            .AddPlugin<AppPlugin>()
+            .AddPlugin<DomainPlugin>()
+            .AddPlugin<WebApiPlugin>()
+            .Compose();
+
+        services.AddCors();
+
+        services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+    }
 }
 ```
 
 Within the Web application's *Program* class, add configuration sources as normal when building the host.  Below is an example:
 
-```C#
-private static void SetupConfiguration(IConfigurationBuilder builder, IHostingEnvironment hostingEnv)
-{
-    builder.Sources.Clear();
-    builder.AddAppSettings(hostingEnv);
+```bash
+nano ./src/Demo.WebApi/Program.cs
+```
 
-    if (hostingEnv.IsDevelopment())
+```C#
+public class Program
+{
+    public static async Task Main(string[] args)
     {
-        builder.AddCommandLine(Environment.GetCommandLineArgs());
+        IWebHost webHost = BuildWebHost(args);
+
+        var compositeApp = webHost.Services.GetService<ICompositeApp>();
+        var lifetime = webHost.Services.GetService<IApplicationLifetime>();
+
+        lifetime.ApplicationStopping.Register(() =>
+        {
+            compositeApp.Stop();
+        });
+
+        await compositeApp.StartAsync();
+        await webHost.RunAsync();
+    }
+
+    private static IWebHost BuildWebHost(string[] args)
+    {
+        return WebHost.CreateDefaultBuilder(args)
+            .ConfigureAppConfiguration(SetupConfiguration)
+            .UseStartup<Startup>()
+            .Build();
+    }
+
+    private static void SetupConfiguration(WebHostBuilderContext context,
+        IConfigurationBuilder builder)
+    {
+        builder.AddAppSettings(context.HostingEnvironment);
     }
 }
 ```
-
 
 ## Defining Application Settings
 
 After configuration has been initialized, the next step is to create one or more application settings.  Add the following example settings class to the *Demo.App* project as follows:
 
 ```bash
-touch ./src/Demo.App/ServiceSettings.cs
-nano ./src/Demo.App/ServiceSettings.cs
+touch ./src/Components/Demo.App/ServiceSettings.cs
+nano ./src/Components/Demo.App/ServiceSettings.cs
 ```
 
 ```C#
@@ -104,6 +146,10 @@ namespace Demo.App
 ## Specifying Configuration Data
 
 Add the following JSON to the *appsettings.json* file contained within the *Demo.WebApi* project:
+
+```bash
+nano ./src/Demo.WebApi/appsettings.json
+```
 
 ```JSON
 {
@@ -156,6 +202,11 @@ namespace Demo.WebApi.Controllers
 
 Test the controller by invoking the following URL:
 
+```bash
+cd ./src/Demo.WebApi/
+dotnet run
+```
+
 * http://localhost:5000/api/settings
 
 The following shows the results:
@@ -171,10 +222,11 @@ Note the following about this example:
 
 ## Adding Validation
 
-When a setting class is injected into a dependent component, the setting class's state is validated.  Since setting classes are simple structures, the default validation provided by *NetFusion* is used (which optionally uses Microsoft Data Annotations).  For more information on validation, refer to the *NetFusion* validation section.  Update the above settings class to include the following validations:
+When a setting class is injected into a dependent component, the setting class's state is validated.  Since setting classes are simple structures, the default validation provided by *NetFusion* is used (Microsoft Data Annotations based).  For more information on validation, refer to the *NetFusion* validation section.  Update the above settings class to include the following validations:
 
 ```bash
-nano ./src/Demo.App/ServiceSettings.cs
+cd ../..
+nano ./src/Components/Demo.App/ServiceSettings.cs
 ```
 
 ```C#
@@ -209,11 +261,11 @@ namespace Demo.App
 }
 ```
 
-Verify that the settings still correctly load by invoking the following URL:
-
-* http://localhost:5000/api/settings
-
 Next, update the *appsetting.json* file to include invalid data and re-execute the above two URL to test the validation.
+
+```bash
+nano ./src/Demo.WebApi/appsettings.json
+```
 
 ```JSON
 {
@@ -229,6 +281,13 @@ Next, update the *appsetting.json* file to include invalid data and re-execute t
 }
 ```
 
+```bash
+cd ./src/Demo.WebApi/
+dotnet run
+```
+
 Execute the URL again and the following log message should be written:
+
+* http://localhost:5000/api/settings
 
 ![IMAGE](./img/settings/invalid.settings.log.png)
