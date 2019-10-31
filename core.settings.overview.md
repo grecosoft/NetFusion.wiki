@@ -2,22 +2,10 @@
 
 This plugin extends Microsoft's *Configuration Extensions* and allows for validation and direct injection of settings in dependent components.
 
-<table>
-	<tr>
-		<td><img src="./img/plugin.png" /></td>
-		<td>NetFusion.Settings</td>
-	</tr>
-	<tr>
-		<td><img src="./img/container.png" /></td>
-		<td>
-			<pre>services.CompositeAppBuilder().AddSettings().Build();</pre>
-		</td>
-	</tr>
-	<tr>
-		<td><img src="./img/configuration.png" /></td>
-		<td>IAppSettings, [ConfigurationSection]</td>
-	</tr>
-</table>
+| nuget   | NetFusion.Settings                                    |
+| ------- | ----------------------------------------------------- |
+| compose | services.CompositeAppBuilder().AddSettings().Build(); |
+| types   | IAppSettings, [ConfigurationSection]                  |
 
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  *NetFusion* is based on Microsoft's *Configuration Extensions* and provides the following:
 
