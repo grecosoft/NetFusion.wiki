@@ -25,7 +25,7 @@ Settings are classes containing properties, loaded at runtime, that can be injec
 * Instead of specifying the settings section path within the *Start* class as is often shown in examples, the path is specified directly on the settings type using the *ConfigurationSection* attribute.
 * After settings are loaded, the state of the object is validated.
 
-The use of settings will be illustrated by providing code examples.  The code within this section assumes that the finished code created by the *Bootstrap Overview* section is used as a starting point.
+The use of settings will be illustrated by providing code examples.  The code within this section assumes a solution created by running the Microservice template as a starting point.  If a project has not been created, complete the following:  [Creating New Microservice](./tools.dotnettemplates.microservice)
 
 ## Bootstrapping Configuration
 
@@ -56,7 +56,7 @@ public class Startup
     public void ConfigureServices(IServiceCollection services)
     {
         services.CompositeContainer(_configuration)
-            .AddSettings()
+            .AddSettings() // Add settings plugin
 
             .AddPlugin<InfraPlugin>()
             .AddPlugin<AppPlugin>()
@@ -65,8 +65,6 @@ public class Startup
             .Compose();
 
         services.AddCors();
-
-        services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
     }
 }
 ```
@@ -107,6 +105,7 @@ public class Program
     private static void SetupConfiguration(WebHostBuilderContext context,
         IConfigurationBuilder builder)
     {
+    	// The following calls an extension method to add configuration providers
         builder.AddAppSettings(context.HostingEnvironment);
     }
 }
