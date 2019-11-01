@@ -9,9 +9,10 @@ The following code shows clearing all default message publishers and manually ad
 Create the following message publisher:
 
 ```bash
-dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging
-touch ./src/Demo.Infra/ExamplePublisher.cs
-nano ./src/Demo.Infra/ExamplePublisher.cs
+# Note that the following assumes Demo is the current working directory
+dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging -v x.x.x
+touch ./src/Components/Demo.Infra/ExamplePublisher.cs
+nano ./src/Components/Demo.Infra/ExamplePublisher.cs
 ```
 
 ```C#
@@ -19,7 +20,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using NetFusion.Common.Extensions;
-using NetFusion.Messaging.Core;
+using NetFusion.Messaging;
+using NetFusion.Messaging.Internal;
 using NetFusion.Messaging.Types;
 
 namespace Demo.Infra
@@ -43,6 +45,7 @@ namespace Demo.Infra
         }
     }
 }
+
 ```
 
 Next, add the *ExamplePublisher* to the bootstrap configuration using the *MessageDispatchConfig* application container configuration as follows:
@@ -80,8 +83,8 @@ Test the above configuration by completing the following:
 Create the following test domain-event:
 
 ```bash
-touch ./src/Demo.Domain/Events/NewCustomerDomainEvent.cs
-nano ./src/Demo.Domain/Events/NewCustomerDomainEvent.cs
+touch ./src/Components/Demo.Domain/Events/NewCustomerDomainEvent.cs
+nano ./src/Components/Demo.Domain/Events/NewCustomerDomainEvent.cs
 ```
 
 ```C#
@@ -142,6 +145,8 @@ namespace Demo.WebApi.Controllers
 Invoke test controller URL after running the WebApi project:
 
 ```bash
+cd ./src/Demo.WebApi
+dotnet run
 curl http://localhost:5000/api/messaging/extensions/new-customer
 ```
 

@@ -7,8 +7,9 @@ The following example will add the computer name to each published message.  Not
 Add the following class to the *Demo.Infra* project.
 
 ```bash
-touch ./src/Demo.Infra/MachineNameEnricher.cs
-nano ./src/Demo.Infra/MachineNameEnricher.cs
+# The following assumes Demo is the current working directory
+touch ./src/Components/Demo.Infra/MachineNameEnricher.cs
+nano ./src/Components/Demo.Infra/MachineNameEnricher.cs
 ```
 
 ```C#
@@ -61,11 +62,13 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
-Note that the above code is adding the new enricher but not first clearing.  The *NetFusion.Messaging* plugin automatically adds the *DateReceivedEnricher* and *CorrelationEnricher* and must first be cleared if not desired.  Enrichers can be cleared by calling *ClearMessageEnrichers*.
+Note that the above code is adding the new enricher but not first clearing.  The *NetFusion.Messaging* plugin automatically adds the *DatePublishedEnricher* and *CorrelationEnricher* and must first be cleared if not desired.  Enrichers can be cleared by calling *ClearMessageEnrichers*.
 
 Test the above configuration by invoking the test controller after running the WebApi project:
 
 ```bash
+cd ./src/Demo.WebApi
+dotnet run
 curl http://localhost:5000/api/messaging/extensions/new-customer
 ```
 

@@ -5,20 +5,19 @@ The *IMessagingService* interface is used to send *Commands*.  For in-process co
 
 ## Publishing Commands (Synchronous Handler)
 
-The first example will be publishing a command to a consumer having a synchronous message handler.
+The first example will be publishing a command to a consumer having a synchronous message handler.  Note that these examples provide more than the typical *HelloWorld* example.
 
 Messages derive from interfaces and base classes defined within the *NetFusion.Messaging.Types* assembly. Commands are often part of an application's domain.  For this reason, these examples place the commands within the *Demo.Domain* project.  Add the corresponding *NuGet* package to the *Demo.Domain* project:
 
 ```bash
-dotnet add ./src/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
+dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types -v x.x.x
 ```
 
 Create a command named *RegisterCustomerCommand* and add it to a directory named *Commands* within the *Demo.Domain* project.  First define the return type of the command:
 
 ```bash
-mkdir ./src/Demo.Domain/Entities
-touch ./src/Demo.Domain/Entities/RegistrationStatus.cs
-nano ./src/Demo.Domain/Entities/RegistrationStatus.cs
+touch ./src/Components/Demo.Domain/Entities/RegistrationStatus.cs
+nano ./src/Components/Demo.Domain/Entities/RegistrationStatus.cs
 ```
 ```C#
 using System;
@@ -38,8 +37,8 @@ Next, create the command:
 
 ```bash
 mkdir ./src/Demo.Domain/Commands
-touch ./src/Demo.Domain/Commands/RegisterCustomerCommand.cs
-nano ./src/Demo.Domain/Commands/RegisterCustomerCommand.cs
+touch ./src/Components/Demo.Domain/Commands/RegisterCustomerCommand.cs
+nano ./src/Components/Demo.Domain/Commands/RegisterCustomerCommand.cs
 ```
 
 ```C#
@@ -71,7 +70,6 @@ namespace Demo.Domain.Commands
 In addition, create a directory named *Models* within the *Demo.WebApi* project and add the following class:
 
 ```bash
-mkdir ./src/Demo.WebApi/Models
 touch ./src/Demo.WebApi/Models/CustomerModel.cs
 nano ./src/Demo.WebApi/Models/CustomerModel.cs
 ```
@@ -95,15 +93,15 @@ Next, define the consumer responsible for handling the command.  When a command 
 The command handler component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project:
 
 ```bash
-dotnet add ./src/Demo.App/Demo.App.csproj package NetFusion.Messaging
+dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Messaging -v x.x.x
 ```
 
 Create a directory named *Handlers* and add the following class definition:
 
 ```bash
 mkdir ./src/Demo.App/Handlers
-touch ./src/Demo.App/Handlers/RegistrationHandler.cs
-nano ./src/Demo.App/Handlers/RegistrationHandler.cs
+touch ./src/Components/Demo.App/Handlers/RegistrationHandler.cs
+nano ./src/Components/Demo.App/Handlers/RegistrationHandler.cs
 ```
 
 ```C#
@@ -197,9 +195,16 @@ namespace Demo.WebApi.Controllers
 
 Lastly, submit a web request as follows after running the service:
 
+```bash
+cd ./src/Demo.WebApi/
+dotnet run
+```
+
+
+
 ![image](./img/messaging/command.sync.request.png)
 
-When verbose logging is enabled, the Messaging Plugin logs detailed information about the sent command and the consumer processing the command.  Also, if an exception is raised, detailed log of the command's execution and exception details are logged.  This will be demonstrated in the next section.
+When verbose logging is enabled, the Messaging Plugin logs detailed information about the sent command and the consumer processing the command.  Also, if an exception is raised, a detailed log of the command's execution and exception details are logged.  This will be demonstrated in the next section.
 
 ![image](./img/messaging/command.sync.log.png)
 
@@ -212,8 +217,9 @@ This example shows a command being handled by an asynchronous consumer method.  
 Create a command named *RegisterAutoCommand* within the *Command* directory of the *Demo.Domain* project:
 
 ```bash
-touch ./src/Demo.Domain/Commands/RegisterAutoCommand.cs
-nano ./src/Demo.Domain/Commands/RegisterAutoCommand.cs
+cd ../../
+touch ./src/Components/Demo.Domain/Commands/RegisterAutoCommand.cs
+nano ./src/Components/Demo.Domain/Commands/RegisterAutoCommand.cs
 ```
 
 ```C#
@@ -249,9 +255,9 @@ The command handler will inject and instance of the *IRegistrationDataAdapter* w
 Create this interface within the *Demo.Domain* project as follows:
 
 ```bash
-mkdir ./src/Demo.Domain/Adapters
-touch ./src/Demo.Domain/Adapters/AutoInfo.cs
-nano ./src/Demo.Domain/Adapters/AutoInfo.cs
+mkdir ./src/Components/Demo.Domain/Adapters
+touch ./src/Components/Demo.Domain/Adapters/AutoInfo.cs
+nano ./src/Components/Demo.Domain/Adapters/AutoInfo.cs
 ```
 
 ```C#
@@ -267,8 +273,8 @@ namespace Demo.Domain.Adapters
 ```
 
 ```bash
-touch ./src/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
-nano ./src/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
+touch ./src/Components/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
+nano ./src/Components/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
 ```
 
 ```C#
@@ -287,8 +293,8 @@ Implement this interface within the *Demo.Infra* project:
 
 ```bash
 dotnet add ./src/Demo.Infra/Demo.Infra.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
-touch ./src/Demo.Infra/RegistrationDataAdapter.cs
-nano ./src/Demo.Infra/RegistrationDataAdapter.cs
+touch ./src/Components/Demo.Infra/RegistrationDataAdapter.cs
+nano ./src/Components/Demo.Infra/RegistrationDataAdapter.cs
 ```
 
 ```C#
@@ -344,8 +350,8 @@ The data returned from the above web request is as follows:
 Register the above adapter class and its associated contract within the service collection:
 
 ```bash
-touch ./src/Demo.Infra/Plugin/Modules/AdapterModule.cs
-nano ./src/Demo.Infra/Plugin/Modules/AdapterModule.cs
+touch ./src/Components/Demo.Infra/Plugin/Modules/AdapterModule.cs
+nano ./src/Components/Demo.Infra/Plugin/Modules/AdapterModule.cs
 ```
 
 ```C#
@@ -363,10 +369,15 @@ namespace Demo.Infra.Plugin.Modules
         }
     }
 }
-
 ```
 
 Also, add the new *AdapterModule* to the *InfraPlugin* class as follows:
+
+```bash
+nano ./src/Components/Demo.Infra/Plugin/InfraPlugin.cs
+```
+
+
 
 ```C#
 using Demo.Infra.Plugin.Modules;
@@ -382,7 +393,7 @@ namespace Demo.Infra.Plugin
 
         public InfraPlugin() {
             AddModule<RepositoryModule>();
-            AddModule<AdapterModule>();
+            AddModule<AdapterModule>(); // Add this line
 
             Description = "Plugin component containing the application infrastructure.";
         }
@@ -393,8 +404,8 @@ namespace Demo.Infra.Plugin
 The command handler component will delegate to the *IRegistrationDataAdapter* implementation when handling the command. Add the following handler to the *Demo.App* project:
 
 ```bash
-touch ./src/Demo.App/Handlers/AutoRegistrationHandler.cs
-nano ./src/Demo.App/Handlers/AutoRegistrationHandler.cs
+touch ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
+nano ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
 ```
 
 ```C#
@@ -502,6 +513,13 @@ public async Task<IActionResult> RegisterAuto(
 ```
 
 Start the Web application and execute the following to make a call to the controller:
+
+```bash
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+
 
 ![image](./img/messaging/command.async.request.png)
 

@@ -9,9 +9,9 @@ Publishing a domain event is similar to sending a command.  However, a domain ev
 Create the following two domain events within the *Demo.Domain* project:
 
 ``` bash
-mkdir ./src/Demo.Domain/Events
-touch ./src/Demo.Domain/Events/RegistrationPassedEvent.cs
-nano ./src/Demo.Domain/Events/RegistrationPassedEvent.cs
+# Assumes current working directory is Demo
+touch ./src/Components/Demo.Domain/Events/RegistrationPassedEvent.cs
+nano ./src/Components/Demo.Domain/Events/RegistrationPassedEvent.cs
 ```
 
 ```C#
@@ -36,8 +36,8 @@ namespace Demo.Domain.Events
 ```
 
 ``` bash
-touch ./src/Demo.Domain/Events/RegistrationFailedEvent.cs
-nano ./src/Demo.Domain/Events/RegistrationFailedEvent.cs
+touch ./src/Components/Demo.Domain/Events/RegistrationFailedEvent.cs
+nano ./src/Components/Demo.Domain/Events/RegistrationFailedEvent.cs
 ```
 
 ```C#
@@ -70,7 +70,9 @@ namespace Demo.Domain.Events
 Update the *AutoRegistrationHandler* class to publish a domain-event based on the resulting status.
 
 ``` bash
-nano ./src/Demo.App/Handlers/AutoRegistrationHandler.cs
+rm ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
+touch ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
+nano ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
 ```
 
 ```C#
@@ -165,9 +167,8 @@ namespace Demo.App.Handlers
 Create two services to subscribe to the above domain-events:
 
 ``` bash
-mkdir ./src/Demo.App/Services
-touch ./src/Demo.App/Services/FulfillmentService.cs
-nano ./src/Demo.App/Services/FulfillmentService.cs
+touch ./src/Components/Demo.App/Services/FulfillmentService.cs
+nano ./src/Components/Demo.App/Services/FulfillmentService.cs
 ```
 
 ```C#
@@ -203,8 +204,8 @@ namespace Demo.App.Services
 ```
 
 ```bash
-touch ./src/Demo.App/Services/FollowupService.cs
-nano ./src/Demo.App/Services/FollowupService.cs
+touch ./src/Components/Demo.App/Services/FollowupService.cs
+nano ./src/Components/Demo.App/Services/FollowupService.cs
 ```
 
 ```C#
@@ -256,11 +257,20 @@ namespace Demo.App.Services
 }
 ```
 
-Note as for command handlers, a domain-event handler can be synchronous or asynchronous.  The second event handler shows an example of an asynchronous handler by issuing a HTTP request.
+As for command handlers, a domain-event handler can be synchronous or asynchronous.  The second event handler shows an example of an asynchronous handler by issuing a HTTP request.
 
 Invoke the controller to verify that the above two services are called based on the status of the registration.  The below will also show the detailed log if an exception were to happen in one of the event handlers.
 
 The following shows an example of submitting a request resulting in the publishing of the passed domain-event:
+
+
+
+```bash
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+
 
 ![image](./img/messaging/domainevent.passed.request.png)
 

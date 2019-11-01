@@ -1,6 +1,6 @@
 # Messaging Component Design
 
-As part of the CQRS pattern, queries are separated from commands. The core messaging plugin supports sending commands and publishing domain events.  In-process delivery of messages is supported by default.  Other technology specific technologies, such as RabbitMQ, can extend the pipeline by implementing custom publishers. 
+As part of the CQRS pattern, queries are separated from commands. The core messaging plugin supports sending commands and publishing domain events.  In-process delivery of messages is supported by default.  Other technology specific plugins, such as RabbitMQ, can extend the pipeline by implementing custom publishers.   Below is an illustration of the key components contained within the implementation.
 
 ![IMAGE](./img/messaging/component.design.png)
 
@@ -8,7 +8,7 @@ As part of the CQRS pattern, queries are separated from commands. The core messa
 Interface identifying a message that is handled by a consumer.  There are two types of messages:
 
 * ***ICommand***:  Represents a message that updates the state managed by a Microservice.
-* ***IDomainEvent***:  Represents a message that notifies other subscribing components that a change was made to the the domain managed by the microservice.
+* ***IDomainEvent***:  Represents a message that notifies other subscribing components that a change was made to the the domain managed by the Microservice.
 
 
 ## MessagingService
