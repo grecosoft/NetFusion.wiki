@@ -174,7 +174,7 @@ namespace Demo.Subscriber
 ## Notes
 
 * If a message is published for which there are no queues matching the *RouteKey*, the message is discarded.
-* The name of the created queue on the exchange is appended with the identity value of plug-in representing the subscribing host application.  This naming convention is by design and allows multiple instances of the consuming Microservice to be executed at once.  When multiple instances of the same application are executing, the messages are delivered round-robin.
+* The name of the created queue on the exchange is appended with the identity value of the plug-in representing the subscribing host application.  This naming convention is by design and allows multiple instances of the consuming Microservice to be executed at once.  When multiple instances of the same Microservice are executing, the messages are delivered round-robin.
 * Multiple route-keys can be specified for a single handler/queue binding.
 * The route keys can be specified externally within the application configuration.
 
@@ -186,7 +186,7 @@ Then following shows an example posting a domain event with two application clie
 
 ```bash
 # Enter the following at shell to start the WebApi service:
-cd ./src/Demo/Demo.WebApi
+cd ./src/Demo.WebApi
 dotnet run
 ```
 
@@ -194,7 +194,7 @@ dotnet run
 
 ```bash
 # Start another shell and enter the following:
-cd ./src/Demo/Demo.Subscriber
+cd ./src/Demo.Subscriber
 dotnet run
 ```
 

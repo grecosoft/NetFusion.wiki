@@ -15,8 +15,26 @@ The publisher configures the queue and *action-namespace* for each command on wh
 The following is an example of a command that will be associated with a work queue.
 
 ```bash
-touch ./src/Demo.Domain/Commands/CalculateAutoTax.cs
-nano ./src/Demo.Domain/Commands/CalculateAutoTax.cs
+touch ./src/Components/Demo.Domain/Entities/TaxCalc.cs
+nano ./src/Components/Demo.Domain/Entities/TaxCalc.cs
+```
+
+```C#
+using System;
+
+namespace Demo.Domain.Entities
+{
+    public class TaxCalc
+    {
+        public decimal Amount { get; set; }
+        public DateTime DateCalculated { get; set; }
+    }
+}
+```
+
+```bash
+touch ./src/Components/Demo.Domain/Commands/CalculateAutoTax.cs
+nano ./src/Components/Demo.Domain/Commands/CalculateAutoTax.cs
 ```
 
 ```C#
@@ -34,8 +52,8 @@ namespace Demo.Domain.Commands
 ```
 
 ```bash
-touch ./src/Demo.Domain/Commands/CalculatePropertyTax.cs
-nano ./src/Demo.Domain/Commands/CalculatePropertyTax.cs
+touch ./src/Components/Demo.Domain/Commands/CalculatePropertyTax.cs
+nano ./src/Components/Demo.Domain/Commands/CalculatePropertyTax.cs
 ```
 
 ```C#
@@ -54,24 +72,6 @@ namespace Demo.Domain.Commands
 }
 ```
 
-```bash
-touch ./src/Demo.Domain/Entities/TaxCalc.cs
-nano ./src/Demo.Domain/Entities/TaxCalc.cs
-```
-
-```C#
-using System;
-
-namespace Demo.Domain.Entities
-{
-    public class TaxCalc
-    {
-        public decimal Amount { get; set; }
-        public DateTime DateCalculated { get; set; }
-    }
-}
-```
-
 Using the sample application as a reference, these classes are contained within the *Commands* and *Entities* directories of the *Demo.Domain* project.
 
 ## Publisher
@@ -79,7 +79,7 @@ Using the sample application as a reference, these classes are contained within 
 For the above commands, the publisher defines the queue to which they should be delivered and their associated *action-namespace*.  For this example, both commands will be delivered to the same queue.  Add the following two entries to the *ExchangeRegistry* class within the *Domain.Infra* project.
 
 ```bash
-nano ./src/Demo.Infra/ExchangeRegistry.cs
+nano ./src/Components/Demo.Infra/ExchangeRegistry.cs
 ```
 
 ```C#
@@ -145,7 +145,7 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing micro-services declare message handlers for the commands they understand how to process.  When defining the message handler, the *RpcQueue* attribute is used to specify the queue name and associated command namespace.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *RpcQueueAttribute* is used to specify the following:
+Subscribing Microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *RpcQueue* attribute is used to specify the queue name and associated command namespace.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *RpcQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the queue should be created.
 * The queue name to which publishers can send commands.
@@ -260,16 +260,34 @@ namespace Demo.Subscriber
 * If there are no connected clients, the publisher will timeout after the specified number of seconds.  The default timeout value is for 10 seconds.
 * The command is sent to the queue with the name matching the message's route-key value.
 * Since the queue name is not unique for each running consumer, command messages will be delivered round-robin to executing clients.
-* When the command is received, the the associated action-namespace is used to search for an entry associated with the queue.  The entry will contain the information needed to call the matching in-process handler.  If the namespace is not found for the queue, an exception is raised.
+* When the command is received, the the associated action-namespace is used to search for a dispatch entry associated with the queue.  The entry will contain the information needed to call the matching in-process handler.  If the namespace is not found for the queue, an exception is raised.
 * When the publisher sends a command, the command message's route-key and action-namespace are automatically set.
 
 ## Example
 
-Then following shows an example posting a RPC command with two application client subscribers executing.  Note how the commands are delivered round-robin between the two.
+The following shows an example posting a RPC command with two application client subscribers executing.  Note how the commands are delivered round-robin between the two.
 
-* Start both the Client and Web applications.
-* Use an HTTP client to issue a POST.
-* View the messages being delivered to each of the clients at the same time.
+* Start the WebApi service:
+
+```bash
+# Enter the following at shell to start the WebApi service:
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+* Start both subscribing clients:
+
+```bash
+# Start another shell and enter the following:
+cd ./src/Demo.Subscriber
+dotnet run
+```
+
+```bash
+# Start another shell and enter the following:
+cd ./src/Demo/Demo.Subscriber
+dotnet run
+```
 
 Following is the example data posted to the controller:
 

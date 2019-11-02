@@ -1,6 +1,6 @@
 # RabbitMq - Fan-Out Exchanges
 
-Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges are often used for micro-service notifications.  When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.  Unlike Domain-events with associated direct and topic exchanges, used for micro-service integration, a fan-out event allows for micro-service notifications.  These notifications are not queued and are only received when consumers are connected.  
+Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges are often used for Microservice notifications.  When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.  
 
 ## Overview
 
@@ -11,8 +11,8 @@ Domain-events associated with a fan-out exchange do not utilize the route-key.  
 The following is an example of a domain-event used for sending a notification:
 
 ```bash
-touch ./src/Demo.Domain/Events/TemperatureReading.cs
-nano ./src/Demo.Domain/Events/TemperatureReading.cs
+touch ./src/Components/Demo.Domain/Events/TemperatureReading.cs
+nano ./src/Components/Demo.Domain/Events/TemperatureReading.cs
 ```
 
 ```C#
@@ -39,10 +39,10 @@ Using the sample application as a reference, this class is contained within the 
 
 ## Publisher
 
-For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
+For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call to the *DefineFanoutExchange* method as follows:
 
 ```bash
-nano ./src/Demo.Infra/ExchangeRegistry.cs
+nano ./src/Components/Demo.Infra/ExchangeRegistry.cs
 ```
 
 ```C#
@@ -102,7 +102,7 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing micro-services declare message handlers for the domain-events that are of interest.  When defining the message handler, the *FanOutQueueAttribute* is used to specify the exchange name.  Since this type of exchange does not specify any criteria for filtering messages that are to be received, a queue name is not specified to describe the queue.  Instead, the exchange name will be used as the queue name (see note below).  The *FanOutQueueAttribute* is used to specify the following:
+Subscribing Microservices declare message handlers for the domain-events that are of interest.  When defining the message handler, the *FanOutQueueAttribute* is used to specify the exchange name.  Since this type of exchange does not specify any criteria for filtering messages that are to be received, a queue name is not specified to describe the queue.  Instead, the exchange name will be used as the queue name (see note below).  The *FanOutQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the exchange and queue should be created.
 * The associated exchange name.
@@ -164,7 +164,7 @@ namespace Demo.Subscriber
 
 ## Notes
 
-* The exchange and queues are configured to be auto-deleted and not to be durable.  When a consumer disconnects, all fan-out based queues are deleted.  Likewise, when all publishers disconnect, the exchange will be removed.  
+* The exchange and queues are configured to be auto-deleted and not durable.  When a consumer disconnects, all fan-out based queues are deleted.  Likewise, when all publishers disconnect, the exchange will be removed.  
 * If a message is published for which there are no connected clients (thus no queues), the message is discarded.
 * The name of the created queue on the exchange is the same as the exchange name with an unique GUID value appended.  This naming convention is by design and allows multiple instance of the consuming application to be executed at once.  When multiple instances of the same application are executing, the messages are delivered to all client instances.
 * Route-keys are not used for this type of exchange.
@@ -173,9 +173,30 @@ namespace Demo.Subscriber
 
 Then following shows an example posting a domain event with two application client subscribers executing.  Note how the messages are delivered to both of the running instances.
 
-* Start both the Client and Web applications.
+* Start the WebApi service:
+
+```bash
+# Enter the following at shell to start the WebApi service:
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+* Start both subscribing clients:
+
+```bash
+# Start another shell and enter the following:
+cd ./src/Demo.Subscriber
+dotnet run
+```
+
+```bash
+# Start another shell and enter the following:
+cd ./src/Demo/Demo.Subscriber
+dotnet run
+```
+
 * Use an HTTP client to issue a POST.
-* View the messages being delivered to each of the clients at the same time.
+* View the messages being delivered to all the clients.
 
 Following is the example data posted to the controller:
 

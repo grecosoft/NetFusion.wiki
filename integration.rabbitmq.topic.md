@@ -1,22 +1,25 @@
 # RabbitMq - Topic Exchanges
 
-A topic message exchange is based on a string value consisting of a pattern used to determine the associated queues to which the message should be delivered.  Domain-events are published to topic exchanges and are often used for micro-service integration.  The values within the *RouteKey* are often based on property values of the associated domain-event.
+A topic message exchange is based on a string value consisting of a pattern used to determine the associated queues to which the message should be delivered.  Domain-events are published to topic exchanges and are often used for Microservice integration.  The values within the *RouteKey* are often based on property values of the associated domain-event.
 
 ## Overview
 
-Domain-events published to topic exchanges are often used for micro-service integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching the specified route-key patterns.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
+The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching the specified route-key patterns.  If a consumer is not executing, the message will be queued and delivered when the subscriber is started.
 
-The message publisher specifies a *RouteKey* containing a period delimited value based on an agreed pattern between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other micro-services that an automobile has been sold:  VW.AllTrack.2017
+The message publisher specifies a *RouteKey* containing a period delimited value based on an agreed pattern between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other Microservices that an automobile has been sold:  VW.AllTrack.2017
 
-For the above example route-key, the following is a valid matching pattern:  VW.\*.2017, VW.AllTrack.\* for all years of the same make and model.
+For the above example route-key, the following are valid matching patterns:  
+
+* VW.\*.2017
+* VW.AllTrack.\* (for all years of the same make and model)
 
 ![IMAGE](./img/rabbitmq/topic_exchange.png)
 
 The following is an example of a domain-event:
 
 ```bash
-touch ./src/Demo.Domain/Events/AutoSalesCompleted.cs
-nano ./src/Demo.Domain/Events/AutoSalesCompleted.cs
+touch ./src/Components/Demo.Domain/Events/AutoSalesCompleted.cs
+nano ./src/Components/Demo.Domain/Events/AutoSalesCompleted.cs
 ```
 
 ```C#
@@ -39,10 +42,10 @@ Using the sample application as a reference, this class is contained within the 
 
 ## Publisher
 
-For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call the the *DefineTopicExchange* method:
+For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call to the *DefineTopicExchange* method:
 
 ```bash
-nano ./src/Demo.Infra/ExchangeRegistry.cs
+nano ./src/Components/Demo.Infra/ExchangeRegistry.cs
 ```
 
 ```C#
@@ -64,6 +67,11 @@ namespace Demo.Infra
 This indicates that when the *AutoSaleCompleted* domain event is published, it should be sent to the "CompletedAutoSales" exchange defined on the broker referenced by the "testBus" application configuration setting.
 
 The following is an example of the domain-event being published from an WebApi controller:
+
+```bash
+touch ./src/Demo.WebApi/Controllers/SampleTopicController.cs
+nano ./src/Demo.WebApi/Controllers/SampleTopicController.cs
+```
 
 ```bash
 using System;
@@ -103,12 +111,12 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing micro-services declare message handlers for the domain-events that are of interest.  When defining the message handler, the *TopicQueueAttribute* is used to specify the pattern used for the binding.  The *TopicQueueAttribute* is used to specify the following:
+Subscribing Microservices declare message handlers for domain-events that are of interest.  When defining the message handler, the *TopicQueueAttribute* is used to specify the pattern for the binding.  The *TopicQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the exchange and queue should be created.
 * The name of the queue to be created that will be bound to the message handler.
 * The associated exchange name.
-* The pattern, based on the *RouteKey* value used to determine which messages should be placed within the queue when delivered to the exchange.
+* The pattern, based on the *RouteKey* value, used to determine which messages should be placed within the queue when delivered to the exchange.
 
 Define the event that will be used by the subscriber's event handlers:
 
@@ -170,16 +178,37 @@ namespace Demo.Handlers
 
 ## Notes
 
-* If a message is published for which there are no queues with patterns matching the *RouteKey*, the message is discarded.
-* The name of the created queue on the exchange is appended with the identity value of plug-in representing the subscribing host application.  This naming convention is by design and allows multiple instances of the consuming application to be executed at once.  When multiple instances of the same application are executing, the messages are delivered round-robin.
+* If a message is published and there are no queues with patterns matching the *RouteKey*, the message is discarded.
+* The name of the created queue on the exchange is appended with the identity value of the plug-in representing the subscribing host application.  This naming convention is by design and allows multiple instances of the consuming Microservice to be executed at once.  When multiple instances of the same Microservice are executing, the messages are delivered round-robin.
 * Multiple patterns can be specified for a single handler/queue binding.
 * The route key patterns can be specified externally within the application configuration.
 
 ## Example
 
-Then following shows an example posting a domain event with two application client subscribers executing.  Note how the messages are delivered round-robin between the two instances.
+Then following shows an example posting a domain event with two client subscribers executing.  Note how the messages are delivered round-robin between the two instances.
 
-* Start both the Client and Web applications.
+* Start the WebApi service:
+
+```bash
+# Enter the following at shell to start the WebApi service:
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+* Start both subscribing clients:
+
+```bash
+# Start another shell and enter the following:
+cd ./src/Demo.Subscriber
+dotnet run
+```
+
+```bash
+# Start another shell and enter the following:
+cd ./src/Demo/Demo.Subscriber
+dotnet run
+```
+
 * Use an HTTP client to issue a POST.
 * View the messages being delivered to each of the clients round-robin.
 

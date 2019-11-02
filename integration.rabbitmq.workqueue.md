@@ -1,6 +1,6 @@
 # RabbitMq - Work Queues
 
-Unlike the previous discussed exchanges and queues, work queues do not have a concept of an exchange.  In *RabbitMQ* terms, work queues are created on the default exchange.  Also, commands and not domain-events are published to work queues. Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where the other exchanges are used to allow one micro-service to integrate with another by publishing domain-events, a command is used to explicitly tell a micro-service to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
+Unlike the previous discussed exchanges and queues, work queues do not have a concept of an exchange.  In *RabbitMQ* terms, work queues are created on the default exchange.  Also, commands and not domain-events are published to work queues. Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where the other exchanges are used to allow one Microservice to integrate with another by publishing domain-events, a command is used to explicitly tell a Microservice to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
 
 Given that this style of communication does not define an exchange, the route-key specified as a message property is used to identify the queue to which it should be published.  If multiple consumers are bound to the queue, the command will be delivered round-robin.
 
@@ -13,8 +13,8 @@ The route-key specified as a message property is used to determine the queue to 
 The following is an example of a command that will be associated with a work queue.
 
 ```bash
-touch ./src/Demo.Domain/Commands/SendEmail.cs
-nano ./src/Demo.Domain/Commands/SendEmail.cs
+touch ./src/Components/Demo.Domain/Commands/SendEmail.cs
+nano ./src/Components/Demo.Domain/Commands/SendEmail.cs
 ```
 
 ```C#
@@ -36,10 +36,10 @@ Using the sample application as a reference, this class is contained within the 
 
 ## Publisher
 
-For the above command, the publisher defines a registry entry indicating the queue to which it should be sent.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration:
+For the above command, the publisher defines a registry entry indicating the queue to which it should be sent.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call to the *DefineWorkQueue* method as follows:
 
 ```bash
-nano ./src/Demo.Infra/ExchangeRegistry.cs
+nano ./src/Components/Demo.Infra/ExchangeRegistry.cs
 ```
 
 ```C#
@@ -52,13 +52,13 @@ namespace Demo.Infra
     {
         protected override void OnRegister()
         {
-            DefineWorkQueue<SendEmail>("GeneratedAndSendEmail", "testBus");
+            DefineWorkQueue<SendEmail>("GenerateAndSendEmail", "testBus");
         }
     }
 }
 ```
 
-This indicates that when the *SendEmail* command is sent, it should be delivered to the "GeneratedAndSendEmail" work queue defined on the broker referenced by the "testBus" application configuration setting.
+This indicates that when the *SendEmail* command is sent, it should be delivered to the "GenerateAndSendEmail" work queue defined on the broker referenced by the "testBus" application configuration setting.
 
 The following is an example of the command being published from an WebApi controller:
 
@@ -99,7 +99,7 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing micro-services declare message handlers for the commands they understand how to process.  When defining the message handler, the *WorkQueueAttribute* is used to specify the queue name.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *WorkQueueAttribute* is used to specify the following:
+Subscribing Microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *WorkQueueAttribute* is used to specify the queue's name.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *WorkQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the queue should be created.
 * The queue name to which publishers can send commands.
@@ -148,7 +148,7 @@ namespace Demo.Subscriber
 {
     public class SampleWorkQueueHandler : IMessageConsumer
     {
-    [WorkQueue("testBus", "GeneratedAndSendEmail")]
+    [WorkQueue("testBus", "GenerateAndSendEmail")]
         public void GenerateEmail(SendEmail email)
         {
             Console.WriteLine(email.ToIndentedJson());
@@ -169,9 +169,30 @@ namespace Demo.Subscriber
 
 Then following shows an example posting a command with two application client subscribers executing.  Note how the messages are delivered round-robin between the two.
 
-* Start both the Client and Web applications.
+* Start the WebApi service:
+
+```bash
+# Enter the following at shell to start the WebApi service:
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+* Start both subscribing clients:
+
+```bash
+# Start another shell and enter the following:
+cd ./src/Demo.Subscriber
+dotnet run
+```
+
+```bash
+# Start another shell and enter the following:
+cd ./src/Demo/Demo.Subscriber
+dotnet run
+```
+
 * Use an HTTP client to issue a POST.
-* View the messages being delivered to each of the clients at the same time.
+* View the messages being delivered to each of the clients round-robin.
 
 Following is the example data posted to the controller:
 
