@@ -2,6 +2,11 @@
 
 The *IMessagingService* interface is used to dispatch Queries.  For in-process consumers, the query handler can be either synchronous or asynchronous.  From the publisher's perspective, all queries appear to be dispatched asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the query dispatcher.
 
+| nuget    | NetFusion.Messaging                                          |
+| -------- | ------------------------------------------------------------ |
+| register | services.CompositeAppBuilder().AddMessaging().Build();       |
+| types    | QueryDispatchConfig, IMessagingService, Query<>, IQueryConsumer, [InProcessHandler], IPreQueryFilter, IPostQueryFilter |
+
 ## NuGet Packages
 
 The query pattern is implemented within the following NuGet packages:
@@ -13,6 +18,8 @@ The query pattern is implemented within the following NuGet packages:
 ## Queries
 
 The query implementation is based on the CQRS (Command Query Responsibility Segregation) pattern.  This pattern suggests that it is beneficial to have actions that modify the state of an application separate from querying of the application state.  The rational is that the process for updating an application's state is usually more involved and requires steps not necessary for querying.  This allows querying of the application's state to be more efficient and not necessarily dependent on the loading of complete domain-models.  This allows the query implementation to utilize more efficient methods of accessing the data.
+
+The use of queries will be illustrated by providing code examples.  The code within this section assumes a solution created by running the Microservice template as a starting point.  If a project has not been created, complete the following:  [Creating New Microservice](./microservice.solution.template)
 
 ## Bootstrap Configuration
 
@@ -38,15 +45,14 @@ public void ConfigureServices(IServiceCollection services)
 
 ## Example
 
-The following shows an example of declaring and dispatching a query.  When a query is dispatched, it is handled by a query consumer.  The query consumer can be an application service or handled directly by a repository.  Where the query is handled can also change overtime and does not require refactoring the calling code.  The calling code only knows about the *IMessagingService* service it uses to dispatch queries.
+The following shows an example of declaring and dispatching a query.  When a query is dispatched, it is handled by a query consumer.  The query consumer can be an application service or directly handled by a repository.  Where the query is handled can also change overtime and does not require refactoring the calling code.  The calling code only knows about the *IMessagingService* service it uses to dispatch queries.
 
-Note that the code examples are a continuation of the examples completed within the *Commands* and *Domain Events* sections.
-
-As with commands, queries are often located within an application's project representing the domain.  Create the following entity to be the return type of the query:
+As with commands and domain-events, queries are often located within an application's project representing the domain.  Create the following entity to be the return type of the query:
 
 ```bash
-touch ./src/Demo.Domain/Entities/Car.cs
-nano ./src/Demo.Domain/Entities/Car.cs
+# The following examples assume Demo is the working directory:
+touch ./src/Components/Demo.Domain/Entities/Car.cs
+nano ./src/Components/Demo.Domain/Entities/Car.cs
 ```
 
 ```C#
@@ -66,9 +72,8 @@ namespace Demo.Domain.Entities
 Then create a query named *QueryCarsOnSale* by deriving from the based *Query* class:
 
 ```bash
-mkdir ./src/Demo.Domain/Queries
-touch ./src/Demo.Domain/Queries/QueryCarsOnSale.cs
-nano ./src/Demo.Domain/Queries/QueryCarsOnSale.cs
+touch ./src/Components/Demo.Domain/Queries/QueryCarsOnSale.cs
+nano ./src/Components/Demo.Domain/Queries/QueryCarsOnSale.cs
 ```
 
 ```C#
@@ -96,8 +101,8 @@ namespace Demo.Domain.Queries
 This example will download the data to be queried from the Internet.  Create the following adapter to download the data:
 
 ```bash
-touch ./src/Demo.Domain/Adapters/AutoSalesInfo.cs
-nano ./src/Demo.Domain/Adapters/AutoSalesInfo.cs
+touch ./src/Components/Demo.Domain/Adapters/AutoSalesInfo.cs
+nano ./src/Components/Demo.Domain/Adapters/AutoSalesInfo.cs
 ```
 
 ```C#
@@ -117,8 +122,8 @@ namespace Demo.Domain.Adapters
 The following contract represents a call to an external data-data source:
 
 ```bash
-touch ./src/Demo.Domain/Adapters/ISalesDataAdapter.cs
-nano ./src/Demo.Domain/Adapters/ISalesDataAdapter.cs
+touch ./src/Components/Demo.Domain/Adapters/ISalesDataAdapter.cs
+nano ./src/Components/Demo.Domain/Adapters/ISalesDataAdapter.cs
 ```
 
 ```C#
@@ -134,11 +139,11 @@ namespace Demo.Domain.Adapters
 }
 ```
 
-The following adapter class implements the adapter interface by invoking an external web-api and converts the response into the *AutoSalesInfo* class contained within the domain:
+The following adapter class implements the adapter interface by invoking an external url and converts the response into the *AutoSalesInfo* class contained within the domain:
 
 ``` bash
-touch ./src/Demo.Infra/SalesDataAdapter.cs
-nano ./src/Demo.Infra/SalesDataAdapter.cs
+touch ./src/Components/Demo.Infra/SalesDataAdapter.cs
+nano ./src/Components/Demo.Infra/SalesDataAdapter.cs
 ```
 
 ```C#
@@ -187,14 +192,14 @@ namespace Demo.Infra
 }
 ```
 
-The data returned from the above web request is as follows:
+The following data is returned from the above web request:
 
 ![IMAGE](./img/messaging/query.async.data.png)
 
 Update the *AdapterModule* to the following:
 
 ```bash
-nano ./src/Demo.Infra/AdapterModule.cs
+nano ./src/Components/Demo.Infra/Plugin/Modules/AdapterModule.cs
 ```
 
 ```C#
@@ -219,8 +224,8 @@ namespace Demo.Infra.Plugin.Modules
 This example will define a handler component named *AutoSalesHandler* as the query consumer.  Define this class as follows within the *Demo.App* project:
 
 ```bash
-touch ./src/Demo.App/Handlers/AutoSalesHandler.cs
-nano ./src/Demo.App/Handlers/AutoSalesHandler.cs
+touch ./src/Components/Demo.App/Handlers/AutoSalesHandler.cs
+nano ./src/Components/Demo.App/Handlers/AutoSalesHandler.cs
 ```
 
 ```C#
@@ -267,7 +272,7 @@ namespace Demo.App.Handlers
 }
 ```
 
-Notice that query consumer handlers are any component implementing the *IQueryConsumer* maker interface with a method accepting a parameter of the query's type decorated with the *InProcessHandler* attribute.  The *NetFusion.Messaging* plug-in automatically registers all query consumers with the Service Collection as scoped lifetime components.  All the application needs to declare is the query-handler.  There can only be one query-handler for a query.
+Notice that query consumer handlers are any component implementing the *IQueryConsumer* maker interface with a method accepting a parameter of the query's type.  The handler method is also decorated with the *InProcessHandler* attribute.  The *NetFusion.Messaging* plugin automatically registers all query consumers with the Service Collection as scoped lifetime components.  There can only be one query-handler for a query.
 
 Add the following WebApi controller method to dispatch the query:
 
@@ -308,6 +313,15 @@ namespace Demo.WebApi.Controllers
 ```
 
 Run the WebApi server application and test the execution of the query:
+
+```bash
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+
+
+
 
 Test the dispatching of the query by invoking the WebApi method as follows:
 ![image](./img/messaging/query.request.png)

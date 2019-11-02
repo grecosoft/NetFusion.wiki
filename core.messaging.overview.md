@@ -5,7 +5,7 @@ The *NetFusion.Messaging* plug-in provides a technology independent in-memory im
 | nuget    | NetFusion.Messaging                                          |
 | -------- | ------------------------------------------------------------ |
 | register | services.CompositeAppBuilder().AddMessaging().Build();       |
-| types    | MessageDispatchConfig, IMessageConsumer, [InProcessHandler], Command, Command<>, DomainEvent, IEventSource |
+| types    | MessageDispatchConfig, IMessagingService, IMessageConsumer, [InProcessHandler], Command, Command<>, DomainEvent, IEventSource |
 
 This base messaging plugin provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies (such as *RabbitMQ*, *AMQP*, and Redis) while providing a consistent service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
 
