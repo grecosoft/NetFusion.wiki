@@ -1,11 +1,13 @@
 # Queries Filters
 
-Query filters provide extension points that can be invoked before a query is dispatched and after the result is returned from the query consumer.  This allows code to be injected for altering the query before it is sent to the consumer or before the result is returned to the calling code.
+Query filters provide extension points that can be invoked before a query is dispatched and after the result is returned from the query consumer.  This allows code to be injected for altering the query before it is sent to the consumer or before the result is returned.
 
-A query filter is a class implemented one or both of the below interfaces:
+A query filter is a class implementing one or both of the below interfaces:
 
 * *IPreQueryFilter*:  Provides a method passed the query before the consumer is called.
 * *IPostQueryFilter*:  Provides a method passed the query after the consumer is called but before the result is returned to the caller.
+
+![IMAGE](./img/queries/query.filter.png)
 
 ## Built-In Filters
 
@@ -13,13 +15,13 @@ NetFusion provides two filters that can be added to the query pipeline.  The *Qu
 
 Below are the current filters available within NetFusion:
 
-* *ResultMapQueryFilter* (Post Filter):  If the result type is a single type or an array of types, this filter checks that the type, returned by the consumer, matches the type expected by the calling code.  If they are different, the filter delegates to the *IObjectMapper* to determine if a mapping is configured to convert between the two types.  For an array, each item within the array will be mapped.  See the mapping section for additional details.
+* *ResultMapQueryFilter* (Post Filter):  If the result type is a single object or an array of objects, this filter checks that the type, returned by the consumer, matches the type expected by the calling code.  If they are different, the filter delegates to the *IObjectMapper* to determine if a mapping is configured to convert between the two types.  For an array, each item will be mapped.  See the mapping section for additional details.
 
-* *ExpressionQueryFilter* (Post Filter):  If the result of the query, returned from the consumer, implements the *IAttributedEntity* interface, the *IEntityScriptingService* is called to determine if a script named "DynamicQueryReadModel" is registered for the result type.  If so, the dynamic expression will be applied to the result.  This can be used for cases where calculations stored external to the Microservice need to be applied.  See the NetFusion.Roslyn section for additional details.
+* *ExpressionQueryFilter* (Post Filter):  If the result of the query, returned from the consumer, implements the *IAttributedEntity* interface, the *IEntityScriptingService* is called to determine if a script named "DynamicQueryReadModel" is registered for the result type.  If so, a dynamic expression can be applied to the result.  This can be used for cases where calculations stored external to the Microservice need to be applied.  See the NetFusion.Roslyn section for additional details.
 
 ## Example Filter
 
-The following shows how to add a filter to the query pipeline.  This filter will test if the query implements the *ITimestamp* interface and will add the current time to the query before it is sent to the consumer.  Likewise, the filter will test if the return type implements the *IAttributedEntity* interface and if so, adds the day of the week as a dynamic property.
+The following shows how to add a filter to the query pipeline.  This filter will test if the query implements the *ITimestamp* interface and will add the current time to the query before it is sent to the consumer.  Likewise, the filter will test if the return type implements the *IAttributedEntity* interface and if so, adds the day of the week as a dynamic property.  Note this is just an example and is of little use.
 
 Start by defining the *ITimestamp* interface within the *Demo.Domain* project:
 
@@ -258,4 +260,8 @@ cd ./src/Demo.WebApi
 dotnet run
 ```
 
-![IMAGE](./img/queries/query.filter.png)
+![IMAGE](./img/queries/query.filter.result.png)
+
+# Summary
+
+Query filters allow code that applies to a category of queries to be centrality located and eliminates the need to invoked the logic manually before and after the execution of the query.
