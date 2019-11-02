@@ -9,7 +9,7 @@ A query filter is a class implemented one or both of the below interfaces:
 
 ## Built-In Filters
 
-NetFusion provides two filters that can be added to the query pipeline.  The *QueryDispatchConfig*  configuration allows query filters to be enlisted.  Unlike *Message Enrichers*, NetFusion does not automitically configurate any filters.  A filter is added by calling the *AddFilter* method provided by *QueryDispatchConfig*.
+NetFusion provides two filters that can be added to the query pipeline.  The *QueryDispatchConfig*  configuration allows query filters to be enlisted.  Unlike *Message Enrichers*, NetFusion does not automatically configure any filters.  A filter is added by calling the *AddFilter* method provided by *QueryDispatchConfig*.
 
 Below are the current filters available within NetFusion:
 
@@ -63,7 +63,7 @@ namespace Demo.Infra
         IPostQueryFilter
     {
         private ITimestamp _queryWithTimestamp;
-        
+
         public Task OnPreExecute(IQuery query)
         {
             if (query is ITimestamp timestamp)
@@ -78,7 +78,7 @@ namespace Demo.Infra
         public Task OnPostExecute(IQuery query)
         {
             if (_queryWithTimestamp == null) return Task.CompletedTask;
-            
+
             if (query.Result is IAttributedEntity attributed)
             {
                 attributed.Attributes.Values.DayOfWeek = _queryWithTimestamp.CurrentDate.DayOfWeek;
@@ -106,12 +106,12 @@ namespace Demo.Domain.Queries
         ITimestamp
     {
         public string DeviceId { get; }
-        
+
         public QuerySensorData(string deviceId)
         {
             DeviceId = deviceId;
         }
-        
+
         public DateTime CurrentDate { get; set; }
         public string Message { get; set; }
     }
@@ -136,13 +136,13 @@ namespace Demo.Domain.Queries
         {
             Attributes = new EntityAttributes();
         }
-        
+
         public double MinValue { get; set; }
         public double MaxValue { get; set; }
-        
+
         [IgnoreDataMember]
         public IEntityAttributes Attributes { get; }
-        
+
         public IDictionary<string, object> AttributeValues
         {
             get => Attributes.GetValues();
@@ -172,7 +172,7 @@ namespace Demo.App.Handlers
         public SensorReading When(QuerySensorData query)
         {
             Console.WriteLine($"Reading Device: {query.DeviceId}");
-            
+
             return new SensorReading
             {
                 MinValue = 10,
@@ -201,13 +201,13 @@ namespace Demo.WebApi.Controllers
     public class QueryFilterController : ControllerBase
     {
         private readonly IMessagingService _messaging;
-        
+
         public QueryFilterController(
             IMessagingService messaging)
         {
             _messaging = messaging;
         }
-        
+
         [HttpGet("devices/{deviceId}/data")]
         public async Task<IActionResult> ReadSensorData([FromQuery]string deviceId)
         {
@@ -234,7 +234,7 @@ public void ConfigureServices(IServiceCollection services)
         .AddMessaging()
 
         .InitPluginConfig<QueryDispatchConfig>(c =>
-			{
+            {
                c.AddFilter<TimeQueryFilter>();
             })
 
