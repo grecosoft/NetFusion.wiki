@@ -1,29 +1,15 @@
-# RabbitMq Overview
+# RabbitMQ Overview
 
 The *NetFusion.RabbitMq* plugin provides the publishing and receiving of messages from *RabbitMq* exchanges.
 
-<table>
-	<tr>
-		<td><img src="./img/plugin.png" /></td>
-		<td>NetFusion.RabbitMQ</td>
-	</tr>
-	<tr>
-		<td><img src="./img/container.png" /></td>
-		<td>
-			<pre>services.CompositeAppBuilder().AddRabbitMq().Build();</pre>
-		</td>
-	</tr>
-	<tr>
-		<td><img src="./img/configuration.png" /></td>
-		<td>ExchangeRegistryBase, IMessageConsumer, [DirectQueue], [FanOutQueue], [RpcQueue], [ToppicQueue], [WorkQueue] </td>
-	</tr>
-</table>
+| nuget    | NetFusion.RabbitMQ                                           |
+| -------- | ------------------------------------------------------------ |
+| register | services.CompositeAppBuilder().AddRabbitMq().Build();        |
+| types    | ExchangeRegistryBase, IMessageConsumer, [DirectQueue], [FanOutQueue], [RpcQueue], [ToppicQueue], [WorkQueue] |
 
-The same service and methods used to dispatch in-process commands and domain-events are used to send messages to *RabbitMq*.  This allows changing an application's behavior without having to change the calling code.  All that is required is to define an exchange/queue for the associated message type.
+The same service and methods used to dispatch in-process commands and domain-events are used to send messages to *RabbitMQ*.  This allows changing an application's behavior without having to change the calling code.  All that is required is to define an exchange/queue for the associated message type.
 
-The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This library was selected since it provides interfaces at multiple levels of abstraction.  It provides a high level interface that will create exchanges and queues based on .NET types and a lower level advanced interface.  The lower level interface provides connection management but does not define exchanges and queues based on .NET types.
-
-the *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues. 
+The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This library was selected since it provides interfaces at multiple levels of abstraction.  The *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues. 
 
 ## Design Features
 
@@ -32,7 +18,7 @@ The following lists the details of the implemented design.
 * As mentioned above, the responsibility of how a message is published is moved from the code dispatching the message to a configuration based on the message's type.
 * The *NetFusion.RabbitMQ* plugin delegates to the core *NetFusion.Messaging* plugin to find the associated message handler to which a received message should be dispatched.
 * One issue with message based applications is the discovering of the message types and how they are handled.  The plugin, as part of the bootstrap process, logs all message types and how they are delivered with their associated exchange/queue.
-* Within a micro-service based architecture, it is considered a best practice to share message serialization formats and not shared types between services.  For this reason, JSON is the default message serialization.  When publishing a message, the type of the message is used to determine if there is an associated exchange/queue.  On the receiving end of a message, the message parameter type for the subscribed handler method is used to determine the type into which the message is deserialized.
+* Within a micro-service based architecture, it is considered a best practice to share message serialization formats and not types between services.  For this reason, JSON is the default message serialization.  When publishing a message, the type of the message is used to determine if there is an associated exchange/queue.  On the receiving end of a message, the message parameter type for the subscribed handler method is used to determine the type into which the message is deserialized.
 
 ## Message Publisher
 
@@ -71,7 +57,7 @@ The following shows an example configuration for an application using a single b
 }
 ```
 
-The configuration file for both the publishing and subscribing applications are the same.
+The configuration file for both the publishing and subscribing applications are mostly the same.
 
 ### Register RabbitMq Message publisher
 
@@ -80,10 +66,17 @@ For message types with corresponding exchanges and queues to be published, the *
 Since the use of *RabbitMQ* is an infrastructure decision, the following will add the corresponding NuGet package to the *Demo.Infra* project:
 
 ```bash
-dotnet add ./src/Demo.infra/Demo.Infra.csproj package NetFusion.RabbitMQ
+# The following assumes that Demo is that current working directory.
+dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.RabbitMQ -v x.x.x
 ```
 
 Next, add the *RabbitMQ* plugin to the composite-container by calling the *AddRabbitMq* extension methods defined on *ICompositeContainerBuilder*.
+
+```bash
+nano ./src/Demo.WebApi/Startup.cs
+```
+
+
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
@@ -228,7 +221,7 @@ The first serialization type specified is used by searching in the following ord
 
 ## Message Publishing
 
-Domain-Events and Commands are published/sent to exchanges utilizing the same service used to dispatch in-process handled messages.  The same *IMessagingService* interface and methods are used used.  The below shows an example of publishing a domain-event:
+Domain-Events and Commands are published/sent to exchanges utilizing the same service used to dispatch in-process handled messages.  The same *IMessagingService* interface and methods are used.  The below shows an example of publishing a domain-event:
 
 ```C#
 public async Task DomainEvent()

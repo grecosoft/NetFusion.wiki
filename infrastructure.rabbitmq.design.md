@@ -1,6 +1,6 @@
 # RabbitMQ Component Design
 
-This section describes the 3 plugin modules that are part of the RabbitMQ Plugin.  The NetFusion RabbitMQ Plugin uses the open-source EasyNetQ client.  This client in turn is built on top of the official RabbitMQ Client providing better connection management and features for subscribing to queues.  The EasyNetQ library consists of a higher level API and a low level API that is closer to the official client library. 
+This section describes the three plugin modules that are part of the RabbitMQ Plugin.  The NetFusion RabbitMQ Plugin uses the open-source EasyNetQ client.  This client in turn is built on top of the official RabbitMQ Client providing better connection management and features for subscribing to queues.  The EasyNetQ library consists of a higher level API and a low level API that is closer to the official client library. 
 
 NetFusion uses the connection and subscription higher level services.  However, the creation of exchanges and queues delegates to the library's low level API.  This allows creating message related items consistent across all NetFusion message related plugins.
 
@@ -27,7 +27,7 @@ The Bus plugin module is responsible for managing connections to RabbitMQ hosts 
 
 ## Publisher Plugin Module
 
-The publisher plugin module encapsulates all of the logic required to deliver messages with corresponding exchanges to RabbitMQ.
+The publisher plugin module encapsulates all of the logic required to deliver messages having corresponding exchanges to RabbitMQ.
 
 ![IMAGE](./img/rabbitmq/publisher.component.design.png)
 
