@@ -7,7 +7,7 @@ The *NetFusion.Redis* plugin is based on the *StackExchange.Redis* Nuget package
 * Provides an implementation of the *IMessagePublisher* interface allowing domain-events to be published to *Redis* channels.
 * Implements subscribing in-process domain-event handlers to *Redis* channels that will be invoked when a message matching the specified channel pattern is published.
 
-Beyond configuration, this plugin does not extend the already provided *StackExchange.Redis* database and subscriber interfaces.  Most of the extensions are centered around providing a declarative method for specifying which *Redis* channel a domain-event should be published and allowing subscribers to bind in-process event handlers.
+Beyond configuration, this plugin does not extend the already provided *StackExchange.Redis* database and subscriber interfaces.  Most of the extensions are centered around providing a declarative approach for specifying which *Redis* channel a domain-event should be published and allowing subscribers to bind in-process event handlers.
 
 Note that the *StackExchange.Redis* NuGet package is also used by Microsoft for providing an implementation of the *IDistributedCache* interface for caching data to *Redis*.
 
@@ -18,7 +18,7 @@ Configuring the *NetFusion.Redis* plugin is similar to the other plugins.  This 
 Add the *NetFusion.Redis* plugin nuGet package to the *Demo.Infra* project as follows:
 
 ```bash
-dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.Redis
+dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.Redis
 ```
 
 Next, add the *NetFusion.Redis* plugin to the composite-container by updating the host's *Startup* class:
@@ -28,22 +28,28 @@ nano ./src/Demo.WebApi/Startup.cs
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-        {        
-            services.CompositeContainer(_configuration)
-                
-                .AddRedis()
-                               
-                .AddPlugin<InfraPlugin>()
-                .AddPlugin<AppPlugin>()
-                .AddPlugin<DomainPlugin>()
-                .AddPlugin<WebApiPlugin>()
-                .Compose();
+{        
+    services.CompositeContainer(_configuration)
 
-            services.AddMvc();
-        }
+        .AddRedis()
+
+        .AddPlugin<InfraPlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<DomainPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Compose();
+
+    services.AddMvc();
+}
 ```
 
 The following shows an abbreviated configuration file:
+
+```bash
+nano ./src/Demo.WebApi/appsettings.json
+```
+
+
 
 ```JSON
 {
@@ -115,7 +121,7 @@ The following example shows the extensions for publishing and subscribing to dom
 
 ### Publishing Domain-Events
 
-The following code is an example a publisher implemented as a *Demo.WebApi* service.  The *WebApi* host application should have an *appsettings.json* file containing the settings shown in the *Configuration* sections above.
+The following code is an example publisher implemented as a *WebApi Service*.  The *WebApi* host application should have an *appsettings.json* file containing the settings shown in the *Configuration* sections above.
 
 The same *IMessagingService* interface used to publish in-process domain-events is used to publish domain-events to *Redis*.  This approach removes the specifics of how a domain-event will be delivered from the caller and moves it to the Redis message publisher.  Publishing a domain-event in-process, to RabbitMQ, or to Redis is exactly the same from the perspective of the calling code.  A domain-event may start out being delivered to subscribers using *RabbitMQ* but can be easily changed or extended to use *Redis* without having to change any of the calling code.  Additionally, the same domain-event can be delivered using multiple implementation technologies.
 
@@ -124,8 +130,8 @@ A publisher specifies that a domain-event should be published to a *Redis* chann
 And the following is the definition of the domain-event:
 
 ```bash
-touch ./src/Demo.Domain/Events/OrderSubmitted.cs
-nano ./src/Demo.Domain/Events/OrderSubmitted.cs
+touch ./src/Components/Demo.Domain/Events/OrderSubmitted.cs
+nano ./src/Components/Demo.Domain/Events/OrderSubmitted.cs
 ```
 
 ```C#
@@ -145,8 +151,8 @@ namespace Demo.Domain.Events
 ```
 
 ```bash
-touch ./src/Demo.Infra/ChannelRegistry.cs
-nano ./src/Demo.Infra/ChannelRegistry.cs
+touch ./src/Components/Demo.Infra/ChannelRegistry.cs
+nano ./src/Components/Demo.Infra/ChannelRegistry.cs
 ```
 
 ```C#
@@ -172,8 +178,8 @@ namespace Demo.Infra
 The above call to the *AddChannel* method specifies that when a domain-event of type *OrderSubmitted* is published, it should be delivered to the *Redis* channel named Orders.  If the *SetEventData* method is called as in the above example, the returned string based on the domain-event's data will be appended to the channel name.  In the above example, "Orders.2342342.CT" would be the channel name for a domain-event with a part number of "2342342" and state of "CT".  By default, messages published to *Redis* are serialized as JSON but can be overridden by calling the *UseContentType* method as shown above.  Also optional is the call the the *AppliesWhen* method specifying a predicate indicating if the domain-event should be published to the channel.  Domain-events are published using the common *IMessagingService* contract implementation as follows:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/RedisExamplePubController
-nano ./src/Demo.WebApi/Controllers/RedisExamplePubController
+touch ./src/Demo.WebApi/Controllers/RedisExamplePubController.cs
+nano ./src/Demo.WebApi/Controllers/RedisExamplePubController.cs
 ```
 
 ```C#
@@ -209,6 +215,10 @@ namespace Demo.WebApi.Controllers
 
 The following is an example of a subscriber implemented as a *Console* application.  The *appsettings.json* file should contain the settings shown in the above *Configuration* section.  Also, as shown in the configuration section, add the *Netfusion.Redis* plugin to the composite-container by calling the *AddRedis* method.
 
+```bash
+dotnet add ./src/Demo.Subscriber/Demo.Subscriber.csproj package NetFusion.Redis
+```
+
 A subscriber decorates domain-event handler methods with the *ChannelSubscription* attribute specifying the *Redis* channel associated with the handler.  When a domain-event is published to the channel, it is deserialized into the domain-event type and the handler method invoked.  The following shows an example handler method.
 
 First create a domain-event for the subscriber matching the contract of the publisher:
@@ -237,7 +247,6 @@ namespace Demo.Subscriber.Events
 Next, add a handler to subscribe to the event:
 
 ```bash
-dotnet add ./src/Demo.Subscriber/Demo.Subscriber.csproj package NetFusion.Redis
 touch ./src/Demo.Subscriber/OrderSubmittedHandler.cs
 nano ./src/Demo.Subscriber/OrderSubmittedHandler.cs
 ```
@@ -266,7 +275,24 @@ The above handler will be called for all published order domain-events submitted
 
 ### Testing Pub/Sub Example Code
 
-The following will publish a domain-event to the *WebApi* controller and show the domain-event being received by the console application and Redis CLI subscribers.  First start the redis-cli executable and type "PSUBSCRIBE Orders.*.CT".  Next, after running both the WebApi host and console application send a POST to the controller as shown below:
+The following will publish a domain-event to the *WebApi* controller and show the domain-event being received by the console application and Redis CLI subscribers.  
+
+First start the WebApi service:
+
+```bash
+# The following assumes Demo is your working directory:
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+Then run an instance of the subscribing console applications:
+
+```bash
+cd ./src/Demo.Subscriber
+dotnet run
+```
+
+You can also run the redis-cli executable and type "PSUBSCRIBE Orders.*.CT".  Next, after running both the WebApi host and console application send a POST to the controller as shown below:
 
 As shown in the following screen shot, the domain-event is delivered to both the console application and Redis Cli client:
 
@@ -325,13 +351,18 @@ namespace Demo.WebApi.Controllers
 
 ### Testing Database Example Code
 
-The example can be tested by first running the WebApi host.  Next, start the Redis-Cli by typing the following:
+The example can be tested by first running the WebApi host.  
 
-* $ redis-cli -n 1
-
-Note that the database with the number one must be specified as this is what is configured within the WebApi host's appsettings.json setting file.
+```bash
+# The following assumes Demo is your working directory:
+cd ./src/Demo.WebApi
+dotnet run
+```
 
 As shown in the below example, call the API method to add data to the "autos" Redis data set.  The example shown in the screen shot makes three calls.
-Next, at the Redis-Cli command line type:  "SPOP autos 2" to pop the top two items from the set.  Lastly, the example shows calling the WebApi method to pop the last item off of the Redis set.
 
-![IMAGE](./img/redis/set.add-pop.gif)
+![IMAGE](./img/redis/database.add.data.gif)
+
+Next, call the URL three times to pop the added data:
+
+![IMAGE](./img/redis/database.pop.data.gif)

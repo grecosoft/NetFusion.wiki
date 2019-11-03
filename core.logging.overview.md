@@ -1,10 +1,10 @@
 # Logging - Composite
 
-During the bootstrap process, each module can override the *Log* method to provide detailed information about how the plug-in was initialized.  A dictionary containing string/object pairs is passed to each module to be populated with log information. 
+NetFusion uses Microsoft's logging extensions for logging after the Microservice has started.  The following discusses logs during and after the the Microservice has been bootstrapped.
 
 ## Module Logging
 
-After all bootstrap methods have been called, on each plugin module during the bootstrap process, it is given an opportunity to provide a detailed log by overriding the *Log* method.  The log method is simple and is passed a dictionary to which information, relevant to the module, can be added.  The calling code before the *Log* method is invoked will have already created an entry within the dictionary identifying the module.  The logs added within the *Log* method are added as child entries.  In addition, the bootstrap process logs very detailed information about how the application has been composted from plugins.  Therefore, a module should only log details that are specific to its implementation.  Following is an example log produced by the *QueryFilterModule* contained within the *NetFusion.Messaging* assembly:
+Each plugin module during the bootstrap process it is given an opportunity to provide a detailed log by overriding the *Log* method.  The log method is simple and is passed a dictionary to which information, relevant to the module, can be added.  The calling code before the *Log* method is invoked will have already created an entry within the dictionary identifying the module.  The logs added within the *Log* method are added as child entries.  In addition, the bootstrap process logs very detailed information about how the Microservice has been composted from plugins.  Therefore, a module should only log details that are specific to its implementation.  Following is an example log produced by the *QueryFilterModule* contained within the *NetFusion.Messaging* assembly:
 
 ```C#
 sing System;
@@ -109,34 +109,34 @@ private static MessageDispatchInfo GetDispatchInfoForRpcCommand(ConsumeContext c
 
 ```
 
-Not that that an exception will be raised if the incorrect logger is used based on the current step of the bootstrap process.
+Not that an exception will be raised if the incorrect logger is used based on the current step of the bootstrap process.
 
 # Accessing Composite Log
 
 While the composite-log is written if the debug level is set to *trace*, it can manually be access at runtime if needed.  The following code show the composite-log being returned from a WebApi controller method.
 
 ```C#
+using System;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Bootstrap.Container;
 
 namespace Demo.WebApi.Controllers
 {
-    [Route("api/log")]
-    public class LogController : Controller
+    [ApiController, Route("api/composite")]
+    public class CompositeController : ControllerBase
     {
         private readonly ICompositeApp _compositeApp;
         
-        public LogController(ICompositeApp compositeApp)
+        public CompositeController(ICompositeApp compositeApp)
         {
-            _compositeApp = compositeApp;
+            _compositeApp = compositeApp ?? throw new ArgumentNullException(nameof(compositeApp));
         }
-        
-        [HttpGet("composite")]
+
+        [HttpGet("log")]
         public IActionResult GetLog()
         {
             return Ok(_compositeApp.Log);
         }
     }
 }
-
 ```
