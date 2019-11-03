@@ -2,6 +2,11 @@
 
 The NetFusion.MongoDb plug-in allows an instance of the *IMongoDbClient* implementation to be injected into a component for a given database settings class.  This component is most often a repository.  The *Mongo DB* plugin is implemented by the *NetFusion.MongoDB* NugGet package.  The plugin is added to the composite-container as follows within the applications *Startup* class:
 
+| nuget    | NetFusion.Redis                                      |
+| -------- | ---------------------------------------------------- |
+| register | services.CompositeAppBuilder().AddMongoDb().Build(); |
+| types    | IMongoDbClient, EntityClassMap                       |
+
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
@@ -17,7 +22,7 @@ public void ConfigureServices(IServiceCollection services)
 
     services.AddMvc();
 }
-``` 
+```
 
 ## Resources
 
@@ -70,39 +75,14 @@ public class ContactDB : MongoSettings
 Currently the *IMongoDbClient* interface contains the following methods:
 
 ```C#
-/// <summary>
-/// Interface that is registered in the container used to access
-/// MongoDb.
-/// </summary>
-/// <typeparam name="TSettings"></typeparam>
 public interface IMongoDbClient<out TSettings>
     where TSettings : MongoSettings
 {
-    /// <summary>
-    /// Returns a collection typed to a specific class.  
-    /// </summary>
-    /// <typeparam name="TDocument">The type of entity represented by the collection.</typeparam>
-    /// <param name="name">The name of the collection.</param>
-    /// <param name="settings">Optional collection settings.</param>
-    /// <returns></returns>
-    IMongoCollection<TDocument> GetCollection<TDocument>(string name, MongoCollectionSettings settings = null);
+    IMongoCollection<TDocument> GetCollection<TDocument>(string,                  name,MongoCollectionSettings settings = null);
 
-    /// <summary>
-    /// Returns a collection typed to a specific class.  The name of the associated collection is
-    /// determine based on the associated entity class mapping.  If a mapping for the class is not
-    /// registered, the name of the class is used.
-    /// </summary>
-    /// <typeparam name="TEntity">The type of entity represented by the collection.</typeparam>
-    /// <param name="settings">Optional collection settings.</param>
-    /// <returns>Collection typed to given class.</returns>
-    IMongoCollection<TEntity> GetCollection<TEntity>(MongoCollectionSettings settings = null)
-         where TEntity : class;
+    IMongoCollection<TEntity> GetCollection<TEntity>     
+         (MongoCollectionSettings settings = null) where TEntity : class;
 
-    /// <summary>
-    /// Drops the collection associated with the specified entity type.
-    /// </summary>
-    /// <typeparam name="TEntity">The collection's entity type.</typeparam>
-    /// <returns>Future result.</returns>
     Task DropCollectionAsync<TEntity>() where TEntity : class;
 }
 ```
@@ -138,7 +118,7 @@ If the mapping does not provide a collection name, the fully qualified type's na
 
 ## Entity Mappings
 
-The NetFusion.MongoDB plug-in will automatically find all mapping classes and register them with the MongoDB driver.  
+The NetFusion.MongoDB plugin will automatically find all mapping classes and register them with the MongoDB driver.  
 
 Also, the bootstrap process will call the *AddKnownPluginTypes* method on map instances before they are registered.  This allows plug-in entity mappings to register any types that are derived from the type being mapped.  This is not specific to NetFusion and is how the MongoDB driver knows how to deserialize derived types from a common base class.  The following is an example:
 
@@ -160,3 +140,7 @@ public class CustomerMapping : EntityClassMap<Customer>
     }
 }
 ```
+
+# Summary
+
+The NetFusion.MongoDB plugin allows for MongoDb to be configured similar to other plugins.  The next section provides a working example.

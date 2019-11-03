@@ -9,6 +9,11 @@ The *NetFusion.Redis* plugin is based on the *StackExchange.Redis* Nuget package
 
 Beyond configuration, this plugin does not extend the already provided *StackExchange.Redis* database and subscriber interfaces.  Most of the extensions are centered around providing a declarative approach for specifying which *Redis* channel a domain-event should be published and allowing subscribers to bind in-process event handlers.
 
+| nuget    | NetFusion.Redis                                              |
+| -------- | ------------------------------------------------------------ |
+| register | services.CompositeAppBuilder().AddRedis().Build();           |
+| types    | IRedisService, IDatabase, ISubscriber, ChannelRegistry, IMessageConsumer, [ChannelSubscription] |
+
 Note that the *StackExchange.Redis* NuGet package is also used by Microsoft for providing an implementation of the *IDistributedCache* interface for caching data to *Redis*.
 
 ## Configuration

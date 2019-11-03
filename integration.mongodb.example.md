@@ -1,16 +1,21 @@
 # MongoDB Example
 
-This tutorial will show configuring and accessing a MongoDB database.  An application infrastructure component such as a repository can access a MongoDB database by injecting the *IMongoDbClient* interface.  The *IMongoDbClient* interface accepts a generic parameter representing the database settings stored in the application's settings.
+This tutorial will show configuring and accessing a MongoDB database.  An application infrastructure component such as a repository can access a MongoDB database by injecting the *IMongoDbClient* service.  The *IMongoDbClient* interface accepts a generic parameter representing the database settings stored in the application's settings.
 
 ## Configuration
 
 Add the *NetFusion.MongoDB* NuGet package to the Demo.Infra project by typing the following:
 
 ```bash
-dotnet add ./src/Demo.Infra/Demo.Infra.csproj package NetFusion.MongoDB
+dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.MongoDB
 ```
 
 Add the *NetFusion.MongoDB* plugin to the composite-container by adding the following code to the *Startup* class:
+
+```bash
+# The following assumes that Demo is your working directory.
+nano ./src/Demo.WebApi/Startup.cs
+```
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
@@ -27,14 +32,14 @@ public void ConfigureServices(IServiceCollection services)
 
     services.AddMvc();
 }
-``` 
+```
 
 Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a "Repositories" directory within the *Demo.Infra* project:
 
 ```bash
-mkdir ./src/Demo.Infra/Repositories
-touch ./src/Demo.Infra/Repositories/GeographicDB.cs
-nano ./src/Demo.Infra/Repositories/GeographicDB.cs
+mkdir ./src/Components/Demo.Infra/Repositories
+touch ./src/Components/Demo.Infra/Repositories/GeographicDB.cs
+nano ./src/Components/Demo.Infra/Repositories/GeographicDB.cs
 ```
 
 ```C#
@@ -51,7 +56,7 @@ nano ./src/Demo.Infra/Repositories/GeographicDB.cs
  }
 ```
 
-As with any other type of application setting, the class definition can be decorated with the *ConfigurationSection* attribute to specify the location of the settings within the configuration store.  
+As with any other type of application settings, the class definition can be decorated with the *ConfigurationSection* attribute to specify the location of the settings within the configuration store.  
 
 Add the following to the host's appsettings.json file to specify the database connection:
 
@@ -77,8 +82,8 @@ $ nano ./src/Demo.WebApi/appsettings.json
 Define a class representing the model stored within the database.  For this example, the class will be placed in the *Demo.Domain* project and mapped directly to a *MongoDB* collection.  Add the following class to directory named "Entities":
 
 ```bash
-touch ./src/Demo.Domain/Entities/StateInfo.cs
-nano ./src/Demo.Domain/Entities/StateInfo.cs
+touch ./src/Components/Demo.Domain/Entities/StateInfo.cs
+nano ./src/Components/Demo.Domain/Entities/StateInfo.cs
 ```
 
 ```C#
@@ -94,8 +99,8 @@ public class StateInfo
 Next, the above entity needs to be mapped to a *MongoDB* collection.  The mapping class is an infrastructure concern and can be placed in "Repositories" directory of the Demo.Infra project:
 
 ```bash
-touch ./src/Demo.Infra/Repositories/StateInfoMap.cs
-nano ./src/Demo.Infra/Repositories/StateInfoMap.cs
+touch ./src/Components/Demo.Infra/Repositories/StateInfoMap.cs
+nano ./src/Components/Demo.Infra/Repositories/StateInfoMap.cs
 ```
 
 ```C#
@@ -122,9 +127,8 @@ namespace Demo.Infra.Repositories
 Add the following repository contract to the "Repositories" directory of the *Demo.Domain* project:
 
 ```bash
-mkdir ./src/Demo.Domain/Repositories
-touch ./src/Demo.Domain/Repositories/IStateInfoRepository.cs
-nano ./src/Demo.Domain/Repositories/IStateInfoRepository.cs
+touch ./src/Components/Demo.Domain/Repositories/IStateInfoRepository.cs
+nano ./src/Components/Demo.Domain/Repositories/IStateInfoRepository.cs
 ```
 
 ```C#
@@ -140,11 +144,11 @@ namespace Demo.Domain.Repositories
 }
 ```
 
-Next, inject the *IMongoDbClient* interface into the repository for the needed database and reference the collection to be updated and queried.  Within the "Repositories" directory of the *Demo.Infra* project, add the following repository class:
+Next, inject the *IMongoDbClient* interface into the repository for the needed database and reference the collection to be updated and queried.  Within the "Repositories" directory of the *Demo.Infra* project, add the following repository implementation:
 
 ```bash
-touch ./src/Demo.Infra/Repositories/StateInfoRepository.cs
-nano ./src/Demo.Infra/Repositories/StateInfoRepository.cs
+touch ./src/Components/Demo.Infra/Repositories/StateInfoRepository.cs
+nano ./src/Components/Demo.Infra/Repositories/StateInfoRepository.cs
 ```
 
 ```C#
@@ -183,18 +187,9 @@ namespace Demo.Infra.Repositories
 }
 ```
 
-To register the repository with the dependency-injection container.  Add the following convention based plug-in module to the "Repositories" directory of the Demo.Infra project.
-
-```bash
-touch ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
-nano ./src/Demo.Infra/Plugin/Modules/RepositoryModule.cs
-```
+Since the examples are based on a solution generated using the NetFusion Microservice template, it contains a plugin module that will register all repositories by convention:
 
 ```C#
-using Microsoft.Extensions.DependencyInjection;
-using NetFusion.Bootstrap.Dependencies;
-using NetFusion.Bootstrap.Plugins;
-
 namespace Demo.Infra.Plugin.Modules
 {
     public class RepositoryModule : PluginModule
@@ -251,8 +246,15 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-Test the above example by posting data to the API controller followed by a query as follows:
+Test the above example by posting and retrieving data to the API controller as follows:
 
-![IMAGE](./img/mongodb/update.repository.png)
+```bash
+cd ./src/Demo.WebApi
+dotnet run
+```
 
-![IMAGE](./img/mongodb/query.repository.png)
+
+
+![IMAGE](./img/mongodb/saving.data.png)
+
+![IMAGE](./img/mongodb/reading.data.png)
