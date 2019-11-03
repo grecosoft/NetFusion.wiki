@@ -81,7 +81,7 @@ The *CompositeAppBuilder* is responsible for implementing the bootstrap workflow
   </li>
     <ul>
       <li><strong><em>IPluginModuleService</em></strong>:  For all properties derived from IPluginModuleService, finds the corresponding Module implementing the type of the defined property.  This allows one plugin module to reference another.</li>
-      <li><strong><em>IKnownPluginType</em></strong>:  For all properties that are an enumerable of a IKnownPluginType derived type, finds all concrete classes from all plugins and creates a collection of instances.  This allows a plugin to define abstract interfaces that are implemented by concrete types contained in other plugin.</li>
+      <li><strong><em>IKnownPluginType</em></strong>:  For all properties that are an enumerable of a IKnownPluginType derived type, finds all concrete classes from all plugins and creates a collection of instances.  This allows a plugin to define abstract interfaces that are implemented by concrete types contained in other plugins.</li>
     </ul>
 </ul>
 
