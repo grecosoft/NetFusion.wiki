@@ -30,7 +30,7 @@ cd Demo
 3. Run the following command to create the Microservice based solution:
 
 ```bash
-dotnet new nf.micro-srv --port 8081 --service-name demo-api
+dotnet new nf.micro-srv --port 5000 --service-name demo-api
 ```
 
 4. Build and Run Microservice:
