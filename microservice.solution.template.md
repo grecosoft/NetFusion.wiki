@@ -122,8 +122,8 @@ The following is an example executing the URL:
 
 Running the generated Microservice in Docker is optional.  The generated solution contains the following Docker required files:
 
-* **Dockerfile**:  This created Docker file builds the solution and a corresponding Docker image from which a container can be created.  Building the source within a container and not locally, assures that there are no local dependencies being referenced.  The *Dockerfile* can also be used as part of the build process to generate the Microservice's image.  Using the same docker file as part of the automated build process assures that the build does not require local installations of the correct .NET Core Framework.  The first part of the *Dockerfile* uses the base .NET Core SDK image to build the source, run tests, and publish the service's binaries.  After this, the non-SDK version of the .NET Core image is used to build the image containing the binaries from the build step.  This results in the final image being smaller.
-* **docker-compose.yml**:  This file contains instructions to invoke the *Dockerfile* and to also create a container running the service.  
+* **Dockerfile**:  This generated Docker file builds the solution and a corresponding Docker image from which a container can be created.  Building the source within a container and not locally, assures there are no local dependencies being referenced.  The *Dockerfile* can also be used as part of the build process to generate the Microservice's image.  Using the same docker file as part of the automated build process assures that the build does not require local installations of the correct .NET Core Framework.  The first part of the *Dockerfile* uses the base .NET Core SDK image to build the source, run tests, and publish the service's binaries.  After this, the non-SDK version of the .NET Core image is used to build the image containing the binaries from the build step.  This results in the final image being smaller.
+* **docker-compose.yml**:  This file contains instructions to invoke the *Dockerfile* and creates a container running the service.  
 
 Make sure that the service is non currently running outside of Docker as discussed in the prior section.  As mentioned before, when running locally or within Docker, the same port is used so any clients accessing the Microservice need not be changed.  Complete the following to run the Microservice as a Docker container from within the *Demo* directory:
 
@@ -139,7 +139,7 @@ docker images
 
 ![IMAGE](./img/tools/docker.images.png)
 
-The Microservice will be running within Docker on port 8081.  The running container can be seen by typing the following at the command line:
+The Microservice will be running within Docker on port 5000.  The running container can be seen by typing the following at the command line:
 
 ```bash
 docker ps -a
@@ -155,7 +155,7 @@ Below you will see the image and also the corresponding running container:
 
 ![IMAGE](./img/tools/vscode.docker.png)
 
-Requesting the http://localhost:8081/api/log/composite will again show the composite log for the Microservice running as a Docker container.
+Requesting the http://localhost:5000/api/log/composite will again show the composite log for the Microservice running as a Docker container.
 
 ## Summary
 
