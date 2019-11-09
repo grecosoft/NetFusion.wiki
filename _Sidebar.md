@@ -1,6 +1,9 @@
-## NetFusion-Core
+## NetFusion
 
-**[Microservice Solution Template!](./microservice.solution.template)**
+**[Quick Start](./quick.start)**
+**[Microservice Solution Template](./microservice.solution.template)**
+
+## NetFusion-Core
 
 * **Bootstrapping**
   [(Design)](./core.bootstrap.design)
