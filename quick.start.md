@@ -77,7 +77,7 @@ Each section of the Wiki provides tutorials for the following:
 There are two options for creating the *Demo* solution that can be used to complete the tutorials:
 
 * Follow the instructions under the above section to create a new solution called *Demo* used as a starting point to which code from the tutorials can be added.
-* Download the completed *Demo* solution with the tutorial code already completed.  The completed code can be found: [Demo Source](https://github.com/grecosoft/NetFusion/tree/master/tutorials).  
+* Download the completed *Demo* solution with the tutorial code already completed.  The completed code can be found: [Demo Source](https://github.com/grecosoft/NetFusion/tree/master/examples).  
 
 The tutorials are listed in the order best followed.  As mentioned in a prior section, the tutorials are dependent on running services.  Instead of having to install local versions of these services, they can all be executed as Docker containers.  Run the Docker compose file located under [Demo Source](https://github.com/grecosoft/NetFusion/tree/master/tutorials) to start all the needed containers:
 

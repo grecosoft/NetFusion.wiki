@@ -16,7 +16,7 @@
 * **Settings**
   * [Overview](./core.settings.overview)
 * **Base**
-  * [Attributed Entity](./base.attributed.entity.md)
+  * [Attributed Entity](./base.attributed.entity)
   * [Entity Scripting](./base.entity.scripting.md)
 * **CQRS**
   * ***Messaging*** 

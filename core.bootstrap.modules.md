@@ -847,6 +847,7 @@ This example shows scanning for types implementing a specific interface and regi
 Create the following interface within the *Demo.Core* project for which concrete types can be derived and scanned:
 
 ```bash
+# The following assumes that Demo is your current working directory.
 touch ./src/Components/Demo.Core/INumberGenerator.cs
 nano ./src/Components/Demo.Core/INumberGenerator.cs
 ```
@@ -886,8 +887,8 @@ namespace Demo.App
 ```
 
 ```bash
-touch ./src/Components/Demo.WebApi/NumberGenerator.cs
-nano ./src/Components/Demo.WebApi/NumberGenerator.cs
+touch ./src/Demo.WebApi/NumberGenerator.cs
+nano ./src/Demo.WebApi/NumberGenerator.cs
 ```
 
 ```C#
@@ -936,6 +937,10 @@ namespace Demo.Core.Plugin.Modules
 ```
 
 Also, make sure that is module is added to the *Core.Demo* plugin by calling the *AddModule* method:
+
+```bash
+nano ./src/Components/Demo.Core/Plugin/CorePlugin.cs
+```
 
 ```C#
 using Demo.Core.Plugin.Modules;
@@ -999,7 +1004,14 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-Run the Web Api application and make a call to the added controller action:
+Run the Web Api application and make a call to the added controller action.
+
+```bash
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+
 
 ```bash
 curl http://localhost:5000/api/generators/numbers \
@@ -1058,7 +1070,7 @@ This example show the implementation of the module's Start, Run, and Stop method
 * OnRunModuleAsync
 * OnStopModuleAsync
 
-Change the the existing * LifeCycleModule* plugin module as follows:
+Change the the existing *LifeCycleModule* plugin module as follows:
 
 ```bash
 nano ./src/Components/Demo.App/Plugin/Modules/LifeCycleModule.cs
