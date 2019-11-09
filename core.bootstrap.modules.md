@@ -39,7 +39,11 @@ Each plug-in module can access information associated with their plug-in by acce
 
 Composition allows a plugin module to automatically instantiate concrete classes based on interface and abstract types defined within its plugin.  These object instances can be used to implement the plugin's runtime behaviors.  Think of this as a very simple version of Microsoft MEF that does not attempt to solve world problems. ;)
 
-**Known Type:**  An interface or abstract class defined within a plugin assembly deriving from the *IKnownPluginType* marker interface.  Other plugins define concrete types implementing another plugin's known types.  During the bootstrap process, a plugin module will automatically have any of its properties referencing known plugin types instantiated.  Plugins integrate with one another by providing concrete implementations based on the another plugin's abstract known type definitions.
+---
+
+![IMAGE](./img/lightbulb-icon.png)**Known Type:**  *An interface or abstract class defined within a plugin assembly deriving from the IKnownPluginType marker interface.  Other plugins define concrete types implementing another plugin's known types.  During the bootstrap process, a plugin module will automatically have any of its properties referencing known plugin types instantiated.  Plugins integrate with one another by providing concrete implementations based on the another plugin's abstract known type definitions.*
+
+---
 
 The following is an example of known type composition contained within the *NetFusion.MongoDB* plugin.  The *NetFusion.MongoDB* plugin defines the following known type definition:
 
@@ -107,8 +111,12 @@ public class MappingModule : PluginModule, IMongoMappingModule
 
 When the composite-application is built, this property will be populated with instances of classes defined within all plugins implementing the *IEntityClassMap* interface.
 
-**IMPORTANT NOTE:** 
+---
+
+![IMAGE](./img/lightbulb-icon.png) **IMPORTANT NOTE:** 
 *The type of plugin (Application, Host, or Core) determines the plugins from which the know-type implementation are searched and instantiated.  If the plugin is a Core plugin, such as the MongoDB plugin, all plugins registered with the composite-container are searched.  However, if the plugin is an application centric (Application/Host), only other registered application-centric plugins are searched.  This is by design since a core plugin provides core services that can be used by all plugin types.  However, an application-centric plugin never provides services used outside of a given application.* 
+
+---
 
 
 ## Module-Service Composition
@@ -148,7 +156,11 @@ public class SubscriberModule : PluginModule
 
 Before any plugin-module methods are called, the above *IPluginModuleService* derived properties will be set.
 
-**NOTE**: *Any plugin-module interface deriving from IPluginModuleService will also be registered within the container as a singleton service and can be injected into another component as that derived interface type.  Also, a module can implement more than one derived IPluginModuleService interface.*
+---
+
+![IMAGE](./img/lightbulb-icon.png)**NOTE**: *Any plugin-module interface deriving from IPluginModuleService will also be registered within the container as a singleton service and can be injected into another component as that derived interface type.  Also, a module can implement more than one derived IPluginModuleService interface.*
+
+---
 
 
 # Common Module Scenarios (with examples)
@@ -185,7 +197,13 @@ This allows the plugin module to initialize anything that might be needed by oth
 
 ## Known-Type Composition
 
-This example shows how to define a *IKnownPluginType* within a core plugin that will have multiple derived concrete type definitions contained within the application and host plugins.  When the application bootstraps, the module defined in the core plugin will automatically have any property defined as an *IEnumeration* of *IKnowPluginType* automatically populated with all concrete defined instances.
+This example shows how to define a *IKnownPluginType* within a core plugin that will have multiple derived concrete type definitions contained within the application and host plugins.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)*When the application bootstraps, the module defined in the core plugin will automatically have any property defined as an IEnumeration of IKnowPluginType automatically populated with all concrete defined instances.*
+
+---
 
 This example will add a core plugin to the solution created by the **nf.micro-srv** dotnet project template.  Complete the following within the *Demo* directory to add a new core plugin project:
 
@@ -231,7 +249,8 @@ public void ConfigureServices(IServiceCollection services)
 {        
     services.CompositeAppBuilder(_loggerFactory, _configuration)
         
-        .AddPlugin<CorePlugin>()
+        .AddPlugin<CorePlugin>() // Add this line
+        
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
@@ -290,8 +309,8 @@ namespace Demo.App
 ```
 
 ```bash
-touch ./src/Components/Demo.WebApi/MaxCalculator.cs
-nano ./src/Components/Demo.WebApi/MaxCalculator.cs
+touch ./src/Demo.WebApi/MaxCalculator.cs
+nano ./src/Demo.WebApi/MaxCalculator.cs
 ```
 
 ```C#
@@ -459,7 +478,7 @@ This example illustrates accessing a module's *Context* and the calling of the *
 
 ```bash
 touch ./src/Components/Demo.App/Plugin/Modules/LifeCycleModule.cs
-nono ./src/Components/Demo.App/Plugin/Modules/LifeCycleModule.cs
+nano ./src/Components/Demo.App/Plugin/Modules/LifeCycleModule.cs
 ```
 
 ```C#
@@ -514,6 +533,13 @@ namespace Demo.App.Plugin
 }
 ```
 
+Run the WebApi host as follows:
+
+```bash
+cd ./src/Demo.WebApi
+dotnet run
+```
+
 Since the above writes logs, during the bootstrap process, the following logs will be seen in the console output when the web service is started:
 
 ![IMAGE](./img/bootstrap/modules.console.output2.png)
@@ -525,6 +551,7 @@ This example will refactor the prior example by moving the calculation logic con
 Start by defining the following service contract within the Core plugin:
 
 ```bash
+# The following assumes Demo is your current working directory.
 touch ./src/Components/Demo.Core/ICalculateService.cs
 nano ./src/Components/Demo.Core/ICalculateService.cs
 ```
@@ -584,7 +611,7 @@ nano ./src/Components/Demo.Core/Plugin/Modules/CalculatorModule.cs
 nano ./src/Components/Demo.Core/Plugin/ICalculatorModule.cs
 ```
 
-Lastly, register the *DefaultCalculatorService* as the default implementation to be used for *ICalculatorService* by overriding the *RegisterDefaultServices* module method.  The *CalculatorModule* should now look as follows:
+Then register the *DefaultCalculatorService* as the default implementation to be used for *ICalculatorService* by overriding the *RegisterDefaultServices* module method.  The *CalculatorModule* should now look as follows:
 
 ```C#
 using System.Collections.Generic;
@@ -593,7 +620,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Demo.Core.Plugin.Modules
 {
-        public class CalculatorModule : PluginModule, ICalculatorModule
+    public class CalculatorModule : PluginModule, ICalculatorModule
     {
         public IEnumerable<IValueCalculator> Calculators { get; private set; }
 
@@ -643,7 +670,12 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-Next run the Web process and make a request to the added controller method:
+Next run the Web process and make a request to the added controller method.
+
+```bash
+cd ./src/Demo.WebApi
+dotnet run
+```
 
 ```bash
 curl http://localhost:5000/api/calc/values \
@@ -656,10 +688,16 @@ curl http://localhost:5000/api/calc/values \
 The output will be the same as the prior controller request since the logic contained within *DefaultCalculateService* is the same as the code contained within *CalculatorModule*.
 
 ![IMAGE](./img/bootstrap/modules.console.output3.png)
- 
+
 ## Explicit Service Registration
 
 This section will override the default service, defined within the prior section, by defining and registering an alternative implementation of *ICalculateService* within an application plugin. 
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)*The RegisterDefaultServices method is called before the RegisterServices.  Therefore, if the RegisterServices method registers a service already registered within the RegisterDefaultServices method, it will be overridden.  More importantly, if a service is registered both by a core and application centric plugin, the service specified by the application plugin will override the service registered by the core plugin.  This allows core plugins to provide default service implementations that can be overridden by the host's application plugins.*
+
+---
 
 Create another implementation of the *ICalculateService* and register it within a new module called *ServiceModule* defined within the *Demo.App* plugin.
 
@@ -700,7 +738,28 @@ namespace Demo.App
 }
 ```
 
-Edit the existing *ServiceModule* and register the new service by overriding the *RegisterServices* method:
+If the Microservice was initially generated by using the NetFusion template, the *ICalculateService* need not be registered.  The service module provided by the template is as follows:
+
+```C#
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Bootstrap.Catalog;
+using NetFusion.Bootstrap.Plugins;
+
+namespace Demo.App.Plugin.Modules
+{
+    public class ServiceModule : PluginModule
+    {
+        public override void ScanPlugins(ITypeCatalog catalog)
+        {
+            catalog.AsImplementedInterface("Service", ServiceLifetime.Scoped);
+        }
+    }
+}
+```
+
+This will register any types ending with "Services" as the service interface matching the name of the class (prefixed with an "I").  So in this case, *CalculatorService* is registered for the service contract:  *ICalculatorService*.
+
+However, explicit registered can also be used if desired:
 
 ```bash
 nano ./src/Components/Demo.App/Plugin/Modules/ServiceModule.cs
@@ -741,7 +800,7 @@ curl http://localhost:5000/api/calc/values \
 During the bootstrap process, one plugin module can reference another.  For example, the above *ICalculatorModule* interface derives from *IPluginModuleService* and therefore can be referenced by another module by simply declaring a property of type *ICalculatorModule*.  For demonstration, the *LifeCycleModule* module will be updated as follows with a property referencing the module:
 
 ```bash
-nano ./Demo.App/Plugin/Modules/LifeCycleModule.cs
+nano ./src/Components/Demo.App/Plugin/Modules/LifeCycleModule.cs
 ```
 
 ```C#

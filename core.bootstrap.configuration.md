@@ -12,8 +12,8 @@ The following shows an example configuration being declared within the core plug
 
 ```bash
 # The following assumes Demo is the current working directory.
-touch ./src/Components/Demo.Core/ValidRangeConfig.cs
-nano ./src/Components/Demo.Core/ValidRangeConfig.cs
+touch ./src/Components/Demo.Core/Plugin/Configs/ValidRangeConfig.cs
+nano ./src/Components/Demo.Core/Plugin/Configs/ValidRangeConfig.cs
 ```
 
 ```C#
@@ -89,22 +89,19 @@ namespace Demo.Core.Plugin
 {
     public class CorePlugin : PluginBase
     {
-        public override string PluginId => "FAE04EC0-301F-11D3-BF4B-00C04F79EFBC";
+        public override string PluginId => "281a5f10-b735-448c-81c4-af71858dae9f3";
         public override PluginTypes PluginType => PluginTypes.CorePlugin;
-        public override string Name => "Core Plugin Component";
-
+        public override string Name => "Core Component";
+        
         public CorePlugin()
         {
-            AddModule<CalculatorModule>();
-            AddModule<NumberGeneratorModule>();
-            
             AddConfig<ValidRangeConfig>();
             AddModule<RangeModule>();
 
-            Description = "Plugin component containing core implementations.";
+            Description = "Plugin component containing the Microservice's domain model.";
         }
     }
-}
+}    
 ```
 
 Run the WebApi application and observe the logging of the configuration's default values.
@@ -120,7 +117,7 @@ Next, these default values will be overridden by calling the *InitPluginConfig* 
 
 ```bash
 cd ../../
-nano ./src/Demo.Web/Startup.cs
+nano ./src/Demo.WebApi/Startup.cs
 ```
 
 ```C#
