@@ -4,7 +4,15 @@ NetFusion uses Microsoft's logging extensions for logging after the Microservice
 
 ## Module Logging
 
-Each plugin module during the bootstrap process it is given an opportunity to provide a detailed log by overriding the *Log* method.  The log method is simple and is passed a dictionary to which information, relevant to the module, can be added.  The calling code before the *Log* method is invoked will have already created an entry within the dictionary identifying the module.  The logs added within the *Log* method are added as child entries.  In addition, the bootstrap process logs very detailed information about how the Microservice has been composted from plugins.  Therefore, a module should only log details that are specific to its implementation.  Following is an example log produced by the *QueryFilterModule* contained within the *NetFusion.Messaging* assembly:
+Each plugin module during the bootstrap process is given an opportunity to provide a detailed log by overriding the *Log* method.  The log method is simple and passed a dictionary to which information, relevant to the module, can be added.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)Before the *Log* method is invoked, an entry identifying the module will have already been created.  The logs added within the *Log* method are added as child entries.  
+
+---
+
+In addition, the bootstrap process logs very detailed information about how the Microservice has been composted from plugins.  Therefore, a module should only log details that are specific to its implementation.  Following is an example log produced by the *QueryFilterModule* contained within the *NetFusion.Messaging* assembly:
 
 ```C#
 sing System;
@@ -60,13 +68,19 @@ Before invoking the *Log* method on each plugin module, the following informatio
 * Url to the plug-in's source code.
 * Url to the plug-in's documentation.
 
-Then each plug-in module's *Log* method is invoked allowing it to add details.  The logs are order based on the type of plugin:  Host, Application, or Core.  Once the module details are logged, any components registered within the *IServiceCollection* by the plugin are added to the log.
+Then each plug-in module's *Log* method is invoked allowing details to be added.  The logs are ordered based on the type of plugin:  Host, Application, or Core.  Once the module details are logged, any components registered within the *IServiceCollection* by the plugin are added to the log.
 
 After the *Composite-Application* has been started, the composite log will be written if the *trace* log level is enabled. 
 
 ## Bootstrap Logging
 
-The bootstrap process implementation can write logs that are independent of the composite-log.  These logs messages would normally be written using Microsoft's *ILogger* logging abstraction.  However, version 3.0 of ASP.NET Core introduced a breaking change and the *ILogger* instance cannot be accessed until the *IServiceProvider* has been created from the *IServiceCollection*.  In prior versions, *ILogger* could be injected into the ASP.NET *StartUp* class.  
+The bootstrap process implementation can write logs that are independent of the composite-log.  These logs messages would normally be written using Microsoft's *ILogger* logging abstraction.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)Version 3.0 of ASP.NET Core introduced a breaking change and the *ILogger* instance cannot be accessed until the *IServiceProvider* has been created from the *IServiceCollection*.  In prior versions, *ILogger* could be injected into the ASP.NET *StartUp* class.  
+
+---
 
 Since the bootstrap process executes before the *IServiceProvider* is created, logs must be written to the *BootstrapLogger*.  When the *StartAsync* method has been invoked on the *CompositeApp* class, the service-provider will have been created and the *ILogger* will be available.  At this time, any logs written to the *BootstrapLogger* are written out to *ILogger*.  Also, if the *BootstrapLogger* has any exception log messages, the startup process is halted and raises an exception.  
 
@@ -92,7 +106,7 @@ private void RegisterRequiredDefaultServices()
 
 ## Execution Logging
 
-*NetFusion* uses the .NET Core logging abstractions library for logging as is done for any standard ASP.NET application.  After the *StartupAsync* method has been invoked on the *CompositeApp* class, this logger can can be used by the plugin modules or injected into any application component.  Below is an example of written to the *ILogger* from within a plugin-in module:
+*NetFusion* uses the .NET Core logging abstractions for logging as is done for any standard ASP.NET application.  After the *StartupAsync* method has been invoked on the *CompositeApp* class, this logger can can be used by the plugin modules or injected into any application component.  Below is an example of writing to the *ILogger* from within a plugin-in module:
 
 ```C#
 private static MessageDispatchInfo GetDispatchInfoForRpcCommand(ConsumeContext context)
@@ -109,11 +123,15 @@ private static MessageDispatchInfo GetDispatchInfoForRpcCommand(ConsumeContext c
 
 ```
 
-Not that an exception will be raised if the incorrect logger is used based on the current step of the bootstrap process.
+---
+
+![IMAGE](./img/lightbulb-icon.png)Not that an exception will be raised if the incorrect logger is used based on the current step of the bootstrap process.
+
+---
 
 # Accessing Composite Log
 
-While the composite-log is written if the debug level is set to *trace*, it can manually be access at runtime if needed.  The following code show the composite-log being returned from a WebApi controller method.
+While the composite-log is written if the debug level is set to *trace*, it can manually be accessed at runtime if needed.  The following code show the composite-log being returned from a WebApi controller method.
 
 ```C#
 using System;

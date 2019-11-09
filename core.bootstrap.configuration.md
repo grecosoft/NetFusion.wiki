@@ -1,10 +1,17 @@
 # Bootstrapping - Configuration
 
-Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the *IPluginConfig* interface.  Plugin configurations are used to alter a plugin's configuration. Plugin configurations are used during the bootstrap process and are separate from .NET Core configuration settings.  
+Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the *IPluginConfig* interface.  Plugin configurations are used to alter a plugin's configuration. 
 
-The following shows an example of a configuration being declared within the core plugin:
+---
+
+![IMAGE](./img/lightbulb-icon.png)*Plugin configurations are used during the bootstrap process and are unrelated to .NET Core configuration settings.*  
+
+---
+
+The following shows an example configuration being declared within the core plugin:
 
 ```bash
+# The following assumes Demo is the current working directory.
 touch ./src/Components/Demo.Core/ValidRangeConfig.cs
 nano ./src/Components/Demo.Core/ValidRangeConfig.cs
 ```
@@ -35,7 +42,11 @@ namespace Demo.Core.Plugin.Configs
 }
 ```
 
-**Note:** *It is a good practice for a configuration to be initialized with default values in case the configuration is not set by the host application when initializing the container.*
+---
+
+![IMAGE](./img/lightbulb-icon.png)**Note:** *It is a good practice for a configuration to be initialized with default values in case the configuration is not set by the host application when initializing the container.*
+
+---
 
 A plugin configuration can be accessed within a module by using the *Context* property as follows:
 
@@ -98,11 +109,19 @@ namespace Demo.Core.Plugin
 
 Run the WebApi application and observe the logging of the configuration's default values.
 
+```bash
+cd ./src/Demo.Web
+dotnet run
+```
+
 ![IMAGE](./img/bootstrap/configuration.default.values.png)
 
-Next, these default values will be overridden when creating the composite-container during startup of the host application.
+Next, these default values will be overridden by calling the *InitPluginConfig* method when creating the composite-container.  
 
-Within the Web service's *Startup* class, this can be done in the *ConfigureService* method as follows:
+```bash
+cd ../../
+nano ./src/Demo.Web/Startup.cs
+```
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
@@ -145,7 +164,7 @@ public static class CompositeBuilderExtensions
 }
 ```
 
-Note that in the above code, the *RabbitMqPlugin* first adds any dependent services (Settings and Messaging) to the composite-container.  Then this is followed by adding the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and add the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
+Note that in the above code, the *RabbitMqPlugin* first adds any dependent plugins (Settings and Messaging) to the composite-container.  This is followed by adding the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and add the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
 
 # Summary
 
