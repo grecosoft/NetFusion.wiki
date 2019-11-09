@@ -1,6 +1,12 @@
 # Messaging - Publishers
 
-Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process and the publisher.  This is the publisher used by the messaging code examples shown thus far.
+Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process and the publisher.  This is the publisher used by the messaging code examples shown thus far.
+
+---
 
 Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Redis*, and/or *AMQP*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
 
@@ -10,7 +16,7 @@ Create the following message publisher:
 
 ```bash
 # Note that the following assumes Demo is the current working directory
-dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging -v x.x.x
+dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging 
 touch ./src/Components/Demo.Infra/ExamplePublisher.cs
 nano ./src/Components/Demo.Infra/ExamplePublisher.cs
 ```
@@ -76,7 +82,11 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
-**NOTE:  After running this example, make sure that the call to clear any registered providers and adding the example provider are removed or commented out.  If not, other examples will not correctly function.**
+---
+
+![IMAGE](./img/lightbulb-icon.png) **NOTE:**  *After running this example, make sure that the call to clear any registered providers and adding the example provider are removed or commented out.  If not, other examples will not correctly function.*
+
+---
 
 Test the above configuration by completing the following:
 

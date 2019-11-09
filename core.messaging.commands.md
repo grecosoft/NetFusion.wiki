@@ -1,6 +1,12 @@
 # Messaging - Commands
 
-The *IMessagingService* interface is used to send *Commands*.  For in-process command consumers, the command handler can be either synchronous or asynchronous.  From the publisher's perspective, all commands appear to be published asynchronously.  This completely decouples the publisher from the subscribing consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
+The *IMessagingService* interface is used to send *Commands*.  Commands are used to update the state managed by a Microservice.  The processing of a command can also result in a domain-event being published to notify other Microservices of the change.   For in-process command consumers, the command handler can be either synchronous or asynchronous.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)From the publisher's perspective, all commands appear to be published asynchronously.  This completely decouples the publisher from the subscribing consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.
+
+---
 
 
 ## Publishing Commands (Synchronous Handler)
@@ -10,10 +16,10 @@ The first example will be publishing a command to a consumer having a synchronou
 Messages derive from interfaces and base classes defined within the *NetFusion.Messaging.Types* assembly. Commands are often part of an application's domain.  For this reason, these examples place the commands within the *Demo.Domain* project.  Add the corresponding *NuGet* package to the *Demo.Domain* project:
 
 ```bash
-dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types -v x.x.x
+dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types 
 ```
 
-Create a command named *RegisterCustomerCommand* and add it to a directory named *Commands* within the *Demo.Domain* project.  First define the return type of the command:
+Create a command named *RegisterCustomerCommand* and add to the directory named *Commands* within the *Demo.Domain* project.  First define the return type of the command:
 
 ```bash
 touch ./src/Components/Demo.Domain/Entities/RegistrationStatus.cs
@@ -86,14 +92,20 @@ namespace Demo.WebApi.Models
 }
 ```
 
-The above example specifies *RegistrationStatus* as the return type for the command.  While most commands have a return type, it is not a requirement.  There is a non-generic base *Command* class that can be used for commands without responses.
+The above example specifies *RegistrationStatus* as the return type for the command.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)While most commands have a return type, it is not a requirement.  There is a non-generic base *Command* class that can be used for commands without responses.
+
+---
 
 Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A consumer handles sent commands and transforms the command into calls to services, domain services, domain entities, and repositories.  
 
 The command handler component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project:
 
 ```bash
-dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Messaging -v x.x.x
+dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Messaging
 ```
 
 Create a directory named *Handlers* and add the following class definition:
@@ -140,7 +152,11 @@ namespace Demo.App.Handlers
 }
 ```
 
-Note that any component can be a message consumer by implementing the *IMessageConsumer* marker interface and decorating the message handler method with *InProcessAttribute*.
+---
+
+![IMAGE](./img/lightbulb-icon.png)Note that any component can be a message consumer by implementing the *IMessageConsumer* marker interface and decorating the message handler method with *InProcessAttribute*.
+
+---
 
 To test the above code, add a controller to the *Demo.WebApi* project.  Create the following controller:
 
@@ -377,8 +393,6 @@ Also, add the new *AdapterModule* to the *InfraPlugin* class as follows:
 nano ./src/Components/Demo.Infra/Plugin/InfraPlugin.cs
 ```
 
-
-
 ```C#
 using Demo.Infra.Plugin.Modules;
 using NetFusion.Bootstrap.Plugins;
@@ -490,15 +504,12 @@ nano ./src/Demo.WebApi/Controllers/RegistrationController.cs
 public async Task<IActionResult> RegisterAuto(
     [FromBody] AutoRegistrationModel model)
 {
-    // Adapt the HTTP request model into command...
     var command = new RegisterAutoCommand(
         model.Make,
         model.Model,
         model.Year,
         model.State);
 
-    // Send command to application and adapt result
-    // to the HTTP response:
     var status = await _messaging.SendAsync(command);
     if (!status.IsSuccess)
     {

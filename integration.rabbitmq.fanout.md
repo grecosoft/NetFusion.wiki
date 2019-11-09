@@ -1,6 +1,12 @@
 # RabbitMq - Fan-Out Exchanges
 
-Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges are often used for Microservice notifications.  When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.  
+Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges are often used for Microservice notifications.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png) *When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.* 
+
+---
 
 ## Overview
 

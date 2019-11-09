@@ -6,9 +6,23 @@ Unlike the previous discussed exchanges and queues, that are completely asynchro
 
 This message pattern is more complex since it utilizes two queues.  One queue defined by the consumer is used to receive command message requests.  The other queue is dynamically created by the publisher and is used to receive replies to sent commands.  Ten seconds is the default time out that the client will wait for a reply to the command.  A different timeout value can be specified within the application's configuration settings.
 
-The service processing the command defines the name of queue on which they will receive commands.  The publisher then sends a command to the queue by setting the route-key of the command to the name of the queue.  This is also how a command is sent to a work-queue but for a RPC command, the publisher also specifies an *action-namespace*.  An namespace is just a string used to uniquely identify the action associated with the command within the queue.   When defining a RPC command message handler, the subscriber can use the same queue name for multiple command types having different namespaces.  This allows the subscriber to group related commands into the same queue.  When the request arrives in the queue, the *action namespace* is used to determine which handler should be used to process the command.  This allows for an efficient use of queues since a group of related commands, identified by namespace, can be processed on a single queue.
+The service processing the command defines the name of queue on which they will receive commands.  The publisher then sends a command to the queue by setting the route-key of the command to the name of the queue.  This is also how a command is sent to a work-queue but for a RPC command, the publisher also specifies an *action-namespace*.  
 
-The publisher configures the queue and *action-namespace* for each command on which the subscriber will receive commands.  When a command is published, the message is sent to the specified queue and tagged with the namespace.  Also, the correlation id is set if not already present on the command.  For each RPC command queue, an underlying client is created that listens for replays to commands.  When the reply is received, the response message has the correlation id corresponding its associated command.  The correlation id is used to lookup the pending task and, based on the state of the response message, the task is either completed or placed in an error state.  If the response message is marked as being an error, the task is configured to throw an exception using the error information contained within the response message.
+---
+
+![IMAGE](./img/lightbulb-icon.png) *An namespace is just a string used to uniquely identify the action associated with the command within the queue.   When defining a RPC command message handler, the subscriber can use the same queue name for multiple command types having different namespaces.*
+
+---
+
+This allows the subscriber to group related commands into the same queue.  When the request arrives in the queue, the *action namespace* is used to determine which handler should be used to process the command.  This allows for an efficient use of queues since a group of related commands, identified by namespace, can be processed on a single queue.
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)*The publisher configures the queue and action-namespace for each command on which the subscriber will receive commands.  When a command is published, the message is sent to the specified queue and tagged with the namespace.* 
+
+---
+
+Also, the correlation id is set if not already present on the command.  For each RPC command queue, an underlying client is created that listens for replays to commands.  When the reply is received, the response message has the correlation id corresponding its associated command.  The correlation id is used to lookup the pending task and, based on the state of the response message, the task is either completed or placed in an error state.  If the response message is marked as being an error, the task is configured to throw an exception using the error information contained within the response message.
 
 ![IMAGE](./img/rabbitmq/rpc_exchange.png)
 

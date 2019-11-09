@@ -20,7 +20,7 @@ The use of settings will be illustrated by providing code examples.  The code wi
 Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* were not being used.  Begin by adding the following *NetFusion.Settings* Nuget package to the *Demo.App* project.
 
 ```bash
-dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Settings -v x.x.x
+dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Settingss
 ```
 
 Specify within the *ConfigureServices* method of the web application's *Start* class that the *NetFusion.Settings* plugin should be added to the composite-container by calling the *AddSettings* method as follows:

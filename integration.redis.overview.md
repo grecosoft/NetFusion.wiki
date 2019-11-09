@@ -80,7 +80,11 @@ For a complete list of the settings that can be configured, reference the follow
 * [DbConnection]()
 * [DbEndPoint]()
 
-Each database is identified by a name and used within code to reference a specific database.  *Redis* uses numbers to identify and partition the server into separate databases.  While this is optional in *Redis* it is required by the plugin.  The above indicates that the database named 'testdb' will be associated with the database having an identifier of 1.
+---
+
+![IMAGE](./img/lightbulb-icon.png)*Each database is identified by a name and used within code to reference a specific database.  Redis uses numbers to identify and partition the server into separate databases.  While this is optional in Redis it is required by the plugin.  The above indicates that the database named 'testdb' will be associated with the database having an identifier of 1.*
+
+---
 
 The database name is used when invoking the *GetDatabase* and *GetSubscriber* methods of the *IRedisService* interfaces from within a component.  Examples are shown in the next section.
 
@@ -128,7 +132,13 @@ The following example shows the extensions for publishing and subscribing to dom
 
 The following code is an example publisher implemented as a *WebApi Service*.  The *WebApi* host application should have an *appsettings.json* file containing the settings shown in the *Configuration* sections above.
 
-The same *IMessagingService* interface used to publish in-process domain-events is used to publish domain-events to *Redis*.  This approach removes the specifics of how a domain-event will be delivered from the caller and moves it to the Redis message publisher.  Publishing a domain-event in-process, to RabbitMQ, or to Redis is exactly the same from the perspective of the calling code.  A domain-event may start out being delivered to subscribers using *RabbitMQ* but can be easily changed or extended to use *Redis* without having to change any of the calling code.  Additionally, the same domain-event can be delivered using multiple implementation technologies.
+---
+
+![IMAGE](./img/lightbulb-icon.png)*The same IMessagingService interface used to publish in-process domain-events is used to publish domain-events to Redis.  This approach removes the specifics of how a domain-event will be delivered from the caller and moves it to the Redis message publisher.* 
+
+---
+
+Publishing a domain-event in-process, to RabbitMQ, or to Redis is exactly the same from the perspective of the calling code.  A domain-event may start out being delivered to subscribers using *RabbitMQ* but can be easily changed or extended to use *Redis* without having to change any of the calling code.  Additionally, the same domain-event can be delivered using multiple implementation technologies.
 
 A publisher specifies that a domain-event should be published to a *Redis* channel by declaring one or more derived *ChannelRegistryBase* classes.  The derived class overrides the *OnRegister* method and calls the *AddChannel* method specifying the channel metadata for a specific domain-event type.  The following is an example:
 

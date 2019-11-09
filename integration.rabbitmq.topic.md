@@ -6,7 +6,13 @@ A topic message exchange is based on a string value consisting of a pattern used
 
 The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching the specified route-key patterns.  If a consumer is not executing, the message will be queued and delivered when the subscriber is started.
 
-The message publisher specifies a *RouteKey* containing a period delimited value based on an agreed pattern between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other Microservices that an automobile has been sold:  VW.AllTrack.2017
+---
+
+![IMAGE](./img/lightbulb-icon.png)*The message publisher specifies a RouteKey containing a period delimited value based on an agreed pattern between the publisher and subscriber.*  
+
+---
+
+For example, the following could be a *RouteKey* for a domain-event used to update other Microservices that an automobile has been sold:  VW.AllTrack.2017
 
 For the above example route-key, the following are valid matching patterns:  
 

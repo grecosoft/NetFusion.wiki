@@ -1,6 +1,12 @@
 # Query - Overview
 
-The *IMessagingService* interface is used to dispatch Queries.  For in-process consumers, the query handler can be either synchronous or asynchronous.  From the publisher's perspective, all queries appear to be dispatched asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the query dispatcher.
+The *IMessagingService* interface is used to dispatch Queries.  For in-process consumers, the query handler can be either synchronous or asynchronous.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)From the publisher's perspective, all queries appear to be dispatched asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the query dispatcher.
+
+---
 
 | nuget    | NetFusion.Messaging                                          |
 | -------- | ------------------------------------------------------------ |
@@ -272,9 +278,13 @@ namespace Demo.App.Handlers
 }
 ```
 
-Notice that query consumer handlers are any component implementing the *IQueryConsumer* maker interface with a method accepting a parameter of the query's type.  The handler method is also decorated with the *InProcessHandler* attribute.  The *NetFusion.Messaging* plugin automatically registers all query consumers with the Service Collection as scoped lifetime components.  There can only be one query-handler for a query.
+---
 
-Add the following WebApi controller method to dispatch the query:
+![IMAGE](./img/lightbulb-icon.png)*Notice that query consumer handlers are any component implementing the IQueryConsumer maker interface with a method accepting a parameter of the query's type.  The handler method is also decorated with the InProcessHandler attribute.*
+
+---
+
+The *NetFusion.Messaging* plugin automatically registers all query consumers with the Service Collection as scoped lifetime components.  There can only be one query-handler for a query.  Add the following WebApi controller method to dispatch the query:
 
 ```bash
 touch ./src/Demo.WebApi/Controllers/InventoryController.cs
@@ -318,8 +328,6 @@ Run the WebApi server application and test the execution of the query:
 cd ./src/Demo.WebApi
 dotnet run
 ```
-
-
 
 
 

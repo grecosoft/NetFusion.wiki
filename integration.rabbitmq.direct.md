@@ -8,7 +8,13 @@ Note that this is very similar to a topic exchange but the string value is not b
 
 Domain events published to direct exchanges are often used for Microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
 
-The message publisher specifies a *RouteKey* containing a simple string value based on an agreed convention between the publisher and subscriber.  For example, the following could be a *RouteKey* for a domain-event used to update other Microservices that an auto sale has been completed in a given make:  WV
+---
+
+![IMAGE](./img/lightbulb-icon.png)*The message publisher specifies a RouteKey containing a simple string value based on an agreed convention between the publisher and subscriber.*  
+
+---
+
+For example, the following could be a *RouteKey* for a domain-event used to update other Microservices that an auto sale has been completed in a given make:  WV
 
 ![IMAGE](./img/rabbitmq/direct_exchange.png)
 

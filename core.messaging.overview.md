@@ -40,8 +40,8 @@ The use of messages will be illustrated by providing code examples.  The code wi
 Add the needed Nuget packages to the following projects:
 
 ```bash
-dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types - v x.x.x
-dotnet add ./src/Components/Demo.App/Demo.App.csproj package Netfusion.Messaging -v x.x.x
+dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
+dotnet add ./src/Components/Demo.App/Demo.App.csproj package Netfusion.Messaging
 ```
 
 Within the *Startup* class of the *Demo.WebApi* project, add the *NetFusion.Messaging* plugin to the composite-container by adding a call to the *AddMessaging* on the *ICompositeBuilder* reference as follows:
@@ -62,7 +62,13 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
-When the *NetFusion.Messaging* plugin is added to the composite-container, the *MessageDispatchConfig* configuration is also added.  This configuration contains the list of *IMessagePublisher* classes that should be called when messages are dispatched.  By default, the *MessageDispatchConfig* class adds the *InProcessMessagePublisher* to the list of publishers to be called.  The *InProcessMessagePublisher* dispatches messages to subscribers contained within the same process as the running host.
+When the *NetFusion.Messaging* plugin is added to the composite-container, the *MessageDispatchConfig* configuration is also added.  This configuration contains the list of *IMessagePublisher* classes that should be called when messages are dispatched.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)By default, the *MessageDispatchConfig* class adds the *InProcessMessagePublisher* to the list of publishers to be called.  The *InProcessMessagePublisher* dispatches messages to subscribers contained within the same process as the running host.
+
+---
 
 If in-process messaging is not desired, the *ClearMessagePublishers* method should be called on the *MessageDispatchConfig* class before adding additional publishers defined by other plugins (such as *NetFusion.RabbitMQ* and *NetFusion.AMQP*).  The *Publishers* section of the Wiki shows an example of creating and registering a custom publisher.
 
@@ -114,7 +120,13 @@ public class CustomerService : IMessageConsumer
 }
 ```
 
-The second event handler in the above example handles a command message.  Since the *ChangeEmailStatusCommand* has a result type of *StatusResult*, the method handler can return a response and it will automatically be assigned as the commands result.  The *NetFusion.Messaging* plugin automatically registers all message consumers with the Service Collection with a *Scoped* lifetime.
+The second event handler in the above example handles a command message.  Since the *ChangeEmailStatusCommand* has a result type of *StatusResult*, the method handler can return a response and it will automatically be assigned as the commands result.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)The *NetFusion.Messaging* plugin automatically registers all message consumers with the Service Collection with a *Scoped* lifetime.
+
+---
 
 For asynchronous event handlers needing to monitor for task cancellations, the second parameter can be of type *CancellationToken*.  The following shows an example event handler with cancellation logic:
 

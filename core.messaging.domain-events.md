@@ -1,12 +1,26 @@
 # Messaging - Domain Events
 
-The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  From the publisher's perspective, all domain-events appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.  Note that the code examples are a continuation of the examples completed within the *Commands* section.
+The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  Domain events are used to notify other components within the same service or other Microservices of a change to the state managed by the Microservice.
+
+---
+
+![](./img/lightbulb-icon.png)From the publisher's perspective, all domain-events appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.  
+
+---
+
+Note that the code examples are a continuation of the examples completed within the *Commands* section.
 
 ## Publishing Domain Events
 
-Publishing a domain event is similar to sending a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  There can be a combination of both synchronous and asynchronous handlers for a given domain event.  This example will publish a domain event to notify other application components of valid or invalid auto registrations.
+Publishing a domain event is similar to sending a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  
 
-Create the following two domain events within the *Demo.Domain* project:
+---
+
+![IMAGE](./img/lightbulb-icon.png)There can be a combination of both synchronous and asynchronous handlers for a given domain event.  
+
+---
+
+This example will publish a domain event to notify other application components of valid or invalid auto registrations.  Create the following two domain events within the *Demo.Domain* project:
 
 ``` bash
 # Assumes current working directory is Demo
@@ -211,7 +225,7 @@ nano ./src/Components/Demo.App/Services/FollowupService.cs
 ```C#
 using System;
 using System.Linq;
-using System.Threading.Tasks;
+using System.Threading.Tasks; has changed.  
 using Demo.Domain.Adapters;
 using Demo.Domain.Events;
 using Microsoft.Extensions.Logging;
@@ -263,8 +277,6 @@ Invoke the controller to verify that the above two services are called based on 
 
 The following shows an example of submitting a request resulting in the publishing of the passed domain-event:
 
-
-
 ```bash
 cd ./src/Demo.WebApi
 dotnet run
@@ -293,4 +305,8 @@ Lastly, submit a request that will result in an exception being thrown from an e
 The following shows the detailed error log:
 ![image](./img/messaging/domainevent.error.log.png)
 
-Note that the above log shows the messages that were published that lead up to the exception.  In this case, a command was sent that published a domain-event where the handler threw an exception.  In addition, the details of the raised exception are contained on the log written for the domain-event.
+---
+
+![IMAGE](./img/lightbulb-icon.png)**Note**:  *the above log shows the messages that were published that lead up to the exception.  In this case, a command was sent that published a domain-event where the handler threw an exception.  In addition, the details of the raised exception are contained on the log written for the domain-event.*
+
+---

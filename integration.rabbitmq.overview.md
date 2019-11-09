@@ -7,7 +7,11 @@ The *NetFusion.RabbitMq* plugin provides the publishing and receiving of message
 | register | services.CompositeAppBuilder().AddRabbitMq().Build();        |
 | types    | ExchangeRegistryBase, IMessageConsumer, [DirectQueue], [FanOutQueue], [RpcQueue], [ToppicQueue], [WorkQueue] |
 
-The same service and methods used to dispatch in-process commands and domain-events are used to send messages to *RabbitMQ*.  This allows changing an application's behavior without having to change the calling code.  All that is required is to define an exchange/queue for the associated message type.
+---
+
+![IMAGE](./img/lightbulb-icon.png) *The same service and methods used to dispatch in-process commands and domain-events are used to send messages to RabbitMQ.  This allows changing an application's behavior without having to change the calling code.  All that is required is to define an exchange/queue for the associated message type.*
+
+---
 
 The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This library was selected since it provides interfaces at multiple levels of abstraction.  The *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues. 
 
@@ -67,7 +71,7 @@ Since the use of *RabbitMQ* is an infrastructure decision, the following will ad
 
 ```bash
 # The following assumes that Demo is that current working directory.
-dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.RabbitMQ -v x.x.x
+dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.RabbitMQ 
 ```
 
 Next, add the *RabbitMQ* plugin to the composite-container by calling the *AddRabbitMq* extension methods defined on *ICompositeContainerBuilder*.
@@ -198,7 +202,11 @@ Multiple message serializers can be registered and used at the same time.  This 
 }
 ```
 
-When a message is published to an exchange, the associated content-type is set as a *RabbitMQ* message property.  The value of this property is then used on the receiving end to deserialize the message before dispatching the associated in-process message handler.
+---
+
+![IMAGE](./img/lightbulb-icon.png)*When a message is published to an exchange, the associated content-type is set as a RabbitMQ message property.  The value of this property is then used on the receiving end to deserialize the message before dispatching the associated in-process message handler.*
+
+---
 
 The serialization type for an exchange can also be specified within code when defining the exchange.  The following shows an example:
 

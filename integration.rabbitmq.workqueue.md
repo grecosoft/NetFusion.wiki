@@ -1,8 +1,20 @@
 # RabbitMq - Work Queues
 
-Unlike the previous discussed exchanges and queues, work queues do not have a concept of an exchange.  In *RabbitMQ* terms, work queues are created on the default exchange.  Also, commands and not domain-events are published to work queues. Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where the other exchanges are used to allow one Microservice to integrate with another by publishing domain-events, a command is used to explicitly tell a Microservice to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
+Unlike the previous discussed exchanges and queues, work queues do not have a concept of an exchange.  
 
-Given that this style of communication does not define an exchange, the route-key specified as a message property is used to identify the queue to which it should be published.  If multiple consumers are bound to the queue, the command will be delivered round-robin.
+---
+
+![IMAGE](./img/lightbulb-icon.png) *In RabbitMQ terms, work queues are created on the default exchange.  Also, commands and not domain-events are sent to work queues.*
+
+---
+
+Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where the other exchanges are used to allow one Microservice to integrate with another by publishing domain-events, a command is used to explicitly tell a Microservice to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)Given that this style of communication does not define an exchange, the route-key specified as a message property is used to identify the queue to which it should be published.  If multiple consumers are bound to the queue, the command will be delivered round-robin.
+
+---
 
 ## Overview
 

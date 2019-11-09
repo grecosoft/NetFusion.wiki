@@ -1,6 +1,12 @@
 # Messaging - Enrichers
 
-Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before it is sent to all registered message publishers.  By default, two enrichers are added that set the date the event was published and a correlation value.  Since messages are based on the *IAttributedEntity* interface, messages support a dynamic set of values to which enrichers can add values.
+Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before it is sent to all registered message publishers.  By default, two enrichers are added that set the date the event was published and a correlation value.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)*Since messages are based on the IAttributedEntity interface, messages support a dynamic set of values to which enrichers can add values.*
+
+---
 
 The following example will add the computer name to each published message.  Note that is example is a continuation of the code created in the *Message Publishers* section of the documentation.
 
@@ -62,7 +68,11 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
-Note that the above code is adding the new enricher but not first clearing.  The *NetFusion.Messaging* plugin automatically adds the *DatePublishedEnricher* and *CorrelationEnricher* and must first be cleared if not desired.  Enrichers can be cleared by calling *ClearMessageEnrichers*.
+---
+
+![IMAGE](./img/lightbulb-icon.png)**Note:**  *the above code is adding the new enricher but not first clearing.  The NetFusion.Messaging plugin automatically adds the DatePublishedEnricher and CorrelationEnricher and must first be cleared if not desired.  Enrichers can be cleared by calling ClearMessageEnrichers.*
+
+---
 
 Test the above configuration by invoking the test controller after running the WebApi project:
 
