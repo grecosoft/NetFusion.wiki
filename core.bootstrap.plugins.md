@@ -113,7 +113,7 @@ The above example shows the *MongoDB* plugin being added by use of the above def
 
 ---
 
- ![IMAGE](./img/lightbulb-icon.png)*Note: the order in which the plugins are added is not important.  NetFusion provides a well defined bootstrap process consisting of plugins added to ICompositeContainerBuilder.  A plugin consists of one or more modules, deriving from PluginModule, containing the code invoked by the bootstrap process.*
+![IMAGE](./img/lightbulb-icon.png)**Note**: *the order in which the plugins are added is not important.  NetFusion provides a well defined bootstrap process consisting of plugins added to ICompositeContainerBuilder.  A plugin consists of one or more modules, deriving from PluginModule, containing the code invoked by the bootstrap process.*
 
 ---
 
