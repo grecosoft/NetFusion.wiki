@@ -2,46 +2,43 @@
 
 The mapping plug-in provides structure for mapping source to target objects.  This is a common occurrence at the public API boundary where internal aggregates and domain entities are mapped to publicly exposed resource models.
 
-<table>
-	<tr>
-		<td><img src="./img/plugin.png" /></td>
-		<td>NetFusion.Mapping</td>
-	</tr>
-	<tr>
-		<td><img src="./img/container.png" /></td>
-		<td>
-			<pre>services.CompositeAppBuilder().AddMapping().Build();</pre>
-		</td>
-	</tr>
-	<tr>
-		<td><img src="./img/configuration.png" /></td>
-		<td>MappingStrategy</td>
-	</tr>
-</table>
+| nuget    | NetFusion.Mapping                                     |
+| -------- | ----------------------------------------------------- |
+| register | services.CompositeAppBuilder().AddMapping().Build();  |
+| types    | MappingStrategy                  |
 
 The *NetFusion.Mapping* plugin contains an implementation to help structure code responsible for mappings objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
 
-The implementation does not depend on any open-source mapping libraries and allows the application code to specify their mapping library of choice.  It should also be noted that the base implementation does not attempt to map the object's state and is only responsible for loading and resolving the mapping strategies responsible for performing the mappings.  The following will show examples of mapping domain entities to models.  These examples will use manual mappings with *Linq* and use the *TinyMapper* open source mapping library for demonstration purposes.
+---
 
-The examples with this section are based on the finished source code from the *NetFusion* bootstrap section.  Mapping will be demonstrated by code examples and any specific mapping topics will be discussed.
+![IMAGE](./img/lightbulb-icon.png)*The implementation does not depend on any open-source mapping libraries and allows the application code to use their mapping library of choice.  It should also be noted that the base implementation does not attempt to map the object's state and is only responsible for loading and resolving the mapping strategies responsible for performing the mappings.*  
+
+---
+
+The following will show examples of mapping domain entities to models.  These examples will use manual mappings with *Linq* and use the *TinyMapper* open source mapping library for demonstration purposes.  While Linq is not mapping specific, it can be useful for coding mappings.
 
 ## Configuration
 
-Assuming that the *StartApp* solution is being used, add the following *NuGet* packages:
+Assuming that the *Demo* solution is being used, add the *NetFusion.Mapping* Nuget package:
 
 ```bash
+# The following assumes that Demo is your current working directory.
 dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Mapping
 dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper --version 3.0.2-beta
 ```
 
-After adding the above Nuget package, the mapping plugin needs to be added to the composite-container by making the following call within the *Startup* class of the *Demo.WebApi* project:
+After adding the above Nuget package, the mapping plugin needs to be added to the composite-container by invoking the *AddMapping* extension method.
+
+```bash
+nano ./src/Demo.WebApi/Startup.cs
+```
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {        
     services.CompositeContainer(_configuration)
         
-        .AddMapping()
+        .AddMapping() // Add this line
                        
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
@@ -55,15 +52,15 @@ public void ConfigureServices(IServiceCollection services)
 
 ## Initial Setup for Examples
 
-The following code creates the needed entities and models that will be used by the mapping examples.
+The following code creates the needed entities and models that will be used by the mapping examples.  This will allow for than the typical *HelloWorld* examples!
 
 ### Create Example Entities
 
 Within the *Demo.Domain* project, add the following class definitions to an *Entities* directory.
 
 ```bash
-touch ./src/Demo.Domain/Entities/Course.cs
-nano ./src/Demo.Domain/Entities/Course.cs
+touch ./src/Components/Demo.Domain/Entities/Course.cs
+nano ./src/Components/Demo.Domain/Entities/Course.cs
 ```
 
 ``` C#
@@ -104,8 +101,8 @@ namespace Demo.Domain.Entities
 ```
 
 ```bash
-touch ./src/Demo.Domain/Entities/Student.cs
-nano ./src/Demo.Domain/Entities/Student.cs
+touch ./src/Components/Demo.Domain/Entities/Student.cs
+nano ./src/Components/Demo.Domain/Entities/Student.cs
 ```
 
 ```C#
@@ -154,9 +151,8 @@ namespace Demo.Domain.Entities
 Add the following service to the Demo.App project to return mocked entity data:
 
 ```bash
-mkdir ./src/Demo.App/Services
-touch ./src/Demo.App/Services/SampleEntityService.cs
-nano ./src/Demo.App/Services/SampleEntityService.cs
+touch ./src/Components/Demo.App/Services/SampleEntityService.cs
+nano ./src/Components/Demo.App/Services/SampleEntityService.cs
 ```
 
 ```C#
@@ -196,7 +192,7 @@ namespace Demo.App.Services
 Register the service within the following module:
 
 ```bash
-nano ./src/Demo.App/Plugin/Modules/ServiceModule.cs
+nano ./src/Components/Demo.App/Plugin/Modules/ServiceModule.cs
 ```
 
 ```C#
@@ -260,7 +256,6 @@ nano ./src/Demo.WebApi/Controllers/MappingController.cs
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Mapping;
 using Demo.App.Services;
-using System.Linq;
 
 namespace Demo.WebApi.Controllers
 {
@@ -284,7 +279,7 @@ namespace Demo.WebApi.Controllers
 
 ## Code-Based Mapping Scenario
 
-This example shows a typical mapping example where the mapping is specified with C# code without the use of an open-source mapping library.  This is the best choice when performance is the greatest importance or a dependency on an open-source mapping library is not desired.
+This example shows a typical mapping example specified using C# code without the use of an open-source mapping library.  This is the best choice when performance is the greatest importance or a dependency on an open-source mapping library is not desired.
 
 ### Create Mapping Strategy
 
@@ -334,7 +329,7 @@ namespace Demo.WebApi.Mappings
 
 ### Expose Scenario as WebApi method:
 
-Add the following method to the *MappingController* class created above:
+Add the following method to the *MappingController* class created above with the required namespaces.
 
 ```bash
 nano ./src/Demo.WebApi/Controllers/MappingController.cs
@@ -354,6 +349,11 @@ public StudentListingSummary GetStudentListingSummary()
 Run the example WebApi application service and test the code by calling the controller's method:
 
 ```bash
+cd ./src/Demo.WebApi
+dotnet run
+```
+
+```bash
 curl http://localhost:5000/api/mapping/code-mapping
 ```
 
@@ -366,9 +366,15 @@ curl http://localhost:5000/api/mapping/code-mapping
 
   * __SourceToTarget__: Is passed the source object and should return an instance of the corresponding target object.
   * __TargetToSource__: Is passed the target object and should return an instance of the corresponding source object.
-  * __Mapper__: This property is of type *IObjectMapper* is a reference to the service used to map one object to another.  This can be used within the above two mapping methods to map objects related to the source or targets objects being mapped within the strategy.
+  * __Mapper__: This property is of type *IObjectMapper* and contains a reference to the service used to map one object to another.  This can be used within the above two mapping methods to map objects related to the source or targets objects being mapped within the strategy.
 
-Mapping is preformed by the *IObjectMapper* instance and can be injected into the component needing to apply a mapping.  Following is an example of mapping a source object to a specific target type:
+---
+
+![IMAGE](./img/lightbulb-icon.png) Mapping is preformed by the *IObjectMapper* instance and can be injected into the component needing to apply a mapping.  
+
+---
+
+Following is an example of mapping a source object to a specific target type:
 
 ```C#
 var courseEntity = _entityService.GetCourse();
@@ -379,15 +385,13 @@ The implementation determines the mapping strategy to use for mapping a source t
 
 * First, it is determined if there is a strategy where the associated source and target types are an exact match.  If so, the strategy is used and the *SourceToTarget* method is called.
 * Next, a reverse lookup is preformed.  This is completed by checking if a strategy exists where its associated target type exactly matches the source type being mapped and the source type exactly matches the target type.  If so, the strategy is used and the *TargetToSource* method is called.
-* If no mapping strategy is found, the last check determines if there is a mapping strategy for the specified source type where the associated target type is derived from the target type being mapped into.  If so, the *SourceToTarget* method is invoked.
+* If no mapping strategy is found, the last check determines if there is a mapping strategy for the specified source type where the associated target type is derived from the target type being mapped into.  If so, the *SourceToTarget* method is invoked (illustrated by next example).
 * If no mapping can be determined, an exception is thrown.
 * If more than one mapping is found, an exception is thrown.
 
 ## Derived Target Mapping Scenario
 
-The next example shows how target types, deriving from a common base type, can be determined based on the source type.  This is useful when having mappings are polymorphic.  For example, you can have a list of contacts (student, customer, employee, ... entities) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary).  Using this approach you can map the collection of derived contacts to their corresponding models.
-
-Create Example Models
+The next example shows how target types, deriving from a common base type, can be determined based on the source type.  This is useful when having mappings are polymorphic.  For example, you can have a list of contacts (student, customer, employee, ... entities) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary) each driving from a common base type: ContactSummary.  Using this approach you can map the collection of derived contacts to their corresponding derived ContactSummary models.
 
 Add the following models to the *Models* directory of the *Demo.WebApi* project:
 
@@ -441,8 +445,8 @@ namespace Demo.WebApi.Models
 Create additional example entity:
 
 ```bash
-touch ./src/Demo.Domain/Entities/Teacher.cs
-nano ./src/Demo.Domain/Entities/Teacher.cs
+touch ./src/Components/Demo.Domain/Entities/Teacher.cs
+nano ./src/Components/Demo.Domain/Entities/Teacher.cs
 ```
 
 ```C#
@@ -518,10 +522,10 @@ namespace Demo.WebApi.Mappings
 }
 ```
 
-Add the following method to the SampleEntityService that was created above:
+Add the following method and required namespaces to the *SampleEntityService* that was created above:
 
 ```bash
-nano ./src/Demo.App/Services/SampleEntityService.cs
+nano ./src/Components/Demo.App/Services/SampleEntityService.cs
 ```
 
 ```C#
@@ -568,6 +572,8 @@ public ContactSummary[] GetContactSummaries()
 Run Web Api service and Test by executing the following requests:
 
 ```bash
+cd ./src/Demo.WebApi
+dotnet run
 curl http://localhost:5000/api/mapping/derived-targets
 ```
 
@@ -577,7 +583,7 @@ Note in this example, both the student and customer are being mapped to target t
 
 ## Mapping Dependency-Injection Scenario
 
-After the type of the mapping strategy is determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should **not be abused** since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service should be synchronous.  If an asynchronous method is needed, the call should be placed in the calling code before the mapping is invoked.  The returned data from the asynchronous call can then be added to the source object being mapped.  For a simple example, the following following injects a service implementing the *IEntityIdGenerator* interface used to obtain a generated identity value.  A more realistic example would be injecting common formatting functionality.
+After the mapping strategy type has been determined, it is instantiated from the container's current lifetime.  This allows the mapping strategy to dependency-inject any needed services.  This should **not be abused** since the majority of the data should be contained on the source object being mapped.  However, there are times when this can be useful.  The method invoked on the injected service must be synchronous.  If an asynchronous method is needed, the call should be placed in the calling code before the mapping is invoked.  The returned data from the asynchronous call can then be added to the source object being mapped.  For a simple example, the following injects a service implementing the *IEntityIdGenerator* interface used to obtain a generated identity value.  A more realistic example would be injecting common formatting functionality.
 
 ### Create Example Models
 
@@ -605,9 +611,8 @@ namespace Demo.WebApi.Models
 Create Service to be Injected
 
 ```bash
-mkdir ./src/Demo.Domain/Services
-touch ./src/Demo.Domain/Services/IEntityIdGenerator.cs
-nano ./src/Demo.Domain/Services/IEntityIdGenerator.cs
+touch ./src/Components/Demo.Domain/Services/IEntityIdGenerator.cs
+nano ./src/Components/Demo.Domain/Services/IEntityIdGenerator.cs
 ```
 
 ```C#
@@ -621,8 +626,8 @@ namespace Demo.Domain.Services {
 ```
 
 ```bash
-touch ./src/Demo.App/Services/EntityIdGenerator.cs
-nano ./src/Demo.App/Services/EntityIdGenerator.cs
+touch ./src/Components/Demo.App/Services/EntityIdGenerator.cs
+nano ./src/Components/Demo.App/Services/EntityIdGenerator.cs
 ```
 
 ```C#
@@ -644,7 +649,7 @@ namespace Demo.App.Services
 Register the service by adding the following lines within the RegisterComponents to the the following file:
 
 ```bash
-nano ./src/Demo.App/Plugin/Modules/ServiceModule.cs
+nano ./src/Components/Demo.App/Plugin/Modules/ServiceModule.cs
 ```
 
 ```C#
@@ -660,9 +665,8 @@ namespace Demo.App.Plugin.Modules
     {
         public override void RegisterServices(IServiceCollection services)
         {
-            services.AddSingleton<ICalculateService, CalculateService>();
             services.AddScoped<SampleEntityService>();
-            services.AddScoped<IEntityIdGenerator, EntityIdGenerator>();
+            services.AddScoped<IEntityIdGenerator, EntityIdGenerator>(); // Add this line
         }
     }
 }
@@ -710,7 +714,7 @@ namespace Demo.WebApi.Mappings
 Add the following method to the *SampleEntityService* that was created above:
 
 ```bash
-nano ./src/Demo.App/Services/SampleEntityService.cs
+nano ./src/Components/Demo.App/Services/SampleEntityService.cs
 ```
 
 ```C#
@@ -745,6 +749,8 @@ public StudentCalcSummary GetStudentSummary()
 Run Web Api service and Test by executing the following url:
 
 ```bash
+cd ./src/Demo.WebApi
+dotnet run
 curl http://localhost:5000/api/mapping/dependency-mapping
 ```
 
