@@ -24,7 +24,6 @@ Assuming that the *Demo* solution is being used, add the *NetFusion.Mapping* Nug
 ```bash
 # The following assumes that Demo is your current working directory.
 dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Mapping
-dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper --version 3.0.2-beta
 ```
 
 After adding the above Nuget package, the mapping plugin needs to be added to the composite-container by invoking the *AddMapping* extension method.
@@ -758,7 +757,11 @@ curl http://localhost:5000/api/mapping/dependency-mapping
 
 ## Open-Source Mapping Library Scenario
 
-The following shows an example of how to delegate mapping to an open-source mapping library.  A mapping strategy, as used in all prior examples, can delegate to an open-source mapping library.  This should be the preferred method for complex mappings that utilize specific library mapping features.  However, for mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes.
+The following shows an example of how to delegate mapping to an open-source mapping library.  A mapping strategy, as used in all prior examples, can delegate to an open-source mapping library.  This should be the preferred method for complex mappings that utilize specific library mapping features.  However, for mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes. This example uses the open-source TinyMapper library as an example.
+
+```bash
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper --version 3.0.2-beta
+```
 
 ### Create Example Models
 
@@ -783,7 +786,7 @@ namespace Demo.WebApi.Models
 Update the Car entity to the following:
 
 ```bash
-nano ./src/Demo.Domain/Entities/Car.cs
+nano ./src/Components/Demo.Domain/Entities/Car.cs
 ```
 
 ```C#
@@ -840,7 +843,7 @@ namespace Demo.WebApi.Mappings
 Add the following method to the *SampleEntityService* that was created above:
 
 ```bash
-nano ./src/Demo.App/Services/SampleEntityService.cs
+nano ./src/Components/Demo.App/Services/SampleEntityService.cs
 ```
 
 ```C#
@@ -875,6 +878,8 @@ public CarSummary GetStudentCalcSummary()
 Run Web Api srvice and Test by calling the following url:
 
 ```bash
+cd ./src/Demo.WebApi
+dotnet run
 curl http://localhost:5000/api/mapping/opensource-mapping
 ```
 
