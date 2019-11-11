@@ -75,13 +75,13 @@ namespace NetFusion.Messaging.Enrichers
 
 ```C#
 private static void SetMessageApplicationProperties(Message amqpMessage, IMessage message)
-    {
-        if (amqpMessage.ApplicationProperties?.Map == null) return;
+{
+    if (amqpMessage.ApplicationProperties?.Map == null) return;
 
-        foreach (var item in amqpMessage.ApplicationProperties.Map)
-        {
-            message.Attributes.SetValue(item.Key.ToString(), item.Value);
-        }
+    foreach (var item in amqpMessage.ApplicationProperties.Map)
+    {
+        message.Attributes.SetValue(item.Key.ToString(), item.Value);
+    }
 }
 ```
 
