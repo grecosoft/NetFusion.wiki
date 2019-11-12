@@ -5,7 +5,7 @@ The *NetFusion.RabbitMq* plugin provides the publishing and receiving of message
 | nuget    | NetFusion.RabbitMQ                                           |
 | -------- | ------------------------------------------------------------ |
 | register | services.CompositeAppBuilder().AddRabbitMq().Compose();      |
-| types    | ExchangeRegistryBase, IMessageConsumer, [DirectQueue], [FanOutQueue], [RpcQueue], [ToppicQueue], [WorkQueue] |
+| types    | ExchangeRegistryBase, IMessageConsumer, [DirectQueue], [FanOutQueue], [RpcQueue], [ToppicQueue], [WorkQueue], IMessagingService |
 
 ---
 
