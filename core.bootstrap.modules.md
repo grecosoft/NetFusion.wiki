@@ -4,7 +4,7 @@ Modules contain code required to initialize a plugin and are invoked during the 
 
 | nuget    | NetFusion.Bootstrap                                   |
 | -------- | ----------------------------------------------------- |
-| types    | PluginModule,IKnownPluginType, IPluginModuleService, ITypeCatalog  |
+| types    | PluginModule, IKnownPluginType, IPluginModuleService, ITypeCatalog  |
 
 ## Module Definitions
 
