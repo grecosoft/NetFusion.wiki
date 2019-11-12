@@ -2,6 +2,10 @@
 
 Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the *IPluginConfig* interface.  Plugin configurations are used to alter a plugin's configuration. 
 
+| nuget    | NetFusion.Bootstrap                                   |
+| -------- | ----------------------------------------------------- |
+| types    | IPluginConfig  |
+
 ---
 
 ![IMAGE](./img/lightbulb-icon.png)*Plugin configurations are used during the bootstrap process and are unrelated to .NET Core configuration settings.*  
