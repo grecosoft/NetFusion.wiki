@@ -1,6 +1,10 @@
-# Logging - Composite
+# Logging Overview
 
 NetFusion uses Microsoft's logging extensions for logging after the Microservice has started.  The following discusses logs during and after the the Microservice has been bootstrapped.
+
+| nuget    | NetFusion.Bootstrap                                   |
+| -------- | ----------------------------------------------------- |
+| types    | ILogger<> (Microsoft), IBootstrapLogger, PluginModule.Log() |
 
 ## Module Logging
 
