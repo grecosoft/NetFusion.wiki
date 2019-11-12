@@ -10,8 +10,8 @@ The *IMessagingService* interface is used to dispatch Queries.  For in-process c
 
 | nuget    | NetFusion.Messaging                                          |
 | -------- | ------------------------------------------------------------ |
-| register | services.CompositeAppBuilder().AddMessaging().Build();       |
-| types    | QueryDispatchConfig, IMessagingService, Query<>, IQueryConsumer, [InProcessHandler], IPreQueryFilter, IPostQueryFilter |
+| register | services.CompositeAppBuilder().AddMessaging().Compose();     |
+| types    | IMessagingService, Query<>, IQueryConsumer, [InProcessHandler] |
 
 ## NuGet Packages
 
