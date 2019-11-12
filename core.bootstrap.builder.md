@@ -4,7 +4,7 @@ Before discussing the details of creating plugins, this section explains how plu
 
 | nuget    | NetFusion.Builder                                     |
 | -------- | ----------------------------------------------------- |
-| types    | IServiceCollection, ICompositeContainerBuilder, ICompositeApp |
+| types    | IServiceCollection (Microsoft), ICompositeContainerBuilder, ICompositeApp |
 
 ---
 
