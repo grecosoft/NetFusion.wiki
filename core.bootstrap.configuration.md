@@ -4,7 +4,7 @@ Often, a plugin will need configurations specified by the host application when 
 
 | nuget    | NetFusion.Bootstrap                                   |
 | -------- | ----------------------------------------------------- |
-| types    | IPluginConfig  |
+| types    | IPluginConfig  | ICompositeContainerBuilder           |
 
 ---
 
