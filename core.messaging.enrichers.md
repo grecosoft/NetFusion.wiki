@@ -4,11 +4,11 @@ Message enrichers are classes that can be registered during the bootstrap proces
 
 | nuget    | NetFusion.Messaging                                   |
 | -------- | ----------------------------------------------------- |
-| types    | MessageEnricher                                       |   
+| types    | MessageEnricher, IAttributedEntity                    |   
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*Since messages are based on the IAttributedEntity interface, messages support a dynamic set of values to which enrichers can add values.*
+![IMAGE](./img/lightbulb-icon.png)*Since messages are based on the *IAttributedEntity* interface, messages support a dynamic set of values to which enrichers can add values.*
 
 ---
 
