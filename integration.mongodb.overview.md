@@ -4,7 +4,7 @@ The NetFusion.MongoDb plug-in allows an instance of the *IMongoDbClient* impleme
 
 | nuget    | NetFusion.Redis                                      |
 | -------- | ---------------------------------------------------- |
-| register | services.CompositeAppBuilder().AddMongoDb().Build(); |
+| register | services.CompositeAppBuilder().AddMongoDb().Compose(); |
 | types    | IMongoDbClient, EntityClassMap                       |
 
 ```C#
