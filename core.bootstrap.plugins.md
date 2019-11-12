@@ -3,6 +3,10 @@
 The bootstrap process builds an application container composed from plugin components.  
 A plugin is an assembly containing a *PluginBase* derived class definition. 
 
+| nuget    | NetFusion.Bootstrap|
+| -------- | ----------------------------------------------------- |
+| types    | PluginBase                  |
+
 ---
 
 ![IMAGE](./img/lightbulb-icon.png) *There are three types of plugins defined by the PluginTypes enumeration.*
