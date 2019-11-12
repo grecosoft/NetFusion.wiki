@@ -3,6 +3,10 @@
 Attributed entities provide a set of key/value pairs associated with an application's domain entity that can
 be accessed dynamically using .Net's dynamic runtime support.  
 
+| nuget    | NetFusion.Base|
+| -------- | ----------------------------------------------------- |
+| types    | IAttributedEntity, IEntityAttributes                  |
+
 ---
 
 ![IMAGE](./img/lightbulb-icon.png)The base *Message* type from which both the *Command* and *DomainEvent* types derive is an attributed entity.  This allows *message enrichers* to add dynamic properties to messages without having to declare static properties.
