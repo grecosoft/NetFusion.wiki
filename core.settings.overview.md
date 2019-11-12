@@ -4,7 +4,7 @@ This plugin extends Microsoft's *Configuration Extensions* and allows for valida
 
 | nuget    | NetFusion.Settings                                    |
 | -------- | ----------------------------------------------------- |
-| register | services.CompositeAppBuilder().AddSettings().Build(); |
+| register | services.CompositeAppBuilder().AddSettings().Compose(); |
 | types    | IAppSettings, [ConfigurationSection]                  |
 
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  *NetFusion* is based on Microsoft's *Configuration Extensions* and provides the following:
