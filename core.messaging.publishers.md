@@ -2,6 +2,10 @@
 
 Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  
 
+| nuget    | NetFusion.Messaging                                   |
+| -------- | ----------------------------------------------------- |
+| types    | MessagePublisher, IntegrationTypes, MessageDispatchConfig |                    |
+
 ---
 
 ![IMAGE](./img/lightbulb-icon.png)By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process and the publisher.  This is the publisher used by the messaging code examples shown thus far.
