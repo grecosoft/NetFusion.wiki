@@ -11,7 +11,7 @@ Beyond configuration, this plugin does not extend the already provided *StackExc
 
 | nuget    | NetFusion.Redis                                              |
 | -------- | ------------------------------------------------------------ |
-| register | services.CompositeAppBuilder().AddRedis().Build();           |
+| register | services.CompositeAppBuilder().AddRedis().Compose();           |
 | types    | IRedisService, IDatabase, ISubscriber, ChannelRegistry, IMessageConsumer, [ChannelSubscription] |
 
 Note that the *StackExchange.Redis* NuGet package is also used by Microsoft for providing an implementation of the *IDistributedCache* interface for caching data to *Redis*.
