@@ -4,7 +4,7 @@ The mapping plug-in provides structure for mapping source to target objects.  Th
 
 | nuget    | NetFusion.Mapping                                     |
 | -------- | ----------------------------------------------------- |
-| register | services.CompositeAppBuilder().AddMapping().Build();  |
+| register | services.CompositeAppBuilder().AddMapping().Compose();  |
 | types    | MappingStrategy                  |
 
 The *NetFusion.Mapping* plugin contains an implementation to help structure code responsible for mappings objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
