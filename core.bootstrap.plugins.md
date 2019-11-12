@@ -5,7 +5,7 @@ A plugin is an assembly containing a *PluginBase* derived class definition.
 
 | nuget    | NetFusion.Bootstrap|
 | -------- | ----------------------------------------------------- |
-| types    | PluginBase                  |
+| types    | PluginBase                                            |
 
 ---
 
