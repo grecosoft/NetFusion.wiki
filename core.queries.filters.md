@@ -2,6 +2,11 @@
 
 Query filters provide extension points that can be invoked before a query is dispatched and after the result is returned from the query consumer.  This allows code to be injected for altering the query before it is sent to the consumer or before the result is returned.
 
+| nuget    | NetFusion.Messaging                                          |
+| -------- | ------------------------------------------------------------ |
+| register | services.CompositeAppBuilder().AddMessaging().Compose();     |
+| types    | QueryDispatchConfig, IPreQueryFilter, IPostQueryFilter       |
+
 A query filter is a class implementing one or both of the below interfaces:
 
 * *IPreQueryFilter*:  Provides a method passed the query before the consumer is called.
