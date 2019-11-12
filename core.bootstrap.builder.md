@@ -2,6 +2,10 @@
 
 Before discussing the details of creating plugins, this section explains how plugins are added to the .NET Core Host.  Plugins are nothing more than classes used to organize code to be executed before the host starts.  
 
+| nuget    | NetFusion.Bootstrap                                   |
+| -------- | ----------------------------------------------------- |
+| types    | IServiceCollection, ICompositeContainerBuilder, ICompositeApp |
+
 ---
 
 ![IMAGE](./img/lightbulb-icon.png)*Having a plugin library, such as provided by NetFusion, allows for reusable plugins to be bootstrapped and consistently configured.  Since plugins can be shared between Microservices, developer's productivity greatly increases.*  
