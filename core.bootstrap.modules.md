@@ -2,6 +2,10 @@
 
 Modules contain code required to initialize a plugin and are invoked during the bootstrap process.  A plugin can have multiple modules organizing its logic.
 
+| nuget    | NetFusion.Bootstrap                                   |
+| -------- | ----------------------------------------------------- |
+| types    | PluginModule,IKnownPluginType, IPluginModuleService, ITypeCatalog  |
+
 ## Module Definitions
 
 Modules implement the *IPluginModule*  interface containing methods called during the bootstrap process.  Since modules usually only implement a subset of these methods, the *PluginModule* class provides a default implementation from which modules can derive.  These methods will be discussed below.  The following is an example of a module definition:
@@ -555,9 +559,6 @@ Start by defining the following service contract within the Core plugin:
 touch ./src/Components/Demo.Core/ICalculateService.cs
 nano ./src/Components/Demo.Core/ICalculateService.cs
 ```
-
-
-
 ```C#
 namespace Demo.Core
 {
