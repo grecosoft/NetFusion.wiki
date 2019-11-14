@@ -97,4 +97,4 @@ The tutorials provided several working examples that are beyond your typical *He
 ### Notes
 
 * Each example provides the complete source code that can be copied as each tutorial is completed.
-* The shell commands to create a blank file and edit it within the *Nano* editor have been provided.  The code can be copied into the editor and saved.  This works great on Ubuntu and MacOS.  This allows me to quickly test all the examples.  However, if you are on windows (sorry), you can create the file within your IDE and copy the corresponding code (or find command line equivalents),
+* The shell commands to create a blank file and edit it within the *Nano* editor have been provided.  The code can be copied into the editor and saved.  This works great on Ubuntu and MacOS.  This allows me to quickly test all the examples.  However, if you are on Windows (sorry), you can create the file within your IDE and copy the corresponding code (or find command line equivalents),
