@@ -19,7 +19,7 @@ Plugins are responsible for the following:
 </ul>
 
 <ul>
-<li>Plugins can are defined as one of the following types:</li>
+<li>Plugins are defined as one of the following types:</li>
   <ul>
     <li><strong><em>Host</em></strong>:  There can only be one.  This is either a WebApi or Console executable.</li>
     <li><strong><em>Application</em></strong>:  One or more plugins containing application specific code.</li>
