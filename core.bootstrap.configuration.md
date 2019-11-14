@@ -165,7 +165,7 @@ public static class CompositeBuilderExtensions
 }
 ```
 
-Note that in the above code, the *RabbitMqPlugin* first adds any dependent plugins (Settings and Messaging) to the composite-container.  This is followed by adding the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and add the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
+Note that in the above code, the *RabbitMqPlugin* first adds any dependent plugins (Settings and Messaging) to the composite-container.  This is followed by adding the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and adds the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
 
 # Summary
 
