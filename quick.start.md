@@ -73,7 +73,7 @@ Each section of the Wiki provides tutorials for the following:
 
 * ***NetFusion Core:***  Consists of composing services from a set of plugins/modules with an overview of configuration, logging and settings.
 * ***NetFusion Messaging:***  Contains information on the in-process messaging pipeline that can be extended by technology specific plugins.  This is an implementation of the CQRS pattern.
-* ***Technology Plugins:***  Technology specific plugins for EntityFramework or those extending the base messaging pipeline as done by the RabbitMQ plugin.
+* ***Technology Plugins:***  Technology specific plugins such as  EntityFramework or those extending the base messaging pipeline as done by the RabbitMQ plugin.
 
 There are two options for creating the *Demo* solution that can be used to complete the tutorials:
 
