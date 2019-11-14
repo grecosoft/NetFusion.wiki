@@ -18,7 +18,7 @@ Great care has been taken so plugins can be added without changing how a typical
 
 NetFusion solves this issue by encapsulating the initialization and configuration of a reusable services behind a concept of a plugin.  Instead of having to configure and register services, all the Host Application is responsible for is added the *Plugin* to the *Composite Application*.  Plugins are added by referencing the *ICompositeContainerBuilder* returned from the *CompositeContainer* extension method for Microsoft's well known *IServiceCollection* interface.  
 
-After the *Compose* method is invoked on the *ICompositeContainerBuilder* interface, all plugins will have been called and their available services configured and added to the *IServiceCollection* DI Container.  These services can then be injected as normal into application specific components.
+After the plugins are added, the *Compose* method is invoked on the *ICompositeContainerBuilder* interface, all plugins will have been called and their available services configured and added to the *IServiceCollection* DI Container.  These services can then be injected as normal into application specific components.
 
 ## Starting and Stopping Plugin Modules
 
