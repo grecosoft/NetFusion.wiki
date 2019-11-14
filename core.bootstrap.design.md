@@ -52,7 +52,7 @@ The *CompositeContainerBuilder* is responsible for the following:
 <ul>
   <li>Called by the Host application.  (i.e. from the GenericHost and/or Startup class).</li>
   <li>Provides an API for adding Plugins from which the Microservice is built.</li>
-  <li>Provides an API allowing plugin configurations to be altered.</li>
+  <li>Provides an API allowing plugin configurations to be overridden.</li>
   <li>Creates an instance of ComponentContainer associated with the Microsoft's <em>ServiceCollection</em> and Configuration abstractions. </li>
   <li>Provides <em>Compose</em> method to initialize the bootstrap process.</li>
   <li>All method calls delegate to the <em>CompositeContainer</em> instance.</li>
