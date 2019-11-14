@@ -64,7 +64,7 @@ The *CompositeContainer* is responsible for the following:
 
 <ul>
   <li>Responsible for managing the collection of registered <em>Plugins</em> and configurations.</li>
-  <li>Creates an instance of <em>CompositeAppBuilder</em> to which it delegates to build the <em>CompositeApp instance from provided Plugins</em>.</li>
+  <li>Creates an instance of <em>CompositeAppBuilder</em> to which it delegates to build the <em>CompositeApp</em> instance from provided Plugins</em>.</li>
 </ul>
 
 ## CompositeAppBuilder
