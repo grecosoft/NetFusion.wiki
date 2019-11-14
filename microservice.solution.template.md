@@ -52,7 +52,7 @@ Following is the created solution opened in *VSCode*.  Any .NET Core IDE can be 
 
 ![IMAGE](./img/tools/generated.solution.png)
 
-While the generated solution contains a *Dockerfile* and *docker-compose.yml* files, Docker must not be used.  If Docker will not be used,
+While the generated solution contains a *Dockerfile* and *docker-compose.yml* files, Docker is not a requirement.  If Docker will not be used,
 these files can be ignored or deleted.  A following section will discuss running the Microservice as a Docker container.
 
 ### Naming Convention
