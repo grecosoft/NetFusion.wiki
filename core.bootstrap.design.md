@@ -33,7 +33,7 @@ Plugins are responsible for the following:
 Contains code implemented by the Plugin that should be executed at specific stages during the bootstrap process.  Modules preform the following:
 
 <ul>
-  <li>Registers services with <em>IServiceCollection</em>.</li>
+  <li>Registers services within <em>IServiceCollection</em>.</li>
   <li>Scan for types to register with <em>IServiceCollection</em></li>
 </ul>
 
