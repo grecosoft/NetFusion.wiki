@@ -34,9 +34,10 @@ There are several IDEs that can be used to develop .NET Core applications.  Belo
 While Docker is optional, it is highly recommend.  If working through the tutorials that are dependent on service installations such as MongoDB, RabbitMQ, SQL Server, and/or Redis - these can be quickly ran within containers without local software installs.  The tutorial section will provide the Docker compose file to create all needed services.  
 
 Below are the Docker install instructions for the most common operating systems:
-[MacOS](https://docs.docker.com/docker-for-mac/)
-[Ubuntu](https://docs.docker.com/install/linux/docker-ce/ubuntu/)
-[Windows](https://docs.docker.com/docker-for-windows/install/)
+
+* [MacOS](https://docs.docker.com/docker-for-mac/)
+* [Ubuntu](https://docs.docker.com/install/linux/docker-ce/ubuntu/)
+* [Windows](https://docs.docker.com/docker-for-windows/install/)
 
 ## Creating Microservice
 
