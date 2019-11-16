@@ -899,17 +899,7 @@ curl http://localhost:5000/api/mapping/opensource-mapping
 
 The advantage of implementing *IMappingStrategyFactory* over deriving from *MappingStrategy* is that multiple mappings can be specified within a single file.  The following shows an example:
 
-```C#
-public class Customer
-{
-    public int Age { get; set; }
-
-    public void OnValidate(IObjectValidator val)
-    {
-        val.Between(e => e.Age, 50, 62, "");
-        val.IsTrue(e => e.Age > 22 && e.LastName.StartsWith("Gr"));
-    }
-    
+```C# 
 public class ExampleMappingStrategyFactory : IMappingStrategyFactory
 {
     public IEnumerable<IMappingStrategy> GetStrategies()
