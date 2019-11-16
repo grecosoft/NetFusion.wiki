@@ -1,13 +1,15 @@
+
+
 # Mapping - Overview
 
 The mapping plug-in provides structure for mapping source to target objects.  This is a common occurrence at the public API boundary where internal aggregates and domain entities are mapped to publicly exposed resource models.
 
-| nuget    | NetFusion.Mapping                                     |
-| -------- | ----------------------------------------------------- |
-| register | services.CompositeAppBuilder().AddMapping().Compose();  |
-| types    | MappingStrategy                  |
+| nuget    | NetFusion.Mapping                                            |
+| -------- | ------------------------------------------------------------ |
+| register | services.CompositeAppBuilder().AddMapping().Compose();       |
+| types    | MappingStrategy, IMappingStrategyFactory, IObjectMapper, DelegateMap |
 
-The *NetFusion.Mapping* plugin contains an implementation to help structure code responsible for mappings objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
+The *NetFusion.Mapping* plugin contains an implementation to help structure code responsible for mapping objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
 
 ---
 
@@ -19,14 +21,14 @@ The following will show examples of mapping domain entities to models.  These ex
 
 ## Configuration
 
-Assuming that the *Demo* solution is being used, add the *NetFusion.Mapping* Nuget package:
+Assuming that the *Demo* solution is being used, add the *NetFusion.Mapping* NuGet package:
 
 ```bash
 # The following assumes that Demo is your current working directory.
 dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Mapping
 ```
 
-After adding the above Nuget package, the mapping plugin needs to be added to the composite-container by invoking the *AddMapping* extension method.
+After adding the above NuGet package, the mapping plugin needs to be added to the composite-container by invoking the *AddMapping* extension method.
 
 ```bash
 nano ./src/Demo.WebApi/Startup.cs
@@ -51,11 +53,11 @@ public void ConfigureServices(IServiceCollection services)
 
 ## Initial Setup for Examples
 
-The following code creates the needed entities and models that will be used by the mapping examples.  This will allow for than the typical *HelloWorld* examples!
+The following code creates the needed entities and models that will be used by the mapping examples.  This will allow for more than a typical *Console.Writeline("Hello Word!");*
 
 ### Create Example Entities
 
-Within the *Demo.Domain* project, add the following class definitions to an *Entities* directory.
+Within the *Demo.Domain* project, add the following class definitions to an *Entities* directory.  The following does not pertain to mapping but required for examples that follow.
 
 ```bash
 touch ./src/Components/Demo.Domain/Entities/Course.cs
@@ -326,6 +328,14 @@ namespace Demo.WebApi.Mappings
 }
 ```
 
+The above mapping strategy was created by deriving from the base generic *MappingStrategy* class.  When deriving from this base class, the source and target types are specified.  This is the suggested approach if the mapping is complex or if having a single file for a given source and target entity is desired.   The above overrides the *SourceToTarget* method to preform the mapping.  In this case, the mapping is performed in one direction only.  However, the *TargetToSource* method can also be overridden to support two-way mapping.
+
+---
+
+![IMAGE](./img\lightbulb-icon.png) **Note**:  If mapping is one-way, typically the *SourceToTarget* method is overridden.  
+
+---
+
 ### Expose Scenario as WebApi method:
 
 Add the following method to the *MappingController* class created above with the required namespaces.
@@ -388,9 +398,11 @@ The implementation determines the mapping strategy to use for mapping a source t
 * If no mapping can be determined, an exception is thrown.
 * If more than one mapping is found, an exception is thrown.
 
+Note:  The *IObjectMapper* also provides *TryMap* which will attempt to map the entity and returns a boolean value indicating if the mapping was sucessful.  If *True* is returned, the mapped object is returned as an out parameter.
+
 ## Derived Target Mapping Scenario
 
-The next example shows how target types, deriving from a common base type, can be determined based on the source type.  This is useful when having mappings are polymorphic.  For example, you can have a list of contacts (student, customer, employee, ... entities) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary) each driving from a common base type: ContactSummary.  Using this approach you can map the collection of derived contacts to their corresponding derived ContactSummary models.
+The next example shows how target types, deriving from a common base type, can be used based on the source type.  This is useful when mappings are polymorphic.  For example, you can have a list of contacts (student, customer, employee, ... entities) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary) each driving from a common base type: ContactSummary.  Using this approach you can map the collection of derived contacts to their corresponding derived ContactSummary models.
 
 Add the following models to the *Models* directory of the *Demo.WebApi* project:
 
@@ -645,7 +657,7 @@ namespace Demo.App.Services
 }
 ```
 
-Register the service by adding the following lines within the RegisterComponents to the the following file:
+Register the service by adding the following lines within the *RegisterServices* to the the following file:
 
 ```bash
 nano ./src/Components/Demo.App/Plugin/Modules/ServiceModule.cs
@@ -757,7 +769,7 @@ curl http://localhost:5000/api/mapping/dependency-mapping
 
 ## Open-Source Mapping Library Scenario
 
-The following shows an example of how to delegate mapping to an open-source mapping library.  A mapping strategy, as used in all prior examples, can delegate to an open-source mapping library.  This should be the preferred method for complex mappings that utilize specific library mapping features.  However, for mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes. This example uses the open-source TinyMapper library as an example.
+The following shows an example of how to delegate mapping to an open-source mapping library.  For mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes. This example uses the open-source TinyMapper library as an example.
 
 ```bash
 dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper --version 3.0.2-beta
@@ -832,9 +844,7 @@ namespace Demo.WebApi.Mappings
 
         public IEnumerable<IMappingStrategy> GetStrategies()
         {
-            return new IMappingStrategy[] {
-                new MappingDelegate<Car, CarSummary>(TinyMapper.Map<CarSummary>)
-            };
+            yield return DelegateMap.Map((Car c) => TinyMapper.Map<CarSummary>(c));
         }
     }
 }
@@ -884,3 +894,74 @@ curl http://localhost:5000/api/mapping/opensource-mapping
 ```
 
 ![image](./img/mapping/mapping.library.results.png)
+
+
+
+The advantage of implementing *IMappingStrategyFactory* over deriving from *MappingStrategy* is that multiple mappings can be specified within a single file.  The following shows an example:
+
+```C#
+public class Customer
+{
+    public int Age { get; set; }
+
+    public void OnValidate(IObjectValidator val)
+    {
+        val.Between(e => e.Age, 50, 62, "");
+        val.IsTrue(e => e.Age > 22 && e.LastName.StartsWith("Gr"));
+    }
+    
+public class ExampleMappingStrategyFactory : IMappingStrategyFactory
+{
+    public IEnumerable<IMappingStrategy> GetStrategies()
+    {
+        yield return DelegateMap.Map((Car entity) => new CarModel
+        {
+            DisplayName = $"{entity.Make} {entity.Model}"
+        });
+
+        yield return DelegateMap.Transform(
+            (Note entity) => new NoteModel
+            {
+                DisplayAs = $"{entity.Title}-{entity.DateCreated}"
+            }, 
+            model => new Note
+            {
+                Title = model.DisplayAs.Split('-').First(),
+                DateCreated = DateTime.Parse(model.DisplayAs.Split('-').Last())
+            });
+    }
+}
+
+public class Car
+{
+    public string Make { get; set; }
+    public string Model { get; set; }
+}
+
+public class CarModel
+{
+    public string DisplayName { get; set; }   
+}
+
+public class Note
+{
+    public string Title { get; set; }
+    public DateTime DateCreated{ get; set; }
+}
+
+public class NoteModel
+{
+    public string DisplayAs { get; set; }   
+}
+```
+
+The *DelegateMap* is a small helper class that will return instances based on the source and target types inferred from the provided mapping delegates.  *DelegateMap* provides the following two methods:
+
+*  ***Map***:   Used to provide a one-way mapping between types.
+* ***Transform***:  Used to provided a two-way mapping between types.
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)**Note**:  One difference between implementing *IMappingStrategyFactory* and deriving from *MappingStrategy* is a single instance of the *IMappingStrategy* instances, returned from the factory, are cached and not created per-request.  Therefore they can not have services injected.
+
+---
