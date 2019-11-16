@@ -62,7 +62,7 @@ cd src/Demo.WebApi
 dotnet run
 
 # Test Microservice (or use PostMan):
-curl http://localhost:8081/api/composite/log -v
+curl http://localhost:5000/api/composite/log -v
 ```
 
 For additional information refer to: [Microservice Solution Template](microservice.solution.template)
