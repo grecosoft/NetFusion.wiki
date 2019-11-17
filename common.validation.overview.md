@@ -2,40 +2,48 @@
 
 NetFusion implements a simple validation pattern, based on *Microsoft's Component Model Data Annotations*, that can be replaced with other open-source alternatives.  This is by design so the default implementation does not require any additional references.  It should be noted that this base implementation is used exclusively when validating application settings, and not the alternative implementation provided by the host application during bootstrap.  This is done so all application settings are validated consistently.
 
+| nuget | NetFusion.Base                                         |
+| ----- | ------------------------------------------------------ |
+| types | IValidationService, IObjectValidator, IValidatableType |
+
 ## Configuration
 
-If the host application doesn't want to use an alternative validation implementation, no additional bootstrap configuration is necessary.  By default, the *DataAnnotationsValidator* object validator is used.  See the last section on how to create a custom validator.
+If the host application doesn't want to use an alternative validation implementation, no additional bootstrap configuration is necessary.  A default implementation of *IValidationService* is registered by the *CompositeContainerBuilder*.  How to provide a custom implementation of *IValidationService* will be discussed below.
 
 ## Class Validation
 
-Regardless of the implementation, classes can specify custom validations by implementing the *IValidatableType* interface.  This interface has a single method named *Validate* passed an instance of the *IObjectValidator* associated with the object's instance.   The following will provide examples using the default implementation based on Microsoft Data Annotations.  As with the other examples, the documentation will use code examples to illustrate different concepts.  The examples within this section assume that the finished code from the *Bootstrap* section is being used as a starting point.
+Regardless of the implementation, classes can specify custom validations by implementing the *IValidatableType* interface.  This interface has a single method named *Validate* passed an instance of the *IObjectValidator* associated with the object's instance.   The following will provide examples using the default implementation based on Microsoft Data Annotations.  As with the other examples, the documentation will use code examples to illustrate different concepts.  
 
 Create the following two class examples implementing the *IObjectValidator* interface:
+
+```bash
+touch ./src/Components/Demo.Domain/Entities/Contact.cs
+nano ./src/Components/Demo.Domain/Entities/Contact.cs
+```
 
 ```bash
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using Demo.App.Entities;
 using NetFusion.Base.Validation;
 
 namespace Demo.Domain.Entities
 {
-    public class Customer : IValidatableType
+    public class Contact : IValidatableType
     {
         [Required, MaxLength(20)]
         public string FirstName { get; set; }
 
         [Required, MaxLength(20)]
         public string LastName {get; set; }
-        public IList<Address> Addresses { get; set; }
+        public IList<ContactAddress> Addresses { get; set; }
 
-        public Customer()
+        public Contact()
         {
-             Addresses = new List<Address>();
+             Addresses = new List<ContactAddress>();
         }
 
-        private void AddAddress(Address address)
+        private void AddAddress(ContactAddress address)
         {
            Addresses.Add(address);
         }
@@ -49,11 +57,12 @@ namespace Demo.Domain.Entities
         }
     }
 }
+
 ```
 
 ```bash
-touch ./src/Demo.Domain/Entities/Address.cs
-nano ./src/Demo.Domain/Entities/Address.cs
+touch ./src/Components/Demo.Domain/Entities/ContactAddress.cs
+nano ./src/Components/Demo.Domain/Entities/ContactAddress.cs
 ```
 
 ```C#
@@ -62,7 +71,7 @@ using NetFusion.Base.Validation;
 
 namespace Demo.Domain.Entities
 {
-    public class Address : IValidatableType
+    public class ContactAddress : IValidatableType
     {
         [Required, MaxLength(30)]
         public string Street { get; set; }
@@ -80,12 +89,14 @@ namespace Demo.Domain.Entities
 }
 ```
 
-These examples show specifying validation attributes on the properties and also providing custom validation logic within the *Validate* methods.  Objects such as these can be validated by injecting the singleton *IValidationService* and passing the object to the *validate* method.  The validation returns an instance of the *ValidationResultSet* class containing the results of the validation.  The *DataAnnotationsValidator* class, providing the default implementation of *IObjectValidator*, is implemented as follows:
+These examples show specifying validation attributes on the properties and also providing custom validation logic within the *Validate* methods.  Objects such as these can be validated by injecting the singleton *IValidationService* and passing the object to the *validate* method.  
+
+The validation returns an instance of the *ValidationResultSet* class containing the results of the validation.  The *ObjectValidator* class, providing the default implementation of *IObjectValidator* and used by the *ValidationService*, is implemented as follows:
 
 1. The associated object is first validated using Microsoft's Validation Attributes.
 2. If the object does not pass attribute validation, the validation stops and the results returned.
 3. However, if the object does pass attribute validation and implements the *IValidatableType* interface, the *Validate* method is called and passed an instance of the object's associated *IObjectValidator* instance.
-4. The *Validate* method can provide custom validations in code by passing a predicate condition to the *Verify* method of the passed *validator*.  In addition, the *Validate* method can validate one or more related child objects by passing a collection to the validator's *AddChildren* method.  This will repeat the same validation steps on the passed child object.
+4. The *Validate* method can provide custom validations in code by passing a predicate condition to the *Verify* method of the passed *validator*.  In addition, the *Validate* method can validate one or more related child objects by passing a collection to the validator's *AddChildren* method.  This will repeat the same validation steps on the passed children objects.
 5. The above process recursively repeats until an invalid object is encountered having a validation item with an *Error* validation type.  Objects with *Information* and *Warning* validation items are considered valid.
 
 Add the following controller to invoke the validation code:
@@ -96,7 +107,7 @@ nano ./src/Demo.WebApi/Controllers/ValidationController.cs
 ```
 
 ```C#
-using Demo.App.Entities;
+using Demo.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Base.Validation;
 using NetFusion.Bootstrap.Validation;
@@ -114,7 +125,7 @@ namespace Demo.WebApi.Controllers
         }
 
         [HttpPost]
-        public ValidationResultSet ValidateCustomer([FromBody]Customer customer) {
+        public ValidationResultSet ValidateCustomer([FromBody]Contact customer) {
             return _validationSrv.Validate(customer);
         }
     }
@@ -127,7 +138,12 @@ The *Validate* method of *IValidationService* returns an instance of the *Valida
 
 ## Test Validation
 
-Enter the URL and the data shown in the following images to test a valid entity, an entity with invalid properties, and an entity with an invalid custom validation:
+Enter the URL and the data shown in the following images to test a valid entity, an entity with invalid properties, and an entity with an invalid custom validation.  After running the WebApi service the following examples can be executed:
+
+```bash
+cd ./src/Demo.WebApi
+dotnet run
+```
 
 ### Valid Entity
 
@@ -141,15 +157,16 @@ Enter the URL and the data shown in the following images to test a valid entity,
 
 ![IMAGE](./img/validation/invalid.custom.entity.response.png)
 
-## Custom Object Validator
+## Custom IValidationService & IObjectValidator
 
-This section shows how to implement the *IObjectValidator* interface and register it to be used instead of the default validator.  Below is a very simplistic example, but this is the same approach that would be taken to use an open-source validation library.  The implementation would delegate to the open-source library and utilize its conventions for specifying validations.
+This section shows how to implement the *IObjectValidator* interface for use by a custom *IValidationService* registered with the composite-container.  Below is a very simplistic example, but this is the same approach that would be taken to use an open-source validation library.  The implementation would delegate to the open-source library and utilize its conventions for specifying validations.
 
-### Create Custom Validator
+### Create Custom IObjectValidator
 
 ```bash
-touch ./src/Demo.Infra/CustomObjectValidator.cs
-nano ./src/Demo.Infra/CustomObjectValidator.cs
+# The following assumes Demo is the current working directory.
+touch ./src/Components/Demo.Infra/CustomObjectValidator.cs
+nano ./src/Components/Demo.Infra/CustomObjectValidator.cs
 ```
 
 ```C#
@@ -227,37 +244,67 @@ namespace Demo.Infra
             }
             return predicate;
         }
-
     }
 }
 ```
 
-### Register Custom Validator
+### Register Custom IValidationService
 
-The custom validator to use is specified during bootstrap using the *ValidationConfig* configuration.  The following shows the updated relevant bootstrap code:
+Next, an implementation of the *IValidationService* will be registered to preform the validation by delegating to the above *IObjectValidator*.
+
+```bash
+touch ./src/Components/Demo.Infra/CustomValidationService.cs
+nano ./src/Components/Demo.Infra/CustomValidationService.cs
+```
+
+```C#
+using System;
+using NetFusion.Base.Validation;
+using NetFusion.Bootstrap.Validation;
+
+namespace Demo.Infra
+{
+    public class CustomValidationService : IValidationService
+    {
+        public ValidationResultSet Validate(object obj)
+        {
+            if (obj == null) throw new ArgumentNullException(nameof(obj), 
+                "Object to validate cannot be null.");
+            
+            IObjectValidator validator = new CustomObjectValidator(obj);
+            return validator.Validate();
+        }
+    }
+}
+```
+
+Lastly, register the *CustomValidationService* as the *IValidationService* interface overriding the default implementation provided by NetFusion.
+
+```bash
+nano ./src/Demo.WebApi/Startup.cs
+```
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
-        
-        .InitContainerConfig<ValidationConfig>(config =>
-        {
-            config.UseValidatorType<CustomObjectValidator>();
-        })
-                        
+        .AddSettings()
+ 
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
-        .Compose();
+        .Compose(config =>
+        	{
+            	config.AddSingleton<IValidationService, CustomValidationService>();
+            });
 
     services.AddMvc();
 }
 ```
 
-### Test Custom Validator
+### Test Custom Validation
 
-The following shows posting data that will result in the custom validator reporting errors:
+The following shows posting data that will result in the custom validation reporting errors:
 
 ![IMAGE](./img/validation/custom.object.validator.png)
