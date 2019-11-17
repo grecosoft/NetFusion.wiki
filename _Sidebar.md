@@ -17,7 +17,7 @@
   * [Overview](./core.settings.overview)
 * **Base**
   * [Attributed Entity](./base.attributed.entity)
-  * [Entity Scripting](./common.entity.scripting.md)
+  * [Entity Scripting](./base.entity.scripting.md)
 * **CQRS**
   * ***Messaging*** 
     [(Design)](./core.messaging.design)
@@ -31,9 +31,9 @@
     * [Queries Overview](./core.queries.overview)
     * [Query Filters](./core.queries.filters)
 * **Validation**
-  * [Overview](./common.validation.overview)
+  * [Overview](./base.validation.overview)
 * **Mappings**
-  * [Overview](./common.mapping.overview)
+  * [Overview](./base.mapping.overview)
 
 ## NetFusion-Integration
 
