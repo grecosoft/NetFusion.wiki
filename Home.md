@@ -8,9 +8,11 @@
 
 ![image](https://raw.githubusercontent.com/wiki/grecosoft/NetFusion/img/DotNetCore.png)
 
-![IMAGE](./img/lightbulb-icon.png)**[Quick Start](./quick.start)**
+![IMAGE](./img/lightbulb-icon.png)[**Quick Start**](./quick.start)
 
-![IMAGE](./img/lightbulb-icon.png)**[Microservice Solution Template](./microservice.solution.template)**
+![IMAGE](./img/lightbulb-icon.png)[**Microservice Solution Template**](./microservice.solution.template)
+
+![IMAGE](./img/lightbulb-icon.png)[**References**](./references)
 
 ## Problem
 
