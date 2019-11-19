@@ -35,7 +35,7 @@ namespace NetFusion.Messaging.Plugin.Modules
     /// </summary>
     public class QueryFilterModule : PluginModule, IQueryFilterModule
     {
-		 //...
+        //...
 
         public override void Log(IDictionary<string, object> moduleLog)
         {
@@ -47,7 +47,7 @@ namespace NetFusion.Messaging.Plugin.Modules
                    IsConfigured = _queryDispatchConfig.QueryFilters.Contains(ft),
                    IsPreFilter = ft.IsConcreteTypeDerivedFrom<IPreQueryFilter>(),
                    IsPostFilter = ft.IsConcreteTypeDerivedFrom<IPostQueryFilter>()
-               }).ToArray();      
+               }).ToArray();
         }
     }
 }
@@ -74,7 +74,7 @@ Before invoking the *Log* method on each plugin module, the following informatio
 
 Then each plug-in module's *Log* method is invoked allowing details to be added.  The logs are ordered based on the type of plugin:  Host, Application, or Core.  Once the module details are logged, any components registered within the *IServiceCollection* by the plugin are added to the log.
 
-After the *Composite-Application* has been started, the composite log will be written if the *trace* log level is enabled. 
+After the *Composite-Application* has been started, the composite log will be written if the *trace* log level is enabled.
 
 ## Bootstrap Logging
 
@@ -103,7 +103,7 @@ private void RegisterRequiredDefaultServices()
 {
     _container.BootstrapLogger.Add(LogLevel.Debug, 
         "Adding NetFusion Required Default Services");
-    
+
     // ...
 }
 ```
@@ -117,9 +117,9 @@ private static MessageDispatchInfo GetDispatchInfoForRpcCommand(ConsumeContext c
 {
     string rpcQueueName = context.Subscriber.QueueMeta.QueueName;
     string rpcActionNamespace = context.MessageProps.GetRpcActionNamespace();
-    
+
     context.Logger.LogTrace(
-        "RPC command received.  Attempting to dispatch to handler associated with queue " + 
+        "RPC command received.  Attempting to dispatch to handler associated with queue " +
         "named {queueName} and for action named {actionName}", rpcQueueName, rpcActionNamespace);
 
     return context.GetRpcMessageHandler(rpcQueueName, rpcActionNamespace);
@@ -133,7 +133,7 @@ private static MessageDispatchInfo GetDispatchInfoForRpcCommand(ConsumeContext c
 
 ---
 
-# Accessing Composite Log
+## Accessing Composite Log
 
 While the composite-log is written if the debug level is set to *trace*, it can manually be accessed at runtime if needed.  The following code show the composite-log being returned from a WebApi controller method.
 
@@ -148,7 +148,7 @@ namespace Demo.WebApi.Controllers
     public class CompositeController : ControllerBase
     {
         private readonly ICompositeApp _compositeApp;
-        
+
         public CompositeController(ICompositeApp compositeApp)
         {
             _compositeApp = compositeApp ?? throw new ArgumentNullException(nameof(compositeApp));

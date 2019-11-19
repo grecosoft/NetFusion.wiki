@@ -4,7 +4,7 @@ Unlike the direct and topic exchanges, a fan-out message exchange does not use t
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) *When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.* 
+![IMAGE](./img/lightbulb-icon.png) *When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.*
 
 ---
 

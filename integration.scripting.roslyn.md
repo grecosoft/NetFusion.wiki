@@ -8,6 +8,7 @@ The *NetFusion.Roslyn* assembly provides an implementation for executing [script
 | types    | IEntityScriptingService, IEntityScriptMetaRepository, IAttributedEntity |
 
 ## Script Evaluation
+
 Service components can apply a script against a domain-entity by using the *IEntityScriptingService* interface implementation.  
 
 ---
@@ -103,8 +104,6 @@ mkdir ./src/Components/Demo.Domain/Scripts
 nano ./src/Components/Demo.Domain/Scripts/StudentScripts
 ```
 
-
-
 ```C#
 using Demo.Domain.Entities;
 using System.Collections.Generic;
@@ -161,8 +160,6 @@ Within the "Repositories" directory of the *Demo.Infra* project, add the followi
 nano ./src/Components/Demo.Infra/Repositories/EntityScriptMetaRepository.cs
 ```
 
-
-
 ```C#
 using Demo.Domain.Scripts;
 using System;
@@ -197,18 +194,18 @@ The above class implements a repository returning the list of in-memory scripts.
 
 ---
 
- **Note the following in the above defined script:**
+**Note the following in the above defined script:**
 
- * Within an expression, dynamic attribute domain-entity values are referenced using the "_." syntax.
- * A static domain-entity property is referenced using the "Entity." syntax.
- * A dynamically calculated attribute can be referenced in subsequent expressions (based on Sequence value).
- * If the result of the expression is to update a static property on the domain entity, the AttributeName is not specified, and the expression contains the assignment:  "Entity.Passing = _.AverageScore > 70"
- * For dynamic values that are used in the expressions but might not be specified, such as _PassingScore_ above, a default value can be specified using the *InitialAttributes* property.  If the dynamic property is not specified on the domain entity, then the InitialAttributes default value is used. 
+* Within an expression, dynamic attribute domain-entity values are referenced using the "_." syntax.
+* A static domain-entity property is referenced using the "Entity." syntax.
+* A dynamically calculated attribute can be referenced in subsequent expressions (based on Sequence value).
+* If the result of the expression is to update a static property on the domain entity, the AttributeName is not specified, and the expression contains the assignment:  "Entity.Passing = _.AverageScore > 70"
+* For dynamic values that are used in the expressions but might not be specified, such as _PassingScore_ above, a default value can be specified using the *InitialAttributes* property.  If the dynamic property is not specified on the domain entity, then the InitialAttributes default value is used.
 
 A script is applied to an entity by using the *IEntityScriptingService* service implementation.  The default implementation completes the following:
 
- * When a script is first accessed, it is compiled and cached for future use.
- * Executes a script with a specified name against the entity.  If a script name is not specified, the script named "default" is applied.  If a script name is specified, it is executed after first running the "default" named script if present.  
+* When a script is first accessed, it is compiled and cached for future use.
+* Executes a script with a specified name against the entity.  If a script name is not specified, the script named "default" is applied.  If a script name is specified, it is executed after first running the "default" named script if present.  
 
 ---
 
@@ -271,8 +268,8 @@ namespace Demo.WebApi.Controllers
         public async Task<IDictionary<string, object>> ApplyCalcs([FromBody]StudentInfo model)
         {
             var student = new Student(
-                model.FirstName, 
-                model.LastName, 
+                model.FirstName,
+                model.LastName,
                 model.Scores);
 
             student.Attributes.Values.PassingScore = model.PassingScore;
@@ -287,16 +284,12 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-
-
 Run the WebApi service project and summit a request that will apply the two defined scripts to the domain entity.
 
 ```bash
 cd ./src/Domain.WebApi
 dotnet run
 ```
-
-
 
 The following shows the results of the execution:
 

@@ -14,7 +14,7 @@ The WebApi REST/HAL implementation is built on top of ASP.NET Core and allows ea
 * Provides client wrapping Microsoft's HttpClient class for requesting REST based APIs.
 * Contains optional configuration plug-in used by .NET clients to manage API endpoints.
 
-## Nuget Packages
+## NuGet Packages
 
 The implementation is contained within the following Nuget packages:
 

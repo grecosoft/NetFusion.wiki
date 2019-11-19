@@ -1,6 +1,6 @@
 # Messaging - Overview
 
-The *NetFusion.Messaging* plug-in provides a technology independent in-memory implementation for publishing and subscribing to messages.  The implementation can be extended to support more advanced messaging patterns. 
+The *NetFusion.Messaging* plug-in provides a technology independent in-memory implementation for publishing and subscribing to messages.  The implementation can be extended to support more advanced messaging patterns.
 
 | nuget    | NetFusion.Messaging                                          |
 | -------- | ------------------------------------------------------------ |
@@ -37,7 +37,7 @@ A domain-event source is not a type of message but any domain-entity implementin
 
 The use of messages will be illustrated by providing code examples.  The code within this section assumes a solution created by running the Microservice template as a starting point.  If a project has not been created, complete the following:  [Creating New Microservice](./microservice.solution.template)
 
-Add the needed Nuget packages to the following projects:
+Add the needed NuGet packages to the following projects:
 
 ```bash
 dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
@@ -79,11 +79,11 @@ public void ConfigureServices(IServiceCollection services)
 {
     services.CompositeContainer(_configuration)
         .AddMessaging()
-        
+
         .InitPluginConfig<MessageDispatchConfig>(c => {
-        	c.ClearPublishers();
+            c.ClearPublishers();
             c.AddPublisher<CustomPublisher>();
-      	})
+        })
 
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
@@ -189,6 +189,6 @@ public Task PublishDerivedEvent()
 }
 ```
 
-# Summary
+## Summary
 
 This section provided an overview of dispatching messages.  The remaining sections provide many examples of sending commands and dispatching domain-events.

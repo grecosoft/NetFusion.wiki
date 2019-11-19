@@ -18,7 +18,7 @@ This allows the subscriber to group related commands into the same queue.  When 
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*The publisher configures the queue and action-namespace for each command on which the subscriber will receive commands.  When a command is published, the message is sent to the specified queue and tagged with the namespace.* 
+![IMAGE](./img/lightbulb-icon.png)*The publisher configures the queue and action-namespace for each command on which the subscriber will receive commands.  When a command is published, the message is sent to the specified queue and tagged with the namespace.*
 
 ---
 

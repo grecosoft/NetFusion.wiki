@@ -13,7 +13,7 @@ The *NetFusion.RabbitMq* plugin provides the publishing and receiving of message
 
 ---
 
-The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This library was selected since it provides interfaces at multiple levels of abstraction.  The *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues. 
+The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This library was selected since it provides interfaces at multiple levels of abstraction.  The *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues.
 
 ## Design Features
 
@@ -80,15 +80,13 @@ Next, add the *RabbitMQ* plugin to the composite-container by calling the *AddRa
 nano ./src/Demo.WebApi/Startup.cs
 ```
 
-
-
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
-        
+
         .AddRabbitMq()
-                
+
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()

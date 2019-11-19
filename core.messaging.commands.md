@@ -8,7 +8,6 @@ The *IMessagingService* interface is used to send *Commands*.  Commands are used
 
 ---
 
-
 ## Publishing Commands (Synchronous Handler)
 
 The first example will be publishing a command to a consumer having a synchronous message handler.  Note that these examples provide more than the typical *HelloWorld* example.
@@ -16,7 +15,7 @@ The first example will be publishing a command to a consumer having a synchronou
 Messages derive from interfaces and base classes defined within the *NetFusion.Messaging.Types* assembly. Commands are often part of an application's domain.  For this reason, these examples place the commands within the *Demo.Domain* project.  Add the corresponding *NuGet* package to the *Demo.Domain* project:
 
 ```bash
-dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types 
+dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
 ```
 
 Create a command named *RegisterCustomerCommand* and add to the directory named *Commands* within the *Demo.Domain* project.  First define the return type of the command:
@@ -25,6 +24,7 @@ Create a command named *RegisterCustomerCommand* and add to the directory named 
 touch ./src/Components/Demo.Domain/Entities/RegistrationStatus.cs
 nano ./src/Components/Demo.Domain/Entities/RegistrationStatus.cs
 ```
+
 ```C#
 using System;
 
@@ -215,8 +215,6 @@ Lastly, submit a web request as follows after running the service:
 cd ./src/Demo.WebApi/
 dotnet run
 ```
-
-
 
 ![image](./img/messaging/command.sync.request.png)
 
@@ -529,8 +527,6 @@ Start the Web application and execute the following to make a call to the contro
 cd ./src/Demo.WebApi
 dotnet run
 ```
-
-
 
 ![image](./img/messaging/command.async.request.png)
 

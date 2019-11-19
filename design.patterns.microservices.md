@@ -6,7 +6,7 @@ The following summaries the concepts and designs contained within the following 
 
 The majority of the guidance provided in this reference is on structuring code best suited for running as a microservice within Docker.  Only .NET Core is discussed since it is best suited for creating Docker based microservices.  The patterns discussed also work well for microservices hosted within IIS and are not dependent on Docker.  While there are many benefits provided by running within Docker, only the structure and best practices for designing a microservice will be discussed.  The Embedded team has already started configuring and deploying Docker so it will not be repeated here.
 
-## Microservice Key Characteristics 
+## Microservice Key Characteristics
 
 * Since a business solution is partitioned into a set of cohesive and loosely coupled microservice components, specific parts of the solution can be scaled without having to scale the entire solution.
 
@@ -23,6 +23,7 @@ The majority of the guidance provided in this reference is on structuring code b
 * A microservice should own its related domain-model, domain-logic, and persisted data.  These items should only be directly accessible by the owning microservice.  Microservices should never integrate by accessing each others persisted data directly or by sharing domain models and logic contained in common libraries.
 
 ## Microservice Integration
+
 * While the communication between contexts/microservices should be limited it will be needed at times.  
 
 * If another service needs access, it should be done via REST calls or better yet by publishing and subscribing to integration domain-events passed between the two microservices.
@@ -33,8 +34,8 @@ The majority of the guidance provided in this reference is on structuring code b
 
 * It is suggested to not share any common types between services and to favor different types that serialize/deserialize to compatible formats.  For example, when a microservice subscribes to a queue, the microservice should create a type matching the serialized format of the published domain event. If types are shared, a simple change can break all other microservices and prevents microservices from being deployed independently.
 
-
 ## Microservice Deployment Structure
+
 A software solution comprises of multiple independent microservices each scoped to the implementation of a specific context.
 
 ![IMAGE](./img/architecture/patterns/microservice-deployment.png)
@@ -42,6 +43,7 @@ A software solution comprises of multiple independent microservices each scoped 
 The above shows multiple microservices being deployed to a Docker Host.  The next section shows the internal structure of a microservice using patterns common to microservice based architectures,
 
 ## Internal Microservice Structure
+
 The following are closely related structural patterns for organizing the components within a microservice:
 
 __Bound Context__
@@ -84,6 +86,7 @@ The following diagram shows how a microsevice context is structured when using t
 </table>
 
 ## Layers
+
 The following describes each layer and the commonly contained components.  An important constraint of an Onion Architecture is that only a outer layer can communicate to its inner defined layers.  It should be noted that the Domain is contained in the center and therefore has no dependencies on any other layer.  This is important to prevent the Domain layer from becoming littered with technical concerns resulting in a domain-model that better models the business and is easier understand and unit-test.
 
 __Host__
@@ -176,7 +179,7 @@ Ports also handle received Queries defined within the Api layer to return needed
 __Domain__
 
 The Domain layer models business concepts defined within the context being implemented by the service.  This layer 
-has no dependencies on any other layer.  This is important since it should model the business process and not be littered with technical concerns.  Also defined within this layer are the contracts for Services and Repositories. These contracts are implemented by the Application and Infrastructure layers and consumed from components defined within the Application layer to implement business work flows.  The Domain layer also defines Domain-Events used to notify other components of an occurrence important to the business domain. 
+has no dependencies on any other layer.  This is important since it should model the business process and not be littered with technical concerns.  Also defined within this layer are the contracts for Services and Repositories. These contracts are implemented by the Application and Infrastructure layers and consumed from components defined within the Application layer to implement business work flows.  The Domain layer also defines Domain-Events used to notify other components of an occurrence important to the business domain.
 
 <table cellpadding = "5" cellspacing = "5">
 <tr>
@@ -199,7 +202,7 @@ has no dependencies on any other layer.  This is important since it should model
 
 __Infrastructure__
 
-The Infrastructure layer contains implementations based on specific technologies for which all other layers should have no knowledge.  This includes implementations of the Repository contracts defined within the Domain layer and implementations for Adapter contracts defined within the Application layer. 
+The Infrastructure layer contains implementations based on specific technologies for which all other layers should have no knowledge.  This includes implementations of the Repository contracts defined within the Domain layer and implementations for Adapter contracts defined within the Application layer.
 
 <table cellpadding = "5" cellspacing = "5">
 <tr>
@@ -245,6 +248,7 @@ The Infrastructure layer contains implementations based on specific technologies
 </table>
 
 ## Common Design-Patterns
+
 Below are the common patterns related to DDD and micro-architectures. Not all of the patterns are needed for a given context implementation but some of the patterns such as CQRS, Command, Query, Domain Entity, and Domain Events are key to structuring the code contained within a given context.
 
 __Repository Pattern__
@@ -284,7 +288,6 @@ Used to represent a query for the current state of the application. The source o
 
 * [Command Pattern](http://www.oodesign.com/command-pattern.html)
 
-
 __Domain Event__
 A simple class representing a message that is published to notify other internal and external service components about an important change in application state. 
 Usually the processing of a command results in the publishing of one or more domain-events. The publisher of a domain event is decoupled from the consumer.
@@ -302,4 +305,3 @@ More of a standard than a pattern but important. Returning service responses bas
 
 __Service Gateway__
 This pattern acts as a central point for a request delegating to one or more internal and external services aggregating the received data.  While this should not be overused, it helps simplify an application API by providing a response composed of several sources of data returned as a single unit. This can also be used to reduce the number of interdependent client calls that would be needed to receive the same data.
-

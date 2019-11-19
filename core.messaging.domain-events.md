@@ -4,7 +4,7 @@ The *IMessagingService* interface is used to publish Domain-Events.  For in-proc
 
 ---
 
-![](./img/lightbulb-icon.png)From the publisher's perspective, all domain-events appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.  
+![IMAGE](./img/lightbulb-icon.png)From the publisher's perspective, all domain-events appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.  
 
 ---
 
@@ -67,7 +67,7 @@ namespace Demo.Domain.Events
         public int Year { get; set; }
 
         public RegistrationFailedEvent(
-            string referenceNumber, 
+            string referenceNumber,
             string make,
             string model,
             int year)
@@ -281,8 +281,6 @@ The following shows an example of submitting a request resulting in the publishi
 cd ./src/Demo.WebApi
 dotnet run
 ```
-
-
 
 ![image](./img/messaging/domainevent.passed.request.png)
 

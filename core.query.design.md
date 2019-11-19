@@ -14,7 +14,7 @@ Marker interface identifying component that can handle a query request.  The con
 
 ## QueryDispatchModule
 
-Plugin module responsible for scanning for all *IQueryConsumer* concrete classes defining query handler methods.  The consumers are registered with with a scope lifetime. 
+Plugin module responsible for scanning for all *IQueryConsumer* concrete classes defining query handler methods.  The consumers are registered with with a scope lifetime.
 
 ## IQueryFilter
 

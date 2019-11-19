@@ -19,11 +19,11 @@ nano ./src/Demo.WebApi/Startup.cs
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
-        
+
         .AddMongoDb()
-                       
+
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
@@ -61,7 +61,7 @@ As with any other type of application settings, the class definition can be deco
 Add the following to the host's appsettings.json file to specify the database connection:
 
 ```bash
-$ nano ./src/Demo.WebApi/appsettings.json
+nano ./src/Demo.WebApi/appsettings.json
 ```
 
 ```JSON
@@ -252,8 +252,6 @@ Test the above example by posting and retrieving data to the API controller as f
 cd ./src/Demo.WebApi
 dotnet run
 ```
-
-
 
 ![IMAGE](./img/mongodb/saving.data.png)
 

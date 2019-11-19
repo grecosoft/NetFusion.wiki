@@ -27,13 +27,14 @@ dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.Redis
 ```
 
 Next, add the *NetFusion.Redis* plugin to the composite-container by updating the host's *Startup* class:
+
 ```bash
 nano ./src/Demo.WebApi/Startup.cs
 ```
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
 
         .AddRedis()
@@ -54,8 +55,6 @@ The following shows an abbreviated configuration file:
 nano ./src/Demo.WebApi/appsettings.json
 ```
 
-
-
 ```JSON
 {
   "netfusion": {
@@ -73,12 +72,6 @@ nano ./src/Demo.WebApi/appsettings.json
   }
 }
 ```
-
-For a complete list of the settings that can be configured, reference the following application setting class definitions:
-
-* [RedisSettings]()
-* [DbConnection]()
-* [DbEndPoint]()
 
 ---
 
@@ -102,7 +95,7 @@ using Microsoft.AspNetCore.Mvc;
 using NetFusion.Redis;
 using StackExchange.Redis;
 
-namespace Demo.WebApi.Controllers 
+namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -134,7 +127,7 @@ The following code is an example publisher implemented as a *WebApi Service*.  T
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*The same IMessagingService interface used to publish in-process domain-events is used to publish domain-events to Redis.  This approach removes the specifics of how a domain-event will be delivered from the caller and moves it to the Redis message publisher.* 
+![IMAGE](./img/lightbulb-icon.png)*The same IMessagingService interface used to publish in-process domain-events is used to publish domain-events to Redis.  This approach removes the specifics of how a domain-event will be delivered from the caller and moves it to the Redis message publisher.*
 
 ---
 
@@ -328,7 +321,7 @@ using Microsoft.AspNetCore.Mvc;
 using NetFusion.Redis;
 using StackExchange.Redis;
 
-namespace Demo.WebApi.Controllers 
+namespace Demo.WebApi.Controllers
 {
     [Route("api/databaseexample")]
     [ApiController]

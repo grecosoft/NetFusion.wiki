@@ -33,11 +33,11 @@ For queries to be dispatched, the messaging plugin must be added to the composit
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
-        
+
         .AddSettings()
-        .AddMessaging()     
+        .AddMessaging()
 
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
@@ -226,7 +226,6 @@ namespace Demo.Infra.Plugin.Modules
 }
 ```
 
-
 This example will define a handler component named *AutoSalesHandler* as the query consumer.  Define this class as follows within the *Demo.App* project:
 
 ```bash
@@ -328,8 +327,6 @@ Run the WebApi server application and test the execution of the query:
 cd ./src/Demo.WebApi
 dotnet run
 ```
-
-
 
 Test the dispatching of the query by invoking the WebApi method as follows:
 ![image](./img/messaging/query.request.png)

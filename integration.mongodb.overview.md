@@ -9,11 +9,11 @@ The NetFusion.MongoDb plug-in allows an instance of the *IMongoDbClient* impleme
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
-        
+
         .AddMongoDb()
-                       
+
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
@@ -141,6 +141,6 @@ public class CustomerMapping : EntityClassMap<Customer>
 }
 ```
 
-# Summary
+## Summary
 
 The NetFusion.MongoDB plugin allows for MongoDb to be configured similar to other plugins.  The next section provides a working example.

@@ -13,11 +13,11 @@ The *NetFusion.AMQP* NuGet containing the AMQP plugin must be referenced and add
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
-        
-    	 .AddAmqp()
-                
+
+        .AddAmqp()
+
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()

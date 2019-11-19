@@ -1,6 +1,6 @@
 # REST/HAL Server - Overview
 
-The following section is specific to server-side code used to configure and return resource relation links.  Reference the following *Nuget* packages from a *ASP.NET Core Web API* application:
+The following section is specific to server-side code used to configure and return resource relation links.  Reference the following *NuGet* packages from a *ASP.NET Core Web API* application:
 
 * NetFusion.Web.Mvc
 * NetFusion.Rest.Server

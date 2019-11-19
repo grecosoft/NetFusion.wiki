@@ -2,7 +2,7 @@
 
 This section explains how to get up and running with a Microservice that can be used to start a new business solution or complete the sample exercises.
 
-# NetFusion In a Nutshell
+## NetFusion In a Nutshell
 
 * Allows for efficient creation of Microservice based solutions.
 * Reduces complexity and provides consistent configuration between Microservices.
@@ -11,7 +11,7 @@ This section explains how to get up and running with a Microservice that can be 
 * Augments Microsoft's generic service-host configuration without any changes.
 * Provides a set of plugins based on common technologies:  RabbitMq, AQMP, Redis, MongoDB, ...
 
-## Install .NET Core 
+## Install .NET Core
 
 Install the latest version of .NET Core by following the instructions specific to your operating system.
 
@@ -27,7 +27,7 @@ There are several IDEs that can be used to develop .NET Core applications.  Belo
 * Visual Studio code
 * Visual Studio for Mac
 
-[JetBrains Rider](https://www.jetbrains.com/rider/) - *My Personal Favorite* 
+[JetBrains Rider](https://www.jetbrains.com/rider/) - *My Personal Favorite*
 
 ## Installing Docker (optional)
 
@@ -41,14 +41,14 @@ Below are the Docker install instructions for the most common operating systems:
 
 ## Creating Microservice
 
-NetFusion provides a .NET Core project template that will create a Microservice solution at the command line. This solution can then be opened within your development environment of choice.  The solution is based on Domain-Driven Design (DDD) practices.  The created solution will have folders for common DDD concepts.  Most services will not use all of these concepts and the corresponding folder deleted. 
+NetFusion provides a .NET Core project template that will create a Microservice solution at the command line. This solution can then be opened within your development environment of choice.  The solution is based on Domain-Driven Design (DDD) practices.  The created solution will have folders for common DDD concepts.  Most services will not use all of these concepts and the corresponding folder deleted.
 
-When creating Microserivces that are part of a solution, the following naming convention is suggested:  *Solution.Context*.  For example:  Manfacturing.Inventory, Manfacturing.Quality ...
+When creating Microserivces that are part of a solution, the following naming convention is suggested:  *Solution.Context*.  For example:  Manufacturing.Inventory, Manufacturing.Quality ...
 
 Run the following to create a new Microservice.  The following will not use the suggested naming convention since this Microservice will be named *Demo* for use when completing the tutorials:
 
 ```bash
-# Download the NetFusion project template Nuget:
+# Download the NetFusion project template NuGet:
 dotnet new --install NetFusion.Templates.MicroService
 
 # Create new Solution:
@@ -67,7 +67,7 @@ curl http://localhost:5000/api/composite/log -v
 
 For additional information refer to: [Microservice Solution Template](microservice.solution.template)
 
-## Tutorials 
+## Tutorials
 
 Each section of the Wiki provides tutorials for the following:
 

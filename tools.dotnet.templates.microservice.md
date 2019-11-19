@@ -1,6 +1,6 @@
 # Tools - Microservice Temple
 
-This is a template that can be installed using the dotnet CLI and executed to create a complete project that can be used as an initial starting point for developing a microservice.  The following describes how to install the template from source and a Nuget packages.
+This is a template that can be installed using the dotnet CLI and executed to create a complete project that can be used as an initial starting point for developing a microservice.  The following describes how to install the template from source and a NuGet packages.
 
 ## Project Structure
 
@@ -32,9 +32,9 @@ When the project is generated, *Solution.Context* shown below and in the code ar
 
 ## Installing and Running Template
 
-The following shows how to install the template from a *Nuget* package and create a project.
+The following shows how to install the template from a *NuGet* package and create a project.
 
-1.  Execute the following to install the template from *Nuget*:
+1. Execute the following to install the template from *NuGet*:
 
 * $ dotnet new --install Netfusion.Templates.MicroService
 
@@ -51,10 +51,9 @@ This will install the package and will now be listed as an available template:
 * $ cd Claims.Notes
 * $ dotnet new nf.micro-srv
 
-4. Build to restore nugets and build solution.
+4. Build to restore NuGets and build solution.
 
 * dotnet build
-
 
 ## Executing Template from Source
 
@@ -76,7 +75,7 @@ The following shows how to install and execute the template from source to creat
 * $ cd Claims.Notes
 * $ dotnet new nf.micro-srv
 
-5. Build to restore nugets and build solution.
+5. Build to restore NuGets and build solution.
 
 * dotnet build
 

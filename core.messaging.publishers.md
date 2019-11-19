@@ -20,7 +20,7 @@ Create the following message publisher:
 
 ```bash
 # Note that the following assumes Demo is the current working directory
-dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging 
+dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging
 touch ./src/Components/Demo.Infra/ExamplePublisher.cs
 nano ./src/Components/Demo.Infra/ExamplePublisher.cs
 ```
@@ -64,12 +64,12 @@ Next, add the *ExamplePublisher* to the bootstrap configuration using the *Messa
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
-        
+
         .AddSettings()
-        .AddMessaging()     
-               
+        .AddMessaging()
+
         .InitPluginConfig<MessageDispatchConfig>(config =>
         {
             config.ClearPublishers();

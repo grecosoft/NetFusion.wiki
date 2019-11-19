@@ -69,12 +69,12 @@ namespace NetFusion.Messaging.Enrichers
         //The MessageEnricherModule registers all enrichers with a scoped lifetime,
         // So the below guid value is unique per request.
         private readonly Guid _scopedRequestId = Guid.NewGuid();
-        
+
         public override Task Enrich(IMessage message)
         {
-            message.SetCorrelationId(Guid.NewGuid().ToString());    
+            message.SetCorrelationId(Guid.NewGuid().ToString());
             AddMessageProperty(message, "ScopedRequestId", _scopedRequestId);
-            
+
             return base.Enrich(message);
         }
     }
@@ -127,13 +127,13 @@ namespace Demo.Domain.Entities
         // Typical static defined properties:
         public string FirstName { get; }
         public string LastName { get; }
-        
+
         public Account(string firstName, string lastName): this()
         {
             FirstName = firstName;
             LastName = lastName;
         }
-       
+
         /// <summary>
         /// Dynamic message attributes that can be associated with the command.
         /// </summary>
@@ -182,22 +182,22 @@ namespace Demo.WebApi.Controllers
         public IActionResult UpdateEntity([FromBody]IDictionary<string, object> values)
         {
             var account = new Account("Justin", "Greco");
-            
+
             // Example of adding set of values to entity:
             foreach (var (key, value) in values)
             {
                 account.Attributes.SetValue(key, value);
             }
-            
+
             // Example setting properties using .net dynamic runtime:
             account.Attributes.Values.AccountId = Guid.NewGuid().ToString();
             account.Attributes.Values.DateCreated = DateTime.UtcNow;
-            
+
             // A namespace providing the context of a property can also be specified:
             account.Attributes.SetValue("RequestId", 
                 Guid.NewGuid().ToString(),
                 typeof(Account));
-            
+
             return Ok(new
             {
                 account,

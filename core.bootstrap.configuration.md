@@ -1,6 +1,6 @@
 # Bootstrapping - Configuration
 
-Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the *IPluginConfig* interface.  Plugin configurations are used to alter a plugin's configuration. 
+Often, a plugin will need configurations specified by the host application when creating the container.  These configurations can be used by modules during initialization.  A plug-in configuration is defined by implementing the *IPluginConfig* interface.  Plugin configurations are used to alter a plugin's configuration.
 
 | nuget    | NetFusion.Bootstrap                                   |
 | -------- | ----------------------------------------------------- |
@@ -69,7 +69,7 @@ namespace Demo.Core.Plugin.Modules
 {
     public class RangeModule : PluginModule
     {
-        public override void Initialize() 
+        public override void Initialize()
         {
             var config = Context.Plugin.GetConfig<ValidRangeConfig>();
             Context.BootstrapLogger.Add(LogLevel.Debug, config.ToIndentedJson());
@@ -96,7 +96,7 @@ namespace Demo.Core.Plugin
         public override string PluginId => "281a5f10-b735-448c-81c4-af71858dae9f3";
         public override PluginTypes PluginType => PluginTypes.CorePlugin;
         public override string Name => "Core Component";
-        
+
         public CorePlugin()
         {
             AddConfig<ValidRangeConfig>();
@@ -105,7 +105,7 @@ namespace Demo.Core.Plugin
             Description = "Plugin component containing the Microservice's domain model.";
         }
     }
-}    
+}
 ```
 
 Run the WebApi application and observe the logging of the configuration's default values.
@@ -126,13 +126,13 @@ nano ./src/Demo.WebApi/Startup.cs
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
 
         .AddPlugin<CorePlugin>()
         .InitPluginConfig<ValidRangeConfig>(
             range => range.SetRange(1000, 5000))
-        
+
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
@@ -142,6 +142,7 @@ public void ConfigureServices(IServiceCollection services)
     services.AddMvc();
 }
 ```
+
 Rerun the WebApi service and observe that the values are now set to those specified:
 
 ![IMAGE](./img/bootstrap/configuration.override.values.png)
@@ -167,6 +168,6 @@ public static class CompositeBuilderExtensions
 
 Note that in the above code, the *RabbitMqPlugin* first adds any dependent plugins (Settings and Messaging) to the composite-container.  This is followed by adding the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and adds the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
 
-# Summary
+## Summary
 
 Plugin configurations provide a simple way for the host to configure plugins.  This allows the settings to be specified fluently in the same area where plugins are added to the *ICompositeContainerBuilder*.  

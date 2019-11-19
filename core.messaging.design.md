@@ -5,17 +5,18 @@ As part of the CQRS pattern, queries are separated from commands. The core messa
 ![IMAGE](./img/messaging/component.design.png)
 
 ## IMessage
+
 Interface identifying a message that is handled by a consumer.  There are two types of messages:
 
 * ***ICommand***:  Represents a message that updates the state managed by a Microservice.
 * ***IDomainEvent***:  Represents a message that notifies other subscribing components that a change was made to the the domain managed by the Microservice.
-
 
 ## MessagingService
 
 Central service used to dispatch queries, send commands, and publish domain events.  For dispatching messages, the service delegates to the *MessageDispatcher* instance.
 
 ## IMessageConsumer
+
 Marker interface identifying components that can handle messages.
 
 ## MessageDispatchModule
@@ -44,8 +45,3 @@ Interface implemented to extend the messaging pipeline to determine how messages
 ## MessageDispatcher
 
 Plugin module responsible for dispatching a message by invoking all registered *IMessageEnricher* and *IMessagePublisher* instances.  
-
-## MessagingService
-
-Central service providing public API for sending commands and publishing domain events.  This service delegates publishing of messages to the *MessageDispatcher* component.
-

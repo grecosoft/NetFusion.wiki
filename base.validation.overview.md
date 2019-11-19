@@ -47,12 +47,12 @@ namespace Demo.Domain.Entities
         {
            Addresses.Add(address);
         }
-        
+
         public void Validate(IObjectValidator validator)
         {
             validator.Verify(FirstName != LastName, "First Name cannot Equal Last Name!");
             validator.Verify(Addresses.Any(), "Must have at least one address.");
-            
+
             validator.AddChildren(Addresses);
         }
     }
@@ -177,7 +177,7 @@ using System.Linq;
 namespace Demo.Infra
 {
     public class CustomObjectValidator : IObjectValidator
-    {      
+    {
         public object Object { get; }
         public bool IsValid { get; private set; }
 
@@ -207,7 +207,7 @@ namespace Demo.Infra
                 AddChild(childObj);
             }
         }
-        
+
         public ValidationResultSet Validate()
         {
             var objProperties = Object.GetType().GetProperties();
@@ -215,7 +215,7 @@ namespace Demo.Infra
             IsValid = objProperties.Any(p1 => p1.Name == "FirstName") &&
                 objProperties.Any(p2 => p2.Name == "LastName");
 
-            if (IsValid) 
+            if (IsValid)
             {
                 string firstName = Object.GetType().GetProperty("FirstName")?.GetValue(Object) as string;
                 string lastName = Object.GetType().GetProperty("LastName")?.GetValue(Object) as string;
@@ -268,9 +268,9 @@ namespace Demo.Infra
     {
         public ValidationResultSet Validate(object obj)
         {
-            if (obj == null) throw new ArgumentNullException(nameof(obj), 
+            if (obj == null) throw new ArgumentNullException(nameof(obj),
                 "Object to validate cannot be null.");
-            
+
             IObjectValidator validator = new CustomObjectValidator(obj);
             return validator.Validate();
         }
@@ -289,14 +289,14 @@ public void ConfigureServices(IServiceCollection services)
 {
     services.CompositeContainer(_configuration)
         .AddSettings()
- 
+
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
         .AddPlugin<WebApiPlugin>()
         .Compose(config =>
-        	{
-            	config.AddSingleton<IValidationService, CustomValidationService>();
+            {
+                config.AddSingleton<IValidationService, CustomValidationService>();
             });
 
     services.AddMvc();

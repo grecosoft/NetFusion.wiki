@@ -60,7 +60,7 @@ using NetFusion.Base.Plugins;
 namespace NetFusion.MongoDB.Internal
 {
     /// <summary>
-    /// Identifies classes that are responsible for mapping types 
+    /// Identifies classes that are responsible for mapping types
     /// to their corresponding MongoDb collection.
     /// </summary>
     public interface IEntityClassMap : IKnownPluginType
@@ -108,7 +108,7 @@ public class MappingModule : PluginModule, IMongoMappingModule
 
     // Discovered Properties:
     public IEnumerable<IEntityClassMap> Mappings { get; private set; }
-    
+
     ...
 }
 ```
@@ -117,11 +117,10 @@ When the composite-application is built, this property will be populated with in
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) **IMPORTANT NOTE:** 
+![IMAGE](./img/lightbulb-icon.png) **IMPORTANT NOTE:**
 *The type of plugin (Application, Host, or Core) determines the plugins from which the know-type implementation are searched and instantiated.  If the plugin is a Core plugin, such as the MongoDB plugin, all plugins registered with the composite-container are searched.  However, if the plugin is an application centric (Application/Host), only other registered application-centric plugins are searched.  This is by design since a core plugin provides core services that can be used by all plugin types.  However, an application-centric plugin never provides services used outside of a given application.* 
 
 ---
-
 
 ## Module-Service Composition
 
@@ -138,10 +137,10 @@ namespace NetFusion.Messaging.Plugin
         ILookup<Type, MessageDispatchInfo> AllMessageTypeDispatchers { get; }
         ILookup<Type, MessageDispatchInfo> InProcessDispatchers { get; }
         MessageDispatchInfo GetInProcessCommandDispatcher(Type commandType);
-        
+
         Task<object> InvokeDispatcherInNewLifetimeScopeAsync(MessageDispatchInfo dispatcher, 
-        	IMessage message,
-        	CancellationToken cancellationToken = default(CancellationToken));
+            IMessage message,
+            CancellationToken cancellationToken = default(CancellationToken));
 
     }
 }
@@ -166,12 +165,11 @@ Before any plugin-module methods are called, the above *IPluginModuleService* de
 
 ---
 
-
-# Common Module Scenarios (with examples)
+## Common Module Scenarios (with examples)
 
 This section provides example of common scenarios implemented by plugin modules.  Once these concepts are understood, any plugin implementation and structure can be understood.  
 
-## Initialization 
+### Initialization
 
 The *Initialize* method is invoked first on all plug-in modules.  The module will often implement the following:
 
@@ -199,7 +197,7 @@ public override void Initialize()
 
 This allows the plugin module to initialize anything that might be needed by other plugins.  Other plugins can be assured that all modules have been initialized before their *configure* and subsequent module methods are called.
 
-## Known-Type Composition
+### Known-Type Composition
 
 This example shows how to define a *IKnownPluginType* within a core plugin that will have multiple derived concrete type definitions contained within the application and host plugins.  
 
@@ -241,7 +239,7 @@ namespace Demo.Core.Plugin
         public CorePlugin()
         {
             Description = "Plugin component containing core implementations.";
-        }   
+        }
     }
 }
 ```
@@ -250,11 +248,11 @@ Update the *Start.cs* class so the new *CorePlugin* is added to the composite co
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeAppBuilder(_loggerFactory, _configuration)
-        
+
         .AddPlugin<CorePlugin>() // Add this line
-        
+
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
@@ -264,7 +262,6 @@ public void ConfigureServices(IServiceCollection services)
     services.AddMvc();
 }
 ```
-
 
 The following shows an example of a derived *IKnownPluginType* defined within the core plugin for which other plugins can provided concrete implementations:
 
@@ -468,7 +465,7 @@ The following will be returned:
 
 ![IMAGE](./img/bootstrap/modules.console.output1.png)
 
-### Summary
+#### Summary
 
 This example illustrated the following points about *Known-Type Composition*:
 
@@ -476,7 +473,7 @@ This example illustrated the following points about *Known-Type Composition*:
 * Any plugin module implementing an interface deriving from *IPluginModuleService* will automatically be added the service-collection and can be injected into dependent components.
 * The type of plugin (Application, Host, or Core) determines the plugins from which the know-type implementation are searched.  If the plugin is a Core plugin, such as the *Demo.Core* plugin, all plugins registered with the composite-container are searched.  However, if the plugin is an application centric (Application/Host), only other registered application-centric plugins are searched.  This is by design since a core plugin provides core services that can be used by all plugin types.  However, an application-centric plugin never provides services used outside of a given application.
 
-## Module Context
+### Module Context
 
 This example illustrates accessing a module's *Context* and the calling of the *Initialize* and *Configure* module methods.  Add the following plugin module to the *Demo.App* project:
 
@@ -495,7 +492,7 @@ namespace Demo.App.Plugin.Modules
     {
         public override void Initialize()
         {
-            Context.BootstrapLogger.Add(LogLevel.Debug, "--Initialize Called--");   
+            Context.BootstrapLogger.Add(LogLevel.Debug, "--Initialize Called--");
             Context.BootstrapLogger.Add(LogLevel.Debug, Context.AppHost.Name);
             Context.BootstrapLogger.Add(LogLevel.Debug, Context.Plugin.Name);
         }
@@ -504,7 +501,7 @@ namespace Demo.App.Plugin.Modules
         {
             Context.BootstrapLogger.Add(LogLevel.Debug, "--Configure Called--");
         }
-	}
+    }
 }
 ```
 
@@ -532,7 +529,7 @@ namespace Demo.App.Plugin
             AddModule<LifeCycleModule>();
 
             Description = "Plugin component containing the Microservice's application services.";
-        }   
+        }
     }
 }
 ```
@@ -548,7 +545,7 @@ Since the above writes logs, during the bootstrap process, the following logs wi
 
 ![IMAGE](./img/bootstrap/modules.console.output2.png)
 
-## Default Services
+### Default Services
 
 This example will refactor the prior example by moving the calculation logic contained within the *CalculatorModule* into a service that will be used as the default service's implementation.  In the next section, this default implementation will be overridden.
 
@@ -559,6 +556,7 @@ Start by defining the following service contract within the Core plugin:
 touch ./src/Components/Demo.Core/ICalculateService.cs
 nano ./src/Components/Demo.Core/ICalculateService.cs
 ```
+
 ```C#
 namespace Demo.Core
 {
@@ -690,7 +688,7 @@ The output will be the same as the prior controller request since the logic cont
 
 ![IMAGE](./img/bootstrap/modules.console.output3.png)
 
-## Explicit Service Registration
+### Explicit Service Registration
 
 This section will override the default service, defined within the prior section, by defining and registering an alternative implementation of *ICalculateService* within an application plugin. 
 
@@ -766,7 +764,6 @@ However, explicit registered can also be used if desired:
 nano ./src/Components/Demo.App/Plugin/Modules/ServiceModule.cs
 ```
 
-
 ```C#
 using Demo.Core;
 using Microsoft.Extensions.DependencyInjection;
@@ -781,7 +778,7 @@ namespace Demo.App.Plugin.Modules
             services.AddSingleton<ICalculateService, CalculateService>();
         }
     }
-}	
+}
 ```
 
 Execute the Web application and invoke the *api/calc/values* route again and a different value will be returned.  This illustrates that the *ICalculateService* registered by the application-centric plugin module is now being used instead of the default implementation registered by the core plugin.
@@ -796,7 +793,7 @@ curl http://localhost:5000/api/calc/values \
 
 ![IMAGE](./img/bootstrap/modules.console.output4.png) 
 
-## Module-Service Composition
+### Module-Service Composition
 
 During the bootstrap process, one plugin module can reference another.  For example, the above *ICalculatorModule* interface derives from *IPluginModuleService* and therefore can be referenced by another module by simply declaring a property of type *ICalculatorModule*.  For demonstration, the *LifeCycleModule* module will be updated as follows with a property referencing the module:
 
@@ -817,11 +814,11 @@ namespace Demo.App.Plugin.Modules
 
         public override void Initialize()
         {
-            Context.BootstrapLogger.Add(LogLevel.Debug, "--Initialize Called--");   
+            Context.BootstrapLogger.Add(LogLevel.Debug, "--Initialize Called--");
             Context.BootstrapLogger.Add(LogLevel.Debug, Context.AppHost.Name);
-            Context.BootstrapLogger.Add(LogLevel.Debug, Context.Plugin.Name); 
+            Context.BootstrapLogger.Add(LogLevel.Debug, Context.Plugin.Name);
 
-            if (CalcModule != null) 
+            if (CalcModule != null)
             {
                 Context.BootstrapLogger.Add(LogLevel.Debug, "Module Reference Set!");
             }
@@ -841,7 +838,7 @@ After running the WebApi service, a log will be written showing that the module 
 
 ![IMAGE](./img/bootstrap/modules.console.output10.png)
 
-## Scanned Type Registration
+### Scanned Type Registration
 
 This example shows scanning for types implementing a specific interface and registering them within the Service Collection.
 
@@ -1012,8 +1009,6 @@ cd ./src/Demo.WebApi
 dotnet run
 ```
 
-
-
 ```bash
 curl http://localhost:5000/api/generators/numbers \
 --header "Accept: application/json" \
@@ -1061,7 +1056,7 @@ namespace Demo.Core.Plugin.Modules
 
 The following shows the messages written to the composite log:
 
-![IMAGE](./img/bootstrap/modules.logging.png) 
+![IMAGE](./img/bootstrap/modules.logging.png)
 
 ## Module Start, Run, and Stopping
 
@@ -1092,11 +1087,11 @@ namespace Demo.App.Plugin.Modules
 
         public override void Initialize()
         {
-            Context.BootstrapLogger.Add(LogLevel.Debug, "--Initialize Called--");   
+            Context.BootstrapLogger.Add(LogLevel.Debug, "--Initialize Called--");
             Context.BootstrapLogger.Add(LogLevel.Debug, Context.AppHost.Name);
-            Context.BootstrapLogger.Add(LogLevel.Debug, Context.Plugin.Name); 
+            Context.BootstrapLogger.Add(LogLevel.Debug, Context.Plugin.Name);
 
-            if (CalcModule != null) 
+            if (CalcModule != null)
             {
                 Context.BootstrapLogger.Add(LogLevel.Debug, "Module Reference Set!");
             }
@@ -1106,7 +1101,7 @@ namespace Demo.App.Plugin.Modules
         {
             Context.BootstrapLogger.Add(LogLevel.Debug, "--Configure Called--");
         }
-        
+
         protected override Task OnStartModuleAsync(IServiceProvider services)
         {
             Context.Logger.LogDebug("--OnStartModuleAsync Called--");
@@ -1132,6 +1127,6 @@ Run the Web Api application and observe the written logs.  Also, enter Ctrl-C to
 
 ![IMAGE](./img/bootstrap/modules.console.output6.png)
 
-# Summary
+## Summary
 
 This section explained all of the common patterns available when developing plugins.  Most often, not all of the patterns are used by a plugin but only a subset.  Understanding these key patterns will make it easy to understand the structure of all plugins.

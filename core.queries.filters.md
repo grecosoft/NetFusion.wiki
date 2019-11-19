@@ -267,6 +267,6 @@ dotnet run
 
 ![IMAGE](./img/queries/query.filter.result.png)
 
-# Summary
+## Summary
 
 Query filters allow code that applies to a category of queries to be centrality located and eliminates the need to invoked the logic manually before and after the execution of the query.

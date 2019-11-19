@@ -28,5 +28,4 @@ A host application can provide an implementation of this repository to load scri
 
 ## ApplyScriptPredicate Attribute
 
-This attribute can be utilize by plugins to associate a predicate with a Method or Class.  For example, the NetFusion.Messaging plugin uses this attribute to determine if a specific event handler applies to a published domain-event.  
-
+This attribute can be utilize by plugins to associate a predicate with a Method or Class.  For example, the NetFusion.Messaging plugin uses this attribute to determine if a specific event handler applies to a published domain-event.

@@ -6,7 +6,7 @@ This document describes how .NET clients can invoke REST/HAL based API services.
 * Console application needing to call services exposed by a WebApi host.
 * .NET based mobile client.
 
-The client assumes that the API host providing the services is based on the __NetFusion.Rest.Server__ plug-in.  The following *Nuget* packages are used by a .NET client:
+The client assumes that the API host providing the services is based on the __NetFusion.Rest.Server__ plug-in.  The following *NuGet* packages are used by a .NET client:
 
 * NetFusion.Rest.Common
 * NetFusion.Rest.Client

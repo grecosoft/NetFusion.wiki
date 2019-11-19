@@ -1,5 +1,3 @@
-
-
 # Mapping - Overview
 
 The mapping plug-in provides structure for mapping source to target objects.  This is a common occurrence at the public API boundary where internal aggregates and domain entities are mapped to publicly exposed resource models.
@@ -36,11 +34,11 @@ nano ./src/Demo.WebApi/Startup.cs
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
-        
+
         .AddMapping() // Add this line
-                       
+
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
@@ -179,7 +177,7 @@ namespace Demo.App.Services
         }
 
         // Methods returning entity for use by mappings examples:
-        public Course GetCourse() 
+        public Course GetCourse()
         {
             var course = ExampleEntity;
 
@@ -226,20 +224,20 @@ nano ./src/Demo.WebApi/Models/StudentListingSummary.cs
 using System;
 namespace Demo.WebApi.Models
 {
-   public class StudentListingSummary
-	{
-		public string Instructor { get; set; }
-		public string Name { get; set; }
-		public int Year { get; set; }
-		public int Semester { get; set; }
-		public int HighestScore { get; set; }
-		public StudentAverage[] Averages { get; set; }
+    public class StudentListingSummary
+    {
+        public string Instructor { get; set; }
+        public string Name { get; set; }
+        public int Year { get; set; }
+        public int Semester { get; set; }
+        public int HighestScore { get; set; }
+        public StudentAverage[] Averages { get; set; }
     }
 
     public class StudentAverage
     {
-    	public string Name { get; set; }
-    	public double AverageScore { get; set; }
+        public string Name { get; set; }
+        public double AverageScore { get; set; }
     }
 }
 ```
@@ -274,7 +272,7 @@ namespace Demo.WebApi.Controllers
             _entityService = entityService;
             _objectMapper = objectMapper;
         }
-	}
+    }
 }
 ```
 
@@ -284,7 +282,7 @@ This example shows a typical mapping example specified using C# code without the
 
 ### Create Mapping Strategy
 
-Add the following mapping strategy that is implemented with C# and Linq to the *Mappings* directory of the *Demo.WebApi* project:
+Add the following mapping strategy that is implemented with C# and LinQ to the *Mappings* directory of the *Demo.WebApi* project:
 
 ```bash
 mkdir ./src/Demo.WebApi/Mappings
@@ -336,7 +334,7 @@ The above mapping strategy was created by deriving from the base generic *Mappin
 
 ---
 
-### Expose Scenario as WebApi method:
+### Expose Scenario as WebApi method
 
 Add the following method to the *MappingController* class created above with the required namespaces.
 
@@ -353,7 +351,7 @@ public StudentListingSummary GetStudentListingSummary()
 }
 ```
 
-### Run Web application and Test:
+### Run Web application and Test
 
 Run the example WebApi application service and test the code by calling the controller's method:
 
@@ -645,7 +643,7 @@ nano ./src/Components/Demo.App/Services/EntityIdGenerator.cs
 using System;
 using Demo.Domain.Services;
 
-namespace Demo.App.Services 
+namespace Demo.App.Services
 {
     public class EntityIdGenerator : IEntityIdGenerator
     {
@@ -683,7 +681,7 @@ namespace Demo.App.Plugin.Modules
 }
 ```
 
-### Create Mapping Strategy:
+### Create Mapping Strategy
 
 ```bash
 touch ./src/Demo.WebApi/Mappings/StudentCalcMapping.cs
@@ -811,7 +809,7 @@ namespace Demo.Domain.Entities
         public decimal Price { get; set; }
         public string Color { get; set; }
         public int Year { get; set;}
-        
+
         // Don't expose theses on the model :)
         public bool HasSalvageTitle { get; set; }
         public bool WasSmokerCar { get; set;}
@@ -878,10 +876,10 @@ nano ./src/Demo.WebApi/Controllers/MappingController.cs
 
 ```C#
 [HttpGet("opensource-mapping")]
-public CarSummary GetStudentCalcSummary() 
+public CarSummary GetStudentCalcSummary()
 {
     var carEntity = _entityService.GetCar();
-    return _objectMapper.Map<CarSummary>(carEntity); 
+    return _objectMapper.Map<CarSummary>(carEntity);
 }
 ```
 
@@ -895,11 +893,9 @@ curl http://localhost:5000/api/mapping/opensource-mapping
 
 ![image](./img/mapping/mapping.library.results.png)
 
-
-
 The advantage of implementing *IMappingStrategyFactory* over deriving from *MappingStrategy* is that multiple mappings can be specified within a single file.  The following shows an example:
 
-```C# 
+```C#
 public class ExampleMappingStrategyFactory : IMappingStrategyFactory
 {
     public IEnumerable<IMappingStrategy> GetStrategies()
@@ -913,7 +909,7 @@ public class ExampleMappingStrategyFactory : IMappingStrategyFactory
             (Note entity) => new NoteModel
             {
                 DisplayAs = $"{entity.Title}-{entity.DateCreated}"
-            }, 
+            },
             model => new Note
             {
                 Title = model.DisplayAs.Split('-').First(),
@@ -930,7 +926,7 @@ public class Car
 
 public class CarModel
 {
-    public string DisplayName { get; set; }   
+    public string DisplayName { get; set; }
 }
 
 public class Note
@@ -941,13 +937,13 @@ public class Note
 
 public class NoteModel
 {
-    public string DisplayAs { get; set; }   
+    public string DisplayAs { get; set; }
 }
 ```
 
 The *DelegateMap* is a small helper class that will return instances based on the source and target types inferred from the provided mapping delegates.  *DelegateMap* provides the following two methods:
 
-*  ***Map***:   Used to provide a one-way mapping between types.
+* ***Map***:   Used to provide a one-way mapping between types.
 * ***Transform***:  Used to provided a two-way mapping between types.
 
 ---

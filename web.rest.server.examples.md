@@ -22,8 +22,8 @@ private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfigu
         "Demo.*");
 
     return services.CreateAppBuilder(
-            configuration, 
-            loggerFactory, 
+            configuration,
+            loggerFactory,
             typeResolver)
         .Bootstrap(c => {
             c.WithConfig((WebMvcConfig cfg) => {
@@ -626,5 +626,3 @@ Test the above mappings using Postman:
 * Execute a GET to the following URL:  http://localhost:5000/api/listing/entry
 
 ![IMAGE](./img/infrastructure/rest/EntryPointResource.png)
-
-

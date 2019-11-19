@@ -28,11 +28,11 @@ Also, the *NetFusion.AMQP* NuGet containing the AMQP plugin must be referenced a
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{        
+{
     services.CompositeContainer(_configuration)
-        
-    	 .AddAmqp()
-                
+
+        .AddAmqp()
+
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
         .AddPlugin<DomainPlugin>()
@@ -144,7 +144,7 @@ The following will define a *ClaimStatusUpdated* domain-event that is published 
 
 Define the domain-event as follows within the *Events* directory contained within the *Demo.Domain* project:
 
-```
+```bash
 touch ./src/Demo.Domain/Events/ClaimStatusUpdated.cs
 nano ./src/Demo.Domain/Events/ClaimStatusUpdated.cs
 ```
@@ -219,7 +219,7 @@ namespace Demo.WebApi.Controllers
         {
             _messaging = messaging ?? throw new ArgumentNullException(nameof(messaging));
         }
-        
+
         [HttpPost("status-updated")]
         public async Task<IActionResult> PublishClaimStatus([FromBody] ClaimStatusUpdated status)
         {

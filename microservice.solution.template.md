@@ -12,7 +12,7 @@ To increase developer productivity, a custom project template has been created s
 
 Complete the following to create a new Microservice based solution:
 
-1. Install the CLI **NetFusion Microservice** template Nuget Package.  After installed, a new project type of *nf.micro-srv* will be listed as shown below:
+1. Install the CLI **NetFusion Microservice** template NuGet Package.  After installed, a new project type of *nf.micro-srv* will be listed as shown below:
 
 ```bash
 dotnet new --install NetFusion.Templates.MicroService

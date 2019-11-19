@@ -17,7 +17,7 @@ The use of settings will be illustrated by providing code examples.  The code wi
 
 ## Bootstrapping Configuration
 
-Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* were not being used.  Begin by adding the following *NetFusion.Settings* Nuget package to the *Demo.App* project.
+Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* were not being used.  Begin by adding the following *NetFusion.Settings* NuGet package to the *Demo.App* project.
 
 ```bash
 dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Settingss
@@ -93,7 +93,7 @@ public class Program
     private static void SetupConfiguration(WebHostBuilderContext context,
         IConfigurationBuilder builder)
     {
-    	// The following calls an extension method to add configuration providers
+        // The following calls an extension method to add configuration providers
         builder.AddAppSettings(context.HostingEnvironment);
     }
 }

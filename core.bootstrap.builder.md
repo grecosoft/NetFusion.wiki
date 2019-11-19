@@ -42,14 +42,14 @@ using NetFusion.Builder;
 
 namespace Demo.WebApi
 {
-    // Initializes the application's configuration and logging then delegates 
+    // Initializes the application's configuration and logging then delegates
     // to the Startup class to initialize HTTP pipeline related settings.
     public class Program
     {
         public static async Task Main(string[] args)
         {
             IWebHost webHost = BuildWebHost(args);
-            
+
             var compositeApp = webHost.Services.GetService<ICompositeApp>();
             var lifetime = webHost.Services.GetService<IApplicationLifetime>();
 
@@ -57,27 +57,27 @@ namespace Demo.WebApi
             {
                 compositeApp.Stop();
             });
-                  
+
             await compositeApp.StartAsync();
-            await webHost.RunAsync();    
+            await webHost.RunAsync();
         }
 
-        private static IWebHost BuildWebHost(string[] args) 
+        private static IWebHost BuildWebHost(string[] args)
         {
             return WebHost.CreateDefaultBuilder(args)
                 .ConfigureAppConfiguration(SetupConfiguration)
-                .ConfigureLogging(SetupLogging)    
+                .ConfigureLogging(SetupLogging)
                 .UseStartup<Startup>()
                 .Build();
         }
 
-        private static void SetupConfiguration(WebHostBuilderContext context, 
+        private static void SetupConfiguration(WebHostBuilderContext context,
             IConfigurationBuilder builder)
         {
             builder.AddAppSettings(context.HostingEnvironment);
         }
 
-        private static void SetupLogging(WebHostBuilderContext context, 
+        private static void SetupLogging(WebHostBuilderContext context,
             ILoggingBuilder builder)
         {
             builder.ClearProviders();
@@ -98,7 +98,7 @@ namespace Demo.WebApi
 
 ## Startup.cs
 
-The following shows the *Startup* class's *ConfigureService* method accessing the *ICompositeAppBuilder* to which the needed Plugin's are added.   If the MIcroservice solution was created using the **[Microservice Solution Template](./microservice.solution.template)**, this code will have been added automatically.  The solution template does not add any technology specific plugins and only those needed by most created services. 
+The following shows the *Startup* class's *ConfigureService* method accessing the *ICompositeAppBuilder* to which the needed Plugin's are added.   If the MIcroservice solution was created using the **[Microservice Solution Template](./microservice.solution.template)**, this code will have been added automatically.  The solution template does not add any technology specific plugins and only those needed by most created services.
 
 ```C#
 using Microsoft.AspNetCore.Builder;
@@ -131,7 +131,7 @@ namespace Demo.WebApi
         {
             _configuration = configuration;
         }
-        
+
         public void ConfigureServices(IServiceCollection services)
         {
             services.CompositeContainer(_configuration)
@@ -142,7 +142,7 @@ namespace Demo.WebApi
                     config.EnableRouteMetadata = true;
                 })
                 .AddRest()
- 
+
                 .AddPlugin<CorePlugin>()
                 .AddPlugin<InfraPlugin>()
                 .AddPlugin<AppPlugin>()
@@ -152,12 +152,12 @@ namespace Demo.WebApi
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddCors();
-            
+
             services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
         }
 
         public void Configure(IApplicationBuilder app, IHostingEnvironment env)
-        { 
+        {
             app.UseAuthentication();
             app.UseMvc();
         }
@@ -165,6 +165,6 @@ namespace Demo.WebApi
 }
 ```
 
-# Summary
+## Summary
 
 As shown above, the changes made to the common host classes are minimal.  Following sections will explain defining a plugin and how it is invoked during the bootstrap process.
