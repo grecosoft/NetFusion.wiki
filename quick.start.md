@@ -57,7 +57,7 @@ cd Demo
 dotnet new nf.micro-srv --port 5000 --service-name demo-api
 
 # Build and Run Microservice:
-dotnet build
+dotnet restore
 cd src/Demo.WebApi
 dotnet run
 
