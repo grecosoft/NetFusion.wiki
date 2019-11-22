@@ -1,6 +1,6 @@
 # REST/HAL Plugin Component Design
 
-The following describes the main classes from which the NetFusion REST/HAL plugin and related assemblies are comprised.  This plugin provides an easy way to describe resource related links that can be easily discovered by the API consumer.  These links, based on the simple HAL protocol, allow the consumer to take actions on the resource and navigate to other related resources.  This plugin defines classes allowing resource URLs to be specified with expressions and not hardcoded strings.
+The following describes the main classes from which the NetFusion REST/HAL plugin and related assemblies are comprised.  This plugin provides an easy way to describe resource related links that can be easily discovered by the API consumer.  These links, based on the simple HAL protocol, allow the consumer to take actions on the resource and navigate to other related resources.  This plugin defines classes allowing resource URLs to be specified with expressions and not hard-coded strings.
 
 ---
 
@@ -19,6 +19,8 @@ The HAL protocol also allows for embedded resources.  Instead of returning an ob
 ![IMAGE](./img/web/hal.png)
 
 The following link  provides more details about the [HAL]( http://stateless.co/hal_specification.html ) specification.
+
+![IMAGE](./img/web/rest.component.design.png)
 
 ## ResourceMediaModule
 
@@ -88,3 +90,7 @@ HAL specific implementation of the base ASP.NET Core *IOutputFormatter* and *IAp
 ## IHalEmbeddedResourceContext
 
 A service that can be injected into any application component to determine the embedded resources requested by the client.  The client requests a subset of embedded resources by adding the *embed* query string parameter.   The value is a comma delimited list of keys used to identify each type of embedded resource to be returned.  If the request does not specify the *embed* URL, it is assumed that all resources should be returned.
+
+## RestModule
+
+Plugin module registering needed ASP.NET Core services needed for route URL generation.  Also adds the HalFormatter to the ASP.NET options.
