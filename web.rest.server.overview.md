@@ -83,7 +83,7 @@ using System.Net.Http;
 
 namespace Demo.WebApi.HalMappings
 {
-#pragma warning disable CS4014
+    #pragma warning disable CS4014
     namespace ApiHost.Relations
     {
         public class ResourceMappings : HalResourceMap

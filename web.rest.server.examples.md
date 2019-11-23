@@ -14,7 +14,7 @@ The following sections provide the steps for configuring and returning resources
 
 ## Setup
 
-The NuGet packages and configuration of the *NetFusion.Rest.Server* plugin can be found in the [overview](./web.rest.overview) section.  This must be completed before following examples can be executed.
+The NuGet packages and configuration of the *NetFusion.Rest.Server* plugin can be found in the [overview](./web.rest.server.overview) section.  This must be completed before following examples can be executed.
 
 ## Resource Mapping
 
@@ -295,7 +295,7 @@ namespace Demo.WebApi.HalMappings
             protected override void OnBuildResourceMap()
             {
                  Map<ListingResource>()
-					.LinkMeta(meta => meta.Href("conn", HttpMethod.Get, "https://www.realtor.com/propertyrecord-search/Connecticut"))
+                    .LinkMeta(meta => meta.Href("conn", HttpMethod.Get, "https://www.realtor.com/propertyrecord-search/Connecticut"))
                     .LinkMeta(meta => meta.Href("conn-cheshire", HttpMethod.Get, "https://www.realtor.com/realestateandhomes-search/Cheshire_CT"));
             }
         }
@@ -580,7 +580,6 @@ namespace Demo.WebApi.Resources
             Map<HalEntryPointResource>()
                 .LinkMeta<ListingController>(meta =>
                 {
-
                     meta.UrlTemplate<int, Task<ListingResource>>("listing:entry", c => c.GetListing);
                 })
                 .LinkMeta<PriceHistoryController>(meta =>
