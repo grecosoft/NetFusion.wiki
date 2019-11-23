@@ -1,64 +1,44 @@
 # REST/HAL Server - Overview
 
-The following section is specific to server-side code used to configure and return resource relation links.  Reference the following *NuGet* packages from a *ASP.NET Core Web API* application:
+The following section is specific to server-side code used to configure and return resources with links.  Reference the following *NuGet* packages from a *ASP.NET Core Web API* application:
 
 * NetFusion.Web.Mvc
 * NetFusion.Rest.Server
-* NetFusion.Rest.Resources
-* NetFusion.Rest.Common
+
+```bash
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Web.Mvc
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Rest.Server
+```
+---
+
+![IMAGE](./img/lightbulb-icon.png)By associating links with a resource, the code accessing the REST API becomes much easier to maintain.  Also, this avoids having to hard-code the service's API URLs on client and having them become incorrect if the server changes the URL.  
+
+---
 
 ## Plug-in Bootstrap Configuration
 
-The bootstrapping of the *NetFusion.Rest.Server* plug-in is minimal and provides the *RestApiConfig* container plug-in configuration used to specify the following:
+The *NetFusion.Rest.Server* plugin is added to the composite-container by invoking the *AddRest()* method on the *ICompositeContainerBuilder* interface.   In addition, when returning *template* based resource URLs, the routing meta-data for all controllers need to be available for querying (on the server).  To enable the reading of controller route meta-data, specify set *enableRouteMetadata* property to *True* when adding the *NetFusion.Web.Mvc plugin* to the composite-container.
 
-* __ControllerSuffix__ - Used to specify controller naming convention.  Defaults to "Controller".
-
-The *RestApiConfig* only needs to be specified if the default conventions need to be changed.
-
-For returning *template* based resource URLs, the routing meta-data for all controllers needs to be made available for querying.  To enable the reading of controller route meta-data, specify the **WebMvcConfig* configuration and set the *enableRouteMetadata* property to *True*.
-
-Like all other plug-in configurations these default values can be overridden during the bootstrap process:
+Below shows the above to configurations:
 
 ```C#
-private IBuiltContainer CreateAppContainer(IServiceCollection services, IConfiguration configuration, ILoggerFactory loggerFactory)
-{
-    // Creates an instance of a type resolver that will look for plug-ins within 
-    // the assemblies matching the passed patterns.
-    var typeResolver = new TypeResolver(
-        "Demo.WebApi",
-        "Demo.*");
+ public void ConfigureServices(IServiceCollection services)
+ {
+     services.CompositeContainer(_configuration)
+         .AddRest()
+         .AddWebMvc(config =>
+         	{
+            	config.EnableRouteMetadata = true;
+            })
+         .Compose();
 
-    return services.CreateAppBuilder(
-            configuration,
-            loggerFactory,
-            typeResolver)
-        .Bootstrap(c => {
-            c.WithConfig((WebMvcConfig cfg) => {
-                cfg.EnableRouteMetadata = true;
-                cfg.UseServices(services);
-            });
-        })
-      .Build();
-}
+     services.AddMvc();
+ }
 ```
 
 ## ASP.NET Core Pipeline Configuration
 
-All resource REST/HAL link-relations concerns are stored external to the MVC controller within mappings classes.  A controller action method simply returns a resource and a filter applies any HAL information configured by mapping classes.  During the ASP.NET Core startup, the filter can be added to the response pipe-line by placing a call to the *UseHalFormatter* method on the services collection.
-
-```C#
-public IServiceProvider ConfigureServices(IServiceCollection services)
-{
-    services.AddMvc(options => {
-        options.UseHalFormatter();
-    });
-
-    var builtContainer = CreateAppContainer(services, _configuration, _loggerFactory);
-
-    builtContainer.Start();
-    return builtContainer.ServiceProvider;
-}
-```
+All resource REST/HAL link-relations settings are stored external to the MVC controller within mappings classes.  A controller action method simply returns a resource and a filter applies any HAL information configured by mapping classes.  
 
 ## Resource Definitions
 
@@ -92,7 +72,7 @@ namespace Listing.Api.Resources
 
 ## Resource HAL Link Meta-data
 
-The URIs to be associated with a resource are specified external from resources and controllers.  During the bootstrap process, the *NetFusion.Rest.Server* plugin module finds all mapping files and caches the information to be used at runtime to generate resource HAL link-relations.  The following is an example class consisting of mappings for the above resource and associated resources:
+The URIs to be associated with a resource are specified external from resources and controllers.  During the bootstrap process, the *NetFusion.Rest.Server* plugin module finds all mapping classes and caches the information to be used at runtime to generate resource HAL links.  The following is an example class consisting of mappings for the above resource and associated resources.  The following sections will describe the different type of links that can be defined.
 
 ```C#
 using Demo.Api.Resources;
@@ -113,18 +93,8 @@ namespace Demo.WebApi.HalMappings
                 Map<ListingResource>()
                     .LinkMeta<ListingController>(meta =>
                     {
-                        meta.Url(RelationTypes.Self, (c, r) => c.GetListing(r.ListingId));
-                        meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, null));
-                        meta.Url("listing:delete", (c, r) => c.DeleteListing(r.ListingId));
+                      // Define Mappings here...
                     })
-
-                    .LinkMeta<PriceHistoryController>(meta => {
-                        meta.Url(RelationTypes.History.Archives, (c, r) => c.GetPriceHistoryEvents(r.ListingId));
-                    });
-
-                Map<ListingResource>()
-                    .LinkMeta(meta => meta.Href(RelationTypes.Alternate, HttpMethod.Get, 
-                        r => $"http://www.homes.com/for/sale/{r.ListingId}"));
             }
         }
     }
@@ -132,82 +102,51 @@ namespace Demo.WebApi.HalMappings
 
 ```
 
-All HAL resource mappings derive from the *HalResourceMap* class and can be located anywhere within a plugin (usually the assembly containing the ASP.NET Web application).  The following will provide details and examples for each of the provided base mapping methods.
+All HAL resource mappings derive from the *HalResourceMap* class and can be located anywhere within a plugin (usually the assembly containing the ASP.NET Web application).  The following will provide details for each of the link mapping methods.  For complete running examples, reference the [examples](./web.rest.server.examples) section.
 
 ### Expression Based Resource Link Mappings
 
-Allows resource's URLs to be specified using a fluent syntax typed to a controller and resource.  When this mapping method is used, all URL generation is delegated to the ASP.NET Core infrastructure.  This is the method that should be used when specifying URLs that are handled by controllers defined in the same application as the mapping.
+Allows resource's URLs to be specified using a fluent syntax typed to a controller and resource.  When this mapping method is used, all URL generation is delegated to the ASP.NET Core infrastructure.  This method should be used when specifying URLs that are handled by controllers defined in the same application as the mapping.
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)The advantage of defining resource links using an expression based on the controller and resource is  any change to the a controller's method signature will result in a compile error within the mapping.  If hard-coded ULRs were used, the change may go unnoticed and the string specified URL incorrect.
+
+---
 
 #### Method: Url(relName: string, action: Expression<Action<Controller, Resource>>
 
 ```C#
-using Demo.Api.Resources;
-using NetFusion.Rest.Common;
-using NetFusion.Rest.Server.Hal;
-using Demo.WebApi.Controllers;
-
-namespace Demo.WebApi.HalMappings
+protected override void OnBuildResourceMap()
 {
-    #pragma warning disable CS4014
-    namespace ApiHost.Relations
-    {
-        public class ResourceMappings : HalResourceMap
+    Map<ListingResource>()
+        .LinkMeta<ListingController>(meta =>
+		{
+        	meta.Url(RelationTypes.Self, (c, r) => c.GetListing(r.ListingId));
+            meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, null));
+            meta.Url("listing:delete", (c, r) => c.DeleteListing(r.ListingId));
+        })
+
+        .LinkMeta<PriceHistoryController>(meta => 
         {
-            public override void OnBuildResourceMap()
-            {
-                Map<ListingResource>()
-                    .LinkMeta<ListingController>(meta =>
-                    {
-                        meta.Url(RelationTypes.Self, (c, r) => c.GetListing(r.ListingId));
-                        meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, default(ListingResource)));
-                        meta.Url("listing:delete", (c, r) => c.DeleteListing(r.ListingId));
-                    })
-
-                    .LinkMeta<PriceHistoryController>(meta => {
-                        meta.Url(RelationTypes.History.Archives, (c, r) => c.GetPriceHistoryEvents(r.ListingId));
-                    });
-
-            }
-        }
-    }
-}
+        	meta.Url(RelationTypes.History.Archives, (c, r) => 			
+                     c.GetPriceHistoryEvents(r.ListingId));
+        });
+ }
 ```
 
 The following is one of the controller actions referenced in the above mapping:
 
 ```C#
-using Demo.Api.Resources;
-using Microsoft.AspNetCore.Mvc;
-using NetFusion.Rest.Resources.Hal;
-using NetFusion.Web.Mvc.Metadata;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace Demo.WebApi.Controllers
+[HttpPut("{id}")]
+public Task<ListingResource> UpdateListing(int id, ListingResource listing)
 {
-    [Route("api/listing/price-history"), GroupMeta("Listing")]
-    public class PriceHistoryController : Controller
-    {
-
-        // ...
-
-        [HttpGet("{listingId}/events")]
-        public Task<HalResource> GetPriceHistoryEvents(int listingId)
-        {
-            var items = GetPricingHistory().Where(h => h.ListingId == listingId);
-            var historyResource = new HalResource();
-            historyResource.Embed(items, "price-history");
-
-            return Task.FromResult(historyResource);
-        }
-
-        // ...
-    }
+    listing.ListingId = id;
+    return Task.FromResult(listing);
 }
 ```
 
-![IMAGE](./img/infrastructure/rest/MappingControllerAndResource.png)
+![IMAGE](./img/rest/expression-link-map.png)
 
 ### String Based Resource Link Mappings
 
@@ -215,61 +154,34 @@ The following shows examples of specifying resource links using string URLs.
 
 #### Method: Href(relName: string, method: HttpMethod, href: string)
 
-Allows the mapping of a hard-coded URL or template based URL to an external service API.
+Allows the mapping of a hard-coded URLs or template based URLs to external service API.s
 
 ``` C#
-using Demo.Api.Resources;
-using NetFusion.Rest.Server.Hal;
-using System.Net.Http;
-
-namespace Demo.WebApi.HalMappings
+protected override void OnBuildResourceMap()
 {
-#pragma warning disable CS4014
-    namespace ApiHost.Relations
-    {
-        public class ResourceMappings2: HalResourceMap
-        {
-            public override void OnBuildResourceMap()
-            {
-                Map<ListingResource>()
-                    .LinkMeta(meta => meta.Href("conn", HttpMethod.Get, "https://www.realtor.com/propertyrecord-search/Connecticut"))
-                    .LinkMeta(meta => meta.Href("conn-cheshire", HttpMethod.Get, "https://www.realtor.com/realestateandhomes-search/Cheshire_CT"));
-            }
-        }
-    }
+ 	Map<ListingResource>()
+		.LinkMeta(meta => meta.Href("conn", HttpMethod.Get, "https://www.realtor.com/propertyrecord-search/Connecticut"))
+        .LinkMeta(meta => meta.Href("conn-cheshire", HttpMethod.Get, "https://www.realtor.com/realestateandhomes-search/Cheshire_CT"));
 }
 ```
 
-![IMAGE](./img/infrastructure/rest/MappingStringUrl.png)
+![IMAGE](./img/rest/string-link-map.png)
 
 #### Method: Href(relName: string, method: HttpMethod, resourceUrl: Expression<Resource, string>
 
 Allows the mapping to specify an URL based on the state of the returned resource using C# string interpolation.
 
 ```C#
-using Demo.Api.Resources;
-using NetFusion.Rest.Common;
-using NetFusion.Rest.Server.Hal;
-using System.Net.Http;
-
-namespace Demo.WebApi.HalMappings
+protected override void OnBuildResourceMap()
 {
-#pragma warning disable CS4014
-    namespace ApiHost.Relations
+	.LinkMeta<PriceHistoryController>(meta => 
     {
-        public class ResourceMappings2: HalResourceMap
-        {
-            public override void OnBuildResourceMap()
-            {
-                Map<ListingResource>()
-                    .LinkMeta(meta => meta.Href(RelationTypes.Alternate, HttpMethod.Get, r => $"http://www.homes.com/for/sale/{r.ListingId}"));
-            }
-        }
-    }
+		meta.Url(RelationTypes.History.Archives, (c, r) => c.GetPriceHistoryEvents(r.ListingId));
+	});
 }
 ```
 
-![IMAGE](./img/infrastructure/rest/MappingStringInterpolation.png)
+![IMAGE](./img/rest/interpolation-link-map.png)
 
 ### Embedded Resources
 
@@ -305,7 +217,15 @@ public class CommentResource : HalResource
 
 If the name is passed when calling the *Embed* method, it will override the value specified on the resource via the attribute.
 
-When requesting a resource, the client can specify which embedded resources they require.  This is an optional feature that can be used to reduce the amount of data returned to the client without having several specific API methods.  The client conveys this information in a query string parameter.  An application's service component or WebApi controller can inject the *IHalEmbeddedResourceContext* service to determine if an embedded resource has been requested.  The client specifies the embedded resources to be returned by adding the *embed* query string parameter.  If the client does not specify any embedded resources, it is assumed they want all resources.  The following is an example:
+When requesting a resource, the client can specify which embedded resources they require.  This is an optional feature that can be used to reduce the amount of data returned to the client without having several specific API methods.  
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)This is important for clients running on mobile devices where the amount of data returned needs to be taken into consideration.
+
+---
+
+The client conveys this information in a query string parameter.  An application's service component or WebApi controller can inject the *IHalEmbeddedResourceContext* service to determine if an embedded resource has been requested.  The client specifies the embedded resources to be returned by adding the *embed* query string parameter.  If the client does not specify any embedded resources, it is assumed they want all resources.  The following is an example:
 
 ```C#
 [HttpGet("{id}"), ActionMeta("property-listing")]
@@ -323,19 +243,18 @@ public async Task<ListingResource> GetListing(int id)
         };
 
         listingResource.Embed(comment);
-
     }
-
+    
     return listingResource;
 }
 ```
 
 The following request will result in no embedded resources being returned:
 
-![IMAGE](./img/infrastructure/rest/NoEmbeddedResources.png)
+![IMAGE](./img/rest/no-embedded-resources.png)
 
 If the 'embed' query string is not specified, then all embedded resources will be returned:
-![IMAGE](./img/infrastructure/rest/AllEmbeddedResources.png)
+![IMAGE](./img/rest/all-embedded-resources.png)
 
 Lastly, the client can specify a comma separated value indicating names of the embedded resourced to be returned:
-![IMAGE](./img/infrastructure/rest/EmbeddedResourceSpecified.png)
+![IMAGE](./img/rest/embedded-resource-specified.png)

@@ -10,13 +10,10 @@ The WebApi REST/HAL implementation is built on top of ASP.NET Core and allows ea
 * Provides a fluent api based on controller and resource types for URL specification.
 * Delegates all URL generation to ASP.NET Core infrastructure.
 * Easy way of specifying embedded resources.
-* Provides optional support for storing documentation external to the code.
-* Provides client wrapping Microsoft's HttpClient class for requesting REST based APIs.
-* Contains optional configuration plug-in used by .NET clients to manage API endpoints.
 
 ## NuGet Packages
 
-The implementation is contained within the following Nuget packages:
+The implementation is contained within the following NuGet packages:
 
 * __NetFusion.Rest.Server__ - provides the code used by ASP.NET WebApi services for specifying the generation of resource URLs.
 * __NetFusion.Rest.Client__ - Standalone package containing HTTP client for invoking REST based services.
