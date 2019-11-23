@@ -122,7 +122,7 @@ protected override void OnBuildResourceMap()
     Map<ListingResource>()
         .LinkMeta<ListingController>(meta =>
 		{
-        	meta.Url(RelationTypes.Self, (c, r) => c.GetListing(r.ListingId));
+            meta.Url(RelationTypes.Self, (c, r) => c.GetListing(r.ListingId));
             meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, null));
             meta.Url("listing:delete", (c, r) => c.DeleteListing(r.ListingId));
         })
@@ -160,7 +160,7 @@ Allows the mapping of a hard-coded URLs or template based URLs to external servi
 protected override void OnBuildResourceMap()
 {
  	Map<ListingResource>()
-		.LinkMeta(meta => meta.Href("conn", HttpMethod.Get, "https://www.realtor.com/propertyrecord-search/Connecticut"))
+        .LinkMeta(meta => meta.Href("conn", HttpMethod.Get, "https://www.realtor.com/propertyrecord-search/Connecticut"))
         .LinkMeta(meta => meta.Href("conn-cheshire", HttpMethod.Get, "https://www.realtor.com/realestateandhomes-search/Cheshire_CT"));
 }
 ```
@@ -174,9 +174,9 @@ Allows the mapping to specify an URL based on the state of the returned resource
 ```C#
 protected override void OnBuildResourceMap()
 {
-	.LinkMeta<PriceHistoryController>(meta => 
+    .LinkMeta<PriceHistoryController>(meta => 
     {
-		meta.Url(RelationTypes.History.Archives, (c, r) => c.GetPriceHistoryEvents(r.ListingId));
+        meta.Url(RelationTypes.History.Archives, (c, r) => c.GetPriceHistoryEvents(r.ListingId));
 	});
 }
 ```
