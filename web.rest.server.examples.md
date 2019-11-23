@@ -257,7 +257,6 @@ namespace Demo.WebApi.HalMappings
                     .LinkMeta<PriceHistoryController>(meta => {
                         meta.Url(RelationTypes.History.Archives, (c, r) => c.GetPriceHistoryEvents(r.ListingId));
                     });
-
             }
         }
     }
