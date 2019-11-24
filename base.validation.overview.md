@@ -110,14 +110,13 @@ nano ./src/Demo.WebApi/Controllers/ValidationController.cs
 using Demo.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Base.Validation;
-using NetFusion.Bootstrap.Validation;
 
 namespace Demo.WebApi.Controllers
 {
     [Route("api/[controller]")]
     public class ValidationController : Controller
     {
-        private IValidationService _validationSrv;
+        private readonly IValidationService _validationSrv;
 
         public ValidationController(IValidationService validationSrv)
         {
@@ -177,12 +176,12 @@ using System.Linq;
 namespace Demo.Infra
 {
     public class CustomObjectValidator : IObjectValidator
-    {
+    {      
         public object Object { get; }
         public bool IsValid { get; private set; }
 
-        private List<ValidationItem> _validations = new List<ValidationItem>();
-        private List<IObjectValidator> _children = new List<IObjectValidator>();
+        private readonly List<ValidationItem> _validations = new List<ValidationItem>();
+        private readonly List<IObjectValidator> _children = new List<IObjectValidator>();
 
         public CustomObjectValidator(object obj)
         {
@@ -208,6 +207,11 @@ namespace Demo.Infra
             }
         }
 
+        public void AddChildren(params object[] childObjects)
+        {
+            throw new System.NotImplementedException();
+        }
+
         public ValidationResultSet Validate()
         {
             var objProperties = Object.GetType().GetProperties();
@@ -215,7 +219,7 @@ namespace Demo.Infra
             IsValid = objProperties.Any(p1 => p1.Name == "FirstName") &&
                 objProperties.Any(p2 => p2.Name == "LastName");
 
-            if (IsValid)
+            if (IsValid) 
             {
                 string firstName = Object.GetType().GetProperty("FirstName")?.GetValue(Object) as string;
                 string lastName = Object.GetType().GetProperty("LastName")?.GetValue(Object) as string;
@@ -246,6 +250,7 @@ namespace Demo.Infra
         }
     }
 }
+
 ```
 
 ### Register Custom IValidationService
@@ -260,7 +265,6 @@ nano ./src/Components/Demo.Infra/CustomValidationService.cs
 ```C#
 using System;
 using NetFusion.Base.Validation;
-using NetFusion.Bootstrap.Validation;
 
 namespace Demo.Infra
 {
