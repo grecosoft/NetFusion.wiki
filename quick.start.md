@@ -11,9 +11,9 @@ This section explains how to get up and running with a Microservice that can be 
 * Augments Microsoft's generic service-host configuration without any changes.
 * Provides a set of plugins based on common technologies:  RabbitMq, AQMP, Redis, MongoDB, ...
 
-## Install .NET Core
+## Install .NET Core 2.2
 
-Install the latest version of .NET Core by following the instructions specific to your operating system.
+Install the version 2.2 of .NET Core by following the instructions specific to your operating system.  The next release will be updated to 3.0 of .NET Core.
 
 [Download]( https://dotnet.microsoft.com/download )
 
