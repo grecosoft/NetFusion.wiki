@@ -224,4 +224,4 @@ The following are the details for one of the created fan-out queues:
 
 The following shows two clients running and messaging being received:
 
-![IMAGE](./img/rabbitmq/fan.running.clients.gif)
+![IMAGE](./img/rabbitmq/fanout.running.clients.gif)

@@ -40,12 +40,13 @@ The following shows an example configuration for an application using a single b
             "connections": [
                 {
                     "busName": "testBus",
-                    "userName": "guest",
-                    "password": "guest",
-                    "vHostName": "netfusion",
+                    "userName": "demo",
+                    "password": "papillion",
+                    "vHostName": "/netfusion",
 
                     "hosts": [{
-                        "hostName": "localhost"
+                        "hostName": "localhost",
+                        "port": "5682"
                     }],
 
                     "queueSettings": [
@@ -173,12 +174,13 @@ Multiple message serializers can be registered and used at the same time.  This 
             "connections": [
                 {
                     "busName": "testBus",
-                    "userName": "guest",
-                    "password": "guest",
-                    "vHostName": "netfusion",
+                    "userName": "demo",
+                    "password": "papillion",
+                    "vHostName": "/netfusion",
 
                     "hosts": [{
-                        "hostName": "localhost"
+                        "hostName": "localhost",
+                        "port": "5682"
                     }],
                     "exchangeSettings":[
                         {

@@ -316,7 +316,7 @@ The following is the queue on the default exchange to which the commands can be 
 
 The following are the details for the queue created by the publisher used to receive replies.
 
-![IMAGE](./img/rabbitmq/rpc.replay.queue.png)
+![IMAGE](./img/rabbitmq/rpc.reply.queue.png)
 
 The following shows two clients running and messaging being received:
 
