@@ -45,24 +45,24 @@ NetFusion provides a .NET Core project template that will create a Microservice 
 
 When creating Microserivces that are part of a solution, the following naming convention is suggested:  *Solution.Context*.  For example:  Manufacturing.Inventory, Manufacturing.Quality ...
 
-Run the following to create a new Microservice.  The following will not use the suggested naming convention since this Microservice will be named *Demo* for use when completing the tutorials:
+The following illustrates creating one of the Microservices belonging to a Manufacturing solution:
 
 ```bash
 # Download the NetFusion project template NuGet:
 dotnet new --install NetFusion.Templates.MicroService
 
 # Create new Solution:
-mkdir Demo
-cd Demo
-dotnet new nf.micro-srv --port 5000 --service-name demo-api
+mkdir Mfg.Quality
+cd Mfg.Quality
+dotnet new nf.micro-srv --port 6062 --service-name Mfg-quality-api
 
 # Build and Run Microservice:
 dotnet restore
-cd src/Demo.WebApi
+cd src/Mfg.Quality.WebApi
 dotnet run
 
 # Test Microservice (or use PostMan):
-curl http://localhost:5000/api/composite/log -v
+curl http://localhost:6062/api/composite/log -v
 ```
 
 For additional information refer to: [Microservice Solution Template](microservice.solution.template)
@@ -71,30 +71,87 @@ For additional information refer to: [Microservice Solution Template](microservi
 
 Each section of the Wiki provides tutorials for the following:
 
-* ***NetFusion Core:***  Consists of composing services from a set of plugins/modules with an overview of configuration, logging and settings.
-* ***NetFusion Messaging:***  Contains information on the in-process messaging pipeline that can be extended by technology specific plugins.  This is an implementation of the CQRS pattern.
-* ***Technology Plugins:***  Technology specific plugins such as  EntityFramework or those extending the base messaging pipeline as done by the RabbitMQ plugin.
+* ***NetFusion Core:***  Consists of composing services from a set of plugins/modules with an overview of configuration, logging and settings.  Once these topics are understood, any of the provided plugins or new ones you write can be easily understood by others.
+* ***NetFusion Messaging:***  Contains information on the in-process messaging pipeline that can be extended by technology specific plugins (i.e. RabbitMQ).  This is an implementation of the CQRS pattern.
+* ***Technology Plugins:***  Technology specific plugins such as  EntityFramework and MongoDB or those extending the base messaging pipeline as done by the RabbitMQ, Redis, and AMQP plugins.
 
 There are two options for creating the *Demo* solution that can be used to complete the tutorials:
 
 * Follow the instructions under the above section to create a new solution called *Demo* used as a starting point to which code from the tutorials can be added.
-* Download the completed *Demo* solution with the tutorial code already completed.  The completed code can be found: [Demo Source](https://github.com/grecosoft/NetFusion/tree/master/examples).  
+* Clone NetFusion and use the *Demo* solution with the tutorial code already completed.  The completed code can be found: [Demo Source](https://github.com/grecosoft/NetFusion/tree/master/examples).  The example folder also contains scripts to run all needed services as Docker contains.
 
-The tutorials are listed in the order best followed.  As mentioned in a prior section, the tutorials are dependent on running services.  Instead of having to install local versions of these services, they can all be executed as Docker containers.  Run the Docker compose file located under [Demo Source](https://github.com/grecosoft/NetFusion/tree/master/tutorials) to start all the needed containers:
+---
+
+![IMAGE](./img/lightbulb-icon.png)**Note**:  Regardless of how the *Demo* solution is created, you will also need the *Demo.Subscriber* project.  This project subscribes to queued messages as illustrated in the RabbitMQ, Redis, and AMQP examples.
+
+All the code within the project is explained by the corresponding tutorial.   
+
+---
+
+### Tutorial Setup
+
+The following assumes the already completed *Demo* projects, contained within the *examples/Demo* directory, will be used.  After cloning the NetFusion repository, execute the following commands within the *examples* directory.  When done, you will have all the needed services running in Docker and the needed Demo.WebApi and Demo.Subscriber projects running.
+
+#### Windows
 
 ```bash
-docker-compose up . -d
+# RUN ALL NEEDED SERVICES IN DOCKER (RabbitMQ, Redis, MongoDB, SQL Server)
+# - Creates all needed Docker Volumns 
+# - Executes docker-compose to create services
+cd examples
+setup-demo-services.cmd
+
+# START THE DEMO APPLICATIONS (Use Two Terminals)
+# Terminal 1 (Subscriber):
+cd Demo/src/Demo.Subscriber
+dotnet run
+
+# Terminal 2 (WebApi)
+cd examples/Demo/src/Demo.WebApi
+dotnet run
 ```
 
-When completed with the tutorials, you can remove the created containers by running the following:
+#### Ubuntu/MacOS
 
 ```bash
-docker-compose down
+# RUN ALL NEEDED SERVICES IN DOCKER (RabbitMQ, Redis, MongoDB, SQL Server)
+# - Creates all needed Docker Volumns 
+# - Executes docker-compose to create services
+cd ./examples
+sudo chmod +x ./setup-demo-services.sh
+./setup-demo-services.sh
+
+# START THE DEMO APPLICATIONS (Use Two Terminals)
+# Terminal 1 (Subscriber):
+cd ./Demo/src/Demo.Subscriber/
+dotnet run
+
+# Terminal 2 (WebApi)
+cd ./examples/Demo/src/Demo.WebApi/
+dotnet run
 ```
 
-The tutorials provided several working examples that are beyond your typical *Hello World* code examples.  While this makes each example longer, it provides the reader with even a better understanding of how NetFusion can be utilized.
+The tutorials listed on the side menu are in the order best followed for leaning.
+
+The tutorials provided several working examples that are beyond your typical *Console.Writeline("Hello World")* code examples.  While this makes each example longer, it provides the reader with even a better understanding of how NetFusion can be utilized.
+
+When completed with the tutorials, you can remove the created containers and volumes by running the following after stopping both the running projects:
+
+#### Windows
+
+```bash
+delete-demo-services.cmd
+```
+
+#### Ubuntu/MacOS
+
+```bash
+sudo chmod +x ./delete-demo-services.sh
+./delete-demo-services.sh
+```
 
 ### Notes
 
 * Each example provides the complete source code that can be copied as each tutorial is completed.
 * The shell commands to create a blank file and edit it within the *Nano* editor have been provided.  The code can be copied into the editor and saved.  This works great on Ubuntu and MacOS.  This allows me to quickly test all the examples.  However, if you are on Windows (sorry), you can create the file within your IDE and copy the corresponding code (or find command line equivalents).  Also, [Windows Subsystem for Linux](https://docs.microsoft.com/en-us/windows/wsl/install-win10) can be used.
+
