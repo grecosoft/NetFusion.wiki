@@ -40,7 +40,7 @@ The following shows how to install the template from a *NuGet* package and creat
 
 This will install the package and will now be listed as an available template:
 
-![IMAGE](./img/tools/templates.microservice.nuget.installed.png)
+![IMAGE](./img/tools/templates.microservice.installed.png)
 
 2. Create directory named for the solution.
 
@@ -63,8 +63,6 @@ The following shows how to install and execute the template from source to creat
 2. Install the template from source so it can be used by the *dotnet new* command line.
 
 * $ dotnet new --install /home/user/workspace/NetFusion/tools/dotnet/Templates/MicroService
-
-![IMAGE](./img/tools/templates.microservice.installed.png)
 
 3. Create directory named for the solution.
 
