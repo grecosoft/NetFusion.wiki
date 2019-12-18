@@ -303,7 +303,7 @@ public void ConfigureServices(IServiceCollection services)
                 config.AddSingleton<IValidationService, CustomValidationService>();
             });
 
-    services.AddMvc();
+    services.AddControllers();
 }
 ```
 

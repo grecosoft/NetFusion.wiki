@@ -32,7 +32,7 @@ Below shows the above to configurations:
             })
          .Compose();
 
-     services.AddMvc();
+     services.AddControllers(); 
  }
 ```
 

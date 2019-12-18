@@ -32,52 +32,55 @@ The following shows the *Program* class with the additional code added to start 
 
 ```C#
 using System.Threading.Tasks;
-using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Container;
 using NetFusion.Builder;
 
 namespace Demo.WebApi
 {
-    // Initializes the application's configuration and logging then delegates
+    // Initializes the application's configuration and logging then delegates 
     // to the Startup class to initialize HTTP pipeline related settings.
     public class Program
     {
         public static async Task Main(string[] args)
         {
-            IWebHost webHost = BuildWebHost(args);
-
+            IHost webHost = BuildWebHost(args);
+            
             var compositeApp = webHost.Services.GetService<ICompositeApp>();
-            var lifetime = webHost.Services.GetService<IApplicationLifetime>();
+            var lifetime = webHost.Services.GetService<IHostApplicationLifetime>();
 
             lifetime.ApplicationStopping.Register(() =>
             {
                 compositeApp.Stop();
             });
-
+                  
             await compositeApp.StartAsync();
-            await webHost.RunAsync();
+            await webHost.RunAsync();    
         }
 
-        private static IWebHost BuildWebHost(string[] args)
+        private static IHost BuildWebHost(string[] args) 
         {
-            return WebHost.CreateDefaultBuilder(args)
+            return Host.CreateDefaultBuilder(args)
+                .ConfigureWebHostDefaults(webBuilder =>
+                {
+                    webBuilder.UseStartup<Startup>();
+                })
                 .ConfigureAppConfiguration(SetupConfiguration)
                 .ConfigureLogging(SetupLogging)
-                .UseStartup<Startup>()
                 .Build();
         }
 
-        private static void SetupConfiguration(WebHostBuilderContext context,
+        private static void SetupConfiguration(HostBuilderContext context, 
             IConfigurationBuilder builder)
         {
             builder.AddAppSettings(context.HostingEnvironment);
         }
 
-        private static void SetupLogging(WebHostBuilderContext context,
+        private static void SetupLogging(HostBuilderContext context, 
             ILoggingBuilder builder)
         {
             builder.ClearProviders();
@@ -103,8 +106,6 @@ The following shows the *Startup* class's *ConfigureService* method accessing th
 ```C#
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NetFusion.Builder;
@@ -112,11 +113,10 @@ using NetFusion.Messaging.Plugin;
 using NetFusion.Rest.Server.Plugin;
 using NetFusion.Settings.Plugin;
 using NetFusion.Web.Mvc.Plugin;
-using Demo.App.Plugin;
-using Demo.Domain.Plugin;
-using Demo.Infra.Plugin;
-using Demo.WebApi.Plugin;
-using Demo.Core.Plugin;
+using Claims.Diary.App.Plugin;
+using Claims.Diary.Domain.Plugin;
+using Claims.Diary.Infra.Plugin;
+using Claims.Diary.WebApi.Plugin;
 
 namespace Demo.WebApi
 {
@@ -131,7 +131,7 @@ namespace Demo.WebApi
         {
             _configuration = configuration;
         }
-
+        
         public void ConfigureServices(IServiceCollection services)
         {
             services.CompositeContainer(_configuration)
@@ -142,24 +142,37 @@ namespace Demo.WebApi
                     config.EnableRouteMetadata = true;
                 })
                 .AddRest()
-
-                .AddPlugin<CorePlugin>()
+ 
                 .AddPlugin<InfraPlugin>()
                 .AddPlugin<AppPlugin>()
                 .AddPlugin<DomainPlugin>()
                 .AddPlugin<WebApiPlugin>()
                 .Compose();
 
-            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddCors();
-
-            services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+            services.AddControllers();    
         }
 
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env)
-        {
-            app.UseAuthentication();
-            app.UseMvc();
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        { 
+            app.UseHttpsRedirection();
+            app.UseRouting();
+            app.UseAuthorization();
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+            });
+
+            string viewerUrl = _configuration.GetValue<string>("Netfusion:ViewerUrl");
+            if (! string.IsNullOrWhiteSpace(viewerUrl))
+            {
+                app.UseCors(builder => builder.WithOrigins(viewerUrl)
+                    .AllowAnyMethod()
+                    .AllowCredentials()
+                    .WithExposedHeaders("WWW-Authenticate","resource-404")
+                    .AllowAnyHeader());
+            }
         }
     }
 }

@@ -39,7 +39,7 @@ public void ConfigureServices(IServiceCollection services)
         .AddPlugin<WebApiPlugin>()
         .Compose();
 
-    services.AddMvc();
+    services.AddControllers();
 }
 ```
 

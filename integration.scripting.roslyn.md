@@ -39,7 +39,7 @@ public void ConfigureServices(IServiceCollection services)
         .AddPlugin<WebApiPlugin>()
         .Compose();
 
-    services.AddMvc();
+    services.AddControllers();
 }
 ```
 
@@ -47,7 +47,7 @@ This example will create a student domain entity for illustration.  The class al
 
 ```bash
 touch ./src/Components/Demo.Domain/Entities/Student.cs
-nano ./src/Components/Demo.Domain/Entities/Student.cs 
+nano ./src/Components/Demo.Domain/Entities/Student.cs
 ```
 
 **Note**:  This class my already exist from a prior example.

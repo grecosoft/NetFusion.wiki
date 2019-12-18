@@ -52,7 +52,7 @@ public class Startup
             .AddPlugin<WebApiPlugin>()
             .Compose();
 
-        services..AddMvc();
+        services.AddControllers();
     }
 }
 ```
@@ -64,37 +64,47 @@ nano ./src/Demo.WebApi/Program.cs
 ```
 
 ```C#
-public class Program
+namespace Claims.Diary.WebApi
 {
-    public static async Task Main(string[] args)
+    public class Program
     {
-        IWebHost webHost = BuildWebHost(args);
-
-        var compositeApp = webHost.Services.GetService<ICompositeApp>();
-        var lifetime = webHost.Services.GetService<IApplicationLifetime>();
-
-        lifetime.ApplicationStopping.Register(() =>
+        public static async Task Main(string[] args)
         {
-            compositeApp.Stop();
-        });
+            IHost webHost = BuildWebHost(args);
+            
+            var compositeApp = webHost.Services.GetService<ICompositeApp>();
+            var lifetime = webHost.Services.GetService<IHostApplicationLifetime>();
 
-        await compositeApp.StartAsync();
-        await webHost.RunAsync();
-    }
+            lifetime.ApplicationStopping.Register(() =>
+            {
+                compositeApp.Stop();
+            });
+                  
+            await compositeApp.StartAsync();
+            await webHost.RunAsync();    
+        }
 
-    private static IWebHost BuildWebHost(string[] args)
-    {
-        return WebHost.CreateDefaultBuilder(args)
-            .ConfigureAppConfiguration(SetupConfiguration)
-            .UseStartup<Startup>()
-            .Build();
-    }
+        private static IHost BuildWebHost(string[] args) 
+        {
+            return Host.CreateDefaultBuilder(args)
+                .ConfigureWebHostDefaults(webBuilder =>
+                {
+                    webBuilder.UseStartup<Startup>();
+                })
+                .ConfigureAppConfiguration(SetupConfiguration)
+                .ConfigureLogging(SetupLogging)
+                .Build();
+        }
 
-    private static void SetupConfiguration(WebHostBuilderContext context,
-        IConfigurationBuilder builder)
-    {
-        // The following calls an extension method to add configuration providers
-        builder.AddAppSettings(context.HostingEnvironment);
+        private static void SetupConfiguration(HostBuilderContext context, 
+            IConfigurationBuilder builder)
+        {
+            // The following calls an extension method to add configuration
+            // providers
+            builder.AddAppSettings(context.HostingEnvironment);
+        }
+
+        // ...
     }
 }
 ```

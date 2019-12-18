@@ -60,7 +60,7 @@ public class Startup
                 overrides.AddSingleton<ISerializationManager>(serializer);
             });
 
-        services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+        services.AddControllers(); 
     }
 
     // ...

@@ -107,7 +107,7 @@ public void ConfigureServices(IServiceCollection services)
         .AddPlugin<WebApiPlugin>()
         .Build();
 
-    services.AddMvc();
+    services.AddControllers();    
 }
 ```
 

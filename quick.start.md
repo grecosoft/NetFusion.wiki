@@ -11,9 +11,9 @@ This section explains how to get up and running with a Microservice that can be 
 * Augments Microsoft's generic service-host configuration without any changes.
 * Provides a set of plugins based on common technologies:  RabbitMq, AQMP, Redis, MongoDB, ...
 
-## Install .NET Core 2.2
+## Install .NET Core 3.1
 
-Install the version 2.2 of .NET Core by following the instructions specific to your operating system.  The next release will be updated to 3.0 of .NET Core.
+Install the version 3.1 of .NET Core by following the instructions specific to your operating system. 
 
 [Download]( https://dotnet.microsoft.com/download )
 
@@ -54,10 +54,10 @@ dotnet new --install NetFusion.Templates.MicroService
 # Create new Solution:
 mkdir Mfg.Quality
 cd Mfg.Quality
-dotnet new nf.micro-srv --port 6062 --service-name Mfg-quality-api
+dotnet new nf.micro-srv --port 6062 --service-name mfg-quality-api
 
 # Build and Run Microservice:
-dotnet restore
+dotnet build
 cd src/Mfg.Quality.WebApi
 dotnet run
 

@@ -251,10 +251,7 @@ public void ConfigureServices(IServiceCollection services)
         .AddPlugin<WebApiPlugin>()
         .Compose();
 
-    services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
-    services.AddCors();
-
-    services.AddMvc();
+    services.AddControllers(); 
 }
 ```
 
