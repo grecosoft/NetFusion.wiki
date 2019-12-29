@@ -8,7 +8,7 @@ To increase developer productivity, a custom project template has been created s
 * __WebApi__: The host application providing a REST Api.
 * __Tests__: XUnit based test project.
 
-The following contains an overview of the Microservice template.  For additional details please reference the [Microservice Template(./tools.dotnet.templates.microservice)] topic.
+The following contains an overview of the Microservice template.  For additional details please reference the [Microservice Template](./tools.dotnet.templates.microservice) topic.
 
 ## Creating Solution
 
