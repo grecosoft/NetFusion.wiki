@@ -38,7 +38,7 @@ When the solution is generated, the *Solution.Context* token shown below and in 
 
 ---
 
-* __Components/Solution.Infra__:  Contains components dependent on specific technologies such as:
+* __Components/Solution.Infra__:  Contains components dependent on specific technologies:
   * *Repositories*:  Repositories have dependencies on database access libraries. 
   
   * *Adapters*:  An adapter is a component that calls out to another service and adapts the response into domain-entities used within its solution.  For example, this is where a HTTP call to another service's REST API would be placed.
