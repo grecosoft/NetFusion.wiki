@@ -1,4 +1,4 @@
-# Microservice Solution
+# Microservice Solution Overview
 
 To increase developer productivity, a custom project template has been created similar to Microsoft's *webapi* template.  However, this template will create a solution consisting of the following projects:
 
@@ -7,6 +7,8 @@ To increase developer productivity, a custom project template has been created s
 * __Infra__: Contains any classes that are implementation specific such as repositories or calls to external services.
 * __WebApi__: The host application providing a REST Api.
 * __Tests__: XUnit based test project.
+
+The following contains an overview of the Microservice template.  For additional details please reference the [Microservice Template(./tools.dotnet.templates.microservice)] topic.
 
 ## Creating Solution
 
@@ -119,10 +121,7 @@ The following is an example executing the URL:
 
 ## Running Web Host as Docker Container
 
-Running the generated Microservice in Docker is optional.  The generated solution contains the following Docker required files:
-
-* **Dockerfile**:  This generated Docker file builds the solution and a corresponding Docker image from which a container can be created.  Building the source within a container and not locally, assures there are no local dependencies being referenced.  The *Dockerfile* can also be used as part of the build process to generate the Microservice's image.  Using the same docker file as part of the automated build process assures that the build does not require local installations of the correct .NET Core Framework.  The first part of the *Dockerfile* uses the base .NET Core SDK image to build the source, run tests, and publish the service's binaries.  After this, the non-SDK version of the .NET Core image is used to build the image containing the binaries from the build step.  This results in the final image being smaller.
-* **docker-compose.yml**:  This file contains instructions to invoke the *Dockerfile* and create a container running the service.  
+Running the generated Microservice in Docker is optional. 
 
 Make sure that the service is not currently running outside of Docker as discussed in the prior section.  As mentioned before, when running locally or within Docker, the same port is used so any clients accessing the Microservice need not be changed.  Complete the following to run the Microservice as a Docker container from within the *Accounting.Audit* directory:
 
