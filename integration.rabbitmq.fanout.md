@@ -24,7 +24,7 @@ nano ./src/Components/Demo.Domain/Events/TemperatureReading.cs
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.Domain.Events
+namespace Demo.Subscriber.Events
 {
     public class TemperatureReading : DomainEvent
     {
@@ -124,7 +124,7 @@ nano ./src/Demo.Subscriber/Events/TemperatureReader.cs
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.Domain.Events
+namespace Demo.Subscriber.Events
 {
     public class TemperatureReading : DomainEvent
     {
@@ -150,7 +150,7 @@ nano ./src/Demo.Subscriber/SampleFanoutHandler.cs
 
 ```C#
 using System;
-using Demo.Domain.Events;
+using Demo.Subscriber.Events;
 using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 using NetFusion.RabbitMQ.Subscriber;

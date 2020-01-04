@@ -48,7 +48,6 @@ nano ./src/Components/Demo.Domain/Commands/RegisterCustomerCommand.cs
 ```
 
 ```C#
-using NetFusion.Messaging;
 using NetFusion.Messaging.Types;
 using Demo.Domain.Entities;
 

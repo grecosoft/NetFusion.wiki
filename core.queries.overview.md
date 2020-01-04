@@ -134,7 +134,6 @@ nano ./src/Components/Demo.Domain/Adapters/ISalesDataAdapter.cs
 
 ```C#
 using System.Threading.Tasks;
-using Demo.Domain.Entities;
 
 namespace Demo.Domain.Adapters
 {

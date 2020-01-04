@@ -49,7 +49,7 @@ nano ./src/Components/Demo.Infra/Repositories/GeographicDB.cs
  namespace Demo.Infra.Repositories
  {
     [ConfigurationSection("netfusion:mongoDB:geographicDB")]
-    public class GeographicDB : MongoSettings
+    public class GeographicDb : MongoSettings
     {
 
     }
@@ -87,12 +87,15 @@ nano ./src/Components/Demo.Domain/Entities/StateInfo.cs
 ```
 
 ```C#
-public class StateInfo
+namespace Demo.Domain.Entities
 {
-    public string Id { get; set; }
-    public string State { get; set; }
-    public string Capital { get; set; }
-    public string ZipCode { get; set; }  
+    public class StateInfo
+    {
+        public string Id { get; set; }
+        public string State { get; set; }
+        public string Capital { get; set; }
+        public string ZipCode { get; set; }  
+    }
 }
 ```
 
@@ -104,9 +107,8 @@ nano ./src/Components/Demo.Infra/Repositories/StateInfoMap.cs
 ```
 
 ```C#
-using System;
-using NetFusion.MongoDB;
 using Demo.Domain.Entities;
+using NetFusion.MongoDB;
 
 namespace Demo.Infra.Repositories
 {
@@ -133,6 +135,7 @@ nano ./src/Components/Demo.Domain/Repositories/IStateInfoRepository.cs
 
 ```C#
 using System.Threading.Tasks;
+using Demo.Domain.Entities;
 
 namespace Demo.Domain.Repositories
 {
@@ -154,9 +157,9 @@ nano ./src/Components/Demo.Infra/Repositories/StateInfoRepository.cs
 ```C#
 using System.Linq;
 using System.Threading.Tasks;
+using Demo.Domain.Entities;
 using MongoDB.Driver;
 using NetFusion.MongoDB;
-using Demo.Domain.Entities;
 using Demo.Domain.Repositories;
 
 namespace Demo.Infra.Repositories
@@ -165,7 +168,7 @@ namespace Demo.Infra.Repositories
     {
         private IMongoCollection<StateInfo> StateInfoColl { get; }
 
-        public StateInfoRepository(IMongoDbClient<GeographicDB> geographicDb)
+        public StateInfoRepository(IMongoDbClient<GeographicDb> geographicDb)
         {
             this.StateInfoColl = geographicDb.GetCollection<StateInfo>();
         }
@@ -228,7 +231,7 @@ namespace Demo.WebApi.Controllers
 
         public StateInfoController(IStateInfoRepository stateInfoRep)
         {
-            this.StateInfoRep = stateInfoRep;
+            StateInfoRep = stateInfoRep;
         }
 
         [HttpPost]

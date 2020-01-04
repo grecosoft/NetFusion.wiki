@@ -343,7 +343,7 @@ nano ./src/Components/Demo.Core/Plugin/ICalculatorModule.cs
 using System.Collections.Generic;
 using NetFusion.Bootstrap.Plugins;
 
-namespace Demo.Core
+namespace Demo.Core.Plugin
 {
     public interface ICalculatorModule : IPluginModuleService
     {
@@ -483,6 +483,7 @@ nano ./src/Components/Demo.App/Plugin/Modules/LifeCycleModule.cs
 ```
 
 ```C#
+using Demo.Core.Plugin;
 using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Plugins;
 
@@ -576,6 +577,7 @@ nano ./src/Components/Demo.Core/DefaultCalculateService.cs
 
 ```C#
 using System.Linq;
+using Demo.Core.Plugin;
 
 namespace Demo.Core
 {
@@ -708,6 +710,7 @@ nano ./src/Components/Demo.App/CalculateService.cs
 ```C#
 using System.Linq;
 using Demo.Core;
+using Demo.Core.Plugin;
 
 namespace Demo.App
 {
@@ -802,7 +805,7 @@ nano ./src/Components/Demo.App/Plugin/Modules/LifeCycleModule.cs
 ```
 
 ```C#
-using Demo.Core;
+using Demo.Core.Plugin;
 using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Plugins;
 
@@ -1075,7 +1078,7 @@ nano ./src/Components/Demo.App/Plugin/Modules/LifeCycleModule.cs
 ```C#
 using System;
 using System.Threading.Tasks;
-using Demo.Core;
+using Demo.Core.Plugin;
 using Microsoft.Extensions.Logging;
 using NetFusion.Bootstrap.Plugins;
 

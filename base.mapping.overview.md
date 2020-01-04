@@ -221,7 +221,6 @@ nano ./src/Demo.WebApi/Models/StudentListingSummary.cs
 ```
 
 ```C#
-using System;
 namespace Demo.WebApi.Models
 {
     public class StudentListingSummary
