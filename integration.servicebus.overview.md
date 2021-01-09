@@ -1,8 +1,8 @@
 # Azure Service Bus Plugin Overview
 
-The **NetFusion.Azure.ServiceBus** plugin extends the main messaging pipeline defined by the **NetFusion.Messaging** plugin. When a ***NetFusion*** based Microservice bootstraps, the *ServiceBus* plugin adds an implementation of the *IMessagePublisher* interface to the collection of processors invoked when a message is published. All messages, regardless of the implementation technology used to deliver the message, are published by injecting the *IMessagingService* contract into a dependent component such as a WebApi controller.
+The **NetFusion.Azure.ServiceBus** plugin extends the main messaging pipeline defined by the core **NetFusion.Messaging** plugin. When a ***NetFusion*** based Microservice bootstraps, the *ServiceBus* plugin adds an implementation of the *IMessagePublisher* interface to the collection of processors invoked when a message is published. All messages, regardless of the implementation technology used to deliver the message, are published by injecting the *IMessagingService* contract into a dependent component such as a WebApi controller.
 
-As with all other messaging delivery plugins, the *ServiceBus* plugin allows for easy configuration of different messaging pattern exchanges between publishers and consumers. The plugin when bootstrapped, finds all topic and queue definitions to be created and issues commands to the *ServiceBus REST Management Api*. 
+As with all other messaging delivery plugins, the *ServiceBus* plugin allows for easy configuration of different messaging pattern exchanges between publishers and consumers. The plugin when bootstrapped, finds all topic, queue, and subscription definitions to be created and issues commands to the *ServiceBus REST Management Api*. 
 
 ## Supported Messaging Patterns ##
 

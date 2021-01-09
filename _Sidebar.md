@@ -47,6 +47,7 @@
 
 * **Azure Service Bus**
 	* [Overview](./integration.servicebus.overview)
+	* [Setup](./integration.servicebus.setup)
 	* [Examples](./integration.servicebus.examples)
 	* [Design](./integration.servicebus.design) 
 

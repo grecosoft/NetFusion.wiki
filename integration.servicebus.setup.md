@@ -1,0 +1,117 @@
+# Azure Service Bus Plugin Setup #
+
+This section provides instructions on the following:
+
+* Add NuGet package to needed projects
+* Add the ServiceBus plugin to each host
+* Create an Azure Service Bus Namespace
+* Add namespace connection string to each host
+
+The examples within the next section extend the demo solution used by the other examples. This demo solution can be found here:
+
+## Configure Plugin
+
+After the sample demo solution code is local, the first step is to install the **NetFusion.Azure.ServiceBus** plugin NuGet package. The solution has two host projects representing the Publisher and Subscriber roles.  The Publisher project follows the common DDD Microservice structure while the Subscriber is a simple console application.  Normally, both Microservices would be structured as the Publisher project.  The following are the names of the two service host projects:
+
+* **Publisher**:  Demo.WebApi
+* **Subscriber**: Demo.Subscriber
+
+The Publishing WebApi has component projects for each of the following:  Domain, Application, and Infrastructure.  At the command line or from within a development IDE, add the plugin NuGet to each of the following projects:
+
+``` batch
+$ dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Azure.ServiceBus
+$ dotnet add ./src/Demo.Subscriber/Demo.Subscriber.csproj package NetFusion.Azure.ServiceBus
+$ dotnet restore
+```
+
+Next, invoke the ***AddAzureSerivceBus*** method on the composite containers of both the Publisher and Subscribing host applications.  This code is found in the *Setup.cs* file of the Publisher and the *Program.cs* file of the Subscribing console application.
+
+``` C#
+public void ConfigureServices(IServiceCollection services)
+{
+    services.CompositeContainer(_configuration)
+      .AddSettings()
+      .AddAzureServiceBus()
+
+      .AddPlugin<InfraPlugin>()
+      .AddPlugin<AppPlugin>()
+      .AddPlugin<DomainPlugin>()
+      .AddPlugin<WebApiPlugin>()
+      .Compose();
+
+  	services.AddControllers();
+}
+```
+
+After configuring an Azure Service Bus Namespace within the next sections, the only remaining steps are:
+
+* Add the connection string to the Azure Service Bus Namespace to the host application sittings files.
+* Create Commands and Domain-Events then specify the Queues and Topics to which they should be sent.
+* Subscribe to the Queues and Topics to receive messages. 
+
+## Azure Service Bus
+
+This section shows the steps to define a Service Bus Namespace to which the Publishing and Subscribing applications will use to integrate by sending Commands and Publishing Domain-Events.
+
+After logging in the Azure portal, complete the following to create a Service Bus Namespace and obtain its connection string:
+
+- Navigate to the Resource Group Section and create a new group.  This example will use the name *netfusion-examples* as follows:
+
+  ![IMAGE](./img/servicebus/resourcegroup-create.png)
+
+- After created, navigate to the resource so the Service Bus Namespace can be defined.
+
+- Select the Add option and search for Service Bus.
+
+  ![IMAGE](./img/servicebus/servicebus-adding.png)
+
+- After selecting the create option, a screen will appear allowing the name of the Namespace to be entered.  This example will use a Namespace named *netfusion-demo*:
+
+  ![IMAGE](./img/servicebus/namespace-define.png)
+
+- The Standard pricing Tier should be selected.  The Basic Tier will only allow Queues to be created and not Topics.  Once completed, select the *Go to resource* navigation button.
+
+![IMAGE](./img/servicebus/namespace-creating.png)
+
+- The last step is to obtain the connection string to be used in code to connect to the Namespace.
+
+- On the left side navigation menu, click on the *Shared access policies link*.
+
+  ![IMAGE](./img/servicebus/namespace-overview.png)
+
+- Then on the next screen, select the *RootManageSharedAccessKey* policy.
+
+  ![IMAGE](./img/servicebus/access-policy.png)
+
+- On the next screen copy the *Primary Connection String* to your clipboard.
+
+  ![IMAGE](./img/servicebus/namespace-connection.png)
+
+## Host Application Settings 
+
+Add the following section to the *appsettings.json* for the following two project:
+
+* **Publisher**:  Demo.WebApi
+* **Subscriber**: Demo.Subscriber
+
+The following adds the section to the settings where the NetFusion.Azure.SerivceBus plugin reads its configuration. Define the Namespace as follows:
+
+``` json
+{
+   "netfusion":
+    {
+        "azure": {
+            "serviceBus": {
+                "namespaces": [
+                  {
+                    "name": "netfusion-demo",
+                    "connString": "[copy connection string here]"
+                  }
+                ]
+            }
+        }
+    }
+}
+```
+
+Now that the Plugin has been configured, each of the examples in the next section can be completed.
