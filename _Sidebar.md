@@ -46,9 +46,9 @@
   * [Overview](./integration.serialization.overview)
 
 * **Azure Service Bus**
-	* [Overview](./integration.serivcebus.overview)
+	* [Overview](./integration.servicebus.overview)
 	* [Examples](./integration.servicebus.examples)
-	* [Design](./integration.serivcebus.design) 
+	* [Design](./integration.servicebus.design) 
 
 * **RabbitMQ**
 	[(Design)](./infrastructure.rabbitmq.design)
