@@ -606,6 +606,173 @@ Test sending a command by starting both the subscribing and publishing services 
 
 ### Domain-Event Published to Topic with Subscriptions
 
+Unlike the Command based scenarios where the message is only received by one of the subscribers bound to a queue, a message delivered to a topic is received by all subscribers.  The other difference is that the publishing service does not know of any specific subscriber and the number can vary overtime.  
+
+The following shows an example of a domain-event being received multiple running consumers.
+
+#### Publishing Service (Demo.Web)
+
+Create the following event to represent real-estate listing with the following directory: Demo.Domain/Events
+
+``` C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Domain.Events
+{
+    public class NewListing : DomainEvent
+    {
+        public string DataSource { get; set; }
+        public string SourceId { get; set; }
+        public decimal ListedPrice { get; set; }
+        public string Realtor { get; set; }
+        public int SquareFeet { get; set; }
+        public int ZipCode { get; set; }
+        public string Zip { get; set; }
+    }
+}
+```
+
+As with the other examples, add an entry to the NamespaceRegistry class contained within the Demo.Infra project to specify to which queue the domain-event should be delivered when published:
+
+``` C#
+using Demo.Domain.Commands;
+using Demo.Domain.Events;
+using NetFusion.Azure.ServiceBus.Namespaces;
+
+namespace Demo.Infra
+{
+    public class NamespaceRegistry : NamespaceRegistryBase
+    {
+        public NamespaceRegistry() : base("netfusion-demo") { }
+
+        protected override void OnDefineNamespace()
+        {            
+            CreateTopic<NewListing>("property-listing");
+        }
+    }
+}
+```
+
+If the publishing service is started, the topic will be created within Azure and listed on the portal:
+
+![IMAGE](./img/servicebus/scenario4-created-topic.png)
+
+These are the only declarations needed needed to dispatch a domain-event to a topic from the publishing service.
+
+#### <u>Subscribing Service</u> (Demo.Subscriber) 
+
+Next, add the code to the subscribing service.  First add a domain-event class having the same serialization structure as defined by the publishing service to the following directory:  Demo.Subscriber/Events
+
+``` C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Subscriber.Events
+{
+    public class NewListing : DomainEvent
+    {
+        public string DataSource { get; set; }
+        public string SourceId { get; set; }
+        public decimal ListedPrice { get; set; }
+        public string Realtor { get; set; }
+        public int SquareFeet { get; set; }
+        public string ZipCode { get; set; }
+        public string State { get; set; }
+    }
+}
+```
+
+The add the following class to subscribe a method handler to the topic to the following directory: Demo.Subscriber/
+
+``` C#
+using System;
+using Demo.Subscriber.Events;
+using NetFusion.Azure.ServiceBus.Subscriber;
+using NetFusion.Common.Extensions;
+using NetFusion.Messaging;
+
+namespace Demo.Subscriber
+{
+    public class PropertyListingHandler : IMessageConsumer
+    {
+        [TopicSubscription("netfusion-demo", "property-listing", "all-properties")]
+        public void OnPropertyListed(NewListing domainEvent)
+        {
+            Console.WriteLine(domainEvent.ToIndentedJson());
+        }
+    }
+}
+```
+
+After starting both the publishing and subscribing services, post the following message:
+
+![IMAGE](./img/servicebus/scenario4-example.png)
+
+When the subscribing service is bootstrapped, a subscription is created on the topic as follows:
+
+![IMAGE](./img/servicebus/scenario4-subscription.png)
+
+Note that within the Plugin file defined for each service, there is a property named **HostCode** that should be specified as follows:
+
+![IMAGE](./img/servicebus/scenario4-hostcode.png)
+
+This value is appended to the start of the specified subscription specified on the TopicSubscription attribute.  This is used to make the subscription name unique per Microservice.  Also note that if another subscriber service is executed at the command line, the published domain-events are processed similar to queues in that they are only sent to one service for processing.  
+
 ### Domain-Event Published to Topic with Filtered Subscriptions
 
-### Domain-Event Published to Topic with Filtered Subscriptions (Fanout)
+This example extends the prior by creating another subscription with a filter limiting the events delivered to the subscription. Since the Plugin creates all the needed queues, topics, and subscriptions consistently and not manually for each case, there need to be a method of augmenting the subscriptions.  Filters are specified on a given subscription.  This example will show how to another subscription and specify a filter.
+
+First, add another message handler to the *PropertyListingHandler* class as follows:
+
+``` C#
+[TopicSubscription("netfusion-demo", "property-listing", "expensive-properties")]
+public void OnExpensivePropertyListed(NewListing domainEvent)
+{
+  Console.WriteLine(domainEvent.ToIndentedJson());
+}
+```
+
+Next, a filter needs to be specified to define the criteria for an expensive property.  For this we will assume that any property over 250K will be classified as expensive.  The expressions on which the filters are based use a subset of sql and can only reference Application and System defined properties.  Since this filter requires the ListedPrice, this value needs to be added to the Application dictionary when the message is published.  The following show how this is accomplished.  Within the publishing service, update the NamespaceRegistery contained within the Demo.Infra project the the call to CreateTopic now looks as follows:
+
+``` C#
+CreateTopic<NewListing>("property-listing", config =>
+{
+	config.SetBusMessageProps((bm, m) =>
+  {
+  	bm.ApplicationProperties["price"] = m.ListedPrice;
+  });
+});
+```
+
+The above specifies a delegate that is invoked before the message is published to Azure Service Bus.  Within this method, an application property named price is added containing the value of the published event's ListedPrice Property.  Now with the filter is specified, it can reference the price.
+
+Within the NamespaceRegistry file contained with the Demo.Subscriber project, add the following to define the filter on the subscription:
+
+``` C#
+using Azure.Messaging.ServiceBus.Administration;
+using Demo.Subscriber.Commands;
+using NetFusion.Azure.ServiceBus.Namespaces;
+
+namespace Demo.Subscriber
+{
+    public class NamespaceRegistry : NamespaceRegistryBase
+    {
+        public NamespaceRegistry() : base("netfusion-demo") { }
+
+        protected override void OnConfigureSubscriptions()
+        {
+            Subscription("property-listing", "expensive-properties", config =>
+            {
+                config.AddRule("expensive", new SqlRuleFilter("price > 250000") );
+            });
+        }
+    }
+}
+```
+
+Next, stop and restart the two services.  When the subscription service is bootstrapped, an additional subscription will be created with an associated filter:
+
+![IMAGE]()
+
+Test the filter by publishing several messages with varying prices.
+
+### Domain-Event Published to Topic with Fanout Subscriptions
