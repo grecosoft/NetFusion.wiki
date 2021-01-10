@@ -452,9 +452,157 @@ Notes:  Since the communication is completely asynchronous, the publishing and s
 
 Also notice how the MessageId and CorrelationId values are the same on the reply messages.  These two properties can be used by the publishing service to correlate the prior sent command to the later received response.
 
-### Command Sent to Queue with Immediate Correlated Response (RPC)
+### Scenario: Command Sent to Queue with Immediate Correlated Response (RPC)
 
-This messaging pattern is not directly support by Azure Service Bus.  This example is almost identical to the prior example, however, the reply to the sendt command is returned while the publisher awaits a response on a reply queue.  
+This messaging pattern is not directly support by Azure Service Bus.  This example is almost identical to the prior example, however, the reply to the sent command is returned while the publisher awaits a response on a reply queue.  The pattern is implemented as follows:
+
+- The Subscriber service defines queues on which it will receive RPC commands.  
+- Unlike the other messaging patterns, multiple RPC commands can be received on the same queue.  This provides for efficient use of queues since by the very nature of RPC commands they are short lived.  To distinguish the message within the queue, and associate it with with a specific subscribing service message handler, the command has an associated Message Namespace.  
+- The Publisher for each RPC queue to which it sends messages, the Plugin automatically creates a corresponding reply queue.  These queues are marked as being auto-deleted so they are automatically cleaned up once a Microserivces terminates.
+- When running within a Microservice architecture, multiple instances of the same service will be executing.  Therefore, the RPC reply queue is created unique to each running instance.  
+- Also having multiple Subscribing Microserivces running allows for RPC commands to be distributed over the running instances since all subscribers process the same queue.
+
+#### <u>Subscribing Service</u> (Demo.Subscriber)
+
+Define the following RPC based command and response type within the Demo.Subscriber/Commands directory:
+
+``` C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Subscriber.Commands
+{
+    [MessageNamespace("demo.examples.cal.range")]
+    public class CalculateRange : Command<ValueRange>
+    {
+        public int[] Values { get; set; }
+    }
+}
+```
+
+``` C#
+namespace Demo.Subscriber.Commands
+{
+    public class CarFaxUpdateResult
+    {
+        public string ReportId { get; set; }
+        public string ReportUrl { get; set; }
+        public string ResultStatus { get; set; }
+    }
+}
+```
+
+Notice how the command is decorated with the MessageNamespace attribute used to identify the command's namespace.
+
+Next, update the NamespaceRegistry class to specify that a queue named *BizCalculations* should be created to receive RPC based commands as follows:
+
+``` C#
+using Demo.Subscriber.Commands;
+using NetFusion.Azure.ServiceBus.Namespaces;
+
+namespace Demo.Subscriber
+{
+    public class NamespaceRegistry : NamespaceRegistryBase
+    {
+        public NamespaceRegistry() : base("netfusion-demo") { }
+
+        protected override void OnDefineNamespace()
+        {
+            CreateRpcQueue("BizCalculations");
+        }
+    }
+}
+```
+
+Lastly, subscribe a handler method to the queue to process the received messages.  The handler will return the result which will be delivered back to the publisher on the reply queue specified on the sent command:
+
+```` C#
+using System;
+using System.Linq;
+using Demo.Subscriber.Commands;
+using NetFusion.Azure.ServiceBus.Subscriber;
+using NetFusion.Common.Extensions;
+using NetFusion.Messaging;
+
+namespace Demo.Subscriber
+{
+    public class CalculationHandler : IMessageConsumer
+    {
+        [RpcQueueSubscription("netfusion-demo", "BizCalculations")]
+        public ValueRange OnCalRange(CalculateRange command)
+        {
+            Console.WriteLine(command.ToIndentedJson());
+            return new ValueRange
+            {
+                MinValue = command.Values.Min(),
+                MaxValue = command.Values.Max()
+            };
+        }
+    }
+}
+````
+
+#### <u>Publishing Service</u> (Demo.WebApi)
+
+The publishing Microserivces only needs to define a command matching the same serialization format as expected by the subscribing service and specify that when published, it should be delivered to the *BizCalculations* RPC queue.  Add a class containing the command to the following directory of the publishing service: Demo.Domain/Commands
+
+``` C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Domain.Commands
+{
+    [MessageNamespace("demo.examples.cal.range")]
+    public class CalculateRange : Command<ValueRange>
+    {
+        public int[] Values { get; set; }
+    }
+}
+```
+
+``` C#
+namespace Demo.Domain.Commands
+{
+    public class ValueRange
+    {
+        public int MinValue { get; set; }
+        public int MaxValue { get; set; }
+    }
+}
+```
+
+Then update the *NamespaceRegistry* class so the command is delivered to the *BizCalculations* queue:
+
+``` C#
+using Demo.Domain.Commands;
+using NetFusion.Azure.ServiceBus.Namespaces;
+
+namespace Demo.Infra
+{
+    public class NamespaceRegistry : NamespaceRegistryBase
+    {
+        public NamespaceRegistry() : base("netfusion-demo") { }
+
+        protected override void OnDefineNamespace()
+        {
+            RouteToRpcQueue<CalculateRange>("BizCalculations");
+        }
+    }
+}
+```
+
+Lastly, add a WebApi controller method to which a post can be made to send the RPC command as follows:
+
+``` C#
+[HttpPost("command/rpc-response")]
+public async Task<IActionResult> RpcCommandResponse(CalculateRange command)
+{
+  var response = await _messaging.SendAsync(command);
+  return Ok(response);
+}
+```
+
+Test sending a command by starting both the subscribing and publishing services and posting a message to the WebApi controller.  Note that after 10 seconds the publisher will raise an exception if the message is not processed in time by the subscriber.  So if the subscribing service is not running, the request will be canceled after 10 seconds has elapsed.
+
+![IMAGE](./img/servicebus/scenario3-example.png)
 
 ### Domain-Event Published to Topic with Subscriptions
 
