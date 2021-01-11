@@ -2,7 +2,7 @@
 
 The following sections provide examples of the various supported messaging patterns.  After completing the Setup instructions, code is added to the Publishing and Subscribing hosts.  Based on a service's needs, it can be either publisher, subscriber, or both.  Also, based on the messaging pattern, a publishing service will often subscribe to response queues.  
 
-Microservices declare the Topics and Queue to which messages should be dispatched by deriving a class, for each Service Bus namespace, from the *NamespaceRegistryBase* class.  The derived implementation then overrides the base *OnDefineNamespace* method to define the queues and topics to be created.  Add the following class to the Demo.Infra project referenced by the *Demo.WebApp* service host:
+Microservices declare the Topics and Queue to which messages should be dispatched by deriving a class, for each Service Bus namespace, from the *NamespaceRegistryBase* class.  The derived implementation then overrides the base *OnDefineNamespace* method to define the queues and topics to be created.  Add the following class to the *Demo.Infra* project referenced by the *Demo.WebApp* service host:
 
 ``` c#
 using NetFusion.Azure.ServiceBus.Namespaces;
@@ -42,7 +42,7 @@ namespace Demo.Subscriber
 
 ### Commands
 
-Message patterns where Commands are sent to Queues, are based on a message exchange agreement between the Subscriber and the Publisher.  The subscriber defines the queue to which other Microservices send commands for the execution of business logic.  In this case, the subscriber defines the queue and also subscribes to process the received commands.  Commands are used to request an action, implemented by another Microservice, to be executed and may or may not have a response.  Since the subscriber declares the queue and is the service responsible for processing the command, it is also responsible for defining the structure of the command.  The command, created by the publishing Microservice, will be populated with all the information required by the subscribing service.  Command processing is based on the Competing-Consumer dispatch pattern where only one subscribing Microservice is delivered the command message for processing.  
+Message patterns where Commands are sent to Queues, are based on a message exchange agreement between the Subscriber and the Publisher.  The subscriber defines the queue to which other Microservices send commands for the execution of business logic.  In this case, the subscriber defines the queue and also subscribes to process the received commands.  Commands are used to request an action, implemented by another Microservice, to be executed and may or may not have a response.  Since the subscriber declares the queue and is the service responsible for processing the command, it is also responsible for defining the structure of the command.  The command, created by the publishing Microservice, will be populated with all the information required by the subscribing service.  Command processing is based on the *Competing-Consumer* dispatch pattern where only one subscribing Microservice is delivered the command message for processing.  
 
 ### Domain-Events
 
@@ -54,7 +54,7 @@ Commands often contain more information than Domain-Events since they must conve
 
 ## Messaging Pattern Examples
 
-The following sub sections provide examples of each support Messaging Pattern.  Before starting, open two shells pointing to the following directories for where the Publisher and Subscriber applications will be executed:
+The following sub sections provide examples of each support Messaging Pattern.  Before starting, open two shells pointing to the following directories where the Publisher and Subscriber applications will be executed:
 
 ``` bash
 NetFusion/examples/Demo/src/Demo.WebApi
@@ -67,7 +67,7 @@ This example shows sending a Command to a Subscriber defined queue where the Pub
 
 #### <u>Subscribing Service</u> (Demo.Subscriber)
 
-The Subscriber will define the Command and Queue for the business need it chooses to provide to other Publishing application services.  Within the Commands directory of the *Demo.Subscriber,* create the follow class representing the command other Microservices should send:
+The Subscriber will define the Command and Queue for the business need it chooses to provide to other Publishing application services.  Within the *Commands* directory of the *Demo.Subscriber,* create the follow class representing the command other Microservices should send:
 
 ``` C#
 using System;
@@ -86,7 +86,7 @@ namespace Demo.Subscriber.Commands
 }
 ```
 
-After defining the command, a Queue will be defined on which the Command will be received.  Update the NamespaceRegistry class defined above to reflect the following:
+After defining the command, a Queue will be defined on which the Command will be received.  Update the *NamespaceRegistry* class defined above to reflect the following:
 
 ``` C#
 using Demo.Subscriber.Commands;
@@ -144,7 +144,7 @@ The following shows that after the service starts, the Queue has been created an
 
 #### <u>Publishing Service</u> (Demo.WebApi)
 
-The following will add the code required to the publishing service required to send a Command to the defined Queue.  First, define a command with the same serialization structure as expected by the service defining and processing the queue.  Add the following class to the is location:
+The following will add the code required to the publishing service required to send a Command to the defined Queue.  First, define a command with the same serialization structure as expected by the service defining and processing the queue.  Add the following class to the this location:
 
 NetFusion/examples/Demo/src/Components/Demo.Domain/Commands
 
@@ -165,7 +165,7 @@ namespace Demo.Domain.Commands
 }
 ```
 
-Next, add the follow code to the already defined NamespaceRegistery class defined within the *Demo.Infra* project:
+Next, add the follow code to the already defined *NamespaceRegistery* class defined within the *Demo.Infra* project:
 
 ``` C#
 using Demo.Domain.Commands;
@@ -187,7 +187,7 @@ namespace Demo.Infra
 
 The above instructs the Plugin to dispatch the command of type *IssueMembershipCard* to the *card-issuance* queue when sent.  The call to the base class constructor indicates that all configurations within this class correspond to the *netfusion-demo* namespace.
 
-The only remaining step is to inject the *IMessagingSerivce* into the application component responsible form sending the command.  This example will send the command directly from an example WebApi controller.  Define the following class with:
+The only remaining step is to inject the *IMessagingSerivce* into the application component responsible for sending the command.  This example will send the command directly from an example WebApi controller.  Define the following class with:
 
 NetFusion/examples/Demo/src/Demo.WebApi/Controllers
 
@@ -219,7 +219,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-The communication between the Publishing and Subscribing Microservices can be tested by publishing a message to the above controller method.  Before posting a messaged, start the publishing and subscriber services by typing dotnet run in the following directories:
+The communication between the Publishing and Subscribing Microservices can be tested by publishing a message to the above controller method.  Before posting a message, start the publishing and subscriber services by typing *dotnet run* in the following directories:
 
 ``` batch
 NetFusion/examples/Demo/src/Demo.WebApi
@@ -230,11 +230,11 @@ Next, using a HTTP client tool post a message matching the serialization structu
 
 ![IMAGE](./img/servicebus/scenario-1.png)
 
-**Note**:  Try running a second instance of the Demo.Subscriber application and notice how sent commands are delivered round-robin between the two services.
+**Note**:  Try running a second instance of the *Demo.Subscriber* application and notice how sent commands are delivered round-robin between the two services.
 
 ### Scenario: Command Sent to Queue with Future Correlated Response
 
-This scenario is the same as the prior except the Publishing service expects a Response to the Command to be delivered on another queue.  The response my happen near instantly or sometime in the near future.  The key here is that the Publishing services is not awaiting the response within the current HTTP request.  Since this example is similar to the prior, less detailed instructions will be provided outside of what is specific to this scenario.
+This scenario is the same as the prior except the Publishing service expects a Response to the Command to be delivered on another queue.  The response my happen near instantly or sometime in the near future.  The key here is that the Publishing services is not awaiting the response within the current HTTP request.  Since this example is similar to the prior, less detailed instructions will be provided.
 
 #### <u>Subscribing Service</u> (Demo.Subscriber)
 
@@ -282,14 +282,10 @@ namespace Demo.Subscriber
 {
     public class NamespaceRegistry : NamespaceRegistryBase
     {
-        public NamespaceRegistry() : base("netfusion-demo")
-        {
-            
-        }
+        public NamespaceRegistry() : base("netfusion-demo") { }
 
         protected override void OnDefineNamespace()
         {
-            CreateQueue<IssueMembershipCard>("card-issuance");
             CreateQueue<UpdateCarFaxReport>("car-fax-report");
         }
     }
@@ -327,7 +323,7 @@ namespace Demo.Subscriber
 }
 ```
 
-In terms of the Subscriber, the code is identical to the prior scenario with the exception that the Command has an associated response type and the command handler method now returns a response.  If you run the Demo.Subscriber service you will see the new car-fax-report queue listed within the Azure portal.
+In terms of the Subscriber, the code is identical to the prior scenario with the exception that the Command has an associated response type and the command handler method now returns a response.  If you run the Demo.Subscriber service you will see the new *car-fax-report* queue listed within the Azure portal.
 
 ![IMAGE](./img/servicebus/scenario2-queue.png)
 
@@ -370,9 +366,9 @@ namespace Demo.Domain.Commands
 }
 ```
 
-Notice how the Publisher defines the command aa not have an associated repost time and that the CarFaxUpdateResult derives from Message.  While not a strict requirement of the implementation, this show how the original command is does not have an immediately expected response.
+Notice how the Publisher defines the command as not have an associated response type and that the *CarFaxUpdateResult* derives from Message.  While not a strict requirement of the implementation, this show how the original command does not have an immediately expected response.
 
-Next, update the NamespaceRegistry class to contain the following:
+Next, update the *NamespaceRegistry* class to contain the following:
 
 ``` C#
 using Demo.Domain.Commands;
@@ -385,9 +381,7 @@ namespace Demo.Infra
         public NamespaceRegistry() : base("netfusion-demo") { }
 
         protected override void OnDefineNamespace()
-        {
-            RouteToQueue<IssueMembershipCard>("card-issuance");
-            
+        {   
             RouteToQueue<UpdateCarFaxReport>("car-fax-report", queue =>
             {
                 queue.ReplyToQueueName = "car-fax-updates";
@@ -399,7 +393,7 @@ namespace Demo.Infra
 }
 ```
 
-The above specifies when a *UpdateCarFaxReport* command is sent, it should be delivered to the *car-fax-report* queue.  In addition, after the Subscribing service completes updated the report, the Publishing service expects a correlated response send to the *car-fax-updates queue.  The last additional step, not needed in the prior scenario, is to subscribe a local C# method to the response queue by adding the following class to the location:
+The above specifies when a *UpdateCarFaxReport* command is sent, it should be delivered to the *car-fax-report* queue.  In addition, after the Subscribing service completes updated the report, the Publishing service expects a correlated response send to the *car-fax-updates* queue.  The last additional step, not needed in the prior scenario, is to subscribe a local C# method to the response queue by adding the following class to location:
 
 NetFusion/examples/Demo/src/Components/Demo.App/Handlers
 
@@ -427,7 +421,7 @@ When the Plugin Bootstraps in each of the Microserivces, the subscriber's queue 
 
 ![IMAGE](./img/servicebus/scenario2-reply-queue.png)
 
-Lastly, add a WebApi controller method to send the command so it can be tested.  Add the following method to the controller named *ServiceBusController* created in the last example.
+Lastly, add a WebApi controller method to send the command for testing.  Add the following method to the controller named *ServiceBusController* created in the last example.
 
 ``` C#
 [HttpPost("command/with-response")]
@@ -442,7 +436,7 @@ Next, test this message integration pattern by first running both the publishing
 
 ![IMAGE](./img/servicebus/scenario2-test.png)
 
-Notes:  Since the communication is completely asynchronous, the publishing and subscribing service need to be running at the same time.  This can be tested by completing the following after stopping both services running at the command line:
+**Notes**:  Since the communication is completely asynchronous, the publishing and subscribing service need to be running at the same time.  This can be tested by completing the following after stopping both services running at the command line:
 
 * Start only the Publishing service
 * Post command by sending a Post to the WebApi Controller
@@ -450,7 +444,7 @@ Notes:  Since the communication is completely asynchronous, the publishing and s
 * Start the Subscribing service and notice how the command is processed
 * Lastly, restart the Publishing service and notice how the response is received and processed
 
-Also notice how the MessageId and CorrelationId values are the same on the reply messages.  These two properties can be used by the publishing service to correlate the prior sent command to the later received response.
+Also notice how the *MessageId* and *CorrelationId* values are the same on the reply messages.  These two properties can be used by the publishing service to correlate the prior sent command to the received response.
 
 ### Scenario: Command Sent to Queue with Immediate Correlated Response (RPC)
 
@@ -491,9 +485,9 @@ namespace Demo.Subscriber.Commands
 }
 ```
 
-Notice how the command is decorated with the MessageNamespace attribute used to identify the command's namespace.
+Notice how the command is decorated with the *MessageNamespace* attribute used to identify the command's namespace.
 
-Next, update the NamespaceRegistry class to specify that a queue named *BizCalculations* should be created to receive RPC based commands as follows:
+Next, update the *NamespaceRegistry* class to specify that a queue named *BizCalculations* should be created to receive RPC based commands as follows:
 
 ``` C#
 using Demo.Subscriber.Commands;
@@ -608,7 +602,7 @@ Test sending a command by starting both the subscribing and publishing services 
 
 Unlike the Command based scenarios where the message is only received by one of the subscribers bound to a queue, a message delivered to a topic is received by all subscribers.  The other difference is that the publishing service does not know of any specific subscriber and the number can vary overtime.  
 
-The following shows an example of a domain-event being received multiple running consumers.
+The following shows an example of a domain-event being received by multiple running consumers.
 
 #### Publishing Service (Demo.Web)
 
@@ -632,7 +626,7 @@ namespace Demo.Domain.Events
 }
 ```
 
-As with the other examples, add an entry to the NamespaceRegistry class contained within the Demo.Infra project to specify to which queue the domain-event should be delivered when published:
+As with the other examples, add an entry to the *NamespaceRegistry* class contained within the *Demo.Infra* project to specify to which queue the domain-event should be delivered when published:
 
 ``` C#
 using Demo.Domain.Commands;
@@ -681,7 +675,7 @@ namespace Demo.Subscriber.Events
 }
 ```
 
-The add the following class to subscribe a method handler to the topic to the following directory: Demo.Subscriber/
+Then add the following class to subscribe a method handler to the topic within the following directory: Demo.Subscriber/
 
 ``` C#
 using System;
@@ -715,11 +709,11 @@ Note that within the Plugin file defined for each service, there is a property n
 
 ![IMAGE](./img/servicebus/scenario4-hostcode.png)
 
-This value is appended to the start of the specified subscription specified on the TopicSubscription attribute.  This is used to make the subscription name unique per Microservice.  Also note that if another subscriber service is executed at the command line, the published domain-events are processed similar to queues in that they are only sent to one service for processing.  
+This value is appended to the start of the specified subscription specified on the *TopicSubscription* attribute.  This is used to make the subscription name unique per Microservice.  Also note that if another subscriber service is executed at the command line, the published domain-events are processed similar to queues in that they are only sent to one service for processing.  
 
 ### Domain-Event Published to Topic with Filtered Subscriptions
 
-This example extends the prior by creating another subscription with a filter limiting the events delivered to the subscription. Since the Plugin creates all the needed queues, topics, and subscriptions consistently and not manually for each case, there need to be a method of augmenting the subscriptions.  Filters are specified on a given subscription.  This example will show how to another subscription and specify a filter.
+This example extends the prior by creating another subscription with a filter limiting the events delivered to the subscription. Since the Plugin creates all the needed queues, topics, and subscriptions consistently and not manually for each case, there needs to be a method of augmenting the subscriptions.  Filters are specified on a given subscription.  This example will show how to update a subscription to specify a filter.
 
 First, add another message handler to the *PropertyListingHandler* class as follows:
 
@@ -731,7 +725,7 @@ public void OnExpensivePropertyListed(NewListing domainEvent)
 }
 ```
 
-Next, a filter needs to be specified to define the criteria for an expensive property.  For this we will assume that any property over 250K will be classified as expensive.  The expressions on which the filters are based use a subset of sql and can only reference Application and System defined properties.  Since this filter requires the ListedPrice, this value needs to be added to the Application dictionary when the message is published.  The following show how this is accomplished.  Within the publishing service, update the NamespaceRegistery contained within the Demo.Infra project the the call to CreateTopic now looks as follows:
+Next, a filter needs to be specified to define the criteria for an expensive property.  For this we will assume that any property over 250K will be classified as expensive.  The expressions on which the filters are based use a subset of sql and can only reference Application and System defined message properties.  Since this filter requires the ListedPrice, this value needs to be added to the Application dictionary when the message is published.  The following show how this is accomplished.  Within the publishing service, update the *NamespaceRegistery* contained within the Demo.Infra project so the call to *CreateTopic* now looks as follows:
 
 ``` C#
 CreateTopic<NewListing>("property-listing", config =>
@@ -745,7 +739,7 @@ CreateTopic<NewListing>("property-listing", config =>
 
 The above specifies a delegate that is invoked before the message is published to Azure Service Bus.  Within this method, an application property named price is added containing the value of the published event's ListedPrice Property.  Now with the filter is specified, it can reference the price.
 
-Within the NamespaceRegistry file contained with the Demo.Subscriber project, add the following to define the filter on the subscription:
+Within the *NamespaceRegistry* file contained with the Demo.Subscriber project, add the following to define the filter on the subscription:
 
 ``` C#
 using Azure.Messaging.ServiceBus.Administration;
@@ -771,8 +765,104 @@ namespace Demo.Subscriber
 
 Next, stop and restart the two services.  When the subscription service is bootstrapped, an additional subscription will be created with an associated filter:
 
-![IMAGE]()
+![IMAGE](./img/servicebus/scenario4-filter.png)
 
 Test the filter by publishing several messages with varying prices.
 
 ### Domain-Event Published to Topic with Fanout Subscriptions
+
+This messaging pattern is not directly support by Azure Service Bus.  Nevertheless, it is easy to replicate.  The prior Topic examples deliver all messages to all associated topic subscriptions (and if a there is a specified filter and it evaluates to true).  Once a message is delivered to a subscription, it is dispatched to one of the subscribing consuming services.  Normally there will be multiple running instances of a single service executing in a Microservice architecture attached to the same subscription.  However, it can be desirable to have a message delivered to all running instances of a running Microservices.  This can be the case for sending out notifications to events happening within an application that needs to be communicated to all connection clients. 
+
+The only change between this example and the prior is the *IsFanout* property of the TopicSubscription attribute is set to true.  When this property is set to true and the Plugin bootstraps, a auto-delete subscription is created with a GUID appended to the subscription name.  This results in each running service instance having its own dedicated subscription.  The subscription is marked as auto-delete since these types of domain-event messages should be used when a service is only interested in messages when connected.  Therefore, this type of messaging pattern should be used for cases where the domain-event does not contain critical business domain knowledge that can't be lost.
+
+#### <u>Publishing Service</u> (Demo.WebApi)
+
+This example will define a Domain-Event called *NewSubmission* used to broadcast an event to all running service instances.  Within in the Demo.Domain/Events directory, create the following class:
+
+``` C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Domain.Events
+{
+    public class NewSubmission : DomainEvent
+    {
+        public string CustomerId { get; set; }
+        public decimal Amount { get; set; }
+        public string State { get; set; }
+    }
+}
+```
+
+Next, update the *NamespaceRegistery* class containing within the Demo.Infra directory to specify with a *NewSubmission* event is published that is should be delivered to the *submissions* topic:
+
+``` C#
+using Demo.Domain.Commands;
+using Demo.Domain.Events;
+using NetFusion.Azure.ServiceBus.Namespaces;
+
+namespace Demo.Infra
+{
+    public class NamespaceRegistry : NamespaceRegistryBase
+    {
+        public NamespaceRegistry() : base("netfusion-demo") { }
+
+        protected override void OnDefineNamespace()
+        {
+            CreateTopic<NewSubmission>("submissions");
+        }
+    }
+}
+```
+
+Then lastly, add the following WebApi controller method for testing:
+
+``` C#
+[HttpPost("domain-event/topic/fan-out")]
+public async Task<IActionResult> DomainEventWithFanOutTopic(NewSubmission domainEvent)
+{
+  await _messaging.PublishAsync(domainEvent);
+  return Ok("Domain-Event Published");
+}
+```
+
+#### <u>Subscribing Service</u> (Demo.Subscription)
+
+The only code required within the subscribing service is to create a message handler for the domain-event's topic.  Add the following domain-event definition and message handler to the Demo.Subscription project:
+
+``` C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Subscriber.Events
+{
+    public class NewSubmission : DomainEvent
+    {
+        public string CustomerId { get; set; }
+        public decimal Amount { get; set; }
+        public string State { get; set; }
+    }
+}
+```
+
+``` C#
+using System;
+using Demo.Subscriber.Events;
+using NetFusion.Azure.ServiceBus.Subscriber;
+using NetFusion.Common.Extensions;
+using NetFusion.Messaging;
+
+namespace Demo.Subscriber
+{
+    public class SubmissionHandler : IMessageConsumer
+    {
+        [TopicSubscription("netfusion-demo", "submissions", "notify", IsFanout = true)]
+        public void OnSubmission(NewSubmission domainEvent)
+        {
+            Console.WriteLine(domainEvent.ToIndentedJson());
+        }
+    }
+}
+```
+
+Next run one instance of the Publishing service and two instances of the Subscription service.  Then post data to the WebApi route to test.  Notice that when the domain-event is published, it will be delivered to both running subscribing services.
+
+![IMAGE](./img/servicebus/scenario4-fanout.png)
