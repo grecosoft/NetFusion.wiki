@@ -2,7 +2,6 @@
 
 * **[Quick Start](./quick.start)**
 * **[Microservice Template](./microservice.solution.template)**
-* **[Microservice Solution](./microservice.solution)**
 * **[References](./references)**
 
 ## NetFusion-Core

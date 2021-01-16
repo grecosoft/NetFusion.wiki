@@ -5,21 +5,21 @@ This section explains how to get up and running with a Microservice that can be 
 ## NetFusion In a Nutshell
 
 * Allows for efficient creation of Microservice based solutions.
-* Reduces complexity and provides consistent configuration between Microservices.
-* Allows a Microservice to be easily bootstrapped from a set of reusable plugins. 
+* Reduces complexity and provides consistent configuration between microservices.
+* Allows a microservice to be easily bootstrapped from a set of reusable plugins. 
 * Provides an extendable messaging pipeline based on the CQRS pattern.
 * Augments Microsoft's generic service-host configuration without any changes.
 * Provides a set of plugins based on common technologies:  RabbitMq, AQMP, Redis, MongoDB, ...
 
-## Install .NET Core 3.1
+## Install .NET 5
 
-Install the version 3.1 of .NET Core by following the instructions specific to your operating system. 
+Install the version 5 of .NET by following the instructions specific to your operating system. 
 
-[Download]( https://dotnet.microsoft.com/download )
+[Download]( https://dotnet.microsoft.com/download/dotnet/5.0 )
 
 ## Install Development Environment
 
-There are several IDEs that can be used to develop .NET Core applications.  Below a few are listed:
+There are several IDEs that can be used to develop .NET 5 applications.  Below a few are listed:
 
 [Visual Studio Downloads](https://visualstudio.microsoft.com/)
 
@@ -41,7 +41,7 @@ Below are the Docker install instructions for the most common operating systems:
 
 ## Creating Microservice
 
-NetFusion provides a .NET Core project template that will create a Microservice solution at the command line. This solution can then be opened within your development environment of choice.  The solution is based on Domain-Driven Design (DDD) practices.  The created solution will have folders for common DDD concepts.  Most services will not use all of these concepts and the corresponding folder deleted.
+NetFusion provides a .NET project template that will create a Microservice solution at the command line. This solution can then be opened within your development environment of choice.  The solution is based on Domain-Driven Design (DDD) practices.  The created solution will have folders for common DDD concepts.  Most services will not use all of these concepts and the corresponding folder deleted.
 
 When creating Microserivces that are part of a solution, the following naming convention is suggested:  *Solution.Context*.  For example:  Manufacturing.Inventory, Manufacturing.Quality ...
 
@@ -57,7 +57,7 @@ cd Mfg.Quality
 dotnet new nf.micro-srv --port 6062 --service-name mfg-quality-api
 
 # Build and Run Microservice:
-dotnet build
+dotnet build ./src
 cd src/Mfg.Quality.WebApi
 dotnet run
 
@@ -72,8 +72,8 @@ For additional information refer to: [Microservice Solution Template](microservi
 Each section of the Wiki provides tutorials for the following:
 
 * ***NetFusion Core:***  Consists of composing services from a set of plugins/modules with an overview of configuration, logging and settings.  Once these topics are understood, any of the provided plugins or new ones you write can be easily understood by others.
-* ***NetFusion Messaging:***  Contains information on the in-process messaging pipeline that can be extended by technology specific plugins (i.e. RabbitMQ).  This is an implementation of the CQRS pattern.
-* ***Technology Plugins:***  Technology specific plugins such as  EntityFramework and MongoDB or those extending the base messaging pipeline as done by the RabbitMQ, Redis, and AMQP plugins.
+* ***NetFusion Messaging:***  Contains information on the in-process messaging pipeline that can be extended by technology specific plugins (i.e. RabbitMQ, Azure Service Bus...).  This is an implementation of the CQRS pattern.
+* ***Technology Plugins:***  Technology specific plugins such as  EntityFramework and MongoDB or those extending the base messaging pipeline as done by the RabbitMQ, Redis, and Azure Service Bus plugins.
 
 There are two options for creating the *Demo* solution that can be used to complete the tutorials:
 
@@ -82,7 +82,9 @@ There are two options for creating the *Demo* solution that can be used to compl
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)**Note**:  Regardless of how the *Demo* solution is created, you will also need the *Demo.Subscriber* project.  This project subscribes to queued messages as illustrated in the RabbitMQ, Redis, and AMQP examples.
+![IMAGE](./img/lightbulb-icon.png)**Note**:  The source code for the examples can be found within the following repository:
+
+https://github.com/grecosoft/NetFusion-Examples
 
 All the code within the project is explained by the corresponding tutorial.   
 
@@ -90,7 +92,11 @@ All the code within the project is explained by the corresponding tutorial.
 
 ### Tutorial Setup
 
-The following assumes the already completed *Demo* projects, contained within the *examples/Demo* directory, will be used.  After cloning the NetFusion repository, execute the following commands within the *examples* directory.  When done, you will have all the needed services running in Docker and the needed Demo.WebApi and Demo.Subscriber projects running.
+After cloning the *NetFusion-Examples* repository, execute the following commands within the *Setup* directory.  When done, you will have all the needed services running in Docker and the needed source for the example projects.
+
+``` bash
+git clone git@github.com:grecosoft/NetFusion-Examples.git
+```
 
 #### Windows
 
@@ -98,7 +104,7 @@ The following assumes the already completed *Demo* projects, contained within th
 # RUN ALL NEEDED SERVICES IN DOCKER (RabbitMQ, Redis, MongoDB, SQL Server)
 # - Creates all needed Docker Volumns 
 # - Executes docker-compose to create services
-cd examples
+cd NetFusion-Examples/Examples/Setup/
 setup-demo-services.cmd
 
 # START THE DEMO APPLICATIONS (Use Two Terminals)
@@ -117,7 +123,7 @@ dotnet run
 # RUN ALL NEEDED SERVICES IN DOCKER (RabbitMQ, Redis, MongoDB, SQL Server)
 # - Creates all needed Docker Volumns 
 # - Executes docker-compose to create services
-cd ./examples
+cd ./NetFusion-Examples/Examples/Setup/
 sudo chmod +x ./setup-demo-services.sh
 ./setup-demo-services.sh
 
