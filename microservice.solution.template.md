@@ -8,11 +8,11 @@ To increase developer productivity, a custom project template has been created s
 * __WebApi__: The host application providing a REST Api.
 * __Tests__: XUnit based test project.
 
-The following contains an overview of the Microservice template.  For additional details please reference the [Microservice Template](./tools.dotnet.templates.microservice) topic.
+The following contains an overview of the microservice template.  For additional details please reference the [Microservice Template](./tools.dotnet.templates.microservice) topic.
 
 ## Creating Solution
 
-Complete the following to create a new Microservice based solution:
+Complete the following to create a new microservice based solution:
 
 1. Install the **CLI NetFusion Microservice** template NuGet Package.  After installed, a new project type of *nf.micro-srv* will be listed as shown below:
 
@@ -22,7 +22,7 @@ dotnet new --install NetFusion.Templates.MicroService
 
 ![IMAGE](./img/tools/microservice.template.installed.png)
 
-2. Create a directory with the name of your Microservice.  All of the documentation is based on an example Microservice named *Accounting.Audit*.
+2. Create a directory with the name of your microservice.  All of the documentation is based on an example microservice named *Accounting.Audit*.
 
 ```bash
 mkdir Accounting.Audit
@@ -35,22 +35,22 @@ cd Accounting.Audit
 dotnet new nf.micro-srv --port 6200 --service-name audit-api
 ```
 
-4. Build and Run Microservice:
+4. Build and Run microservice:
 
 ```bash
-dotnet build
+dotnet build ./src
 cd src/Accounting.Audit.WebApi
 dotnet run
 ```
 
 The following command line parameters were specified above:
 
-* **port**:  Specifies the port on which the WebApi process will listen for requests.  If running in Docker, the same port will be mapped to exposed port 80.  Using the same port for running as a process or within Docker allows the developer to easily work.  In a Microservice based solution consisting of several services, the developer can run all services that are not currently being coded within docker and run the service being developed within an IDE of their choice.  Since the same port is used, any calling code need not be modified.
+* **port**:  Specifies the port on which the WebApi process will listen for requests.  If running in Docker, the same port will be mapped to exposed port 80.  Using the same port for running as a process or within Docker allows the developer to easily work.  In a microservice based solution consisting of several services, the developer can run all services that are not currently being coded within docker and run the service being developed within an IDE of their choice.  Since the same port is used, any calling code need not be modified.
 * **service-name**:  Specifies the name of the service listed within the generated *docker-compose.yml* file.
 
 ### Generated Solution
 
-Following is the created solution opened in *VSCode*.  Any .NET Core IDE can be used to open the solution.
+Following is the created solution opened in *VSCode*.  Any .NET IDE can be used to open the solution.
 
 ![IMAGE](./img/tools/generated.solution.png)
 
@@ -58,7 +58,7 @@ While the generated solution contains a *Dockerfile* and *docker-compose.yml* fi
 
 ### Naming Convention
 
-It is suggested that the following naming convention be used when creating Microserivces comprising of a solution:  *Solution.Context*
+It is suggested that the following naming convention be used when creating microserivces comprising of a solution:  *Solution.Context*
 
 If the solution was for *manufacturing*, the following would be examples:
 
@@ -68,7 +68,7 @@ If the solution was for *manufacturing*, the following would be examples:
 
 ## Test Controller
 
-The generated solution contains a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON showing the plugin details from which a Microservice is composed.  Following sections will discuss the concept of a plugin and how one is coded.  This controller can be used to test the proper running of the service.  NOTE:  In a production service, this controller should be removed or have authorization applied.
+The generated solution contains a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON showing the plugin details from which a microservice is composed.  Following sections will discuss the concept of a plugin and how one is coded.  This controller can be used to test the proper running of the service.  **NOTE:  In a production service, this controller should be removed or have authorization applied.**
 
 ```C#
 using System;
@@ -106,8 +106,8 @@ namespace Accounting.Audit.WebApi.Controllers
 If the web host is not currently running, complete the following within the *Accounting.Audit* directory:
 
 ```bash
-dotnet build
-cd ./src/Accounting.Audit.WebApi
+dotnet build ./src
+cd src/Accounting.Audit.WebApi
 dotnet run
 ```
 
@@ -121,9 +121,9 @@ The following is an example executing the URL:
 
 ## Running Web Host as Docker Container
 
-Running the generated Microservice in Docker is optional. 
+Running the generated microservice in Docker is optional. 
 
-Make sure that the service is not currently running outside of Docker as discussed in the prior section.  As mentioned before, when running locally or within Docker, the same port is used so any clients accessing the Microservice need not be changed.  Complete the following to run the Microservice as a Docker container from within the *Accounting.Audit* directory:
+Make sure that the service is not currently running outside of Docker as discussed in the prior section.  As mentioned before, when running locally or within Docker, the same port is used so any clients accessing the microservice need not be changed.  Complete the following to run the microservice as a Docker container from within the *Accounting.Audit* directory:
 
 ```bash
 docker-compose up -d
@@ -139,7 +139,7 @@ docker images
 
 ![IMAGE](./img/tools/docker.images.png)
 
-The Microservice will be running within Docker on port 6200.  The running container can be seen by typing the following at the command line:
+The microservice will be running within Docker on port 6200.  The running container can be seen by typing the following at the command line:
 
 ```bash
 docker ps -a
@@ -151,7 +151,7 @@ Docker images and containers can also be viewed within *VSCode* using the follow
 
 ![IMAGE](./img/tools/vscode.docker.extension.png)
 
-Below you will see the image and also the corresponding running container:
+Below you will see the docker image and also the corresponding running container:
 
 ![IMAGE](./img/tools/vscode.docker.png)
 
@@ -167,4 +167,4 @@ docker-compose down
 
 ## Summary
 
-Once the new Microservice solution is created, technology specific plugins can be added.  For a detailed explanation of each created project, view the section:  **[Templates/Project Structure](./tools.dotnet.templates.microservice#project-structure)**
+Once the new microservice solution is created, technology specific plugins can be added.  For a detailed explanation of each created project, view the section:  **[Templates/Project Structure](./tools.dotnet.templates.microservice#project-structure)**
