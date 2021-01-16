@@ -6,6 +6,11 @@ This plugin extends Microsoft's *Configuration Extensions* and allows for valida
 | -------- | ----------------------------------------------------- |
 | register | services.CompositeAppBuilder().AddSettings().Compose(); |
 | types    | IAppSettings, [ConfigurationSection]                  |
+| sample Code | NetFusion-Examples/Source/Settings |
+
+``` bash
+dotnet add package NetFusion.Settings
+```
 
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  *NetFusion* is based on Microsoft's *Configuration Extensions* and provides the following:
 
@@ -13,14 +18,14 @@ Settings are classes containing properties, loaded at runtime, that can be injec
 * Instead of specifying the settings section path within the *Start* class as is often shown in examples, the path is specified directly on the settings type using the *ConfigurationSection* attribute.
 * After settings are loaded, the state of the object is validated.
 
-The use of settings will be illustrated by providing code examples.  The code within this section assumes a solution created by running the Microservice template as a starting point.  If a project has not been created, complete the following:  [Creating New Microservice](./microservice.solution.template)
+The use of settings will be illustrated by providing code examples.  The code within this section assumes the solution within *NetFusion-Examples/Examples/Source/Demo* as the starting point.  
 
 ## Bootstrapping Configuration
 
 Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* were not being used.  Begin by adding the following *NetFusion.Settings* NuGet package to the *Demo.App* project.
 
 ```bash
-dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Settingss
+dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Settings
 ```
 
 Specify within the *ConfigureServices* method of the web application's *Start* class that the *NetFusion.Settings* plugin should be added to the composite-container by calling the *AddSettings* method as follows:
@@ -31,81 +36,50 @@ nano ./src/Demo.WebApi/Startup.cs
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-public class Startup
 {
-    // Microsoft Abstractions:
-    private readonly IConfiguration _configuration;
+		services.CompositeContainer(_configuration, new NullExtendedLogger())
 
-    public Startup(IConfiguration configuration)
-    {
-        _configuration = configuration;
-    }
+    // Register Additional Plugins Here:
+    .AddSettings()
 
-    public void ConfigureServices(IServiceCollection services)
-    {
-        services.CompositeContainer(_configuration)
-            .AddSettings() // Add settings plugin
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Compose();
 
-            .AddPlugin<InfraPlugin>()
-            .AddPlugin<AppPlugin>()
-            .AddPlugin<DomainPlugin>()
-            .AddPlugin<WebApiPlugin>()
-            .Compose();
-
-        services.AddControllers();
-    }
+  	services.AddControllers();
 }
 ```
 
-Within the Web application's *Program* class, add configuration sources as normal when building the host.  Below is an example:
+Within the Web application's *Program* class, add configuration sources as normal when building the host.  In the below example, the following line of code as added:
+
+``` C#
+builder.AddAppSettings(context.HostingEnvironment);
+```
+
+This line of code calls an extension method provided by *NetFusion* that adds the common configuration sources.
 
 ```bash
 nano ./src/Demo.WebApi/Program.cs
 ```
 
 ```C#
-namespace Claims.Diary.WebApi
+private static IHost BuildWebHost(string[] args) 
 {
-    public class Program
-    {
-        public static async Task Main(string[] args)
+    return Host.CreateDefaultBuilder(args)
+        .ConfigureAppConfiguration(SetupConfiguration)
+        .ConfigureWebHostDefaults(webBuilder =>
         {
-            IHost webHost = BuildWebHost(args);
-            
-            var compositeApp = webHost.Services.GetService<ICompositeApp>();
-            var lifetime = webHost.Services.GetService<IHostApplicationLifetime>();
+            webBuilder.UseStartup<Startup>();
+        })
+        .Build();
+}
 
-            lifetime.ApplicationStopping.Register(() =>
-            {
-                compositeApp.Stop();
-            });
-                  
-            await compositeApp.StartAsync();
-            await webHost.RunAsync();    
-        }
-
-        private static IHost BuildWebHost(string[] args) 
-        {
-            return Host.CreateDefaultBuilder(args)
-                .ConfigureWebHostDefaults(webBuilder =>
-                {
-                    webBuilder.UseStartup<Startup>();
-                })
-                .ConfigureAppConfiguration(SetupConfiguration)
-                .ConfigureLogging(SetupLogging)
-                .Build();
-        }
-
-        private static void SetupConfiguration(HostBuilderContext context, 
-            IConfigurationBuilder builder)
-        {
-            // The following calls an extension method to add configuration
-            // providers
-            builder.AddAppSettings(context.HostingEnvironment);
-        }
-
-        // ...
-    }
+private static void SetupConfiguration(HostBuilderContext context, 
+    IConfigurationBuilder builder)
+{
+    builder.AddAppSettings(context.HostingEnvironment);
 }
 ```
 
