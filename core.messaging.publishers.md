@@ -12,15 +12,13 @@ Message publishers are responsible for delivering messages to consumers.  There 
 
 ---
 
-Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Redis*, and/or *AMQP*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
+Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Redis*, and/or *Azure Service Bus*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
 
 The following code shows clearing all default message publishers and manually adding a publisher used for demonstration.  The demonstration publisher simply logs the correlation ID of the message.
 
 Create the following message publisher:
 
 ```bash
-# Note that the following assumes Demo is the current working directory
-dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.Messaging
 touch ./src/Components/Demo.Infra/ExamplePublisher.cs
 nano ./src/Components/Demo.Infra/ExamplePublisher.cs
 ```
@@ -32,7 +30,8 @@ using Microsoft.Extensions.Logging;
 using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 using NetFusion.Messaging.Internal;
-using NetFusion.Messaging.Types;
+using NetFusion.Messaging.Types.Attributes;
+using NetFusion.Messaging.Types.Contracts;
 
 namespace Demo.Infra
 {
@@ -55,12 +54,13 @@ namespace Demo.Infra
         }
     }
 }
-
 ```
 
 Next, add the *ExamplePublisher* to the bootstrap configuration using the *MessageDispatchConfig* application container configuration as follows:
 
-* $ nano ./src/Demo.WebApi/Startup.cs
+``` bash
+nano ./src/Demo.WebApi/Startup.cs
+```
 
 ```C#
 public void ConfigureServices(IServiceCollection services)

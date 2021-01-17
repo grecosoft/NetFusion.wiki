@@ -8,7 +8,7 @@ Message enrichers are classes that can be registered during the bootstrap proces
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*Since messages are based on the *IAttributedEntity* interface, messages support a dynamic set of values to which enrichers can add values.*
+![IMAGE](./img/lightbulb-icon.png)Since messages are based on the *IMessage* interface, messages support a set of key/value pairs to which enrichers can add values without having to change the structure of the message.
 
 ---
 
@@ -17,7 +17,6 @@ The following example will add the computer name to each published message.  Not
 Add the following class to the *Demo.Infra* project.
 
 ```bash
-# The following assumes Demo is the current working directory
 touch ./src/Components/Demo.Infra/MachineNameEnricher.cs
 nano ./src/Components/Demo.Infra/MachineNameEnricher.cs
 ```
@@ -25,17 +24,18 @@ nano ./src/Components/Demo.Infra/MachineNameEnricher.cs
 ```C#
 using System;
 using System.Threading.Tasks;
-using NetFusion.Messaging.Types;
 using NetFusion.Messaging.Enrichers;
+using NetFusion.Messaging.Types.Attributes;
+using NetFusion.Messaging.Types.Contracts;
 
 namespace Demo.Infra
 {
     public class MachineNameEnricher : MessageEnricher
     {
-        public override Task Enrich(IMessage message)
+        public override Task EnrichAsync(IMessage message)
         {
-            AddMessageProperty(message, "MachineName", Environment.MachineName);
-            return base.Enrich(message);
+            message.Attributes.SetStringValue("MachineName", Environment.MachineName);
+            return base.EnrichAsync(message);
         }
     }
 }
