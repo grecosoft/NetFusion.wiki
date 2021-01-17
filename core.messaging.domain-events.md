@@ -1,6 +1,6 @@
 # Messaging - Domain Events
 
-The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  Domain events are used to notify other components within the same service or other Microservices of a change to the state managed by the Microservice.
+The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  Domain events are used to notify other components within the same service or other microservices of a change to the state managed by the microservice.
 
 ---
 
@@ -23,7 +23,6 @@ Publishing a domain event is similar to sending a command.  However, a domain ev
 This example will publish a domain event to notify other application components of valid or invalid auto registrations.  Create the following two domain events within the *Demo.Domain* project:
 
 ``` bash
-# Assumes current working directory is Demo
 touch ./src/Components/Demo.Domain/Events/RegistrationPassedEvent.cs
 nano ./src/Components/Demo.Domain/Events/RegistrationPassedEvent.cs
 ```
@@ -225,7 +224,7 @@ nano ./src/Components/Demo.App/Services/FollowupService.cs
 ```C#
 using System;
 using System.Linq;
-using System.Threading.Tasks; has changed.  
+using System.Threading.Tasks;   
 using Demo.Domain.Adapters;
 using Demo.Domain.Events;
 using Microsoft.Extensions.Logging;
