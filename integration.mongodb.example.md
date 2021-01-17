@@ -13,7 +13,6 @@ dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.Mongo
 Add the *NetFusion.MongoDB* plugin to the composite-container by adding the following code to the *Startup* class:
 
 ```bash
-# The following assumes that Demo is your working directory.
 nano ./src/Demo.WebApi/Startup.cs
 ```
 
@@ -37,7 +36,6 @@ public void ConfigureServices(IServiceCollection services)
 Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a "Repositories" directory within the *Demo.Infra* project:
 
 ```bash
-mkdir ./src/Components/Demo.Infra/Repositories
 touch ./src/Components/Demo.Infra/Repositories/GeographicDB.cs
 nano ./src/Components/Demo.Infra/Repositories/GeographicDB.cs
 ```
@@ -126,11 +124,11 @@ namespace Demo.Infra.Repositories
 
 ## Repository
 
-Add the following repository contract to the "Repositories" directory of the *Demo.Domain* project:
+Add the following repository contract to the "Repositories" directory of the *Demo.App* project:
 
 ```bash
-touch ./src/Components/Demo.Domain/Repositories/IStateInfoRepository.cs
-nano ./src/Components/Demo.Domain/Repositories/IStateInfoRepository.cs
+touch ./src/Components/Demo.App/Repositories/IStateInfoRepository.cs
+nano ./src/Components/Demo.App/Repositories/IStateInfoRepository.cs
 ```
 
 ```C#
@@ -147,7 +145,7 @@ namespace Demo.Domain.Repositories
 }
 ```
 
-Next, inject the *IMongoDbClient* interface into the repository for the needed database and reference the collection to be updated and queried.  Within the "Repositories" directory of the *Demo.Infra* project, add the following repository implementation:
+Next, inject the *IMongoDbClient* interface into the repository for the needed database and reference the collection to be updated and queried.  Within the *Repositories* directory of the *Demo.Infra* project, add the following repository implementation:
 
 ```bash
 touch ./src/Components/Demo.Infra/Repositories/StateInfoRepository.cs
@@ -204,6 +202,31 @@ namespace Demo.Infra.Plugin.Modules
     }
 }
 ```
+
+If your solution was not based on this template, the following module should be created and added to the *InfraPlugin* class as follows:
+
+``` C#
+using NetFusion.Bootstrap.Plugins;
+using Demo.Infra.Plugin.Modules;
+
+namespace Demo.Infra.Plugin
+{
+    public class InfraPlugin : PluginBase
+    {
+        public override string PluginId => "29dcf4db-064a-479b-bac5-a8e5dcced5ac";
+        public override PluginTypes PluginType => PluginTypes.ApplicationPlugin;
+        public override string Name => "Infrastructure Application Component";
+
+        public InfraPlugin() {
+            AddModule<RepositoryModule>();
+
+            Description = "Plugin component containing the application infrastructure.";
+        }
+    }
+}
+```
+
+
 
 ## Consuming Repository
 

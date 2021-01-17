@@ -7,6 +7,10 @@ The NetFusion.MongoDb plug-in allows an instance of the *IMongoDbClient* impleme
 | register | services.CompositeAppBuilder().AddMongoDb().Compose(); |
 | types    | IMongoDbClient, EntityClassMap                       |
 
+```bash
+dotnet add package NetFusion.MongoDB
+```
+
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
@@ -72,7 +76,7 @@ public class ContactDB : MongoSettings
 }
 ```
 
-Currently the *IMongoDbClient* interface contains the following methods:
+The *IMongoDbClient* interface contains the following methods:
 
 ```C#
 public interface IMongoDbClient<out TSettings>
