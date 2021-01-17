@@ -6,7 +6,7 @@ This plugin extends Microsoft's *Configuration Extensions* and allows for valida
 | -------- | ----------------------------------------------------- |
 | register | services.CompositeAppBuilder().AddSettings().Compose(); |
 | types    | IAppSettings, [ConfigurationSection]                  |
-| sample Code | NetFusion-Examples/Source/Settings |
+| sample sode | NetFusion-Examples/Source/Settings |
 
 ``` bash
 dotnet add package NetFusion.Settings

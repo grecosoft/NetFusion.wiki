@@ -1,6 +1,6 @@
 # Messaging - Commands
 
-The *IMessagingService* interface is used to send *Commands*.  Commands are used to update the state managed by a Microservice.  The processing of a command can also result in a domain-event being published to notify other Microservices of the change.   For in-process command consumers, the command handler can be either synchronous or asynchronous.  
+The *IMessagingService* interface is used to send *Commands*.  Commands are used to update the state managed by a microservice.  The processing of a command can also result in a domain-event being published to notify other microservices of the change.   For in-process command consumers, the command handler can be either synchronous or asynchronous.  
 
 ---
 
@@ -12,7 +12,7 @@ The *IMessagingService* interface is used to send *Commands*.  Commands are used
 
 The first example will be publishing a command to a consumer having a synchronous message handler.  Note that these examples provide more than the typical *HelloWorld* example.
 
-Messages derive from interfaces and base classes defined within the *NetFusion.Messaging.Types* assembly. Commands are often part of an application's domain.  For this reason, these examples place the commands within the *Demo.Domain* project.  Add the corresponding *NuGet* package to the *Demo.Domain* project:
+Messages derive from interfaces and base classes defined within the *NetFusion.Messaging.Types* assembly. Commands are often part of an application's domain.  For this reason, these examples place the commands within the *Demo.Domain* project.  Add the corresponding *NuGet* package to the *Demo.Domain* project if not already present:
 
 ```bash
 dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
@@ -42,7 +42,6 @@ namespace Demo.Domain.Entities
 Next, create the command:
 
 ```bash
-mkdir ./src/Demo.Domain/Commands
 touch ./src/Components/Demo.Domain/Commands/RegisterCustomerCommand.cs
 nano ./src/Components/Demo.Domain/Commands/RegisterCustomerCommand.cs
 ```
@@ -101,7 +100,7 @@ The above example specifies *RegistrationStatus* as the return type for the comm
 
 Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A consumer handles sent commands and transforms the command into calls to services, domain services, domain entities, and repositories.  
 
-The command handler component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project:
+The command handler component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project if not already present.
 
 ```bash
 dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Messaging
@@ -110,7 +109,6 @@ dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Messaging
 Create a directory named *Handlers* and add the following class definition:
 
 ```bash
-mkdir ./src/Demo.App/Handlers
 touch ./src/Components/Demo.App/Handlers/RegistrationHandler.cs
 nano ./src/Components/Demo.App/Handlers/RegistrationHandler.cs
 ```
@@ -305,7 +303,6 @@ namespace Demo.Domain.Adapters
 Implement this interface within the *Demo.Infra* project:
 
 ```bash
-dotnet add ./src/Demo.Infra/Demo.Infra.csproj reference ./src/Demo.Domain/Demo.Domain.csproj
 touch ./src/Components/Demo.Infra/RegistrationDataAdapter.cs
 nano ./src/Components/Demo.Infra/RegistrationDataAdapter.cs
 ```

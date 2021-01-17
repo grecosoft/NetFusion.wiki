@@ -6,8 +6,13 @@ The *NetFusion.Messaging* plug-in provides a technology independent in-memory im
 | -------- | ------------------------------------------------------------ |
 | register | services.CompositeAppBuilder().AddMessaging().Compose();     |
 | types    | MessageDispatchConfig, IMessagingService, IMessageConsumer, [InProcessHandler], Command, Command<>, DomainEvent, IEventSource |
+|sample code | NetFusion-Examples/Examples/Source/CQRS |
 
-This base messaging plugin provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies (such as *RabbitMQ*, *AMQP*, and Redis) while providing a consistent service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
+``` bash
+dotnet add package NetFusion.Messaging 
+```
+
+This base messaging plugin provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies (such as *RabbitMQ*, *Azure Service Bus*, and *Redis*) while providing a consistent messaging service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
 
 ## NuGet Packages
 
@@ -19,11 +24,11 @@ Messaging is implemented within the following *NuGet* packages:
 
 ## Message Types
 
-There are two types of messages that can be dispatched:  *Commands* and *Domain-Events*.  Both types of messages derive from the base *IMessage* interface.  Messages are defined by implementing the *ICommand* or *IDomainEvent* interfaces.  The *Command* and *DomainEvent* classes provide base implementations from which application specific commands and domain-events can derive.  Both of these base types implement the *IAttributedEntity* interface allowing a set of dynamically associated values in addition to their statically typed properties.
+There are two types of messages that can be dispatched:  *Commands* and *Domain-Events*.  Both types of messages derive from the base *IMessage* interface.  Messages are defined by implementing the *ICommand* or *IDomainEvent* interfaces.  The *Command* and *DomainEvent* classes provide base implementations from which application specific commands and domain-events can derive.  
 
 ### Command
 
-A command is a message indicating that an action is being requested that will alter the state of the Microservice.  Commands can have one and only one subscribing event-handler.  If more than one event-handler is found, the messaging plug-in will raise an exception.  Commands can also have an optional response set by the subscriber's event-handler.
+A command is a message indicating that an action is being requested that will alter the state of the microservice.  Commands can have one and only one subscribing event-handler.  If more than one event-handler is found, the messaging plug-in will raise an exception.  Commands can also have an optional response set by the subscriber's message-handler.
 
 ### Domain-Event
 
@@ -35,7 +40,7 @@ A domain-event source is not a type of message but any domain-entity implementin
 
 ## Bootstrap Configuration/Message Publishers
 
-The use of messages will be illustrated by providing code examples.  The code within this section assumes a solution created by running the Microservice template as a starting point.  If a project has not been created, complete the following:  [Creating New Microservice](./microservice.solution.template)
+The use of messages will be illustrated by providing code examples.  Code within this section assumes the initial *Examples/Source/Demo* solution is used as the starting point.  The completed source code for all of the CQRS examples is located within the following directory:  *Examples/Source/CQRS*. 
 
 Add the needed NuGet packages to the following projects:
 
@@ -70,7 +75,7 @@ When the *NetFusion.Messaging* plugin is added to the composite-container, the *
 
 ---
 
-If in-process messaging is not desired, the *ClearMessagePublishers* method should be called on the *MessageDispatchConfig* class before adding additional publishers defined by other plugins (such as *NetFusion.RabbitMQ* and *NetFusion.AMQP*).  The *Publishers* section of the Wiki shows an example of creating and registering a custom publisher.
+If in-process messaging is not desired, the *ClearMessagePublishers* method should be called on the *MessageDispatchConfig* class before adding additional publishers defined by other plugins (such as *NetFusion.RabbitMQ* and *NetFusion.Azure.ServiceBus*).  The *Publishers* section of the Wiki shows an example of creating and registering a custom publisher.
 
 Below is an example of the bootstrap code required to clear all default publishers and then adding another implementation.
 
