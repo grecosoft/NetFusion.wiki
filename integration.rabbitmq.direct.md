@@ -1,12 +1,12 @@
 # RabbitMq - Direct Exchanges
 
-A direct message exchange is based on a string value comparison used to determine the associated queues to which the message should be delivered.  Domain-Events are published to direct exchanges and are often used for micro-service integration.  
+A direct message exchange is based on a string value comparison used to determine the associated queues to which the message should be delivered.  Domain-Events are published to direct exchanges and are often used for microservice integration.  
 
 Note that this is very similar to a topic exchange but the string value is not based on a pattern comparison.   A domain-event will be delivered to a queue if a binding route-key exactly matches the route-key associated with the published message.
 
 ## Overview
 
-Domain events published to direct exchanges are often used for Microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
+Domain events published to direct exchanges are often used for microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
 
 ---
 
@@ -46,6 +46,8 @@ Using the sample application as a reference, this class is contained within the 
 
 ## Publisher
 
+***Before starting, add the application settings and needed project NuGet packages shown within the RabbitMQ Overview section if not already completed.***
+
 For the above domain-event, the publisher defines a registry indicating the exchange to which the domain-event should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following direct exchange declaration:
 
 ```bash
@@ -84,7 +86,7 @@ using System.Threading.Tasks;
 using Demo.Domain.Events;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
-using NetFusion.Messaging.Types;
+using NetFusion.Messaging.Types.Attributes;
 
 namespace Demo.WebApi.Controllers
 {
@@ -180,7 +182,7 @@ namespace Demo.Subscriber
 ## Notes
 
 * If a message is published for which there are no queues matching the *RouteKey*, the message is discarded.
-* The name of the created queue on the exchange is appended with the identity value of the plug-in representing the subscribing host application.  This naming convention is by design and allows multiple instances of the consuming Microservice to be executed at once.  When multiple instances of the same Microservice are executing, the messages are delivered round-robin.
+* The name of the created queue on the exchange is appended with the identity value of the plug-in representing the subscribing host application.  This naming convention is by design and allows multiple instances of the consuming Microservice to be executed at once.  When multiple instances of the same microservice are executing, the messages are delivered round-robin.
 * Multiple route-keys can be specified for a single handler/queue binding.
 * The route keys can be specified externally within the application configuration.
 

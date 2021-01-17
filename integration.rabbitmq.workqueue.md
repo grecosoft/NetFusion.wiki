@@ -8,7 +8,7 @@ Unlike the previous discussed exchanges and queues, work queues do not have a co
 
 ---
 
-Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where the other exchanges are used to allow one Microservice to integrate with another by publishing domain-events, a command is used to explicitly tell a Microservice to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
+Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where the other exchanges are used to allow one microservice to integrate with another by publishing domain-events, a command is used to explicitly tell a microservice to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
 
 ---
 
@@ -47,6 +47,8 @@ namespace Demo.Domain.Commands
 Using the sample application as a reference, this class is contained within the *Commands* directory of the *Demo.Domain* project.
 
 ## Publisher
+
+***Before starting, add the application settings and needed project NuGet packages shown within the RabbitMQ Overview section if not already completed.***
 
 For the above command, the publisher defines a registry entry indicating the queue to which it should be sent.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call to the *DefineWorkQueue* method as follows:
 
@@ -111,7 +113,7 @@ namespace Demo.WebApi.Controllers
 
 ## Subscriber
 
-Subscribing Microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *WorkQueueAttribute* is used to specify the queue's name.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *WorkQueueAttribute* is used to specify the following:
+Subscribing microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *WorkQueueAttribute* is used to specify the queue's name.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *WorkQueueAttribute* is used to specify the following:
 
 * The name used to identify the broker configuration on which the queue should be created.
 * The queue name to which publishers can send commands.

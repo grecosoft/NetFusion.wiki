@@ -1,6 +1,6 @@
 # RabbitMq - Fan-Out Exchanges
 
-Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges are often used for Microservice notifications.  
+Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges are often used for microservice notifications.  
 
 ---
 
@@ -24,7 +24,7 @@ nano ./src/Components/Demo.Domain/Events/TemperatureReading.cs
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.Subscriber.Events
+namespace Demo.Domain.Events
 {
     public class TemperatureReading : DomainEvent
     {
@@ -44,6 +44,8 @@ namespace Demo.Subscriber.Events
 Using the sample application as a reference, this class is contained within the *Events* directory of the *Demo.Domain* project.
 
 ## Publisher
+
+***Before starting, add the application settings and needed project NuGet packages shown within the RabbitMQ Overview section if not already completed.***
 
 For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call to the *DefineFanoutExchange* method as follows:
 
@@ -172,7 +174,7 @@ namespace Demo.Subscriber
 
 * The exchange and queues are configured to be auto-deleted and not durable.  When a consumer disconnects, all fan-out based queues are deleted.  Likewise, when all publishers disconnect, the exchange will be removed.  
 * If a message is published for which there are no connected clients (thus no queues), the message is discarded.
-* The name of the created queue on the exchange is the same as the exchange name with an unique GUID value appended.  This naming convention is by design and allows multiple instance of the consuming application to be executed at once.  When multiple instances of the same application are executing, the messages are delivered to all client instances.
+* The name of the created queue on the exchange is the same as the exchange name with an unique GUID value appended.  This naming convention is by design and allows multiple instance of the consuming application to be executed at once.  When multiple instances of the same application are executing, the messages are delivered to ***all*** client instances.
 * Route-keys are not used for this type of exchange.
 
 ## Example

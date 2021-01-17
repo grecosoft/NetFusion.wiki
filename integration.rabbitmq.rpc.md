@@ -10,7 +10,7 @@ The service processing the command defines the name of queue on which they will 
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) *An namespace is just a string used to uniquely identify the action associated with the command within the queue.   When defining a RPC command message handler, the subscriber can use the same queue name for multiple command types having different namespaces.*
+![IMAGE](./img/lightbulb-icon.png) *An action-namespace is just a string used to uniquely identify the action associated with the command within the queue.   When defining a RPC command message handler, the subscriber can use the same queue name for multiple command types having different namespaces.*
 
 ---
 
@@ -89,6 +89,8 @@ namespace Demo.Domain.Commands
 Using the sample application as a reference, these classes are contained within the *Commands* and *Entities* directories of the *Demo.Domain* project.
 
 ## Publisher
+
+***Before starting, add the application settings and needed project NuGet packages shown within the RabbitMQ Overview section if not already completed.***
 
 For the above commands, the publisher defines the queue to which they should be delivered and their associated *action-namespace*.  For this example, both commands will be delivered to the same queue.  Add the following two entries to the *ExchangeRegistry* class within the *Domain.Infra* project.
 

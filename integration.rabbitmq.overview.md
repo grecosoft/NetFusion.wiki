@@ -7,6 +7,10 @@ The *NetFusion.RabbitMq* plugin provides the publishing and receiving of message
 | register | services.CompositeAppBuilder().AddRabbitMq().Compose();      |
 | types    | ExchangeRegistryBase, IMessageConsumer, [DirectQueue], [FanOutQueue], [RpcQueue], [ToppicQueue], [WorkQueue], IMessagingService |
 
+```bash
+dotnet add package NetFusion.RabbitMQ
+```
+
 ---
 
 ![IMAGE](./img/lightbulb-icon.png) *The same service and methods used to dispatch in-process commands and domain-events are used to send messages to RabbitMQ.  This allows changing an application's behavior without having to change the calling code.  All that is required is to define an exchange/queue for the associated message type.*
@@ -22,7 +26,7 @@ The following lists the details of the implemented design.
 * As mentioned above, the responsibility of how a message is published is moved from the code dispatching the message to a configuration based on the message's type.
 * The *NetFusion.RabbitMQ* plugin delegates to the core *NetFusion.Messaging* plugin to find the associated message handler to which a received message should be dispatched.
 * One issue with message based applications is the discovering of the message types and how they are handled.  The plugin, as part of the bootstrap process, logs all message types and how they are delivered with their associated exchange/queue.
-* Within a micro-service based architecture, it is considered a best practice to share message serialization formats and not types between services.  For this reason, JSON is the default message serialization.  When publishing a message, the type of the message is used to determine if there is an associated exchange/queue.  On the receiving end of a message, the message parameter type for the subscribed handler method is used to determine the type into which the message is deserialized.
+* Within a microservice based architecture, it is considered a best practice to share message serialization formats and not types between services.  For this reason, JSON is the default message serialization.  When publishing a message, the type of the message is used to determine if there is an associated exchange/queue.  On the receiving end of a message, the message parameter type for the subscribed handler method is used to determine the type into which the message is deserialized.
 
 ## Message Publisher
 
@@ -68,12 +72,15 @@ The configuration file for both the publishing and subscribing applications are 
 
 For message types with corresponding exchanges and queues to be published, the *RabbitMqPublisher* class must be registered with the base *NetFusion.Messaging* plugin.  When the *RabbitMQ* plugin is added to the composite-container, this registration automatically happens.
 
-Since the use of *RabbitMQ* is an infrastructure decision, the following will add the corresponding NuGet package to the *Demo.Infra* project:
+Since the use of *RabbitMQ* is an infrastructure decision, the following will add the corresponding NuGet package to the following projects:
 
 ```bash
-# The following assumes that Demo is that current working directory.
 dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.RabbitMQ 
+dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types 
+dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Messaging 
 ```
+
+
 
 Next, add the *RabbitMQ* plugin to the composite-container by calling the *AddRabbitMq* extension methods defined on *ICompositeContainerBuilder*.
 
@@ -100,7 +107,7 @@ public void ConfigureServices(IServiceCollection services)
 
 ## Exchange Registries
 
-Applications specify which messages are published to an exchange by defining one or more *IExchangeRegistry* implementations.  Implementations of this type are discovered and instantiated during the plugin bootstrap process.  The *ExchangeRegistryBase* class provides a base implementation of this class.  The following is an example:
+Applications specify which messages are published to an exchange by defining one or more *IExchangeRegistry* implementations.  Implementations of this type are discovered and instantiated during the plugin bootstrap process.  The *ExchangeRegistryBase* class provides a base implementation of this interface.  The following is an example:
 
 ```C#
 public class ExchangeRegistry : ExchangeRegistryBase
@@ -126,7 +133,7 @@ Note the following about the above registry class:
 
 When defining the exchange for different message types, the following are the constraints that must be followed.  If these constraints are not satisfied, an exception will be raised during the bootstrap process.
 
-* A message type can only be associated with one type of exchange.
+* A message type can only be associated with only one type of exchange.
 * The specified exchange/queue names must be unique to a given message broker virtual-host.
 * The queue to which RPC style message are published do not have to be unique per broker.
 

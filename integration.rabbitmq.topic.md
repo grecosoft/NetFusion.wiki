@@ -1,6 +1,6 @@
 # RabbitMq - Topic Exchanges
 
-A topic message exchange is based on a string value consisting of a pattern used to determine the associated queues to which the message should be delivered.  Domain-events are published to topic exchanges and are often used for Microservice integration.  The values within the *RouteKey* are often based on property values of the associated domain-event.
+A topic message exchange is based on a string value consisting of a pattern used to determine the associated queues to which the message should be delivered.  Domain-events are published to topic exchanges and are often used for microservice integration.  The values within the *RouteKey* are often based on property values of the associated domain-event.
 
 ## Overview
 
@@ -12,7 +12,7 @@ The publisher defines the exchange to which a given domain-event will be publish
 
 ---
 
-For example, the following could be a *RouteKey* for a domain-event used to update other Microservices that an automobile has been sold:  VW.AllTrack.2017
+For example, the following could be a *RouteKey* for a domain-event used to update other microservices that an automobile has been sold:  VW.AllTrack.2017
 
 For the above example route-key, the following are valid matching patterns:  
 
@@ -47,6 +47,8 @@ namespace Demo.Domain.Events
 Using the sample application as a reference, this class is contained within the *Events* directory of the *Demo.Domain* project.
 
 ## Publisher
+
+***Before starting, add the application settings and needed project NuGet packages shown within the RabbitMQ Overview section if not already completed.***
 
 For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call to the *DefineTopicExchange* method:
 
@@ -85,7 +87,7 @@ using System.Threading.Tasks;
 using Demo.Domain.Events;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
-using NetFusion.Messaging.Types;
+using NetFusion.Messaging.Types.Attributes;
 
 namespace Demo.WebApi.Controllers
 {
