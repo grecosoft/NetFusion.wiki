@@ -7,24 +7,32 @@ This section provides instructions on the following:
 * Create an Azure Service Bus Namespace
 * Add namespace connection string to each host
 
-The examples within the next section extend the demo solution used by the other examples. This demo solution can be found here:
+The examples consist of two solutions.  The completed code is located within the NetFusion-Examples repository:
+
+* Publisher: NetFusion-Examples/Examples/Source/ServiceBus
+* Subscriber: NetFusion-Examples/Examples/Source/ServiceBusSubscriber
+
+The examples documented below assume the developer is starting with the empty initial solutions:
+
+* Publisher: NetFusion-Examples/Examples/Source/Demo
+* Subscriber: NetFusion-Examples/Examples/Source/DemoSubscriber
 
 ## Configure Plugin
 
-After the sample demo solution code is local, the first step is to install the **NetFusion.Azure.ServiceBus** plugin NuGet package. The solution has two host projects representing the Publisher and Subscriber roles.  The Publisher project follows the common DDD Microservice structure while the Subscriber is a simple console application.  Normally, both Microservices would be structured as the Publisher project.  The following are the names of the two service host projects:
-
-* **Publisher**:  Demo.WebApi
-* **Subscriber**: Demo.Subscriber
+After the sample demo solution code is local, the first step is to install the *NetFusion.Azure.ServiceBus* plugin NuGet package. The solution has two host projects representing the Publisher and Subscriber roles.  The Publisher project follows the common DDD Microservice structure while the Subscriber is a simple console application.  Normally, both Microservices would be structured as the Publisher project.  
 
 The Publishing WebApi has component projects for each of the following:  Domain, Application, and Infrastructure.  At the command line or from within a development IDE, add the plugin NuGet to each of the following projects:
 
 ``` batch
 $ dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Azure.ServiceBus
-$ dotnet add ./src/Demo.Subscriber/Demo.Subscriber.csproj package NetFusion.Azure.ServiceBus
-$ dotnet restore
+$ dotnet add ./src/Demo.Subscriber/Subscriber.csproj package NetFusion.Azure.ServiceBus
 ```
 
-Next, invoke the ***AddAzureSerivceBus*** method on the composite containers of both the Publisher and Subscribing host applications.  This code is found in the *Setup.cs* file of the Publisher and the *Program.cs* file of the Subscribing console application.
+Next, invoke the *AddAzureSerivceBus* method on the composite containers of both the Publisher and Subscribing host applications.  This code is found in the *Setup.cs* file of the Publisher and the *Program.cs* file of the Subscribing console application.
+
+```bash
+nano ./src/Demo.WebApi/Startup.cs
+```
 
 ``` C#
 public void ConfigureServices(IServiceCollection services)
@@ -41,6 +49,21 @@ public void ConfigureServices(IServiceCollection services)
 
   	services.AddControllers();
 }
+```
+
+```bash
+nano ./src/Program.cs
+```
+
+```C#
+IHost host = new HostBuilder()
+  .ConfigureServices((hostContext, services) =>
+      {
+        services.CompositeContainer(hostContext.Configuration)
+          .AddAzureServiceBus()
+          .AddPlugin<HostPlugin>()
+          .Compose();
+      }) ...
 ```
 
 After configuring an Azure Service Bus Namespace within the next sections, the only remaining steps are:
@@ -95,6 +118,13 @@ Add the following section to the *appsettings.json* for the following two projec
 * **Subscriber**: Demo.Subscriber
 
 The following adds the section to the settings where the NetFusion.Azure.SerivceBus plugin reads its configuration. Define the Namespace as follows:
+
+```bash
+nano ./src/Demo.WebApi/appsettings.json
+nano ./src/Demo.Subscriber/appsettings.json
+```
+
+
 
 ``` json
 {
