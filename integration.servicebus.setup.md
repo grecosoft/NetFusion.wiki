@@ -24,8 +24,9 @@ After the sample demo solution code is local, the first step is to install the *
 The Publishing WebApi has component projects for each of the following:  Domain, Application, and Infrastructure.  At the command line or from within a development IDE, add the plugin NuGet to each of the following projects:
 
 ``` batch
-$ dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Azure.ServiceBus
-$ dotnet add ./src/Demo.Subscriber/Subscriber.csproj package NetFusion.Azure.ServiceBus
+dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Azure.ServiceBus
+dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
+dotnet add ./src/Demo.Subscriber/Subscriber.csproj package NetFusion.Azure.ServiceBus
 ```
 
 Next, invoke the *AddAzureSerivceBus* method on the composite containers of both the Publisher and Subscribing host applications.  This code is found in the *Setup.cs* file of the Publisher and the *Program.cs* file of the Subscribing console application.
