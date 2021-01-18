@@ -7,6 +7,10 @@ The mapping plug-in provides structure for mapping source to target objects.  Th
 | register | services.CompositeAppBuilder().AddMapping().Compose();       |
 | types    | MappingStrategy, IMappingStrategyFactory, IObjectMapper, DelegateMap |
 
+```bash
+dotnet add package NetFusion.Mapping
+```
+
 The *NetFusion.Mapping* plugin contains an implementation to help structure code responsible for mapping objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
 
 ---
@@ -22,7 +26,6 @@ The following will show examples of mapping domain entities to models.  These ex
 Assuming that the *Demo* solution is being used, add the *NetFusion.Mapping* NuGet package:
 
 ```bash
-# The following assumes that Demo is your current working directory.
 dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Mapping
 ```
 
@@ -389,8 +392,8 @@ return _objectMapper.Map<StudentListingSummary>(courseEntity);
 
 The implementation determines the mapping strategy to use for mapping a source to a target object as follows:
 
-* First, it is determined if there is a strategy where the associated source and target types are an exact match.  If so, the strategy is used and the *SourceToTarget* method is called.
-* Next, a reverse lookup is preformed.  This is completed by checking if a strategy exists where its associated target type exactly matches the source type being mapped and the source type exactly matches the target type.  If so, the strategy is used and the *TargetToSource* method is called.
+* First, it is determined if there is a strategy where the associated *source* and *target* types are an exact match.  If so, the strategy is used and the *SourceToTarget* method is called.
+* Next, a reverse lookup is preformed.  This is completed by checking if a strategy exists where its associated *target* type exactly matches the source type being mapped and the *source* type exactly matches the *target* type.  If so, the strategy is used and the *TargetToSource* method is called.
 * If no mapping strategy is found, the last check determines if there is a mapping strategy for the specified source type where the associated target type is derived from the target type being mapped into.  If so, the *SourceToTarget* method is invoked (illustrated by next example).
 * If no mapping can be determined, an exception is thrown.
 * If more than one mapping is found, an exception is thrown.
@@ -399,7 +402,7 @@ Note:  The *IObjectMapper* also provides *TryMap* which will attempt to map the 
 
 ## Derived Target Mapping Scenario
 
-The next example shows how target types, deriving from a common base type, can be used based on the source type.  This is useful when mappings are polymorphic.  For example, you can have a list of contacts (student, customer, employee, ... entities) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary) each driving from a common base type: ContactSummary.  Using this approach you can map the collection of derived contacts to their corresponding derived ContactSummary models.
+The next example shows how target types, deriving from a common base type, can be used based on the source type.  This is useful when mappings are polymorphic.  For example, you can have a list of contacts (student, customer, employee, ... entities) and for each source type there is an associated model (StudentSummary, CustomerSummary, and ConsumerSummary) each driving from a common base type: ContactSummary.  Using this approach you can map the collection of derived contacts to their corresponding derived Summary models.
 
 Add the following models to the *Models* directory of the *Demo.WebApi* project:
 
@@ -764,12 +767,12 @@ curl http://localhost:5000/api/mapping/dependency-mapping
 
 ![image](./img/mapping/mapping.dependency.results.png)
 
-## Open-Source Mapping Library Scenario
+## Mapping Factory Scenario
 
 The following shows an example of how to delegate mapping to an open-source mapping library.  For mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes. This example uses the open-source TinyMapper library as an example.
 
 ```bash
-dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper --version 3.0.2-beta
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper --version 3.0.3
 ```
 
 ### Create Example Models
