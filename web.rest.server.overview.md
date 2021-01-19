@@ -2,11 +2,9 @@
 
 The following section is specific to server-side code used to configure and return resources with links.  Reference the following *NuGet* packages from a *ASP.NET Core Web API* application:
 
-* NetFusion.Web.Mvc
 * NetFusion.Rest.Server
 
 ```bash
-dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Web.Mvc
 dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Rest.Server
 ```
 Service APIs are most often coded to return response models.  These models define the contract exposed by the API.  *NetFusion* provides a non intrusive method for converting simple POCO models into HAL resources.  This is accomplished by wrapping models within resource classes containing the additional HAL information.  The following discusses more about the [HAL](http://stateless.co/hal_specification.html) specification.
@@ -20,12 +18,8 @@ Below shows the above two configurations:
 ```C#
  public void ConfigureServices(IServiceCollection services)
  {
-     services.CompositeContainer(_configuration)
+     services.CompositeContainer(_configuration, new SerilogExtendedLogger())
          .AddRest()
-         .AddWebMvc(config =>
-         	{
-            	config.EnableRouteMetadata = true;
-            })
          .Compose();
 
      services.AddControllers(); 
@@ -68,9 +62,9 @@ var model = new ListingModel
 var resource = model.AsResource();
 ```
 
-## Resource HAL Link Meta-data
+## Resource HAL Link Metadata
 
-The URIs to be associated with a model are specified external from models and controllers.  During the bootstrap process, the *NetFusion.Rest.Server* plugin module finds all mapping classes and caches the information used at runtime to generate resource links.  The following is an example class consisting of mappings for the above resource and associated resources.  The [examples](./web.rest.server.examples) topic will describe the different types of links that can be defined.
+The URIs to be associated with a model are specified external from models and controllers.  During the bootstrap process, the *NetFusion.Rest.Server* plugin module finds all mapping classes and caches the information used at runtime to generate resource links.  The following is an example class consisting of mappings for the above resource and associated resources.  The next examples topic will describe the different types of links that can be defined.
 
 ---
 
@@ -83,18 +77,18 @@ public class ResourceMappings : HalResourceMap
 {
     protected override void OnBuildResourceMap()
     {
-        Map<ListingModel>()
-            .LinkMeta<ListingController>(meta =>
-            {
-                meta.Url(RelationTypes.Self, (c, r) => c.GetListing(r.ListingId));
-                meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, null));
-                meta.Url("listing:delete", (c, r) => c.DeleteListing(r.ListingId));
-            })
-
-        	.LinkMeta<PriceHistoryController>(meta => 
-        	{
-        		meta.Url(RelationTypes.History.Archives, (c, r) => 	c.GetPriceHistoryEvents(r.ListingId));
-        	});
+    		Map<ListingModel>()    
+        		.LinkMeta<ListingController>(meta =>
+            		{
+                		meta.Url(RelationTypes.Self, (c, r) => c.GetListing(r.ListingId));
+                    meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, default));
+                    meta.Url("listing:delete", (c, r) => c.DeleteListing(r.ListingId));
+                })
+                
+             .LinkMeta<PriceHistoryController>(meta => {
+             		meta.Url(RelationTypes.History.Archives, (c, r) => c.GetPriceHistoryEvents(r.ListingId));
+              });
+    }
 }
 ```
 
@@ -102,7 +96,7 @@ All HAL resource mappings derive from the *HalResourceMap* class and can be loca
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)The specified links contained within derived *HalResourceMap* classes are read and cached when the *NetFusion.Rest.Server* plugin bootstraps.  When the client makes a request with an *Accept* header value of *application/json+hal*, the *HalJsonOutputFormatter* checks if any link meta-data exists for the model of the resource being returned.  If present, the link meta-data and the state of the model are used to generate the link URLs which are associated with the resource.
+![IMAGE](./img/lightbulb-icon.png)The specified links contained within derived *HalResourceMap* classes are read and cached when the *NetFusion.Rest.Server* plugin bootstraps.  When the client makes a request with an *Accept* header value of *application/json+hal*, the *HalJsonOutputFormatter* checks if any link metadata exists for the model of the resource being returned.  If present, the link meta-data and the state of the model are used to generate the link URLs which are associated with the resource.
 
 ---
 
@@ -184,7 +178,7 @@ The above example invokes the *AsResources* on the array of *Class* models.  Sin
 
 #### Embedding Model Collection into Parent Resource
 
-This example is the same as the prior but a list of *Class* models, not wrapped in resources, is embedded into the parent resource.  Since these models are not wrapped in resources, they will not be processed by the  *HalJsonOutputFormatter*.
+This example is the same as the prior but a list of *Class* models, not wrapped in resources, embedded into the parent resource.  Since these models are not wrapped in resources, they will not be processed by the  *HalJsonOutputFormatter*.
 
 ```C#
 var studentRes = new Student
@@ -212,20 +206,7 @@ var classModels = new[]
 studentRes.EmbedModels(classModels, "required-classes");
 ```
 
-#### Embedded Item Name
-
-To keep embedded names consistent, response models can be decorated with the *ExposedName* attribute.  The name used to identify the embedded resource can be specified when calling any of the Embed methods on the parent resource or by decorating the embedded resource with the *ExposedName* attribute as follows:
-
-```C#
-[ExposedName("user-comment")]
-public class CommentResource
-{
-    public int Value { get; set; }
-    public DateTime DateSubmitted { get; set; }
-}
-```
-
-If the name is explicitly passed when calling any of the embed methods, it will override the value specified on the model via the attribute.
+#### Embedded Item Selection
 
 When requesting a resource, the client can specify which embedded resources they require.  This is an optional feature that can be used to reduce the amount of data returned to the client without having several specific API methods.  
 
@@ -312,4 +293,4 @@ var resource = HalResource.New(customerModel,r => r.EmbedResources(ratings));
 
 ## Summary
 
-This topic provided information on how to create resources from response models and how to return additional resources and models by embedding into a parent resource.  The only remaining topic is defining the links (Urls) that should be associated with returned resources.  Examples of the different types of links can be found [here](./web.rest.server.examples).
+This topic provided information on how to create resources from response models and how to return additional resources and models by embedding into a parent resource.  The only remaining topic is defining the links (Urls) that should be associated with returned resources.  

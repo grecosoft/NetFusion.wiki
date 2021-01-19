@@ -1,27 +1,23 @@
-# REST/HAL Server - Examples (This is Hal its done)
+# REST/HAL Server - Examples 
 
 The following sections provide the steps for configuring and returning resources with links using a variety of mapping methods.
 
-| nuget    | NetFusion.Rest.Server                               |
+| nuget    | NetFusion.Rest.Server, NetFusion.Rest.Resources     |
 | -------- | --------------------------------------------------- |
 | register | services.CompositeAppBuilder().AddRest().Compose(); |
-| types    | HalResourceMap, GroupMeta, ActionMeta               |
-
-| nuget | NetFusion.Rest.Resources |
-| ----- | ------------------------ |
-| types | HalResource              |
+| types    | HalResourceMap, GroupMeta, ActionMeta, HalResource  |
+| sample code | NetFusion-Examples/Examples/Source/REST |
 
 
 ## Setup
 
-The NuGet packages and configuration of the *NetFusion.Rest.Server* plugin can be found in the [overview](./web.rest.server.overview) section.  This must be completed before following examples can be executed.
+The NuGet packages and configuration of the *NetFusion.Rest.Server* plugin can be found in the overview section.  This must be completed before following completing the examples.
 
 ## Resource Mapping
 
 The examples will add all of the resource mappings to a single derived *HalResourceMap* class.  For a production applications, multiple mapping files should be used for better organization.  These mapping classes can also be located as child classes within their corresponding *WebApi* controllers.  Add a mapping file to the *Demo.WebApi* project as follows:
 
 ```bash
-# The following assumes Demo is the current working directory.
 mkdir ./src/Demo.WebApi/HalMappings
 nano ./src/Demo.WebApi/HalMappings/ResourceMappings.cs
 ```
@@ -47,18 +43,18 @@ namespace Demo.WebApi.HalMappings
 
 ## Supporting Example Code
 
-The following sections illustrate the different mapping methods used to specify the links associated with a given resource.  Remember that the examples are a step above Console.Writeline("Hello World") so the examples are a bit more detailed.
+The following sections illustrate the different mapping methods used to specify the links associated with a given resource. 
 
 Create the following resources within the *Demo.WebApi* project as follows:
 
 ```bash
-nano ./src/Demo.WebApi/Resources/ListingModel.cs
+nano ./src/Demo.WebApi/Models/ListingModel.cs
 ```
 
 ```C#
 using System;
 
-namespace Demo.WebApi.Resources
+namespace Demo.WebApi.Models
 {
     public class ListingModel
     {
@@ -80,13 +76,13 @@ namespace Demo.WebApi.Resources
 ```
 
 ```bash
-nano ./src/Demo.WebApi/Resources/PriceHistoryModel.cs
+nano ./src/Demo.WebApi/Models/PriceHistoryModel.cs
 ```
 
 ```C#
 using System;
 
-namespace Demo.WebApi.Resources
+namespace Demo.WebApi.Models
 {
     public class PriceHistoryModel
     {
@@ -110,17 +106,17 @@ nano ./src/Demo.WebApi/Controllers/ListingController.cs
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
-using Demo.WebApi.Resources;
-using NetFusion.Rest.Resources.Hal;
-using NetFusion.Web.Mvc.Metadata;
+using Demo.WebApi.Models;
+using NetFusion.Rest.Resources;
+using NetFusion.Rest.Server.Hal;
 
 namespace Demo.WebApi.Controllers
 {
     [ApiController]
-    [Route("api/[controller]"), GroupMeta("Listing")]
+    [Route("api/listing")]
     public class ListingController : ControllerBase
     {
-        [HttpGet("{id}"), ActionMeta("GetListing")]
+        [HttpGet("{id}")]
         public Task<IActionResult> GetListing(int id)
         {
             var listingModel = new ListingModel
@@ -146,10 +142,10 @@ namespace Demo.WebApi.Controllers
         }
 
         [HttpPut("{id}")]
-        public Task<ListingModel> UpdateListing(int id, ListingModel listing)
+        public IActionResult UpdateListing(int id, ListingModel listing)
         {
             listing.ListingId = id;
-            return Task.FromResult(listing);
+            return Ok(listing.AsResource());
         }
 
         [HttpDelete("{id}")]
@@ -159,6 +155,7 @@ namespace Demo.WebApi.Controllers
         }
     }
 }
+
 ```
 
 ```bash
@@ -167,35 +164,35 @@ nano ./src/Demo.WebApi/Controllers/PriceHistoryController.cs
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
-using NetFusion.Rest.Resources.Hal;
-using NetFusion.Web.Mvc.Metadata;
 using System;
 using System.Linq;
-using System.Threading.Tasks;
-using Demo.WebApi.Resources;
+using Demo.WebApi.Models;
+using NetFusion.Rest.Resources;
+using NetFusion.Rest.Server.Hal;
 
 namespace Demo.WebApi.Controllers
 {
     [ApiController]
-    [Route("api/listing/price-history"), GroupMeta("History")]
+    [Route("api/listing/price-history")]
     public class PriceHistoryController : ControllerBase
     {
-        [HttpGet("{id}"), ActionMeta("PriceHistory")]
-        public Task<PriceHistoryModel> GetPriceHistory(int id)
+        [HttpGet("{id}")]
+        public IActionResult GetPriceHistory(int id)
         {
             var history = GetPricingHistory().FirstOrDefault(h => h.PriceHistoryId == id);
-            return Task.FromResult(history);
+            var resource = history.AsResource();
+            return Ok(resource);
         }
 
-        [HttpGet("{listingId}/events"), ActionMeta("PriceHistoryEvents")]
-        public Task<IActionResult> GetPriceHistoryEvents(int listingId)
+        [HttpGet("{listingId}/events")]
+        public IActionResult GetPriceHistoryEvents(int listingId)
         {
             var historyResources = GetPricingHistory().Where(h => h.ListingId == listingId)
                 .Select(h => h.AsResource());
             
             var resource = HalResource.New(r => r.EmbedResources(historyResources, "price-history"));
              
-            return Task.FromResult<IActionResult>(Ok(resource));
+            return Ok(resource);
         }
 
         private static PriceHistoryModel[] GetPricingHistory()
@@ -238,27 +235,28 @@ nano ./src/Demo.WebApi/HalMappings/ResourceMappings.cs
 
 ```C#
 using Demo.WebApi.Controllers;
-using Demo.WebApi.Resources;
+using Demo.WebApi.Models;
 using NetFusion.Rest.Common;
 using NetFusion.Rest.Server.Hal;
 
 namespace Demo.WebApi.HalMappings
 {
-    #pragma warning disable CS4014
+#pragma warning disable CS4014
     namespace ApiHost.Relations
     {
         public class ResourceMappings : HalResourceMap
         {
             protected override void OnBuildResourceMap()
             {
-                   Map<ListingModel>()    
+                
+                Map<ListingModel>()    
                     .LinkMeta<ListingController>(meta =>
                     {
                         meta.Url(RelationTypes.Self, (c, r) => c.GetListing(r.ListingId));
-                        meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, null));
+                        meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, default));
                         meta.Url("listing:delete", (c, r) => c.DeleteListing(r.ListingId));
                     })
-
+                
                     .LinkMeta<PriceHistoryController>(meta => {
                         meta.Url(RelationTypes.History.Archives, (c, r) => c.GetPriceHistoryEvents(r.ListingId));
                     });
@@ -266,12 +264,11 @@ namespace Demo.WebApi.HalMappings
         }
     }
 }
-
 ```
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)This type of link specification should be used most often.  If the controller's action method or model changes, a compile error will result.  If hard-coded URLs where used, the developer would have to remember to update the URL.  Also, when the *HalJsonOutputFormatter* adds this type of link to the resource, it knows exactly which model properties should be used for the route parameters.  The resulting URL is generated by delegating to ASP.NET *UrlHelper* class.  This method should be used when specifying URLs that are handled by controllers defined in the same application as the mapping.
+![IMAGE](./img/lightbulb-icon.png)This type of link specification should be used most often.  If the controller's action method or model changes, a compile error will result.  If hard-coded URLs where used, the developer would have to remember to update the URL.  Also, when the *HalJsonOutputFormatter* adds this type of link to the resource, it knows exactly which model properties should be used for the route parameters.  The resulting URL is generated by delegating to ASP.NET *UrlHelper* class.  This method should be used when specifying URLs that are handled by controllers defined in the same WebApi application as the mapping.
 
 ---
 
@@ -285,29 +282,35 @@ dotnet run
 * **Assure the Accept HTTP header is:  application/hal+json**
 * Execute a GET to the following URL:  http://localhost:5000/api/listing/1000
 
-![IMAGE](./img/web/controller.model.link.map.png)
+![IMAGE](./img/rest/controller.model.link.map.png)
 
 ### Hard-Coding URL String
 
 This example shows how to add a hard-coded relation link.  This is best used when referencing an external related resource not managed by the application.  ***Comment out current mappings*** and add the following:
 
+```bash
+nano ./src/Demo.WebApi/HalMappings/ResourceMappings.cs
+```
+
 ```C#
 using System.Net.Http;
-using Demo.WebApi.Resources;
+using Demo.WebApi.Models;
 using NetFusion.Rest.Server.Hal;
 
 namespace Demo.WebApi.HalMappings
 {
-    #pragma warning disable CS4014
+#pragma warning disable CS4014
     namespace ApiHost.Relations
     {
         public class ResourceMappings : HalResourceMap
         {
             protected override void OnBuildResourceMap()
             {
-                 Map<ListingModel>()
-                    .LinkMeta(meta => meta.Href("conn", HttpMethod.Get, "https://www.realtor.com/propertyrecord-search/Connecticut"))
-                    .LinkMeta(meta => meta.Href("conn-cheshire", HttpMethod.Get, "https://www.realtor.com/realestateandhomes-search/Cheshire_CT"));
+                Map<ListingModel>()
+                    .LinkMeta(meta => meta.Href("conn", HttpMethod.Get, 
+                    		"https://www.realtor.com/propertyrecord-search/Connecticut"))
+                    .LinkMeta(meta => meta.Href("conn-cheshire", HttpMethod.Get, 
+                        "https://www.realtor.com/realestateandhomes-search/Cheshire_CT"));
             }
         }
     }
@@ -324,29 +327,34 @@ dotnet run
 * **Assure the Accept HTTP header is:  application/hal+json**
 * Execute a GET to the following URL:  http://localhost:5000/api/listing/1000
 
-![IMAGE](./img/web/hard.coded.link.png)
+![IMAGE](./img/rest/hard.coded.link.png)
 
 ### Resource String Interpolated URL String
 
 Allows the mapping to specify an URL based on the state of the returned model using C# string interpolation.  This example shows how to add an URL string containing values from properties of the model.  This mapping should be used when referencing an external URL based on properties of the model.  ***Comment out the current mappings*** and add the following:
 
+```bash
+nano ./src/Demo.WebApi/HalMappings/ResourceMappings.cs
+```
+
 ```C#
 using System.Net.Http;
-using Demo.WebApi.Resources;
+using Demo.WebApi.Models;
 using NetFusion.Rest.Common;
 using NetFusion.Rest.Server.Hal;
 
 namespace Demo.WebApi.HalMappings
 {
-    #pragma warning disable CS4014
+#pragma warning disable CS4014
     namespace ApiHost.Relations
     {
         public class ResourceMappings : HalResourceMap
         {
             protected override void OnBuildResourceMap()
             {
-                 Map<ListingModel>()
-                    .LinkMeta(meta => meta.Href(RelationTypes.Alternate, HttpMethod.Get, r => $"http://www.homes.com/for/sale/{r.ListingId}"));
+                Map<ListingModel>()
+                    .LinkMeta(meta => meta.Href(RelationTypes.Alternate, HttpMethod.Get, 
+                        r => $"http://www.homes.com/for/sale/{r.ListingId}"));
             }
         }
     }
@@ -363,30 +371,34 @@ dotnet run
 * **Assure the Accept HTTP header is:  application/hal+json**
 * Execute a GET to the following URL:  http://localhost:5000/api/listing/1000
 
-![IMAGE](./img/web/string.interpolated.link.png)
+![IMAGE](./img/rest/string.interpolated.link.png)
 
 ### URL Templates
 
 The following example shows how to return a resource link consisting of a template.  This type of URL can be used to reduce the number of returned resource links to the client.  However, this type of URL depends on the client to replace the URL tokens with values.  ***Comment out the current mappings*** and add the following:
 
+```bash
+nano ./src/Demo.WebApi/HalMappings/ResourceMappings.cs
+```
+
 ```C#
 using System.Threading.Tasks;
 using Demo.WebApi.Controllers;
-using Demo.WebApi.Resources;
+using Demo.WebApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Rest.Server.Hal;
 
 namespace Demo.WebApi.HalMappings
 {
-    #pragma warning disable CS4014
+#pragma warning disable CS4014
     namespace ApiHost.Relations
     {
         public class ResourceMappings : HalResourceMap
         {
             protected override void OnBuildResourceMap()
             {
-                 Map<ListingModel>()
-                    .LinkMeta<PriceHistoryController>(meta => meta.UrlTemplate<int, Task<IActionResult>>(
+                Map<ListingModel>()
+                    .LinkMeta<PriceHistoryController>(meta => meta.UrlTemplate<int, IActionResult>(
                         "listing:prices", c => c.GetPriceHistoryEvents));
             }
         }
@@ -394,37 +406,6 @@ namespace Demo.WebApi.HalMappings
 }
 ```
 
----
-
-![IMAGE](./img/lightbulb-icon.png)**Note**: Returning template based URL's require the controller and action method to be decorated with the *GroupMeta* and *ActionMeta* attributes as shown below.  In the future, the link template generation code may be changed so this is not required.  However, the use of template based URLs should be limited.
-
----
-
-```C#
-namespace Demo.WebApi.Controllers
-{
-    [ApiController]
-    [Route("api/listing/price-history"), GroupMeta("History")]
-    public class PriceHistoryController : ControllerBase
-    {
-        // ...
-        
-         [HttpGet("{listingId}/events"), ActionMeta("PriceHistoryEvents")]
-        public Task<IActionResult> GetPriceHistoryEvents(int listingId)
-        {
-            var historyResources = GetPricingHistory().Where(h => h.ListingId == listingId)
-                .Select(h => h.AsResource());
-            
-            var resource = HalResource.New(r => r.EmbedResources(historyResources, "price-history"));
-             
-            return Task.FromResult<IActionResult>(Ok(resource));
-        }
-        
-        // ... 
-    }
-}
-```
-
 Test the above mappings by running the service and using your HTTP Client of choice:
 
 ```bash
@@ -435,18 +416,17 @@ dotnet run
 * **Assure the Accept HTTP header is:  application/hal+json**
 * Execute a GET to the following URL:  http://localhost:5000/api/listing/1000
 
-![IMAGE](./img/web/controller.template.link.png)
+![IMAGE](./img/rest/controller.template.link.png)
 
 ## Embedded Resources and Models
 
-A returned resource can also have named resources and or models embedded.  A resource's embedded resources is just a key/value pair of related items.  The embedded resources can be either single or a collection of resources/models.  When a resource with embedded resources is returned, the REST/HAL links are also applied.
+A returned resource can also have named resources and or models embedded.  A resource's embedded resources is just a key/value pair of related items.  The embedded resources can be either single or a collection of resources/models.  When a resource with embedded resources is returned, the REST/HAL links are applied recursively.
 
 The example will be changed so the price history is returned as an embedded resource.
 
 Create a new controller as follows:
 
 ```bash
-# The following assumes Demo is the working directory.
 nano ./src/Demo.WebApi/Controllers/ListingEmbeddedController.cs
 ```
 
@@ -455,9 +435,8 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
-using Demo.WebApi.Resources;
-using NetFusion.Rest.Resources.Hal;
+using Demo.WebApi.Models;
+using NetFusion.Rest.Server.Hal;
 
 namespace Demo.WebApi.Controllers
 {
@@ -465,7 +444,7 @@ namespace Demo.WebApi.Controllers
     public class ListingEmbeddedController : Controller
     {
         [HttpGet("{id}")]
-        public Task<IActionResult> GetListing(int id)
+        public IActionResult GetListing(int id)
         {
             var listingModel = new ListingModel
             {
@@ -496,7 +475,7 @@ namespace Demo.WebApi.Controllers
                 listingResource.EmbedModels(pricingResources, "price-history");
             }
 
-            return Task.FromResult<IActionResult>(Ok(listingResource));
+            return Ok(listingResource);
         }
 
         private static IEnumerable<PriceHistoryModel> GetPricingHistory()
@@ -525,26 +504,30 @@ namespace Demo.WebApi.Controllers
 
 Next, update the *ResourceMapping* class to define the following mappings.  ***All other mappings should be commented out***.
 
+```bash
+nano ./src/Demo.WebApi/HalMappings/ResourceMappings.cs
+```
+
 ```C#
 using Demo.WebApi.Controllers;
-using Demo.WebApi.Resources;
+using Demo.WebApi.Models;
 using NetFusion.Rest.Common;
 using NetFusion.Rest.Server.Hal;
 
 namespace Demo.WebApi.HalMappings
 {
-    #pragma warning disable CS4014
+#pragma warning disable CS4014
     namespace ApiHost.Relations
     {
         public class ResourceMappings : HalResourceMap
         {
             protected override void OnBuildResourceMap()
-            {s
-                  Map<ListingModel>()
+            {
+                Map<ListingModel>()
                     .LinkMeta<ListingController>(meta =>
                     {
                         meta.Url(RelationTypes.Self, (c, r) => c.GetListing(r.ListingId));
-                        meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, null));
+                        meta.Url("listing:update", (c, r) => c.UpdateListing(r.ListingId, default));
                         meta.Url("listing:delete", (c, r) => c.DeleteListing(r.ListingId));
                     });
                 
@@ -554,7 +537,6 @@ namespace Demo.WebApi.HalMappings
                         meta.Url(RelationTypes.Self, (c, r) => c.GetPriceHistory(r.PriceHistoryId));
                         meta.Url("events", (c, r) => c.GetPriceHistoryEvents(r.ListingId));
                     });
-                
             }
         }
     }
@@ -571,13 +553,13 @@ dotnet run
 * **Assure the Accept HTTP header is:  application/hal+json**
 * Execute a GET to the following URL:  http://localhost:5000/api/listingembedded/1000
 
-![IMAGE](./img/web/embedded.resources.png)
+![IMAGE](./img/rest/embedded.resources.png)
 
 Non resource models can also be embedded into a parent resource.  If a returned model does not have any associated links or embedded items, it can be directly embedded.  The only real difference is the model is not wrapped within a resource.  If the same call is made passing a value other than 1000 for the ID, models not wrapped in a resource will be returned as shown by the following example.
 
 * Execute a GET to the following URL:  http://localhost:5000/api/listingembedded/2000
 
-![IMAG](./img/web/embedded.models.png)
+![IMAG](./img/rest/embedded.models.png)
 
 Notice how the embedded items no longer have associated links.
 
@@ -588,16 +570,14 @@ This step is not necessary for invoking REST API services but provides the clien
 Add an entry point resource to the *Demo.WebApi* project as follows:
 
 ```bash
-# The following assumes Demo is the current working directory.
 nano ./src/Demo.WebApi/HalMappings/EntryPointMappings.cs
 ```
 
 ```C#
 using System.Threading.Tasks;
 using Demo.WebApi.Controllers;
-using Demo.WebApi.Resources;
 using Microsoft.AspNetCore.Mvc;
-using NetFusion.Rest.Resources.Hal;
+using NetFusion.Rest.Resources;
 using NetFusion.Rest.Server.Hal;
 
 #pragma warning disable CS4014
@@ -607,42 +587,22 @@ namespace Demo.WebApi.HalMappings
     {
         protected override void OnBuildResourceMap()
         {
-            Map<HalEntryPointResource>()
+            Map<EntryPointModel>()
                 .LinkMeta<ListingController>(meta =>
                 {
                     meta.UrlTemplate<int, Task<IActionResult>>("listing:entry", c => c.GetListing);
                 })
                 .LinkMeta<PriceHistoryController>(meta =>
                 {
-                    meta.UrlTemplate<int, Task<PriceHistoryModel>>("history:entry", c => c.GetPriceHistory);
+                    meta.UrlTemplate<int, IActionResult>("history:entry", c => c.GetPriceHistory);
                 });
         }
     }
 }
 ```
 
-Since the above links are specified as templates and will need to be looked up at link resolution time, add the *GroupMeta* attribute to the *ListingController* and *PriceHistoryController* classes.  Also, add the *ActionMeta* to the controller methods specified with the *UseTemplate* method above.  Below is a summary of the changes:
-
-```C#
-[ApiController]
-[Route("api/[controller]"), GroupMeta("Listing")]
-public class ListingController : ControllerBase
-{
-	[HttpGet("{id}"), ActionMeta("GetListing")]
-    public Task<IActionResult> GetListing(int id)
-    
-    // ...
 ```
-
-```C#
-[ApiController]
-[Route("api/listing/price-history"), GroupMeta("History")]
-public class PriceHistoryController : ControllerBase
-{
-    [HttpGet("{id}"), ActionMeta("PriceHistory")]
-    public Task<PriceHistoryModel> GetPriceHistory(int id)
-        
-    // ...
+nano ./src/Demo.WebApi/Controllers/ListingController.cs
 ```
 
 Lastly, add the following  method to the *ListingController* to return the entry model as a resource:
@@ -651,12 +611,12 @@ Lastly, add the following  method to the *ListingController* to return the entry
 [HttpGet("entry")]
 public IActionResult GetEntryPoint()
 {
-    var model = new EntryPointModel
-    {
-        Version = GetType().Assembly.GetName().Version.ToString()
-    };
+		var model = new EntryPointModel
+  	{
+    		Version = GetType().Assembly.GetName().Version?.ToString() ?? ""
+  	};
 
-    return Ok(model.AsResource());
+  	return Ok(model.AsResource());
 }
 ```
 
@@ -671,4 +631,4 @@ dotnet run
 
 * Execute a GET to the following URL:  http://localhost:5000/api/listing/entry
 
-![IMAGE](./img/web/entry.point.resource.png)
+![IMAGE](./img/rest/entry.point.resource.png)

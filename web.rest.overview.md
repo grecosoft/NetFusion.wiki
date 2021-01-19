@@ -1,4 +1,4 @@
-# REST/HAL - Overview (What the Hal?)
+# REST/HAL - Overview
 
 The WebApi REST/HAL implementation is built on top of *ASP.NET Core* and easily allows defining resources and their associated relations (named links).  This allows an API to be easily discovered by clients since  standards based.
 
@@ -15,17 +15,17 @@ The WebApi REST/HAL implementation is built on top of *ASP.NET Core* and easily 
 
 The implementation is contained within the following NuGet packages:
 
+* ***NetFusion.Rest.Resources*** - Contains classes representing resources used to add links and embedded resources to response models.
 * ***NetFusion.Rest.Server*** - provides the code used by *ASP.NET WebApi* services for specifying the generation of resource URLs.
 * ***NetFusion.Rest.Client*** - Standalone package containing HTTP client for invoking REST/HAL based services.
 * ***NetFusion.Rest.Common*** - Contains common types shared across all other assemblies.
-* ***NetFusion.Rest.Resources*** - Contains classes representing resources used to add links and embedded resources to response models.
 
 ## Concepts
 
 The concepts behind the HAL specification are rather simple.  Normally, APIs return models defining the contract of an API methods that the client programs against.  This is all fine and dandy if you are consuming your own APIs.  However, when one developer consumes another developer's API, the following usually takes place:
 
 * The developer consuming the API spends half their day jumping back to the server-side code to study the controller's methods to determine the URL to be called.
-* Documentation is provided describing each of the API methods.
+* Documentation is provided describing each of the API methods (Since all developers love writing documentation).
 * The consuming developer gets pissed at the API developer for changing the API and not telling them.
 
 ### Links
@@ -39,7 +39,7 @@ Also, links can be used to convey to the client if the user has permissions for 
 
 ### Embedded Resources
 
-A parent resource can have one or more embedded resources or resource collections.  By using embedded resources instead of having to define the relations within the returned models, allows for API to be easily extended by embedding additional resources.  Also, embedded resources can also be excluded if the user of the calling client does not have permissions to the resource. 
+A parent resource can have one or more embedded resources or resource collections.  By using embedded resources instead of having to define the relations within the returned models, allows the API to be easily extended by embedding additional resources.  Also, embedded resources can also be excluded if the user of the calling client does not have permissions to the resource. 
 
 Below is a representation of the design.
 
