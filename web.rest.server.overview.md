@@ -219,40 +219,63 @@ When requesting a resource, the client can specify which embedded resources they
 The client conveys this information in a query string parameter.  An application's service component or WebApi controller can inject the *IHalEmbeddedResourceContext* service to determine if an embedded resource has been requested.  The client specifies the embedded resources to be returned by adding the *embed* query string parameter.  If the client does not specify any embedded resources, it is assumed they want all resources provided by the API call.  The following is an example controller checking if the client requested the *CommentModel* embedded type.
 
 ```C#
-[HttpGet("{id}"), ActionMeta("property-listing")]
-public async Task<ListingResource> GetListing(int id)
-{
-    var listingResource = new ListingModel
-    {
-         // ...
-        
-    }.AsResource();
-   
-    if (_resourceContext.IsResourceRequested<CommentModel>())
-    {
-        var comment = new CommentModel
-        {
-            Message = "Sample embedded resource.",
-            UserName = "Sam Smith"
-        };
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Demo.WebApi.Models;
+using NetFusion.Rest.Server.Hal;
 
-        listingResource.EmbedResource(comment.AsResource());
+namespace Demo.WebApi.Controllers
+{
+    [Route("api/[controller]")]
+    public class ListingEmbeddedController : Controller
+    {
+        private readonly IHalEmbeddedResourceContext _context;
+        
+        public ListingEmbeddedController(IHalEmbeddedResourceContext context)
+        {
+            _context = context;
+        }
+        
+        [HttpGet("{id}")]
+        public IActionResult GetListing(int id)
+        {
+            // ...
+          
+            var listingResource = listingModel.AsResource();
+            if (_context.IsRequested("price-history"))
+            {
+                if (id == 1000)
+                {
+                    var pricingResources = GetPricingHistory().Select(m => m.AsResource()).ToArray();
+                    listingResource.EmbedResources(pricingResources, "price-history");
+                }
+                else
+                {
+                    var pricingResources = GetPricingHistory().ToArray();
+                    listingResource.EmbedModels(pricingResources, "price-history");
+                }
+            }
+            
+            return Ok(listingResource);
+        }
+
+        // ...
     }
-    
-    return listingResource;
 }
 ```
 
 And the following shows an example query string requested by the client:
 
 ```bash
-http://localhost:5000/api/listing/1000?embed=user-comment
+ http://localhost:5000/api/listingembedded/1000?embed=price-history
 ```
 
 Multiple embedded resources can be specified by providing additional values separated by a comma as follows:
 
 ```bash
-http://localhost:5000/api/listing/1000?embed=user-comment,lowest-rating
+ http://localhost:5000/api/listingembedded/1000?embed=price-history,price-averages
 ```
 
 ### Additional Resource Methods
