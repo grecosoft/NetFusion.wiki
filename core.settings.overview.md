@@ -88,7 +88,6 @@ private static void SetupConfiguration(HostBuilderContext context,
 After configuration has been initialized, the next step is to create one or more application settings.  Add the following example settings class to the *Demo.App* project as follows:
 
 ```bash
-touch ./src/Components/Demo.App/ServiceSettings.cs
 nano ./src/Components/Demo.App/ServiceSettings.cs
 ```
 
@@ -141,7 +140,6 @@ nano ./src/Demo.WebApi/appsettings.json
 Next, create a Web API controller injecting the settings class and return it from an action method:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/SettingsController.cs
 nano ./src/Demo.WebApi/Controllers/SettingsController.cs
 ```
 

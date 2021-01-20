@@ -24,7 +24,6 @@ For the above example route-key, the following are valid matching patterns:
 The following is an example of a domain-event:
 
 ```bash
-touch ./src/Components/Demo.Domain/Events/AutoSalesCompleted.cs
 nano ./src/Components/Demo.Domain/Events/AutoSalesCompleted.cs
 ```
 
@@ -77,7 +76,6 @@ This indicates that when the *AutoSaleCompleted* domain event is published, it s
 The following is an example of the domain-event being published from an WebApi controller:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/SampleTopicController.cs
 nano ./src/Demo.WebApi/Controllers/SampleTopicController.cs
 ```
 
@@ -129,7 +127,6 @@ Subscribing Microservices declare message handlers for domain-events that are of
 Define the event that will be used by the subscriber's event handlers:
 
 ```
-touch ./src/Demo.Subscriber/Events/AutoSalesCompleted.cs
 nano ./src/Demo.Subscriber/Events/AutoSalesCompleted.cs
 ```
 
@@ -152,7 +149,6 @@ namespace Demo.Subscriber.Events
 The following shows two different event handlers being specified for the same queue but for different patterns:
 
 ```bash 
-touch ./src/Demo.Subscriber/SampleTopicHandler.cs
 nano ./src/Demo.Subscriber/SampleTopicHandler.cs
 ```
 

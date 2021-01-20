@@ -36,7 +36,6 @@ public void ConfigureServices(IServiceCollection services)
 Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a "Repositories" directory within the *Demo.Infra* project:
 
 ```bash
-touch ./src/Components/Demo.Infra/Repositories/GeographicDB.cs
 nano ./src/Components/Demo.Infra/Repositories/GeographicDB.cs
 ```
 
@@ -80,7 +79,6 @@ nano ./src/Demo.WebApi/appsettings.json
 Define a class representing the model stored within the database.  For this example, the class will be placed in the *Demo.Domain* project and mapped directly to a *MongoDB* collection.  Add the following class to directory named "Entities":
 
 ```bash
-touch ./src/Components/Demo.Domain/Entities/StateInfo.cs
 nano ./src/Components/Demo.Domain/Entities/StateInfo.cs
 ```
 
@@ -100,7 +98,6 @@ namespace Demo.Domain.Entities
 Next, the above entity needs to be mapped to a *MongoDB* collection.  The mapping class is an infrastructure concern and can be placed in "Repositories" directory of the Demo.Infra project:
 
 ```bash
-touch ./src/Components/Demo.Infra/Repositories/StateInfoMap.cs
 nano ./src/Components/Demo.Infra/Repositories/StateInfoMap.cs
 ```
 
@@ -127,7 +124,6 @@ namespace Demo.Infra.Repositories
 Add the following repository contract to the "Repositories" directory of the *Demo.App* project:
 
 ```bash
-touch ./src/Components/Demo.App/Repositories/IStateInfoRepository.cs
 nano ./src/Components/Demo.App/Repositories/IStateInfoRepository.cs
 ```
 
@@ -148,7 +144,6 @@ namespace Demo.Domain.Repositories
 Next, inject the *IMongoDbClient* interface into the repository for the needed database and reference the collection to be updated and queried.  Within the *Repositories* directory of the *Demo.Infra* project, add the following repository implementation:
 
 ```bash
-touch ./src/Components/Demo.Infra/Repositories/StateInfoRepository.cs
 nano ./src/Components/Demo.Infra/Repositories/StateInfoRepository.cs
 ```
 
@@ -233,7 +228,6 @@ namespace Demo.Infra.Plugin
 The last step is to inject the repository.  This tutorial will inject the *IStateInfoRepository* interface directly into a controller.  Add the following controller to the WebApiHost project:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/StateInfoController.cs
 nano ./src/Demo.WebApi/Controllers/StateInfoController.cs
 ```
 

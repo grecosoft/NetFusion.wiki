@@ -19,7 +19,6 @@ The following code shows clearing all default message publishers and manually ad
 Create the following message publisher:
 
 ```bash
-touch ./src/Components/Demo.Infra/ExamplePublisher.cs
 nano ./src/Components/Demo.Infra/ExamplePublisher.cs
 ```
 
@@ -97,7 +96,6 @@ Test the above configuration by completing the following:
 Create the following test domain-event:
 
 ```bash
-touch ./src/Components/Demo.Domain/Events/NewCustomerDomainEvent.cs
 nano ./src/Components/Demo.Domain/Events/NewCustomerDomainEvent.cs
 ```
 
@@ -123,7 +121,6 @@ namespace Demo.Domain.Events
 Next, create the following test WebApi controller:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/ExtensionsController.cs
 nano ./src/Demo.WebApi/Controllers/ExtensionsController.cs
 ```
 

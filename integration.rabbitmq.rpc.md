@@ -29,7 +29,6 @@ Also, the correlation id is set if not already present on the command.  For each
 The following is an example of a command that will be associated with a work queue.
 
 ```bash
-touch ./src/Components/Demo.Domain/Entities/TaxCalc.cs
 nano ./src/Components/Demo.Domain/Entities/TaxCalc.cs
 ```
 
@@ -47,7 +46,6 @@ namespace Demo.Domain.Entities
 ```
 
 ```bash
-touch ./src/Components/Demo.Domain/Commands/CalculateAutoTax.cs
 nano ./src/Components/Demo.Domain/Commands/CalculateAutoTax.cs
 ```
 
@@ -66,7 +64,6 @@ namespace Demo.Domain.Commands
 ```
 
 ```bash
-touch ./src/Components/Demo.Domain/Commands/CalculatePropertyTax.cs
 nano ./src/Components/Demo.Domain/Commands/CalculatePropertyTax.cs
 ```
 
@@ -118,7 +115,6 @@ namespace Demo.Infra
 The following is an example of the commands being published from an WebApi controller:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/SampleRpcController.cs
 nano ./src/Demo.WebApi/Controllers/SampleRpcController.cs
 ```
 
@@ -173,7 +169,6 @@ Subscribing Microservices declare message handlers for the commands they underst
 To keep the subscriber decoupled from the publisher, define the following commands and domain entity:
 
 ```bash
-touch ./src/Demo.Subscriber/Commands/CalculateAutoTax.cs
 nano ./src/Demo.Subscriber/Commands/CalculateAutoTax.cs
 ```
 
@@ -192,7 +187,6 @@ namespace Demo.Subscriber.Commands
 ```
 
 ```bash
-touch ./src/Demo.Subscriber/Commands/CalculatePropertyTax.cs
 nano ./src/Demo.Subscriber/Commands/CalculatePropertyTax.cs
 ```
 
@@ -214,7 +208,6 @@ namespace Demo.Subscriber.Commands
 
 ```bash
 mkdir ./src/Demo.Subscriber/Entities
-touch ./src/Demo.Subscriber/Entities/TaxCalc.cs
 nano ./src/Demo.Subscriber/Entities/TaxCalc.cs
 ```
 
@@ -234,7 +227,6 @@ namespace Demo.Subscriber.Entities
 The following shows a handler subscribing to a RPC queue:
 
 ```bash
-touch ./src/Demo.Subscriber/SampleRpcHandler.cs
 nano ./src/Demo.Subscriber/SampleRpcHandler.cs
 ```
 

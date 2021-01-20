@@ -61,7 +61,6 @@ The following code creates the needed entities and models that will be used by t
 Within the *Demo.Domain* project, add the following class definitions to an *Entities* directory.  The following does not pertain to mapping but required for examples that follow.
 
 ```bash
-touch ./src/Components/Demo.Domain/Entities/Course.cs
 nano ./src/Components/Demo.Domain/Entities/Course.cs
 ```
 
@@ -103,7 +102,6 @@ namespace Demo.Domain.Entities
 ```
 
 ```bash
-touch ./src/Components/Demo.Domain/Entities/Student.cs
 nano ./src/Components/Demo.Domain/Entities/Student.cs
 ```
 
@@ -153,7 +151,6 @@ namespace Demo.Domain.Entities
 Add the following service to the Demo.App project to return mocked entity data:
 
 ```bash
-touch ./src/Components/Demo.App/Services/SampleEntityService.cs
 nano ./src/Components/Demo.App/Services/SampleEntityService.cs
 ```
 
@@ -219,7 +216,6 @@ namespace Demo.App.Plugin.Modules
 This will be the models into which the domain-entities are mapped and returned by the web-api method:
 
 ```bash
-touch ./src/Demo.WebApi/Models/StudentListingSummary.cs
 nano ./src/Demo.WebApi/Models/StudentListingSummary.cs
 ```
 
@@ -249,7 +245,6 @@ namespace Demo.WebApi.Models
 Add the following controller to the *Demo.WebApi* project to test the mapping examples starting in the next section:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/MappingController.cs
 nano ./src/Demo.WebApi/Controllers/MappingController.cs
 ```
 
@@ -288,7 +283,6 @@ Add the following mapping strategy that is implemented with C# and LinQ to the *
 
 ```bash
 mkdir ./src/Demo.WebApi/Mappings
-touch ./src/Demo.WebApi/Mappings/StudentListMapping.cs
 nano ./src/Demo.WebApi/Mappings/StudentListMapping.cs
 ```
 
@@ -407,7 +401,6 @@ The next example shows how target types, deriving from a common base type, can b
 Add the following models to the *Models* directory of the *Demo.WebApi* project:
 
 ```bash
-touch ./src/Demo.WebApi/Models/ContactSummary.cs
 nano ./src/Demo.WebApi/Models/ContactSummary.cs
 ```
 
@@ -422,7 +415,6 @@ namespace Demo.WebApi.Models
 ```
 
 ```bash
-touch ./src/Demo.WebApi/Models/StudentSummary.cs
 nano ./src/Demo.WebApi/Models/StudentSummary.cs
 ```
 
@@ -438,7 +430,6 @@ namespace Demo.WebApi.Models
 ```
 
 ```bash
-touch ./src/Demo.WebApi/Models/TeacherSummary.cs
 nano ./src/Demo.WebApi/Models/TeacherSummary.cs
 ```
 
@@ -456,7 +447,6 @@ namespace Demo.WebApi.Models
 Create additional example entity:
 
 ```bash
-touch ./src/Components/Demo.Domain/Entities/Teacher.cs
 nano ./src/Components/Demo.Domain/Entities/Teacher.cs
 ```
 
@@ -479,7 +469,6 @@ namespace Demo.Domain.Entities
 Create the following Mapping Strategies:
 
 ```bash
-touch ./src/Demo.WebApi/Mappings/StudentContactMapping.cs
 nano ./src/Demo.WebApi/Mappings/StudentContactMapping.cs
 ```
 
@@ -507,7 +496,6 @@ namespace Demo.WebApi.Mappings
 ```
 
 ```bash
-touch ./src/Demo.WebApi/Mappings/TeacherContactMapping.cs
 nano ./src/Demo.WebApi/Mappings/TeacherContactMapping.cs
 ```
 
@@ -601,7 +589,6 @@ After the mapping strategy type has been determined, it is instantiated from the
 Add the following models to the *Models* directory of the *Demo.WebApi* project:
 
 ```bash
-touch ./src/Demo.WebApi/Models/StudentCalcSummary.cs
 nano ./src/Demo.WebApi/Models/StudentCalcSummary.cs
 ```
 
@@ -622,7 +609,6 @@ namespace Demo.WebApi.Models
 Create Service to be Injected
 
 ```bash
-touch ./src/Components/Demo.Domain/Services/IEntityIdGenerator.cs
 nano ./src/Components/Demo.Domain/Services/IEntityIdGenerator.cs
 ```
 
@@ -637,7 +623,6 @@ namespace Demo.Domain.Services {
 ```
 
 ```bash
-touch ./src/Components/Demo.App/Services/EntityIdGenerator.cs
 nano ./src/Components/Demo.App/Services/EntityIdGenerator.cs
 ```
 
@@ -686,7 +671,6 @@ namespace Demo.App.Plugin.Modules
 ### Create Mapping Strategy
 
 ```bash
-touch ./src/Demo.WebApi/Mappings/StudentCalcMapping.cs
 nano ./src/Demo.WebApi/Mappings/StudentCalcMapping.cs
 ```
 
@@ -778,7 +762,6 @@ dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper --version 3.0
 ### Create Example Models
 
 ```bash
-touch ./src/Demo.WebApi/Models/CarSummary.cs
 nano ./src/Demo.WebApi/Models/CarSummary.cs
 ```
 
@@ -822,7 +805,6 @@ namespace Demo.Domain.Entities
 ### Create Mapping Factory/Strategy
 
 ```bash
-touch ./src/Demo.WebApi/Mappings/EntityMappingStrategyFactory.cs
 nano ./src/Demo.WebApi/Mappings/EntityMappingStrategyFactory.cs
 ```
 

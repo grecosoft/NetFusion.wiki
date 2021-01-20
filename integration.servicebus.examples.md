@@ -5,7 +5,6 @@ The following sections provide examples of the various supported messaging patte
 Microservices declare the Topics and Queue to which messages should be dispatched by deriving a class, for each Service Bus namespace, from the *NamespaceRegistryBase* class.  The derived implementation then overrides the base *OnDefineNamespace* method to define the queues and topics to be created.  Add the following class to the *Demo.Infra* project referenced by the *Demo.WebApp* service host:
 
 ```bash
-touch ./src/Components/Demo.Infra/NamespaceRegistry.cs
 nano ./src/Components/Demo.Infra/NamespaceRegistry.cs
 ```
 
@@ -29,7 +28,6 @@ namespace Demo.Infra
 Likewise, add the following class to the *Demo.Subscriber* project:
 
 ```bash
-touch ./src/Demo.Subscriber/NamespaceRegistry.cs
 nano ./src/Demo.Subscriber/NamespaceRegistry.cs
 ```
 
@@ -81,7 +79,6 @@ The Subscriber will define the Command and Queue for the business need it choose
 
 ```bash
 mkdir ./src/Demo.Subscriber/Commands
-touch ./src/Demo.Subscriber/Commands/IssueMembershipCard.cs
 nano ./src/Demo.Subscriber/Commands/IssueMembershipCard.cs
 ```
 
@@ -131,7 +128,6 @@ A call to the *CreateQueue* method was added to the *OnDefineNamespace* method o
  The last step is to subscribe a method to be called when a command arrives on the queue.  Define the following class within the *Demo.Subscriber* project:
 
 ```bash
-touch ./src/Demo.Subscriber/MembershipProcessing.cs
 nano ./src/Demo.Subscriber/MembershipProcessing.cs
 ```
 
@@ -173,7 +169,6 @@ The following shows that after the service starts, the queue has been created an
 The following will code to the publishing service required to send a Command to the defined Queue.  First, define a command with the same serialization structure as expected by the service defining and processing the queue.  Add the following class to the this location:
 
 ```bash
-touch ./src/Components/Demo.Domain/Commands/IssueMembershipCard.cs
 nano ./src/Components/Demo.Domain/Commands/IssueMembershipCard.cs
 ```
 
@@ -223,7 +218,6 @@ The above instructs the plugin to dispatch the command of type *IssueMembershipC
 The only remaining step is to inject the *IMessagingSerivce* into the application component responsible for sending the command.  This example will send the command directly from an example WebApi controller.  Define the following class:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/ServiceBusController.cs
 nano ./src/Demo.WebApi/Controllers/ServiceBusController.cs
 ```
 
@@ -281,7 +275,6 @@ This scenario is the same as the prior except the Publishing service expects a R
 Create the following command and response files within the following directory:
 
 ```bash
-touch ./src/Demo.Subscriber/Commands/UpdateCarFaxReport.cs
 nano ./src/Demo.Subscriber/Commands/UpdateCarFaxReport.cs
 ```
 
@@ -304,7 +297,6 @@ namespace Demo.Subscriber.Commands
 ```
 
 ```bash
-touch ./src/Demo.Subscriber/Commands/CarFaxUpdateResult.cs
 nano ./src/Demo.Subscriber/Commands/CarFaxUpdateResult.cs
 ```
 
@@ -347,7 +339,6 @@ namespace Demo.Subscriber
 As before, subscribe a local C# method to be invoked when a message arrives on the queue.  Add a file containing the following class:
 
 ```bash
-touch ./src/Demo.Subscriber/AutoProcessing.cs
 nano ./src/Demo.Subscriber/AutoProcessing.cs
 ```
 
@@ -399,7 +390,6 @@ The Publishing service is also nearly identical of the prior example with the fo
 Define the following two class files within the Demo.Infra/Commands directory having the same serialization format as those used by the subscriber:
 
 ```bash
-touch ./src/Components/Demo.Domain/Commands/UpdateCarFaxReport.cs
 nano ./src/Components/Demo.Domain/Commands/UpdateCarFaxReport.cs
 ```
 
@@ -422,7 +412,6 @@ namespace Demo.Domain.Commands
 ```
 
 ```bash
-touch ./src/Components/Demo.Domain/Commands/CarFaxUpdateResult.cs
 nano ./src/Components/Demo.Domain/Commands/CarFaxUpdateResult.cs
 ```
 
@@ -474,11 +463,8 @@ namespace Demo.Infra
 The above specifies when a *UpdateCarFaxReport* command is sent, it should be delivered to the *car-fax-report* queue.  In addition, after the subscribing service completes updated the report, the publishing service expects a correlated response send to the *car-fax-updates* queue.  The last additional step, not needed in the prior scenario, is to subscribe a local C# method to the response queue by adding the following class to location:
 
 ```bash
-touch ./src/Components/Demo.App/Services/CarFaxResponsesHandler.cs
 nano ./src/Components/Demo.App/Services/CarFaxResponsesHandler.cs
 ```
-
-
 
 ``` C#
 using System;
@@ -558,7 +544,6 @@ This messaging pattern is not directly support by Azure Service Bus.  This examp
 Define the following RPC based command and response type within the subscribing service:
 
 ```bash
-touch ./src/Demo.Subscriber/Commands/CalculateRange.cs
 nano ./src/Demo.Subscriber/Commands/CalculateRange.cs
 ```
 
@@ -576,7 +561,6 @@ namespace Demo.Subscriber.Commands
 ```
 
 ```bash
-touch ./src/Demo.Subscriber/Commands/ValueRange.cs
 nano ./src/Demo.Subscriber/Commands/ValueRange.cs
 ```
 
@@ -620,7 +604,6 @@ namespace Demo.Subscriber
 Lastly, subscribe a handler method to the queue to process the received messages.  The handler will return the result which will be delivered back to the publisher on the reply queue specified on the sent command:
 
 ```bash
-touch ./src/Demo.Subscriber/CalculationHandler.cs
 nano ./src/Demo.Subscriber/CalculationHandler.cs
 ```
 
@@ -655,7 +638,6 @@ namespace Demo.Subscriber
 The publishing Microserivces only needs to define a command matching the same serialization format as expected by the subscribing service and specify that when published, it should be delivered to the *BizCalculations* RPC queue.  Add a class containing the command to the following directory of the publishing service:
 
 ```bash
-touch ./src/Components/Demo.Domain/Commands/CalculateRange.cs
 nano ./src/Components/Demo.Domain/Commands/CalculateRange.cs
 ```
 
@@ -673,7 +655,6 @@ namespace Demo.Domain.Commands
 ```
 
 ```bash
-touch ./src/Components/Demo.Domain/Commands/ValueRange.cs
 nano ./src/Components/Demo.Domain/Commands/ValueRange.cs
 ```
 
@@ -750,7 +731,6 @@ The following shows an example of a domain-event being received by multiple runn
 Create the following event to represent real-estate listing with the following directory:
 
 ```bash
-touch ./src/Components/Demo.Domain/Events/NewListing.cs
 nano ./src/Components/Demo.Domain/Events/NewListing.cs
 ```
 
@@ -824,7 +804,6 @@ Next, add the code to the subscribing service.  First add a domain-event class h
 
 ```bash
 mkdir ./src/Demo.Subscriber/Events
-touch ./src/Demo.Subscriber/Events/NewListing.cs
 nano ./src/Demo.Subscriber/Events/NewListing.cs
 ```
 
@@ -849,7 +828,6 @@ namespace Demo.Subscriber.Events
 Then add the following class to subscribe a method handler to the topic within the following directory: 
 
 ```bash
-touch ./src/Demo.Subscriber/PropertyListingHandler.cs
 nano ./src/Demo.Subscriber/PropertyListingHandler.cs
 ```
 
@@ -980,7 +958,6 @@ The only change between this example and the prior is the *IsFanout* property of
 This example will define a Domain-Event called *NewSubmission* used to broadcast an event to all running service instances.  Add the following domain-event class:
 
 ```bash
-touch ./src/Components/Demo.Domain/Events/NewSubmission.cs
 nano ./src/Components/Demo.Domain/Events/NewSubmission.cs
 ```
 
@@ -1043,7 +1020,6 @@ public async Task<IActionResult> DomainEventWithFanOutTopic(NewSubmission domain
 The only code required within the subscribing service is to create a message handler for the domain-event's topic.  Add the following domain-event definition and message handler to the Demo.Subscription project:
 
 ```bash
-touch ./src/Demo.Subscriber/Events/NewSubmission.cs
 nano ./src/Demo.Subscriber/Events/NewSubmission.cs
 ```
 
@@ -1062,7 +1038,6 @@ namespace Demo.Subscriber.Events
 ```
 
 ```bash
-touch ./src/Demo.Subscriber/SubmissionHandler.cs
 nano ./src/Demo.Subscriber/SubmissionHandler.cs
 ```
 

@@ -21,7 +21,6 @@ dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Mes
 Create a command named *RegisterCustomerCommand* and add to the directory named *Commands* within the *Demo.Domain* project.  First define the return type of the command:
 
 ```bash
-touch ./src/Components/Demo.Domain/Entities/RegistrationStatus.cs
 nano ./src/Components/Demo.Domain/Entities/RegistrationStatus.cs
 ```
 
@@ -42,7 +41,6 @@ namespace Demo.Domain.Entities
 Next, create the command:
 
 ```bash
-touch ./src/Components/Demo.Domain/Commands/RegisterCustomerCommand.cs
 nano ./src/Components/Demo.Domain/Commands/RegisterCustomerCommand.cs
 ```
 
@@ -74,7 +72,6 @@ namespace Demo.Domain.Commands
 In addition, create a directory named *Models* within the *Demo.WebApi* project and add the following class:
 
 ```bash
-touch ./src/Demo.WebApi/Models/CustomerModel.cs
 nano ./src/Demo.WebApi/Models/CustomerModel.cs
 ```
 
@@ -109,7 +106,6 @@ dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Messaging
 Create a directory named *Handlers* and add the following class definition:
 
 ```bash
-touch ./src/Components/Demo.App/Handlers/RegistrationHandler.cs
 nano ./src/Components/Demo.App/Handlers/RegistrationHandler.cs
 ```
 
@@ -158,7 +154,6 @@ namespace Demo.App.Handlers
 To test the above code, add a controller to the *Demo.WebApi* project.  Create the following controller:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/RegistrationController.cs
 nano ./src/Demo.WebApi/Controllers/RegistrationController.cs
 ```
 
@@ -229,7 +224,6 @@ Create a command named *RegisterAutoCommand* within the *Command* directory of t
 
 ```bash
 cd ../../
-touch ./src/Components/Demo.Domain/Commands/RegisterAutoCommand.cs
 nano ./src/Components/Demo.Domain/Commands/RegisterAutoCommand.cs
 ```
 
@@ -267,7 +261,6 @@ Create this interface within the *Demo.Domain* project as follows:
 
 ```bash
 mkdir ./src/Components/Demo.Domain/Adapters
-touch ./src/Components/Demo.Domain/Adapters/AutoInfo.cs
 nano ./src/Components/Demo.Domain/Adapters/AutoInfo.cs
 ```
 
@@ -284,7 +277,6 @@ namespace Demo.Domain.Adapters
 ```
 
 ```bash
-touch ./src/Components/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
 nano ./src/Components/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
 ```
 
@@ -303,7 +295,6 @@ namespace Demo.Domain.Adapters
 Implement this interface within the *Demo.Infra* project:
 
 ```bash
-touch ./src/Components/Demo.Infra/RegistrationDataAdapter.cs
 nano ./src/Components/Demo.Infra/RegistrationDataAdapter.cs
 ```
 
@@ -360,7 +351,6 @@ The data returned from the above web request is as follows:
 Register the above adapter class and its associated contract within the service collection:
 
 ```bash
-touch ./src/Components/Demo.Infra/Plugin/Modules/AdapterModule.cs
 nano ./src/Components/Demo.Infra/Plugin/Modules/AdapterModule.cs
 ```
 
@@ -412,7 +402,6 @@ namespace Demo.Infra.Plugin
 The command handler component will delegate to the *IRegistrationDataAdapter* implementation when handling the command. Add the following handler to the *Demo.App* project:
 
 ```bash
-touch ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
 nano ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
 ```
 
@@ -469,7 +458,6 @@ namespace Demo.App.Handlers
 Lastly, add the following model and update the controller to include method to test the above code:
 
 ```bash
-touch ./src/Demo.WebApi/Models/AutoRegistrationModel.cs
 nano ./src/Demo.WebApi/Models/AutoRegistrationModel.cs
 ```
 

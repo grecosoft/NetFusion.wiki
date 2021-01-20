@@ -17,7 +17,6 @@ Domain-events associated with a fan-out exchange do not utilize the route-key.  
 The following is an example of a domain-event used for sending a notification:
 
 ```bash
-touch ./src/Components/Demo.Domain/Events/TemperatureReading.cs
 nano ./src/Components/Demo.Domain/Events/TemperatureReading.cs
 ```
 
@@ -74,7 +73,6 @@ This indicates that when the *TemperatureReading* domain event is published, it 
 The following is an example of the domain-event being published from an WebApi controller:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/SampleFanoutController.cs
 nano ./src/Demo.WebApi/Controllers/SampleFanoutController.cs
 ```
 
@@ -119,7 +117,6 @@ Subscribing Microservices declare message handlers for the domain-events that ar
 The following is the definition for the domain-event used by the subscriber:
 
 ```bash
-touch ./src/Demo.Subscriber/Events/TemperatureReader.cs
 nano ./src/Demo.Subscriber/Events/TemperatureReader.cs
 ```
 

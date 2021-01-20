@@ -31,7 +31,6 @@ The following shows how to add a filter to the query pipeline.  This filter will
 Start by defining the *ITimestamp* interface within the *Demo.Domain* project:
 
 ```bash
-touch ./src/Components/Demo.Domain/Queries/ITimestamp.cs
 nano ./src/Components/Demo.Domain/Queries/ITimestamp.cs
 ```
 
@@ -50,8 +49,6 @@ namespace Demo.Domain.Queries
 Add the following code to the *Demo.Infra* project:
 
 ```bash
-# The following assumes Demo is the working directory
-touch ./src/Components/Demo.Infra/TimeQueryFilter.cs
 nano ./src/Components/Demo.Infra/TimeQueryFilter.cs
 ```
 
@@ -99,7 +96,6 @@ namespace Demo.Infra
 To test the example, define the following query and result types:
 
 ```bash
-touch ./src/Components/Demo.Domain/Queries/QuerySensorData.cs
 nano ./src/Components/Demo.Domain/Queries/QuerySensorData.cs
 ```
 
@@ -126,7 +122,6 @@ namespace Demo.Domain.Queries
 ```
 
 ```bash
-touch ./src/Components/Demo.Domain/Queries/SensorReading.cs
 nano ./src/Components/Demo.Domain/Queries/SensorReading.cs 
 ```
 
@@ -162,7 +157,6 @@ namespace Demo.Domain.Queries
 Create the following query consumer and WebApi controller to test the execution of the query filter:
 
 ```bash
-touch ./src/Components/Demo.App/Handlers/TimestampHandler.cs
 nano ./src/Components/Demo.App/Handlers/TimestampHandler.cs
 ```
 
@@ -191,7 +185,6 @@ namespace Demo.App.Handlers
 ```
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/QueryFilterController.cs
 nano ./src/Demo.WebApi/Controllers/QueryFilterController.cs
 ```
 

@@ -25,7 +25,6 @@ The route-key specified as a message property is used to determine the queue to 
 The following is an example of a command that will be associated with a work queue.
 
 ```bash
-touch ./src/Components/Demo.Domain/Commands/SendEmail.cs
 nano ./src/Components/Demo.Domain/Commands/SendEmail.cs
 ```
 
@@ -77,7 +76,6 @@ This indicates that when the *SendEmail* command is sent, it should be delivered
 The following is an example of the command being published from an WebApi controller:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/SampleWorkQueueController.cs
 nano ./src/Demo.WebApi/Controllers/SampleWorkQueueController.cs
 ```
 
@@ -125,7 +123,6 @@ The following is the command definition used by the subscriber:
 
 ```bash
 mkdir ./src/Demo.Subscriber/Commands
-touch ./src/Demo.Subscriber/Commands/SendEmail.cs
 nano ./src/Demo.Subscriber/Commands/SendEmail.cs
 ```
 
@@ -147,7 +144,6 @@ namespace Demo.Subscriber.Commands
 The following shows a handler subscribing to a work queue:
 
 ```bash
-touch ./src/Demo.Subscriber/SampleWorkQueueHandler.cs
 nano ./src/Demo.Subscriber/SampleWorkQueueHandler.cs
 ```
 

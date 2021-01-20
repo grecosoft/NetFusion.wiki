@@ -56,8 +56,6 @@ The following shows an example of declaring and dispatching a query.  When a que
 As with commands and domain-events, queries are often located within an application's project representing the domain.  Create the following entity to be the return type of the query:
 
 ```bash
-# The following examples assume Demo is the working directory:
-touch ./src/Components/Demo.Domain/Entities/Car.cs
 nano ./src/Components/Demo.Domain/Entities/Car.cs
 ```
 
@@ -78,7 +76,6 @@ namespace Demo.Domain.Entities
 Then create a query named *QueryCarsOnSale* by deriving from the based *Query* class:
 
 ```bash
-touch ./src/Components/Demo.Domain/Queries/QueryCarsOnSale.cs
 nano ./src/Components/Demo.Domain/Queries/QueryCarsOnSale.cs
 ```
 
@@ -107,7 +104,6 @@ namespace Demo.Domain.Queries
 This example will download the data to be queried from the Internet.  Create the following adapter to download the data:
 
 ```bash
-touch ./src/Components/Demo.Domain/Adapters/AutoSalesInfo.cs
 nano ./src/Components/Demo.Domain/Adapters/AutoSalesInfo.cs
 ```
 
@@ -128,7 +124,6 @@ namespace Demo.Domain.Adapters
 The following contract represents a call to an external data-data source:
 
 ```bash
-touch ./src/Components/Demo.Domain/Adapters/ISalesDataAdapter.cs
 nano ./src/Components/Demo.Domain/Adapters/ISalesDataAdapter.cs
 ```
 
@@ -147,7 +142,6 @@ namespace Demo.Domain.Adapters
 The following adapter class implements the adapter interface by invoking an external url and converts the response into the *AutoSalesInfo* class contained within the domain:
 
 ``` bash
-touch ./src/Components/Demo.Infra/SalesDataAdapter.cs
 nano ./src/Components/Demo.Infra/SalesDataAdapter.cs
 ```
 
@@ -228,7 +222,6 @@ namespace Demo.Infra.Plugin.Modules
 This example will define a handler component named *AutoSalesHandler* as the query consumer.  Define this class as follows within the *Demo.App* project:
 
 ```bash
-touch ./src/Components/Demo.App/Handlers/AutoSalesHandler.cs
 nano ./src/Components/Demo.App/Handlers/AutoSalesHandler.cs
 ```
 
@@ -285,7 +278,6 @@ namespace Demo.App.Handlers
 The *NetFusion.Messaging* plugin automatically registers all query consumers with the Service Collection as scoped lifetime components.  There can only be one query-handler for a query.  Add the following WebApi controller method to dispatch the query:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/InventoryController.cs
 nano ./src/Demo.WebApi/Controllers/InventoryController.cs
 ```
 

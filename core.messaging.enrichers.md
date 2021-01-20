@@ -17,7 +17,6 @@ The following example will add the computer name to each published message.  Not
 Add the following class to the *Demo.Infra* project.
 
 ```bash
-touch ./src/Components/Demo.Infra/MachineNameEnricher.cs
 nano ./src/Components/Demo.Infra/MachineNameEnricher.cs
 ```
 

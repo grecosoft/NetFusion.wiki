@@ -21,7 +21,6 @@ For example, the following could be a *RouteKey* for a domain-event used to upda
 The following is an example of a domain-event.  Note that for this example, the domain-event will be directly bound to the posted HTTP state and published.  The route-key will be specified within the Web controller.  This is a developer decision, however, most resources suggest making domain-events non-mutable.
 
 ```bash
-touch ./src/Components/Demo.Domain/Events/PropertySold.cs
 nano ./src/Components/Demo.Domain/Events/PropertySold.cs
 ```
 
@@ -51,7 +50,6 @@ Using the sample application as a reference, this class is contained within the 
 For the above domain-event, the publisher defines a registry indicating the exchange to which the domain-event should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following direct exchange declaration:
 
 ```bash
-touch ./src/Components/Demo.Infra/ExchangeRegistry.cs
 nano ./src/Components/Demo.Infra/ExchangeRegistry.cs
 ```
 
@@ -76,7 +74,6 @@ This indicates that when the *PropertySold* domain event is published, it should
 The following is an example of the domain-event being published from an WebApi controller:
 
 ```bash
-touch ./src/Demo.WebApi/Controllers/SampleDirectController.cs
 nano ./src/Demo.WebApi/Controllers/SampleDirectController.cs
 ```
 
@@ -125,7 +122,6 @@ The following shows two different event handlers being specified for the same ex
 
 ```bash
 mkdir ./src/Demo.Subscriber/Events
-touch ./src/Demo.Subscriber/Events/PropertySold.cs
 nano ./src/Demo.Subscriber/Events/PropertySold.cs
 ```
 
@@ -147,7 +143,6 @@ namespace Demo.Subscriber.Events
 ```
 
 ```bash
-touch ./src/Demo.Subscriber/SampleDirectHandler.cs
 nano ./src/Demo.Subscriber/SampleDirectHandler.cs
 ```
 

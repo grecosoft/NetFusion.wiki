@@ -23,7 +23,6 @@ Publishing a domain event is similar to sending a command.  However, a domain ev
 This example will publish a domain event to notify other application components of valid or invalid auto registrations.  Create the following two domain events within the *Demo.Domain* project:
 
 ``` bash
-touch ./src/Components/Demo.Domain/Events/RegistrationPassedEvent.cs
 nano ./src/Components/Demo.Domain/Events/RegistrationPassedEvent.cs
 ```
 
@@ -49,7 +48,6 @@ namespace Demo.Domain.Events
 ```
 
 ``` bash
-touch ./src/Components/Demo.Domain/Events/RegistrationFailedEvent.cs
 nano ./src/Components/Demo.Domain/Events/RegistrationFailedEvent.cs
 ```
 
@@ -84,7 +82,6 @@ Update the *AutoRegistrationHandler* class to publish a domain-event based on th
 
 ``` bash
 rm ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
-touch ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
 nano ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
 ```
 
@@ -180,7 +177,6 @@ namespace Demo.App.Handlers
 Create two services to subscribe to the above domain-events:
 
 ``` bash
-touch ./src/Components/Demo.App/Services/FulfillmentService.cs
 nano ./src/Components/Demo.App/Services/FulfillmentService.cs
 ```
 
@@ -217,7 +213,6 @@ namespace Demo.App.Services
 ```
 
 ```bash
-touch ./src/Components/Demo.App/Services/FollowupService.cs
 nano ./src/Components/Demo.App/Services/FollowupService.cs
 ```
 
