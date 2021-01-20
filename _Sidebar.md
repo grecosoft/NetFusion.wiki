@@ -10,7 +10,7 @@
 	* [Overview](bootstrap.overview)
 	* [Builder](bootstrap.builder)
 	* [Plugins](bootstrap.plugins)
-	* Modules
+	* ***Modules***
     * [Initialization](bootstrap.module.initialization)
     * [Services](bootstrap.module.services)
     * [Known-Types](bootstrap.module.knowntypes)
