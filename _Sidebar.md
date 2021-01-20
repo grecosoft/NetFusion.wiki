@@ -28,8 +28,10 @@
 
 * **Logging**
   * [Overview](./core.logging.overview)
+
 * **Settings**
   * [Overview](./core.settings.overview)
+
 * **Base**
   * [Attributed Entity](./base.attributed.entity)
   * [Entity Scripting](./base.entity.scripting)
