@@ -12,7 +12,6 @@
 	* [Plugins](bootstrap.plugins)
 
 	* ***Modules***
-
       * [Initialization](bootstrap.module.initialization)
       * [Services](bootstrap.module.services)
       * [Known-Types](bootstrap.module.knowntypes)
