@@ -8,8 +8,8 @@
 
 * **Bootstrap**
 	* [Overview](bootstrap.overview)
-	* [Builder](bootstrap.builder)
 	* [Plugins](bootstrap.plugins)
+	* [Builder](bootstrap.builder)
 	* ***Modules***
       * [Initialization](bootstrap.module.initialization)
       * [Services](bootstrap.module.services)
