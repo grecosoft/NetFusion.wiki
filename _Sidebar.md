@@ -62,16 +62,16 @@
 * **Redis**
   * [Overview](./integration.redis.overview)
 
-* * **MongoDB**
+* **MongoDB**
   * [Overview](./integration.mongodb.overview)
   * [Example](./integration.mongodb.example)
 
-* * **AMQP**
+* **AMQP**
   * [Overview](./integration.amqp.overview)
   * [Publisher](./integration.amqp.publisher)
   * [Subscriber](./integration.amqp.subscriber)
 
-* * **Roslyn**
+* **Roslyn**
   * [Scripting](./integration.scripting.roslyn)
 
 ## NetFusion-Web
