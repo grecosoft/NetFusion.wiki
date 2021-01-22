@@ -10,6 +10,7 @@
 	* [Overview](bootstrap.overview)
 	* [Plugins](bootstrap.plugins)
 	* [Builder](bootstrap.builder)
+	* [Logging](bootstrap.logging)
 	* ***Modules***
       * [Initialization](bootstrap.module.initialization)
       * [Services](bootstrap.module.services)
