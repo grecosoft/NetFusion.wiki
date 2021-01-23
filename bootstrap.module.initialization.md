@@ -1,4 +1,4 @@
-# Module Creating & Initialization
+# Module Creation & Initialization
 
 This topic will discuss creating modules that are adding to plugins.  A Plugin can have one or more Modules registered that are called during the bootstrap process.  All code to be executed for a Plugin goes within a module.  
 
