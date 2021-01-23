@@ -7,6 +7,7 @@
 ## NetFusion-Core
 
 * **Bootstrap**
+	[(Design)](./core.bootstrap.design)
 	* [Overview](bootstrap.overview)
 	* [Plugins](bootstrap.plugins)
 	* [Builder](bootstrap.builder)
