@@ -20,13 +20,6 @@
       * [Execution](bootstrap.module.execution)
   * [Examples](bootstrap.examples)
 
-* **Bootstrapping**
-  [(Design)](./core.bootstrap.design)
-  * [Container Builder](./core.bootstrap.builder)
-  * [Plugins](./core.bootstrap.plugins)
-  * [Modules](./core.bootstrap.modules)
-  * [Configuration](./core.bootstrap.configuration)
-
 * **Logging**
   * [Overview](./core.logging.overview)
 
