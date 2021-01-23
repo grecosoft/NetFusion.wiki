@@ -29,7 +29,7 @@ Also, the *NetFusion.AMQP* NuGet containing the AMQP plugin must be referenced a
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-    services.CompositeContainer(_configuration)
+    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
 
         .AddAmqp()
 

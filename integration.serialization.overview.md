@@ -49,7 +49,7 @@ public class Startup
         serializer.ClearSerializers();
         serializer.AddSerializer(new MessagePackSerializer());
 
-        services.CompositeContainer(_configuration)
+        services.CompositeContainer(_configuration, new SerilogExtendedLogger())
             .AddSettings()
 
             .AddPlugin<InfraPlugin>()

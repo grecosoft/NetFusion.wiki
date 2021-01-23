@@ -64,7 +64,7 @@ nano ./src/Demo.WebApi/Startup.cs
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-    services.CompositeContainer(_configuration)
+    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
 
         .AddSettings()
         .AddMessaging()

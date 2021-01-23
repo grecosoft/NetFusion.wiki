@@ -34,7 +34,7 @@ For queries to be dispatched, the messaging plugin must be added to the composit
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-    services.CompositeContainer(_configuration)
+    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
 
         .AddSettings()
         .AddMessaging()

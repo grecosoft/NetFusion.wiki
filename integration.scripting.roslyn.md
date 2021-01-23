@@ -29,7 +29,7 @@ After the above NuGet package is added, the *NetFusion.Roslyn* plugin is added t
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-    services.CompositeContainer(_configuration)
+    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
 
         .AddRoslyn() // Add this line.
 

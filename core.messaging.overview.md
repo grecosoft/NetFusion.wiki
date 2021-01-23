@@ -54,7 +54,7 @@ Within the *Startup* class of the *Demo.WebApi* project, add the *NetFusion.Mess
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-    services.CompositeContainer(_configuration)
+    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
         .AddMessaging()
 
         .AddPlugin<InfraPlugin>()
@@ -82,7 +82,7 @@ Below is an example of the bootstrap code required to clear all default publishe
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-    services.CompositeContainer(_configuration)
+    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
         .AddMessaging()
 
         .InitPluginConfig<MessageDispatchConfig>(c => {

@@ -134,7 +134,7 @@ namespace Demo.WebApi
         
         public void ConfigureServices(IServiceCollection services)
         {
-            services.CompositeContainer(_configuration)
+            services.CompositeContainer(_configuration, new NullExtendedLogger())
                 .AddSettings()
                 .AddMessaging()
                 .AddWebMvc(config =>

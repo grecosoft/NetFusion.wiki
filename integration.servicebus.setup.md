@@ -35,8 +35,8 @@ Next, invoke the *AddAzureSerivceBus* method on the composite containers of both
 nano ./src/Demo.WebApi/Startup.cs
 ```
 
-``` C#
-public void ConfigureServices(IServiceCollection services)
+```C#
+public void ConfigureServices(IServiceCollection services, new SerilogExtendedLogger())
 {
     services.CompositeContainer(_configuration)
       .AddSettings()
@@ -60,7 +60,7 @@ nano ./src/Program.cs
 IHost host = new HostBuilder()
   .ConfigureServices((hostContext, services) =>
       {
-        services.CompositeContainer(hostContext.Configuration)
+        services.CompositeContainer(hostContext.Configuration, new SerilogExtendedLogger())
           .AddAzureServiceBus()
           .AddPlugin<HostPlugin>()
           .Compose();
