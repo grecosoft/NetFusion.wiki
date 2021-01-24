@@ -18,7 +18,7 @@ nano ./Core.Component/Plugin/Modules/ValidAddressModule.cs
 ```C#
 public override void Log(IDictionary<string, object> moduleLog)
 {
-		moduleLog["AllowedAddresses"] = _addresses.SelectMany(a => a.IpAddresses);
+    moduleLog["AllowedAddresses"] = _addresses.SelectMany(a => a.IpAddresses);
 }
 ```
 
