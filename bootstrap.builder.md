@@ -31,7 +31,7 @@ When a new WebApi project is created, the ConfigureServices method defined withi
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-		services.AddControllers();
+    services.AddControllers();
 }
 ```
 
@@ -40,16 +40,16 @@ The following shows the code added to reference *ICompositeContainerBuilder* to 
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-  	services.CompositeContainer(Configuration, new NullExtendedLogger())
+    services.CompositeContainer(Configuration, new NullExtendedLogger())
 
-    // Register Additional Plugins Here:
+        // Register Additional Plugins Here:
 
-    .AddPlugin<CorePlugin>()
-    .AddPlugin<AppPlugin>()
-    .AddPlugin<WebApiPlugin>()
-    .Compose();
+        .AddPlugin<CorePlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Compose();
 
-		services.AddControllers();
+    services.AddControllers();
 }
 ```
 
