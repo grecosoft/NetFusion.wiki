@@ -184,7 +184,8 @@ namespace Core.Component.Plugin
         public override PluginTypes PluginType => PluginTypes.CorePlugin;
         public override string Name => "Core Component";
 
-        public CorePlugin() {
+        public CorePlugin() 
+        {
             Description = "Plugin component containing non application specific components.";
         }
     }
