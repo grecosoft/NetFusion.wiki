@@ -139,7 +139,7 @@ mkdir App.Component/Plugin
 nano App.Component/Plugin/AppPlugin.cs
 ```
 
-```bash
+```C#
 using NetFusion.Bootstrap.Plugins;
 
 namespace App.Component.Plugin
