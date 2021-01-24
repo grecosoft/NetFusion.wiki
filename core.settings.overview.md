@@ -37,18 +37,18 @@ nano ./src/Demo.WebApi/Startup.cs
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-		services.CompositeContainer(_configuration, new NullExtendedLogger())
+    services.CompositeContainer(_configuration, new NullExtendedLogger())
 
-    // Register Additional Plugins Here:
-    .AddSettings()
+      // Register Additional Plugins Here:
+      .AddSettings()
 
-    .AddPlugin<InfraPlugin>()
-    .AddPlugin<AppPlugin>()
-    .AddPlugin<DomainPlugin>()
-    .AddPlugin<WebApiPlugin>()
-    .Compose();
+      .AddPlugin<InfraPlugin>()
+      .AddPlugin<AppPlugin>()
+      .AddPlugin<DomainPlugin>()
+      .AddPlugin<WebApiPlugin>()
+      .Compose();
 
-  	services.AddControllers();
+    services.AddControllers();
 }
 ```
 
