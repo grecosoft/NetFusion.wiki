@@ -38,16 +38,16 @@ The following only shows the changes made:
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-		services.CompositeContainer(Configuration, new SerilogExtendedLogger())
+    services.CompositeContainer(Configuration, new SerilogExtendedLogger())
 
-    // Register Additional Plugins Here:
+        // Register Additional Plugins Here:
 
-    .AddPlugin<CorePlugin>()
-    .AddPlugin<AppPlugin>()
-    .AddPlugin<WebApiPlugin>()
-    .Compose();
+        .AddPlugin<CorePlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Compose();
 
-  	services.AddControllers();
+    services.AddControllers();
 }
 
 ...
