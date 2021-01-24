@@ -39,32 +39,31 @@ nano ./src/Demo.WebApi/Startup.cs
 public void ConfigureServices(IServiceCollection services, new SerilogExtendedLogger())
 {
     services.CompositeContainer(_configuration)
-      .AddSettings()
-      .AddAzureServiceBus()
+        .AddSettings()
+        .AddAzureServiceBus()
 
-      .AddPlugin<InfraPlugin>()
-      .AddPlugin<AppPlugin>()
-      .AddPlugin<DomainPlugin>()
-      .AddPlugin<WebApiPlugin>()
-      .Compose();
+        .AddPlugin<InfraPlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<DomainPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Compose();
 
-  	services.AddControllers();
+    services.AddControllers();
 }
 ```
 
 ```bash
-nano ./src/Program.cs
+nano ./src/Demo.Subscriber/Program.cs
 ```
 
 ```C#
-IHost host = new HostBuilder()
-  .ConfigureServices((hostContext, services) =>
-      {
+IHost host = new HostBuilder().ConfigureServices((hostContext, services) =>
+    {
         services.CompositeContainer(hostContext.Configuration, new SerilogExtendedLogger())
-          .AddAzureServiceBus()
-          .AddPlugin<HostPlugin>()
-          .Compose();
-      }) ...
+            .AddAzureServiceBus()
+            .AddPlugin<HostPlugin>()
+            .Compose();
+     }) ...
 ```
 
 After configuring an Azure Service Bus Namespace within the next sections, the only remaining steps are:
