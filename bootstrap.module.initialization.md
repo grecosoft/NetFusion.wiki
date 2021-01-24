@@ -66,7 +66,7 @@ nano ./Core.Component/Plugin/Modules/CoreModuleTwo.cs
 ```
 
 ```C#
- using NetFusion.Bootstrap.Plugins;
+using NetFusion.Bootstrap.Plugins;
 
 namespace Core.Component.Plugin.Modules
 {
@@ -202,12 +202,12 @@ This section will simply add log messages to each of these methods.  For each of
 ```C#
 public override void Initialize()
 {
-  	Console.WriteLine($"Initializing: {GetType().Name}");
+    Console.WriteLine($"Initializing: {GetType().Name}");
 }
 
 public override void Configure()
 {
-  	Console.WriteLine($"Configuring: {GetType().Name}");
+    Console.WriteLine($"Configuring: {GetType().Name}");
 }
 ```
 
@@ -218,11 +218,11 @@ The following shows the order in which these methods are called:
 ### Initialization and Configuration Order
 
 * Plugin Modules are initialized and configured in the following order:
-  * All Modules contained within Core plugins are first Initialized
-  * Next, all Modules contained within Core plugins are Configured
-  * Then all Modules within Application plugins are Initialized
-  * This is following by all Application plugin Modules being Configured
-  * Lastly, all Modules within the Host plugin are Initialized then Configured
+* All Modules contained within Core plugins are first Initialized
+* Next, all Modules contained within Core plugins are Configured
+* Then all Modules within Application plugins are Initialized
+* This is following by all Application plugin Modules being Configured
+* Lastly, all Modules within the Host plugin are Initialized then Configured
 
 This shows that the order is based on the type of Plugin and processed in the following order:
 
@@ -297,10 +297,10 @@ nano ./App.Component/Plugin/AppPlugin.cs
 ```C#
 public AppPlugin()
 {
-  	Description = "Example component containing application services.";
-
-  	AddConfig<HelloWorldConfig>();
-  	AddModule<AppModuleOne>();
+    Description = "Example component containing application services.";
+    
+    AddConfig<HelloWorldConfig>();
+    AddModule<AppModuleOne>();
 }
 ```
 
@@ -315,21 +315,21 @@ Within the Initialize method, add the following code to read the Configuration:
 ```C#
 public override void Initialize()
 {
-  	Console.WriteLine($"Initializing: {GetType().Name}");
-  	var config = Context.Plugin.GetConfig<HelloWorldConfig>();
+    Console.WriteLine($"Initializing: {GetType().Name}");
+    var config = Context.Plugin.GetConfig<HelloWorldConfig>();
 
-  	if (! string.IsNullOrEmpty(config.Message))
-  	{
+    if (! string.IsNullOrEmpty(config.Message))
+    {
     	Console.WriteLine(
       	$"The host application with the name of: {Context.AppHost.Name} says Hello {config.Message}");
-  	}
+    }
 }
 ```
 
 Next running the WebApi host and observe the message written to the log:
 
 ```bash
-cd WebApiHost \
+cd WebApiHost 
 dotnet run
 ```
 
@@ -344,19 +344,19 @@ nano ./WebApiHost/Startup.cs
 ```C#
 public void ConfigureServices(IServiceCollection services)
 {
-    	services.CompositeContainer(Configuration, new SerilogExtendedLogger())
+    services.CompositeContainer(Configuration, new SerilogExtendedLogger())
 
-      // Register Additional Plugins Here:
+        // Register Additional Plugins Here:
 
-      .AddPlugin<CorePlugin>()
-      .AddPlugin<AppPlugin>()
-      .AddPlugin<WebApiPlugin>()
+        .AddPlugin<CorePlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<WebApiPlugin>()
 
-      .InitPluginConfig((HelloWorldConfig config) => config.SetMessage("is anyone home?"))
+        .InitPluginConfig((HelloWorldConfig config) => config.SetMessage("is anyone home?"))
 
-      .Compose();
+        .Compose();
 
-    	services.AddControllers();
+    services.AddControllers();
 }
 ```
 
