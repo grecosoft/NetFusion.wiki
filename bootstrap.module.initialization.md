@@ -77,6 +77,23 @@ namespace Core.Component.Plugin.Modules
 }
 ```
 
+```bash
+nano ./WebApiHost/Plugin/Modules/HostModuleOne.cs
+```
+
+```C#
+using System;
+using NetFusion.Bootstrap.Plugins;
+
+namespace WebApiHost.Plugin.Modules
+{
+    public class HostModuleOne : PluginModule
+    {
+
+    }
+}
+```
+
 Next, add each of the modules to their respective project's Plugin definition by calling the AddModule method for each module:
 
 ```bash
@@ -132,6 +149,35 @@ namespace Core.Component.Plugin
 }
 ```
 
+```bash
+nano ./WebApiHost/Plugin/HostPlugin.cs
+```
+
+```C#
+using NetFusion.Bootstrap.Plugins;
+using WebApiHost.Plugin.Modules;
+
+namespace WebApiHost.Plugin
+{
+    public class WebApiPlugin : PluginBase
+    {
+        public const string HostId = "a20e628c-fb31-4566-a43c-c2548f0a3329";
+        public const string HostName = "Web Host";
+
+        public override PluginTypes PluginType => PluginTypes.HostPlugin;
+        public override string PluginId => HostId;
+        public override string Name => HostName;
+        
+        public WebApiPlugin()
+        {
+            Description = "Example WebApi Host";
+            
+            AddModule<HostModuleOne>();
+        }
+    }
+}
+```
+
 Run the WebApiHost application and the SEQ logs will show the added plugin modules:
 
 ```bash
@@ -151,7 +197,7 @@ When each Plugin Module is bootstrapped, the base PluginModule class has several
 
 ---
 
-This section will simply add log messages to each of these methods.  For each of the 3 modules, add the following code:
+This section will simply add log messages to each of these methods.  For each of the 4 modules, add the following code:
 
 ```C#
 public override void Initialize()
