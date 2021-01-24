@@ -1,5 +1,9 @@
 # Bootstrap Builder
 
+| nuget    | NetFusion.Builder                                     |
+| -------- | ----------------------------------------------------- |
+| types    | IServiceCollection (Microsoft), ICompositeContainerBuilder, ICompositeApp |
+
 The Plugin topic discussed how to add *PluginBase* derived classes to each of the projects representing the following:
 
 * Host Plugin WebApi
@@ -19,6 +23,12 @@ While this section will add the plugins, no code will be executed until modules 
 ## Adding Plugins
 
 *NetFusion* is nonintrusive since it adds service-components to Microsoft's dependency-injection container which can be injected into application-components at runtime.  *Plugin Modules*, discussed in the next section, are responsible for initializing and configuring these service-components before they are added to the dependency-inject container.
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)*Having a plugin library, such as provided by NetFusion, allows for reusable plugins to be bootstrapped and consistently configured.  Since plugins can be shared between Microservices, developer's productivity greatly increases.*  
+
+---
 
 The following code shows obtaining a reference to *ICompositeContainerBuilder* to which the 3 plugins defined within the last section are added.  This code is most often added to the *ConfigureServices* method of the *Startup* class for WebApi projects:
 
@@ -132,9 +142,11 @@ The log writes details for each registered plugin.  Additional logs are added on
 }
 ```
 
-## Starting Composite Application
+## Starting and Stopping Composite Application
 
-The last remaining step is to invoke the *Startup* method on the created *ICompositeApp* instance created by the bootstrap process register as a singleton component within *IServiceCollection*.  This code is placed within the Program class and looks as follows:
+After the Host Application has added the needed plugins and invoked the *Compose* method, the *IServiceCollection* will have been fully populated.  Before calling the *RunAsync* method on the Host, all plugin modules need to be started.  As part of the bootstrap process, a service named *IComposeApp* is registered within the DI container.  This interface represents the built application and provides methods for starting and stopping the plugins.  
+
+When a plugin module starts is where external service calls can be made.  For example, when using the RabbitMQ plugin, one of its modules will create the needed queues and bindings to which in-process message handlers are bound.  Likewise, when a plugin module stops it can cleanup any needed external resources.
 
 ``` bash
 nano ./WebApiHost/Program.cs
@@ -279,6 +291,14 @@ info: NetFusion.Bootstrap.Container.CompositeApp[0]
 ```
 
 This log which will be looked at in more detail within the next section, is referred to as the composite-application log.  The log writes in create details how the composite-application was constructed for a set of registered plugins.
+
+## Summary
+
+Typically within the *ConfigureService* method is where the Host Application registers its services.  When reusing shared functionality among Microservices, the Host Application often has to understand the details required to register and configure the contained services.  This becomes a maintenance issue when a reusable assembly is used among several Microservices.
+
+NetFusion solves this issue by encapsulating the initialization and configuration of a reusable services behind a concept of a plugin.  Instead of having to configure and register services, all the Host Application is responsible for is added the *Plugin* to the *Composite Application*.  Plugins are added by referencing the *ICompositeContainerBuilder* returned from the *CompositeContainer* extension method for Microsoft's well known *IServiceCollection* interface.  
+
+After the plugins are added, and the *Compose* method is invoked on the *ICompositeContainerBuilder* interface, all plugins will have been called and their available services configured and added to the *IServiceCollection* DI Container.  These services can then be injected as normal into application specific components.
 
 ## Next Steps
 

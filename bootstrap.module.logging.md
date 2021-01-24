@@ -35,8 +35,38 @@ dotnet run
 
 The above image shows the plugin log for the CorePlugin class contained within the Core.Component project.   The Blue arrow shows the log details added to the ValidAddressModule class in the above code.  In addition to any plugin module custom logs, the bootstrap process also logs the following for all plugin-modules:
 
-* Any dependent module property references are logging.  In the above, the Yellow arrow shows that the *ValidRanges* module property references the plugin-module service of type *ICheckValidRange*.
+* Any dependent module property references are logged.  In the above, the Yellow arrow shows that the *ValidRanges* module property references the plugin-module service of type *ICheckValidRange*.
 * The bootstrap process also logs all module properties referencing collections of instantiated *IKnowPluginType* objects.  The Green arrow in the above image shows that the property named *AllowedAddress* contains a collection of *IAllowedIpAddresses* known-type instances.  The discovered known-type concrete classes are also listed.
+
+## Accessing Composite Log
+
+While each plugin is logged, the complete composite-log can be retrieved as a single document.  The following code show the composite-log being returned from a WebApi controller method.
+
+```C#
+using System;
+using Microsoft.AspNetCore.Mvc;
+using NetFusion.Bootstrap.Container;
+
+namespace Demo.WebApi.Controllers
+{
+    [ApiController, Route("api/composite")]
+    public class CompositeController : ControllerBase
+    {
+        private readonly ICompositeApp _compositeApp;
+
+        public CompositeController(ICompositeApp compositeApp)
+        {
+            _compositeApp = compositeApp ?? throw new ArgumentNullException(nameof(compositeApp));
+        }
+
+        [HttpGet("log")]
+        public IActionResult GetLog()
+        {
+            return Ok(_compositeApp.Log);
+        }
+    }
+}
+```
 
 ## Next Steps
 

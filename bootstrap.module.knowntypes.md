@@ -223,6 +223,12 @@ This is the first place where the type of plugin influences the bootstrap proces
 | Application                   | Application, Host       | Since modules contained within *Application* plugins contain application-specific implementations, types searches are limited to other *Application* plugins and the Host. |
 | Host                          | Host                    | Since *Host* plugins are responsible for running the microservice, modules defined within the Host plugin only search for types contained within itself. |
 
+---
+
+![IMAGE](./img/lightbulb-icon.png)*The type of plugin (Application, Host, or Core) determines the plugins from which the know-type implementation are searched and instantiated.  If the plugin is a Core plugin, such as the MongoDB plugin, all plugins registered with the composite-container are searched.  However, if the plugin is an application centric (Application/Host), only other registered application-centric plugins are searched.  This is by design since a core plugin provides core services that can be used by all plugin types.  However, an application-centric plugin never provides services used outside of a given application.* 
+
+---
+
 ## Extended Example
 
 The following will declare a plugin-module service allowing other plugins and application-components to check if a given IP address is allowed.  Creating a Plugin-Module Service was discussed within the last topic.  First define a contract for the service:

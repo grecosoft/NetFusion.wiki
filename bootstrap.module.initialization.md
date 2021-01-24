@@ -369,10 +369,31 @@ dotnet run
 
 ![IMAGE](./img/composite-app/plugin-config-2.png)
 
+## Plugin Extending
+
+Often one plugin will extend another by setting information on a configuration of the plugin being extended.  For example, the *NetFusion.RabbitMQ* plugin extends the base pipeline provided by the *NetFusion.Messaging* plugin by adding a *IMessagePublisher* implementation to the *MessageDispatchConfig* as follows:
+
+```C#
+public static class CompositeBuilderExtensions
+{
+    public static ICompositeContainerBuilder AddRabbitMq(this ICompositeContainerBuilder composite)
+    {
+        return composite
+            .AddSettings()
+            .AddMessaging()
+            .AddPlugin<RabbitMqPlugin>()
+            .InitPluginConfig<MessageDispatchConfig>(config => 
+                config.AddPublisher<RabbitMqPublisher>());
+    }
+}
+```
+
+Note that in the above code, the *RabbitMqPlugin* first adds any dependent plugins (Settings and Messaging) to the composite-container.  This is followed by adding the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and adds the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
+
 # Notes
 
 * The last topic within the Bootstrap section provides more practical examples of how Plugin Modules can be used.
-* Addition method that can be override during the bootstrap process will be discussed in upcoming topics.
+* Addition methods that can be override during the bootstrap process will be discussed in upcoming topics.
 
 # Next Steps
 
