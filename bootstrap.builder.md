@@ -67,7 +67,7 @@ The above code completes the following:
 
 * Calls the CompositeContainer *IServiceCollection* extension method to reference *ICompositeContainerBuilder* to which the plugins are added.
 * Invokes the Compose method to bootstrap the plugins.
-* The second parameter passed to *CompositeContainer* is a reference to a class implementing *IExtendedLogger* used to write logs before Microsofts's *ILogger* is available.  The *IExtendedLogger* also provides logging extensions to *ILogger* for writing structured logs when the *SerilogExtendedLogger* as discussed in the logging section.  The above code is passing an instance of *NullExtendedLogger* which simply writes logs to the console.
+* The second parameter passed to *CompositeContainer* is a reference to a class implementing *IExtendedLogger* used to write logs before Microsofts's *ILogger* is available.  The *IExtendedLogger* also provides logging extensions to *ILogger* for writing structured logs as implemented by the *SerilogExtendedLogger* discussed in the logging section.  The above code is passing an instance of *NullExtendedLogger* which simply writes logs to the console.
 
 Run the WebApi and observe the logs writing to the console. 
 
@@ -76,7 +76,7 @@ cd ./WebApiHost
 dotnet run
 ```
 
-The log writes details for each registered plugin.  Additional logs are added once modules are added in the next sections.  Note that the *NullExtendedLogger* just serializes the log parameters to JSON.  Since the logs are structure based, the log parameters and not directly written in the message.  Within the logging section, *Serilog* will be configured which knows how to display these types of detailed log messages.  Below is an abbreviated version of the log showing that each plugin has been bootstrapped:
+The log writes details for each registered plugin.  Additional logs are written once modules are added in a following section.  Note that the *NullExtendedLogger* just serializes the log parameters to JSON.  Since the logs are structure based, the log parameters and not directly written in the message.  Within the logging section, *Serilog* will be configured which knows how to display these types of detailed log messages.  Below is an abbreviated version of the log showing that each plugin has been bootstrapped:
 
 ```json
 {
@@ -170,7 +170,7 @@ public static async Task Main(string[] args)
 }
 ```
 
-The above code completed the following:
+The above code completes the following:
 
 * Builds the host as typically done within a .NET host project.
 * After the host is build, the *IServiceProvider* is available and used to obtains a reference to the built *ICompositeApp*.
@@ -290,13 +290,13 @@ info: NetFusion.Bootstrap.Container.CompositeApp[0]
 ]
 ```
 
-This log which will be looked at in more detail within the next section, is referred to as the composite-application log.  The log writes in create details how the composite-application was constructed for a set of registered plugins.
+This log which will be looked at in more detail within the next section, is referred to as the composite-application log.  The log writes in detail how the composite-application was constructed from a set of registered plugins.
 
 ## Summary
 
 Typically within the *ConfigureService* method is where the Host Application registers its services.  When reusing shared functionality among Microservices, the Host Application often has to understand the details required to register and configure the contained services.  This becomes a maintenance issue when a reusable assembly is used among several Microservices.
 
-NetFusion solves this issue by encapsulating the initialization and configuration of a reusable services behind a concept of a plugin.  Instead of having to configure and register services, all the Host Application is responsible for is added the *Plugin* to the *Composite Application*.  Plugins are added by referencing the *ICompositeContainerBuilder* returned from the *CompositeContainer* extension method for Microsoft's well known *IServiceCollection* interface.  
+NetFusion solves this issue by encapsulating the initialization and configuration of a reusable services behind a concept of a plugin.  Instead of having to configure and register services, all the Host Application is responsible for is added the *Plugin* to the *Composite Application*.  Plugins are added by referencing the *ICompositeContainerBuilder* returned from the *IServiceCollection* extension method.  
 
 After the plugins are added, and the *Compose* method is invoked on the *ICompositeContainerBuilder* interface, all plugins will have been called and their available services configured and added to the *IServiceCollection* DI Container.  These services can then be injected as normal into application specific components.
 
