@@ -6,7 +6,7 @@ This section explains the steps a Microservice follows when NetFusion is used to
 
 ## Key Benefits
 
-* The role of a *plugin* is to encapsulate the creation of services added to *IServiceCollection*.  This has advantages when building a Microservice based solution consisting of several services.  
+* The role of a *plugin* is to encapsulate the creation of services added to *IServiceCollection*.  This has advantages when building a Microservice based solution consisting of several reusable service components.  
 * Initialization and configuration provided by plugins allow all microservices to be consistently configured without having to understand the internal details.
 * Since plugins encapsulate the setup and configuration for services, they can be easily shared between microservices.
 * Each reusable plugin is deployed as a *NuGet* package allowing each microservice to be individually updated and deployed.
