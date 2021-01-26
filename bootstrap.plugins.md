@@ -13,7 +13,7 @@ The role of a plugin within the bootstrap process is simple:
 
 * Provides metadata values for required and options properties used to describe the plugin.
 * Adds one or more Plugin Modules form which it is implemented.
-* Adds any dependent Plugins one which it is dependent.
+* Adds any dependent Plugins on which it depends.
 
 If a Plugin doesn't register any plugin modules, no code specific to the plugin is executed.  All plugin bootstrap logic is contained within one or more registered plugin modules.
 
@@ -25,9 +25,9 @@ A Plugin can be classified as one of the following types:
 * __Application__: One or more assemblies containing application specific business logic.
 * __Core__: One or more assemblies containing reusable infrastructure components.
 
-The type of a plugin determines the scope of components defined within the plugin assembly.  Core plugins implement infrastructure components that can be used by other core and application plugins.  Core plugins will often be used by multiple applications whereas application plug-ins contain components specific to an application.  The difference between an application and core plugin will be noted in the *Plugin Modules* section.
+The type of a plugin determines the scope of components defined within the plugin assembly.  Core plugins implement infrastructure components that can be used by other core and application plugins.  Core plugins will often be used by multiple applications whereas application plug-ins contain components specific to an application.  Additional differences between application and core plugins will be noted in the *Plugin Modules* section.
 
-The most common examples being the WebApi and Console project types.  This tutorial creates a WebApi project to represent the Host plugin.  The Application and Core plugin types are representing by Class Libraries.
+The most common examples of hosts are the WebApi and Console project types.  This tutorial creates a WebApi project to represent the Host plugin.  The Application and Core plugin types are representing by Class Libraries.
 
 ---
 
@@ -166,7 +166,7 @@ Note that the only real difference between this plugin class definition and the 
 
 ### Define Core Component Plugin
 
-Lastly, define a Core Plugin class identifying the assembly containing nonspecific application components that could be shared by other solutions:
+Lastly, define a Core Plugin class identifying the assembly containing nonspecific application components shared between Application and Host Plugin projects belonging to different solutions:
 
 ```bash
  mkdir Core.Component/Plugin
@@ -192,8 +192,10 @@ namespace Core.Component.Plugin
 }
 ```
 
-The following are some examples of Core plugin components provided by NetFusion containing infrastructure not specific to any specific type of application:
+The following are some examples of Core plugin components provided by NetFusion containing infrastructure not specific to any type of application:
 
+* NetFusion.Settings
+* NetFusion.Messaging
 * NetFusion.Azure.ServiceBus
 * NetFusion.RabbitMQ
 * NetFusion.MongoDb
@@ -210,4 +212,4 @@ The following are some examples of Core plugin components provided by NetFusion 
 
 ## Next Steps
 
-At this point, there is no difference between this solution and your typical .NET solution with the exception of defining the Plugin classes.  The next section will show how these plugins are added to build a composite application so they are invoked when the host application is executed.
+At this point, there is no difference between this solution and your typical .NET solution with the exception of defining the Plugin classes.  The next section will show how these plugins are added to build a composite application and invoked when the host process is executed.
