@@ -3,7 +3,7 @@
 To increase developer productivity, a custom project template has been created similar to Microsoft's *webapi* template.  However, this template will create a solution consisting of the following projects:
 
 * __Domain__: Contains the application's domain model.
-* __App__:  Contains the application services, event-handlers, command-handlers, and query-handlers.
+* __App__:  Contains the application business services, event-handlers, command-handlers, and query-handlers.
 * __Infra__: Contains any classes that are implementation specific such as repositories or calls to external services.
 * __WebApi__: The host application providing a REST Api.
 * __Tests__: XUnit based test project.
@@ -43,9 +43,9 @@ cd src/Accounting.Audit.WebApi
 dotnet run
 ```
 
-The following command line parameters were specified above:
+The following command line parameters where specified above:
 
-* **port**:  Specifies the port on which the WebApi process will listen for requests.  If running in Docker, the same port will be mapped to exposed port 80.  Using the same port for running as a process or within Docker allows the developer to easily work.  In a microservice based solution consisting of several services, the developer can run all services that are not currently being coded within docker and run the service being developed within an IDE of their choice.  Since the same port is used, any calling code need not be modified.
+* **port**:  Specifies the port on which the WebApi process will listen for requests.  If running in Docker, the same port will be mapped to exposed port 80.  Using the same port for running as a process or within Docker allows the developer to easily work.  In a microservice based solution consisting of several services, the developer can run all services that are not currently being coded within docker and run the service being developed within an IDE.  Since the same port is used, any calling code need not be modified.
 * **service-name**:  Specifies the name of the service listed within the generated *docker-compose.yml* file.
 
 ### Generated Solution
@@ -58,7 +58,7 @@ While the generated solution contains a *Dockerfile* and *docker-compose.yml* fi
 
 ### Naming Convention
 
-It is suggested that the following naming convention be used when creating microserivces comprising of a solution:  *Solution.Context*
+It is suggested that the following naming convention be used when creating microservices comprising of a solution:  *Solution.Context*
 
 If the solution was for *manufacturing*, the following would be examples:
 
@@ -68,7 +68,7 @@ If the solution was for *manufacturing*, the following would be examples:
 
 ## Test Controller
 
-The generated solution contains a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON showing the plugin details from which a microservice is composed.  Following sections will discuss the concept of a plugin and how one is coded.  This controller can be used to test the proper running of the service.  **NOTE:  In a production service, this controller should be removed or have authorization applied.**
+The generated solution contains a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON showing the plug-in details from which a microservice is composed.  Following sections will discuss the concept of a plug-in and how one is coded.  This controller can be used to test the proper running of the service.  **NOTE:  In a production service, this controller should be removed or have authorization applied.**
 
 ```C#
 using System;
@@ -123,7 +123,7 @@ The following is an example executing the URL:
 
 Running the generated microservice in Docker is optional. 
 
-Make sure that the service is not currently running outside of Docker as discussed in the prior section.  As mentioned before, when running locally or within Docker, the same port is used so any clients accessing the microservice need not be changed.  Complete the following to run the microservice as a Docker container from within the *Accounting.Audit* directory:
+Make sure that the service is not currently running outside of Docker as discussed in the prior section.  As mentioned before, when running locally or within Docker, the same port is used so any clients accessing the microservice will continue to work.  Complete the following to run the microservice as a Docker container from within the *Accounting.Audit* directory:
 
 ```bash
 docker-compose up -d
@@ -167,4 +167,4 @@ docker-compose down
 
 ## Summary
 
-Once the new microservice solution is created, technology specific plugins can be added.  For a detailed explanation of each created project, view the section:  **[Templates/Project Structure](./tools.dotnet.templates.microservice#project-structure)**
+Once the new microservice solution is created, technology specific plug-ins can be added.  For a detailed explanation of each created project, view the section:  **[Templates/Project Structure](./tools.dotnet.templates.microservice#project-structure)**

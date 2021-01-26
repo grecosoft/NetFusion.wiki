@@ -7,9 +7,9 @@ This section explains how to get up and running with a Microservice that can be 
 * Allows for efficient creation of Microservice based solutions.
 * Reduces complexity and provides consistent configuration between microservices.
 * Allows a microservice to be easily bootstrapped from a set of reusable plugins. 
-* Provides an extendable messaging pipeline based on the CQRS pattern.
-* Augments Microsoft's generic service-host configuration without any changes.
-* Provides a set of plugins based on common technologies:  RabbitMq, AQMP, Redis, MongoDB, ...
+* Provides an expendable messaging pipeline based on the *CQRS* pattern.
+* Augments Microsoft's generic *IHostBuilder* without any changes.
+* Provides a set of plug-ins based on common technologies:  RabbitMq, Azure Service Bus, MongoDB, ...
 
 ## Install .NET 5
 
@@ -31,7 +31,7 @@ There are several IDEs that can be used to develop .NET 5 applications.  Below a
 
 ## Installing Docker (optional)
 
-While Docker is optional, it is highly recommend.  If working through the tutorials that are dependent on service installations such as MongoDB, RabbitMQ, SQL Server, and/or Redis - these can be quickly ran within containers without local software installs.  The tutorial section will provide the Docker compose file to create all needed services.  
+While Docker is optional, it is highly recommend.  When working through the tutorials dependent on service installations such as MongoDB, RabbitMQ, SQL Server, and/or Redis - these can be quickly ran within containers without local software installs.  The tutorial section will provide the Docker compose file used to create all needed services.  
 
 Below are the Docker install instructions for the most common operating systems:
 
@@ -43,7 +43,7 @@ Below are the Docker install instructions for the most common operating systems:
 
 NetFusion provides a .NET project template that will create a Microservice solution at the command line. This solution can then be opened within your development environment of choice.  The solution is based on Domain-Driven Design (DDD) practices.  The created solution will have folders for common DDD concepts.  Most services will not use all of these concepts and the corresponding folder deleted.
 
-When creating Microserivces that are part of a solution, the following naming convention is suggested:  *Solution.Context*.  For example:  Manufacturing.Inventory, Manufacturing.Quality ...
+When creating microservices that are part of a solution, the following naming convention is suggested:  *Solution.Context*.  For example:  Manufacturing.Inventory, Manufacturing.Quality ...
 
 The following illustrates creating one of the Microservices belonging to a Manufacturing solution:
 
@@ -71,9 +71,9 @@ For additional information refer to: [Microservice Solution Template](microservi
 
 Each section of the Wiki provides tutorials for the following:
 
-* ***NetFusion Core:***  Consists of composing services from a set of plugins/modules with an overview of configuration, logging and settings.  Once these topics are understood, any of the provided plugins or new ones you write can be easily understood by others.
-* ***NetFusion Messaging:***  Contains information on the in-process messaging pipeline that can be extended by technology specific plugins (i.e. RabbitMQ, Azure Service Bus...).  This is an implementation of the CQRS pattern.
-* ***Technology Plugins:***  Technology specific plugins such as  EntityFramework and MongoDB or those extending the base messaging pipeline as done by the RabbitMQ, Redis, and Azure Service Bus plugins.
+* ***NetFusion Core:***  Consists of composing services from a set of plug-ins/modules with an overview of configuration, logging and settings.  Once these topics are understood, any of the provided plug-ins can be easily understood.
+* ***NetFusion Messaging:***  Contains information on the in-process messaging pipeline that can be extended by technology specific plug-ins (i.e. RabbitMQ, Azure Service Bus...).  This is an implementation of the CQRS pattern.
+* ***Technology Plug-ins:***  Technology specific plug-ins such as  EntityFramework and MongoDB or those extending the base messaging pipeline as done by the RabbitMQ, Redis, and Azure Service Bus plug-ins.
 
 ---
 
@@ -82,7 +82,7 @@ Each section of the Wiki provides tutorials for the following:
 https://github.com/grecosoft/NetFusion-Examples
 
 - All the code within the projects under *Examples/Source* are explained by the corresponding tutorials.   
-- The scripts located under *Examples/Setup* can be executed to run all infrastructure services such a RabbitMQ, MongoDB, SQL Server, and Redis directly within Docker.
+- The scripts located under *Examples/Setup* can be executed to run all infrastructure services such as SEQ, RabbitMQ, MongoDB, SQL Server, and Redis directly within Docker.
 - Before starting, clone the NetFusion-Examples repository as follows:
 
 ``` bash
@@ -93,7 +93,7 @@ git clone git@github.com:grecosoft/NetFusion-Examples.git
 
 ### Tutorial Setup
 
-The code for each tutorial is contained within separate projects under the *Examples/Source* directory.  Either the completed code can be used or a tutorial's specific solution can be created from scratch and have code manually added.  All tutorial solutions start out with a solution generated by the *NetFusion Microservice Template* discussed in the next section.  The code for this baseline solution, before any specific tutorial code is added, can be found within the following directory:  *NetFusion-Examples/Source/Demo* and can be used as a starting point for each tutorial.  This baseline solution was created by running the following as discussed in the next topic:
+The code for each tutorial is contained within separate solutions under the *Examples/Source* directory.  Either the completed code can be used or a tutorial's specific solution can be created from scratch and have code manually added.  All tutorial solutions start out with a solution generated by the *NetFusion Microservice Template* discussed in the next section.  The code for this baseline solution, before any specific tutorial code is added, can be found within the following directory:  *NetFusion-Examples/Source/Demo* and can be used as a starting point for each tutorial.  This baseline solution was created by running the following as discussed in the next topic:
 
 ``` bash
 dotnet new --install NetFusion.Templates.MicroService
@@ -146,9 +146,9 @@ dotnet run
 
 The tutorials listed on the side menu are in the order best followed for leaning.
 
-The tutorials provided several working examples that are beyond your typical *Console.Writeline("Hello World")* code examples.  While this makes each example longer, it provides the reader with even a better understanding of how NetFusion can be utilized.
+The tutorials provided several working examples that are beyond your typical *Console.Writeline("Hello World")* code examples.  While this makes each example longer, it provides the reader with a better understanding of how NetFusion can be utilized.
 
-When completed with the tutorials, you can remove the created containers and volumes by running the following after stopping both the running projects:
+When finished with the tutorials, you can remove the created containers and volumes by running the following after stopping both the running projects:
 
 #### Windows
 
@@ -166,5 +166,6 @@ sudo chmod +x ./delete-demo-services.sh
 ### Notes
 
 * Each example provides the complete source code that can be copied as each tutorial is completed.
-* The shell commands to create a blank file and edit it within the *Nano* editor have been provided.  The code can be copied into the editor and saved.  This works great on Ubuntu and MacOS.  This allows me to quickly test all the examples.  However, if you are on Windows (sorry), you can create the file within your IDE and copy the corresponding code (or find command line equivalents).  Also, [Windows Subsystem for Linux](https://docs.microsoft.com/en-us/windows/wsl/install-win10) can be used.
+* The shell commands to create blank files edited within the *Nano* editor have been provided.  The code can be copied into the editor and saved.  This works great on Ubuntu and MacOS.  However, if you are on Windows, the [Subsystem for Linux](https://docs.microsoft.com/en-us/windows/wsl/install-win10) can be used or Git Bash installed with [Git for Windows](https://git-scm.com/downloads).
 
+![IMAGE](./img/nano.png)
