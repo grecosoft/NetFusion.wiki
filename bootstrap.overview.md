@@ -11,6 +11,7 @@ This section explains the steps a Microservice follows when NetFusion is used to
 * Since plugins encapsulate the setup and configuration for services, they can be easily shared between microservices.
 * Each reusable plugin is deployed as a *NuGet* package allowing each microservice to be individually updated and deployed.
 * Core plugins, containing reusable infrastructure logic, can be shared between Microservices greatly reducing the code that must be written. 
+* Since all plugins follow the same bootstrap process and structured similarly, code becomes easier to understand and maintain.
 
 ## Concepts 
 
