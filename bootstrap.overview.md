@@ -15,6 +15,6 @@ This section explains the steps Microservices follows when NetFusion is used to 
 
 ## Concepts 
 
-The following sections provided simple examples illustrating key concepts of the bootstrap process. More advanced examples of each concept are presented by explaining uses within infrastructure plugins provided by NetFusion. Explaining each concept, using plugins provided by NetFusion, provides actual examples that can be studied in details.
+The following sections provided simple examples illustrating key concepts of the bootstrap process. More advanced examples of each concept are presented by explaining uses within infrastructure plugins provided by NetFusion. Explaining each concept, using plugins provided by NetFusion, provides actual examples that can be studied in detail.
 
   
