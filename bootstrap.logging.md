@@ -1,8 +1,9 @@
 # Bootstrap Logging Configuration
 
-| nuget    | NetFusion.Serilog                                            |
-| -------- | ------------------------------------------------------------ |
-| types    | SerilogExtendedLogger |
+| NuGet Package | NetFusion.Serilog                                            |
+| ------------- | ------------------------------------------------------------ |
+| Types         | SerilogExtendedLogger                                        |
+| Sample Code   | NetFusion-Examples/Examples/Source/Bootstrap<br />NetFusion-Examples/Examples/Setup |
 
 ```bash
 dotnet add package NetFusion.Serilog
@@ -11,14 +12,14 @@ dotnet add package NetFusion.Serilog
 Before adding modules, Serilog will next be added so the structured logs can be easily viewed within SEQ.  Following will be completed:
 
 * Install the needed packages into the WebApiHost project.
-* Replace the NullExtendedLogger with SerilogExtendedLogger,
-* Add Serilog to IApplicationBuilder within the Startup class.
+* Replace the *NullExtendedLogger* with *SerilogExtendedLogger*,
+* Add Serilog to *IApplicationBuilder* within the Startup class.
 * Configured Serilog and SEQ within the Program class.
 * Start the SEQ logging service.
 
 ## Configuration
 
-Execute the following to add the the required NuGet package to the WebApi host project:
+Execute the following to add the the required *NuGet* packages to the *WebApiHost* project:
 
 ```bash
 dotnet add ./WebApiHost/WebApiHost.csproj package Serilog.AspNetCore
@@ -27,7 +28,7 @@ dotnet add ./WebApiHost/WebApiHost.csproj package Serilog.Sinks.ColoredConsole
 dotnet add ./WebApiHost/WebApiHost.csproj package Serilog.Sinks.Seq
 ```
 
-Within the Startup class, replace NullExtendedLogger with SerilogExtendedLogger and added Serilog to IApplicatiionBuilder:
+Within the Startup class, replace NullExtendedLogger with SerilogExtendedLogger and add Serilog to *IApplicationBuilder*:
 
 ```bash
 nano ./WebApiHost/Startup.cs
@@ -151,7 +152,7 @@ namespace WebApiHost
 }
 ```
 
-Lastly, add the following configuration to app settings.json:
+Lastly, add the following configuration to the *appsettings.json* file:
 
 ```bash
 nano ./WebApiHost/appsettings.json
@@ -169,16 +170,16 @@ nano ./WebApiHost/appsettings.json
 
 The following was added to the Program class:
 
-* SetupLogging method configures *Serilog* and specifies logs should be written to SEQ and the Console.
+* *SetupLogging* method configures *Serilog* and specifies logs should be written to SEQ and the Console.
 * When the service is shutting down, the *CloseAndFlush* method is invoked.
 * Within the *BuildWebHost* method, *UseSerilog* method was called on *IWebHostBuilder*.
 * The URL to the SEQ server has been added to the application settings file.
 
 ## Starting SEQ
 
-Within the child Setup directory of the cloned NetFusion-Examples repository, run the following to start all the services used by the tutorial example.  One of the services started will be the SEQ server.
+Within the child Setup directory of the cloned NetFusion-Examples repository, run the following to start all the services used by the tutorial examples.  One of the services started will be the SEQ server.
 
-The the following is your are using Ubuntu or MacOS:
+Run the following if using Ubuntu or MacOS:
 
 ```bash
 cd NetFusion-Examples/Examples/Setup/
@@ -205,7 +206,7 @@ dotnet run
 
 ![IMAGE](./img/composite-app/plugin-seq-log.png)
 
-In comparison to the temporary *NullExtendedLogger* used in the last section, the structured event logs are easy to read when written to SEQ and can be search on specific event properties.  When modules are added in the next section, the the above plugin logs will show details written by each plugin module.
+In comparison to the temporary *NullExtendedLogger* used in the last section, the structured event logs are easy to read when written to SEQ and can be searched on specific event properties.  When modules are added in the next section, the above plug-in logs will show details written by each module.
 
 ## Next Steps
 
@@ -213,10 +214,10 @@ At this point, we have completed the following:
 
 * Created an ordinary WebApi project.
 * Added the needed NetFusion bootstrap NuGets
-* Added files to each project indicating that the assembly is a Plugin.
-* Added code to the Startup class adding the Plugins to the composite-application.
-* Added code to the Main method of Program to start the built composite-application.
+* Added files to each project indicating that the assembly is a Plug-in.
+* Added code to the Startup class specifying the Plug-ins to use for building the composite-application.
+* Added code to the Main method of Program to start/stop the built composite-application.
 * Configured Serilog and SEQ
 
-The last step, discussed in the next topic, is to add Modules to each *Plugin* to execute code as each *Plugin* is bootstrapped.
+The last step, discussed in the next topic, is to add Modules to each Plug-in to execute code as each Plug-in is bootstrapped.
 

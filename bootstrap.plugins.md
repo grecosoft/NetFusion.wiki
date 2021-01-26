@@ -1,41 +1,44 @@
-# Plugin Overview
+# Plug-in Overview
 
-| nuget | NetFusion.Bootstrap, NetFusion.Builder |
-| ----- | -------------------------------------- |
-| types | PluginBase, PluginTypes                |
+| NuGet Packages | NetFusion.Bootstrap, NetFusion.Builder       |
+| -------------- | -------------------------------------------- |
+| Types          | PluginBase, PluginTypes                      |
+| Sample Code    | NetFusion-Examples/Examples/Source/Bootstrap |
 
 ```bash
 dotnet add package NetFusion.Bootstrap
 dotnet add package NetFusion.Builder
 ```
 
-The role of a plugin within the bootstrap process is simple:
+The role of a plug-in within the bootstrap process is simple:
 
-* Provides metadata values for required and options properties used to describe the plugin.
-* Adds one or more Plugin Modules form which it is implemented.
-* Adds any dependent Plugins on which it depends.
+* Provides meta-data values for required and options properties used to describe the plug-in.
+* Adds one or more Plug-in Modules form which it is implemented.
+* Adds any dependent Plug-ins on which it depends.
 
-If a Plugin doesn't register any plugin modules, no code specific to the plugin is executed.  All plugin bootstrap logic is contained within one or more registered plugin modules.
+If a Plug-in doesn't register any plug-in modules, no code specific to the plug-in is executed.  All plug-in bootstrap logic is contained within one or more registered plug-in modules.
 
-## Plugin Types
+## Plug-in Types
 
-A Plugin can be classified as one of the following types: 
+A Plug-in can be classified as one of the following types: 
 
 * __Host__: The assembly representing the application host.
 * __Application__: One or more assemblies containing application specific business logic.
 * __Core__: One or more assemblies containing reusable infrastructure components.
 
-The type of a plugin determines the scope of components defined within the plugin assembly.  Core plugins implement infrastructure components that can be used by other core and application plugins.  Core plugins will often be used by multiple applications whereas application plug-ins contain components specific to an application.  Additional differences between application and core plugins will be noted in the *Plugin Modules* section.
+The type of a plug-in determines the scope of components defined within an assembly.  Core plug-ins implement infrastructure components that can be used by other core and application plug-ins.  Core plug-ins will often be used by multiple applications whereas application plug-ins contain components specific to an application.  Additional differences between application and core plug-ins will be noted in the *Plug-in Modules* section.
 
-The most common examples of hosts are the WebApi and Console project types.  This tutorial creates a WebApi project to represent the Host plugin.  The Application and Core plugin types are representing by Class Libraries.
-
----
-
-![IMAGE](./img/lightbulb-icon.png) A plugin is nothing more than an assembly containing a class driving from *PluginBase*. 
+The most common examples of hosts are the WebApi and Console project types.  This tutorial creates a WebApi project to represent the Host plug-in.  The Application and Core plug-in types are representing by Class Libraries.
 
 ---
 
-  Begin by first creating a new directory to contain the needed solution:
+![IMAGE](./img/lightbulb-icon.png) A plug-in is nothing more than an assembly containing a class driving from *PluginBase*. 
+
+---
+
+## Creating Solution 
+
+ Begin by first creating a new directory to contain the needed solution:
 
 ```bash
 mkdir Bootstrap
@@ -43,7 +46,7 @@ cd Bootstrap
 dotnet new Solution
 ```
 
-Then within this directory, create a child directory named WebApi:
+Then within this directory, create a child directory named WebApiHost:
 
 ```bash
 mkdir WebApiHost
@@ -52,7 +55,7 @@ dotnet new WebApi
 cd ..
 ```
 
-Next, create two Class Library projects to represent examples of Application and Core plugin types:
+Next, create two Class Library projects to represent examples of Application and Core plug-in types:
 
 ```bash
 mkdir App.Component
@@ -74,7 +77,7 @@ dotnet sln add ./App.Component/App.Component.csproj
 dotnet sln add ./Core.Component/Core.Component.csproj
 ```
 
-Before adding any source files, add the required NetFusion NuGet packages to each of the solutions:
+Before adding any source files, add the required *NetFusion* *NuGet* packages to each of the projects:
 
 ```bash
 dotnet add ./WebApiHost/WebApiHost.csproj package NetFusion.Builder
@@ -95,13 +98,13 @@ Lastly, build the solution:
 dotnet build
 ```
 
-At this point, you have a solution consisting of a WebApi and two Class Library projects referencing the required NetFusion NuGet packages. While all instructions are documented at the command line, the solution can be opened in any .NET compatible development environment:
+At this point, you have a solution consisting of a WebApi and two Class Library projects referencing the required *NetFusion NuGet* packages. While all instructions are documented at the command line, the solution can be opened in any .NET compatible development environment:
 
 ![IMAGE](./img/composite-app/created.solution.png)
 
-### Define Host Plugin
+### Define Host Plug-in
 
-As mentioned above, the WebApiHost starts the web application's execution and therefore will be the project defining the Host plugin type.  Define the following class deriving from PluginBase:
+As mentioned above, the WebApiHost starts the web application's execution and therefore will be the project defining the Host plug-in type.  Define the following class deriving from PluginBase:
 
 ```bash
 mkdir WebApiHost/Plugin
@@ -130,9 +133,9 @@ namespace WebApiHost.Plugin
 }
 ```
 
-### Define Application Component Plugin
+### Define Application Component Plug-in
 
-Next, declare a Plugin class within the assembly containing application specific components:
+Next, declare a Plug-in class within the assembly containing application specific components:
 
 ```bash
 mkdir App.Component/Plugin
@@ -158,15 +161,15 @@ namespace App.Component.Plugin
 }
 ```
 
-Note that the only real difference between this plugin class definition and the one defined prior is the specified PluginType enumeration value.  Within a microservice based architecture, an application plugin would contain the following types of components:
+Note that the only real difference between this plug-in class definition and the one defined prior is the specified PluginType enumeration value.  Within a microservice based architecture, an application plug-in would contain the following types of components:
 
 * Message Handlers
 * Domain Service
 * Repositories
 
-### Define Core Component Plugin
+### Define Core Component Plug-in
 
-Lastly, define a Core Plugin class identifying the assembly containing nonspecific application components shared between Application and Host Plugin projects belonging to different solutions:
+Lastly, define a Core Plug-in class identifying the assembly containing nonspecific application components shared between different solutions:
 
 ```bash
  mkdir Core.Component/Plugin
@@ -192,7 +195,7 @@ namespace Core.Component.Plugin
 }
 ```
 
-The following are some examples of Core plugin components provided by NetFusion containing infrastructure not specific to any type of application:
+The following are some examples of Core plug-in components provided by NetFusion containing infrastructure not specific to any type of application:
 
 * NetFusion.Settings
 * NetFusion.Messaging
@@ -202,14 +205,14 @@ The following are some examples of Core plugin components provided by NetFusion 
 
 ## Notes
 
-* Each plugin has a unique PluginId.  If there are multiple plugins with the same value, the bootstrap process will throw an exception when the container is built.
+* Each plug-in has a unique *PluginId*.  If there are multiple plug-ins with the same value, the bootstrap process will throw an exception when the container is built.
 
-* Each plugin has a name and description.
+* Each plug-in has a name and description.
 
-* Each plugin can also include source and documentation URLs.
+* Each plug-in can also include source and documentation URLs.
 
-* There must be one and only one host plugin.
+* There must be one and only one host plug-in.
 
 ## Next Steps
 
-At this point, there is no difference between this solution and your typical .NET solution with the exception of defining the Plugin classes.  The next section will show how these plugins are added to build a composite application and invoked when the host process is executed.
+At this point, there is no difference between this solution and your typical .NET solution with the exception of defining the Plug-in classes.  The next section will show how these plug-ins are assembled to build a composite application and invoked when the host process is executed.
