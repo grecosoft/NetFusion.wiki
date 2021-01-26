@@ -35,7 +35,7 @@ The most common examples of hosts are the WebApi and Console project types.  Thi
 
 ---
 
-  Begin by first creating a new directory to contain the needed project:
+  Begin by first creating a new directory to contain the needed solution:
 
 ```bash
 mkdir Bootstrap
