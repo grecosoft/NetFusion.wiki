@@ -1,16 +1,21 @@
-# Bootstrap Known Plugin-Types
+# Bootstrap Plug-in Known Types
 
-This topic discusses the concept of *Known Plugin-Types* used by plugin-modules to discover types defined by other plugins for which instances are created.  Since *Core Plugins* provide services used by other Core and Application specific Plugins, this feature if most often used when implementing *Core Plugins.*  However, this feature can be used by all Plugin categories.  
+| NuGet Packages | NetFusion.Bootstrap                          |
+| -------------- | -------------------------------------------- |
+| Types          | PluginModule, IKnownPluginType               |
+| Sample Code    | NetFusion-Examples/Examples/Source/Bootstrap |
 
-Since *Core Plugins* are most often used by application specific microservices, and tend to be generic, they must find types defined by other plugins (most often defined within *Application Plugins*) providing application-specific information used by the Core Plugin.  For example, the *NetFusion.Azure.ServiceBus* plugin knows how to create topics and queues but does not know the details of the running application-specific microservice.  The Service Bus plugin when bootstrapped, looks for all concrete types implementing *INamespaceRegistry* for which instances are created.  As in this case, this information is often metadata cached by the core plugin used to implement its runtime functionality.
+This topic discusses the concept of *Known Plug-in Types* used by modules to discover types defined by other plug-ins for which instances are created.  Since Core plug-ins provide services used by other Core and Application specific plug-ins, this feature is most often used when implementing Core plug-ins.  However, this feature can be used by all plug-in categories.  
 
-## Defining Known Plugin-Types
+Since Core Plug-ins are most often used by application specific microservices, and tend to be generic, they must find types defined by other plug-ins (most often defined within Application plug-ins) providing application-specific information used by the Core plug-in.  For example, the *NetFusion.Azure.ServiceBus* plug-in knows how to create topics and queues but does not know the details of the running application-specific microservice.  The Service Bus plug-in when bootstrapped, looks for all concrete types implementing *INamespaceRegistry* for which instances are created.  These application specific registry classes specify for which queue or topic a given type of message is associated.  As in this case, the information is often meta-data cached by the core plug-in used to implement its runtime functionality.
 
-*Know Plugin-Types* are defined by deriving from the *IKnownPluginType* marker interface as is the case for the *INamespaceRegistry* type.  Most often, known-types are defined as interfaces for which implementations are provided by other plugins.  These known-type declarations are defined within the Plugin where they are consumed.  The plugin defining an interface based know-type will often provide a base implementation from which other plugins can derive.  For example, the Service Bus plugin provides a base abstract class named *NamespaceRegistry* that other plugins can derive.  These base class often contain methods called to provide application-specific information.
+## Defining Plug-in Known Types
 
-This topic will define an interface called *IAllowedIpAddresses* that will be used to specify a list of IP address that are valid.  While this is a very simple example, more detailed uses are available in the last topic.  An implementation of this interface can be provided by any plugin choosing to provide a list a valid IP addresses. 
+*Plug-in Known Types* are defined by deriving from the *IKnownPluginType* marker interface as is the case for the *INamespaceRegistry* type.  Most often, known-types are defined as interfaces for which implementations are provided by other plug-ins.  These known-type declarations are defined within the plug-in where they are consumed.  The plug-in defining an interface based know-type will often provide a base implementation from which other plug-ins can derive.  For example, the Service Bus plug-in provides a base abstract class named *NamespaceRegistry* that other plug-ins can derive.  These base class often contain methods called to provide application-specific information.
 
-The logic for this example will be placed within the *Core.Component* project.  Since this project was defined as being a core plugin, any services it provides can be accessed from any of the other plugins.  Start by created a new module:
+This topic will define an interface called *IAllowedIpAddresses* that will be used to specify a list of IP addresses that are valid.  An implementation of this interface can be provided by any plug-in choosing to provide a list a valid IP addresses. 
+
+The logic for this example will be placed within the *Core.Component* project.  Since this project was defined as being a core plug-in, any services it provides can be accessed from any of the other plug-ins.  Start by created a new module:
 
 ```bash
 nano ./Core.Component/Plugin/Modules/ValidAddressModule.cs
@@ -58,7 +63,7 @@ namespace Core.Component.Plugin
 }
 ```
 
-Next, create an interface for a component, to be implemented by other plugins, used to provide a list of valid IP addresses:
+Next, create an interface for a component, to be implemented by other plug-ins, used to provide a list of valid IP addresses:
 
 ```bash
 nano ./Core.Component/AllowedAddresses.cs
@@ -91,7 +96,7 @@ namespace Core.Component
 }
 ```
 
-The above defines the interface *IAllowedIpAddresses* as being of type *IKnownPluginType*.  This will allow any types implementing this interface to be discovered by *ValidAddressModule*. 
+The above defines the interface *IAllowedIpAddresses* as being of type *IKnownPluginType*.  This will allow any types implementing this interface to be discovered by the *ValidAddressModule* as shown next.
 
 Add a property declared as an enumerable of *IAllowedIpAddresses* to the module:
 
@@ -119,7 +124,7 @@ namespace Core.Component.Plugin.Modules
 }
 ```
 
-Since the AllowedAddresses property is an enumerable of a type derived from *IKnownPluginType*, the *NetFusion* bootstrap process will automatically find all derived *IAllowedIpAddresses* concrete classes and populate the property with created instances.  At this point, if you run the WebApiHost project, zero components implementing this interface will be found:
+Since the *AllowedAddresses* property is an enumerable of a type derived from *IKnownPluginType*, the *NetFusion* bootstrap process will automatically find all derived *IAllowedIpAddresses* concrete classes and populate the property with created instances.  At this point, if you run the WebApiHost project, zero components implementing this interface will be found:
 
 ```bash
 cd ./WebApiHost
@@ -130,7 +135,7 @@ dotnet run
 
 ## Know-Type Implementations
 
-This section will declare three concrete classes deriving from *IAllowedIpAddresses*.  Once these classes are defined within other plugin based projects, they will be atomically found by the *ValidAddressModule*.  This example will add two such classes to the *App.Component* project and one to the *WebApiHost* project:
+This section will declare three concrete classes deriving from *IAllowedIpAddresses*.  Once these classes are defined within other plug-in based projects, they will be atomically found by *ValidAddressModule*.  This example will add two such classes to the *App.Component* project and one to the *WebApiHost* project:
 
 ```bash
 nano ./App.Component/InternalIpAddresses.cs
@@ -215,23 +220,23 @@ dotnet run
 
 ## Know-Type Discovery Rules
 
-This is the first place where the type of plugin influences the bootstrap process.  When NetFusion determines the concrete classes for a given known-type, the type of plugin in which the module is located is taken into consideration.  The above *ValidAddressModule* class is defined within a Core Plugin.  Therefore, when the *AllowedAddress* property is populated, *NetFusion* looks within Plugins of all types:  Host, Application, and Core.  Below are the rules used to determine which plugins are searched:
+This is the first place where the type of plug-in influences the bootstrap process.  When NetFusion determines the concrete classes for a given known-type, the type of plug-in in which the module is located is taken into consideration.  The above *ValidAddressModule* class is defined within a Core plug-in.  Therefore, when the *AllowedAddresses* property is populated, *NetFusion* looks within all Plug-ins for types:  Host, Application, and Core.  Below are the rules used to determine which plug-ins are searched:
 
-| Plugin Type Containing Module | Plugin Types Searched   | Note                                                         |
-| ----------------------------- | ----------------------- | ------------------------------------------------------------ |
-| Core                          | Core, Application, Host | Core plugins provide infrastructure based components used by other plugins.  Therefore, types contained within all plugins area searched for *IKnownPluginType* implementations. |
-| Application                   | Application, Host       | Since modules contained within *Application* plugins contain application-specific implementations, types searches are limited to other *Application* plugins and the Host. |
-| Host                          | Host                    | Since *Host* plugins are responsible for running the microservice, modules defined within the Host plugin only search for types contained within itself. |
+| Plug-in Type Containing Module | Plug-in Types Searched  | Note                                                         |
+| ------------------------------ | ----------------------- | ------------------------------------------------------------ |
+| Core                           | Core, Application, Host | Core plug-ins provide infrastructure based components used by other plug-ins.  Therefore, types contained within all plug-ins are searched for *IKnownPluginType* implementations. |
+| Application                    | Application, Host       | Since modules contained within *Application* plug-ins contain application-specific implementations, types searches are limited to other *Application* plug-ins and the Host. |
+| Host                           | Host, Application       | Since *Host* plug-ins are a specific type of application plug-in, responsible for running the microservice, types searches are limited to *Application* plug-ins and the Host itself. |
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*The type of plugin (Application, Host, or Core) determines the plugins from which the know-type implementation are searched and instantiated.  If the plugin is a Core plugin, such as the MongoDB plugin, all plugins registered with the composite-container are searched.  However, if the plugin is an application centric (Application/Host), only other registered application-centric plugins are searched.  This is by design since a core plugin provides core services that can be used by all plugin types.  However, an application-centric plugin never provides services used outside of a given application.* 
+![IMAGE](./img/lightbulb-icon.png)*The type of plug-in (Application, Host, or Core) determines the plug-ins from which the know-type implementation are searched and instantiated.  If the plug-in is a Core, such as the MongoDB plug-in, all plug-ins registered with the composite-container are searched.  However, if the plug-in is an application centric (Application/Host), only other registered application-centric plug-ins are searched.  This is by design since a core plug-in provides core services that can be used by all plug-in types.  However, an application-centric plug-in never provides services used outside of a given microservice.* 
 
 ---
 
 ## Extended Example
 
-The following will declare a plugin-module service allowing other plugins and application-components to check if a given IP address is allowed.  Creating a Plugin-Module Service was discussed within the last topic.  First define a contract for the service:
+The following will declare a plug-in module service allowing other plug-ins and application-components to check if a given IP address is allowed.  Creating a Plug-in Module Service was discussed within the last topic.  First define a contract for the service:
 
 ```bash
 nano ./Core.Component/Plugin/IAddressValidation.cs
@@ -249,7 +254,7 @@ namespace Core.Component.Plugin
 }
 ```
 
-Next, implement the interface within the *ValidAddressModule* that already has a reference to all the found *IAllowedIpAddresses* instances:
+Next, implement the interface within the *ValidAddressModule* already having a reference to all the found *IAllowedIpAddresses* instances:
 
 ```C#
 using System;
@@ -287,7 +292,7 @@ As discussed within the *Service* topic, any service contract deriving from *IPl
 * By declaring a public settable property on another module
 * Injected into any component registered within the DI Container
 
-This example will define a WebApi controller that will inject the service and expose the functionality as an API:
+This example will define a WebApi controller injecting the service and exposing the functionality as an API:
 
 ```bash
 nano ./WebApiHost/Controllers/AddressController.cs
@@ -337,5 +342,5 @@ dotnet run
 
 ## Next Steps
 
-The last two topics discussed the automatic setting of Plugin Module defined properties to plugin-services and known-type instances.  The remaining topics will discuss registering services within the DI Containers, Logging, and the last phase where all modules are executed.
+The last two topics discussed the automatic setting of Plug-in Module defined properties to plug-in services and known-type instances.  The remaining topics will discuss registering services within the DI Containers, Logging, and the last phase where all modules are executed.
 

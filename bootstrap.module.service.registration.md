@@ -1,30 +1,35 @@
 # Bootstrap Module Service Registration
 
-*NetFusion* allows Plugin-Modules to register service components with Microsoft's *IServiceCollection*.  Services are added by overriding the base methods provided by the *PluginModule* parent class.  Similar to the other based *PluginModule* methods, the registration methods are called in a specific order.  This topic will review the provided registration methods and when each one should be used.
+| NuGet Packages | NetFusion.Bootstrap                                       |
+| -------------- | --------------------------------------------------------- |
+| Types          | PluginModule, IServiceCollection(Microsoft), ITypeCatalog |
+| Sample Code    | NetFusion-Examples/Examples/Source/Bootstrap              |
+
+*NetFusion* allows Plug-in Modules to register service components with Microsoft's *IServiceCollection*.  Services are added by overriding  base methods provided by the *PluginModule* parent class.  Similar to the other based *PluginModule* methods, the registration methods are called in a specific order.  This topic will review the provided registration methods and when each one should be used.
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) The registration of service components within modules allows the Startup class to remain void of large amounts of registrations.  Also, the NetFusion plugin architecture allows for easy code reuse between microservices since all service registration details are encapsulated within a plugin's modules.  Having all registrations contained within a plugin's modules, does not require the developer of the consuming microservice to understand the details of how the services should be registered.  
+![IMAGE](./img/lightbulb-icon.png) The registration of service components within modules allows the Startup class to remain void of large amounts of registrations.  Also, the NetFusion plug-in architecture allows for easy code reuse between microservices since all service registration details are encapsulated within a plug-in's modules.  Having all registrations contained within a plug-in, does not require the developer of the consuming microservice to understand the details of how the services should be registered.  
 
 ---
 
-## Registation Methods
+## Registration Methods
 
 This section will discuss each of the available base registration methods that can be overridden and when each one should be used.  The methods are listed in the order executed.
 
 | Method                  | When to Use                                                  |
 | ----------------------- | ------------------------------------------------------------ |
-| RegisterDefaultServices | This method is called first on all plugin-modules.  Service components that may be overridden by other plugins should be registered within this method.  The method is passed a reference to Microsoft's *IServiceCollection* to which services can be added.  Since this method is called first on all plugins, other plugins can override any default services by registering services within one of the remaining two methods. |
-| ScanPlugins             | This method allows a plugin to register service components for types matching a specified criteria instead of manual registration.  A reference to *ITypeCatalog* is passed and used to select types to be added Microsoft's *IServiceCollection*.  The *ITypeCatalog* has methods accepting a predicate having a type passed to which the delegate returns true if the type matches the needed criteria.  All types matching the predicate are added the the DI Container using the specified scope.  Any services registered within this method, will override services registered within the *RegisterDefaultServices* method. |
+| RegisterDefaultServices | This method is called first on all plug-in modules.  Service components that may be overridden by other plug-ins should be registered within this method.  The method is passed a reference to Microsoft's *IServiceCollection* to which services can be added.  Since this method is called first on all plug-ins, other plug-ins can override a default service implementation by registering another service within one of the remaining two methods. |
+| ScanPlugins             | This method allows a plug-in to register service components for types matching a specified criteria instead of manual registration.  A reference to *ITypeCatalog* is passed and used to select types to be added Microsoft's *IServiceCollection*.  The *ITypeCatalog* has methods accepting a predicate having a type passed to which the delegate returns true if the type matches the needed criteria.  All types matching the predicate are added the the DI Container using the specified scope.  Any services registered within this method, will override services registered within the *RegisterDefaultServices* method. |
 | RegisterServices        | This is the last registration method called and passed a reference to *IServiceCollection*. Any services registered within this method override any registrations made in the above two methods, |
 
- When the *ScanPlugin* method is overridden to search for types to register as services, the type of plugin in which the module resides is taken into account.  
+ When the *ScanPlugin* method is overridden to search for types to register as services, the type of plug-in in which the module resides is taken into account.  
 
-| Plugin Type | Plugin Types Searched                                        |
-| ----------- | ------------------------------------------------------------ |
-| Core        | The *ITypeCatalog* passed to the *ScanPlugins* method is populated with types from all registered plugins.  This is by design since core plugins provide reusable infrastructure implementations used by all types of plugins.  For example, the *NetFusion.MongoDB* plugin can be used by application and other core plugins to implement their functionality. |
-| Application | Since application plugins implement application-specific business logic and not reusable services to other plugins, the *ITypeCatalog* passed to the *ScanPlugins* method is only populated with types from registered application plugins and the host plugin. |
-| Host        | There is only one host plugin and is located within the process started to execute the microservice.  A Host plugin is considered a specific type of application plugin.  Therefore, the *ITypeCatalog* passed to the ScanPlugins method is only populated with types from registered application and types contained within itself. |
+| Plug-in Type | Plug-in Types Searched                                       |
+| ------------ | ------------------------------------------------------------ |
+| Core         | The *ITypeCatalog* passed to the *ScanPlugins* method is populated with types from all registered plug-ins.  This is by design since core plug-ins provide reusable infrastructure implementations used by all types of plug-ins.  For example, the *NetFusion.MongoDB* plug-in can be used by application and other core plug-ins to implement their functionality. |
+| Application  | Since application plug-ins implement application-specific business logic and not reusable services to other plug-ins, the *ITypeCatalog* passed to the *ScanPlugins* method is only populated with types from registered application plug-ins and the host plug-in. |
+| Host         | There is only one host plug-in and is located within the process started to execute the microservice.  A Host plug-in is considered a specific type of application plug-in.  Therefore, the *ITypeCatalog* passed to the ScanPlugins method is only populated with types from registered application plug-ins and types contained within itself. |
 
 ### Registering Default Services
 
@@ -64,7 +69,7 @@ namespace Core.Component
 }
 ```
 
-Override *RegisterDefaultServices* within the *CoreModuleTwo* plugin module as follows:
+Override *RegisterDefaultServices* within the *CoreModuleTwo* plug-in module as follows:
 
 ```bash
 nano ./Core.Component/Plugin/Modules/CoreModuleTwo.cs
@@ -87,7 +92,7 @@ namespace Core.Component.Plugin.Modules
 }
 ```
 
-For testing, add the following controller injecting the *IValidNumbers* component:
+For testing, add the following controller injecting the *IValidNumbers* service:
 
 ```bash
 nano ./WebApiHost/Controllers/RegistrationsController.cs
@@ -115,7 +120,7 @@ namespace WebApiHost.Controllers
 }
 ```
 
-Before overriding the default implementation of IValidNumbers, execute the WebApiHost service and call the above method:
+Before overriding the default implementation of *IValidNumbers*, execute the WebApiHost service and call the above method:
 
 ```bash
 cd WebApiHost
@@ -126,7 +131,7 @@ dotnet run
 
 ### Registering Services
 
-This section will override the *RegisterServices* method within an Application Plugin Module to override the default *IValidNumbers* implementation shown above.  Define a service component within the App.Component project implementing the *IValidNumbers* interface:
+This section will define the *RegisterServices* method within an Application plug-in Module to override the default *IValidNumbers* implementation shown above.  Define a service component within the *App.Component* project implementing the *IValidNumbers* interface:
 
 ```bash
 nano ./App.Component/ValidNumberComponent.cs
@@ -168,7 +173,7 @@ namespace App.Component.Plugin.Modules
 }
 ```
 
-Validate that the IValidNumbers service component registered within the application plugin-module is now invoked:
+Validate that the *IValidNumbers* service component registered within the application plug-in module is now invoked:
 
 ```bash
 cd WebApiHost
@@ -177,9 +182,9 @@ dotnet run
 
 ![IMAGE](./img/composite-app/override-service-registration.png)
 
-### Scanning Plugins for type Registrations
+### Scanning Plug-ins for type Registrations
 
-This example shows scanning for types implementing a specific interface and registering them within the Service Collection.  Create the following interface within the *Core.Component* project for which concrete types can be derived and scanned:
+This example shows scanning for types implementing a specific interface and registering them within the Service Collection.  Create the following interface within the *Core.Component* project for which concrete types can be derived and discovered:
 
 ```bash
 nano ./Core.Component/INumberGenerator.cs
@@ -239,7 +244,7 @@ namespace WebApiHost
 }
 ```
 
-Add the following plugin module to the *Core.Component* project as follows to scan for the *INumberGenerator* implementations:
+Add the following plug-in module to the *Core.Component* project as follows to scan for the *INumberGenerator* implementations:
 
 ```bash
 nano ./Core.Component/Plugin/Modules/NumberGeneratorModule.cs
@@ -266,7 +271,7 @@ namespace Core.Component.Plugin.Modules
 }
 ```
 
-Also, make sure that is module is added to the *Core.Component* plugin by calling the *AddModule* method:
+Also, make sure is module is added to the *Core.Component* plug-in by calling the *AddModule* method:
 
 ```bash
 nano ./Core.Component/Plugin/CorePlugin.cs
@@ -333,7 +338,7 @@ namespace WebApiHost.Controllers
 }
 ```
 
-Run the Web Api application and make a call to the added controller action.
+Run the *WebApiHost* application and make a call to the added controller action.
 
 ```bash
 cd WebApiHost
@@ -342,5 +347,7 @@ dotnet run
 
 ![IMAGE](./img/composite-app/scanned-services.png)
 
+## Next Steps
 
+How plug-in modules can add additional log entries to the plug-in logs written by the bootstrap process will be discussed next.
 

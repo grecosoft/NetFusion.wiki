@@ -1,22 +1,27 @@
 # Bootstrap Module Services
 
-This topic will cover the concept of *Module Services*.  The bootstrap logic, implemented within modules, may need to be accessed by other modules within the same or different plugin.  For example, the *NetFusion.Messaging* plugin defines the following module:  *MessageDispatchModule*.  This module contains logic for dispatching messages to their associated message handlers.  Other plugins modules can access this module to dispatch received messages to their respective handlers.  For example, the *SubscriptionModule*, contained within the NetFusion.RabbitMQ plugin, references the *MessageDispatchModule* to send messages to handlers when received on a subscription.
+| NuGet Packages | NetFusion.Bootstrap                          |
+| -------------- | -------------------------------------------- |
+| Types          | PluginModule, IPluginModuleService           |
+| Sample Code    | NetFusion-Examples/Examples/Source/Bootstrap |
+
+This topic will cover the concept of *Module Services*.  The bootstrap logic, implemented within modules, may need to be accessed by other modules within the same or different plug-in.  For example, the *NetFusion.Messaging* plug-in defines the following module:  *MessageDispatchModule*.  This module contains logic for dispatching messages to their associated message handlers.  Other plug-ins modules can access this module to dispatch received messages to their respective handlers.  For example, the *SubscriptionModule*, contained within the NetFusion.RabbitMQ plug-in, references the *MessageDispatchModule* to send messages to handlers when received on a subscription.
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) As discussed within the *Module Creation and Initialization* topic, any state maintained by one module and accessed by another must be loaded within the module's *Initialize* method.  Plugins referencing services provided by another plugin are done so within the Configure method or any other method outside of the Initialization method.
+![IMAGE](./img/lightbulb-icon.png) As discussed within the *Module Creation and Initialization* topic, any state maintained by one module and accessed by another must be loaded within the module's *Initialize* method.  Plug-ins referencing services provided by another plug-in are done so within the *Configure* method or any other method outside of the *Initialization* method.
 
 ---
 
 ## Exposing Module Services
 
-Not all plugin modules must expose their services if they only contain initialization logic.  A module's logic is exposed by completing the following:
+Not all plug-in modules must expose their services if they only contain initialization logic.  A module's logic is exposed by completing the following:
 
-* Define an interface representing the service being exposed.
+* Define an interface representing the service being exposed
 * Derive the interface from: *IPluginModuleService*
-* Define a property on the referencing module of the derived *IPluginModuleService* interface type.
+* Define a property on the referencing module of the derived *IPluginModuleService* interface type
 
-This section will expose a service for one of the modules defined within the Core.Component project to be accessed by other plugins.  This example will be very simple to focus on the concept with a more realistic example provided within Examples topic.  Start by defining a service interface to be implemented by the module:
+This section will expose a service for one of the modules defined within the Core.Component project to be accessed by other plug-ins.  This example will be very simple to focus on the concept.  Start by defining a service interface to be implemented by the module:
 
 ```bash
 nano ./Core.Component/Plugin/ICheckValidRange.cs
@@ -79,7 +84,7 @@ namespace Core.Component.Plugin.Modules
 
 ## Referencing Module Services
 
-This section will reference the *ICheckValidRange* from two other plugin modules.  The service will be referenced by *CoreModuleTwo* contained within the same plugin and also by *AppModuleOne* located within the *App.Component* project.  A module's service is referenced by simply defining a Public property of the service's interface type on the referencing plugin-module as shown below:
+This section will reference the *ICheckValidRange* from two other plug-in modules.  The service will be referenced by *CoreModuleTwo* contained within the same plug-in and also by *AppModuleOne* located within the *App.Component* project.  A module's service is referenced by simply defining a *Public* property of the service's interface type on the referencing plug-in module as shown below:
 
 ```bash
 nano ./Core.Component/Plugin/Modules/CoreModuleTwo.cs
@@ -156,7 +161,7 @@ namespace App.Component.Plugin.Modules
 }
 ```
 
-Note how the two referencing plugin-modules access the service within their *Configure* methods.  This assures that the service provided by the other plugin-module has been initialized.
+Note how the two referencing plug-in modules access the service within their *Configure* methods.  This assures that the service provided by the declaring plug-in module has been initialized.
 
 Run the *WebAppHost* service and verify the log messages showing the two valid ranges:
 
@@ -169,15 +174,15 @@ dotnet run
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) When plugin-modules are bootstrapped, *NetFusion* automatically sets all properties on a module referencing other module services.  This is not accomplished by dependency-injection since the DI Container does not exist at this point.  Before methods are called on a module, all public properties with public/private setters, declared as a type deriving from *IPluginModuleService*, are set to the corresponding module.
+![IMAGE](./img/lightbulb-icon.png) When plug-in modules are bootstrapped, *NetFusion* automatically sets all properties on a module referencing other module services.  This is not accomplished by dependency-injection since the DI Container does not exist at this point.  Before methods are called on a module, all public properties with public/private setters, declared as a type deriving from *IPluginModuleService*, are set to the corresponding module service.
 
 ---
 
-While not common, a plugin-module can implement more than one derived *IPluginModule* service interface.  This is usually not the case since plug-in modules should be small and focused on a single task.
+While not common, a plug-in module can implement more than one derived *IPluginModuleService* interface.  This is usually not the case since plug-in modules should be small and focused on a single task.
 
 ## Injecting Module Services
 
-*NetFusion* also registers all plugin-module services within the dependency-injection container as singleton services.  This allows other components to inject a module service after the container has been created.  These services can be injected into any component registered within the container.  Since ASP.NET Core adds all WebApi controllers to the DI Container, the above *ICheckValidRange* service can be injected into a controller as follows:
+*NetFusion* also registers all plug-in module services within the dependency-injection container as singleton services.  This allows other components to inject a module service after the container has been created.  These services can be injected into any component registered within the container.  Since ASP.NET Core adds all WebApi controllers to the DI Container, the above *ICheckValidRange* service can be injected into a controller as follows:
 
 ```bash
 nano ./WebApiHost/Controllers/RangeController.cs
@@ -225,4 +230,4 @@ Test the above controller by making a POST as follows:
 
 ## Next Steps
 
-At this point, we have defined multiple plugin-modules and provided examples of how they can reference services provided from one another.  Also, some of the base module methods, called at specific point during the bootstrap process, have been covered.  These concepts have been developed to provided a consist and maintainable approach to building well defined plugins that can be easily shared across microservices.  Before the remaining base module messages that can be overridden are discussed, the concept of *Plugin Known-Types* will be covered.     
+At this point, we have defined multiple plug-in modules and provided examples of how they can reference services provided from one another.  Also, some of the base module methods, called at specific points during the bootstrap process, have been covered.  These concepts have been developed to provided a consist and maintainable approach to building well defined plug-ins that can be easily shared across microservices.  Before the remaining base module messages that can be overridden are discussed, the concept of *Plug-in Known-Types* will be covered.     

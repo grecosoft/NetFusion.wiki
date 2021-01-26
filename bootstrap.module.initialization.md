@@ -1,24 +1,29 @@
 # Module Creation & Initialization
 
-This topic will discuss creating modules that are adding to plugins.  A Plugin can have one or more Modules registered that are called during the bootstrap process.  All code to be executed for a Plugin goes within a module.  
+| NuGet Packages | NetFusion.Bootstrap                          |
+| -------------- | -------------------------------------------- |
+| Types          | PluginModule                                 |
+| Sample Code    | NetFusion-Examples/Examples/Source/Bootstrap |
+
+This topic will discuss adding modules to plug-ins.  A Plug-in can have one or more *Modules* registered that are called during the bootstrap process.  All code to be executed for a Plug-in goes within a module.  
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) The code executed within a Plugin is responsible for finding specific information, defined by the running microservice, and using it to configure services that are added to the overall dependency-injection container.  For example, the RabbitMQ plugin contains a module that searches for all Exchange-Registries describing to which queues and topics messages are sent.  Another module within the plugin finds all message handlers and subscribes them to their associated queue or topic.  Another common module trait is caching metadata found when the application starts so it can be quickly used at runtime.
+![IMAGE](./img/lightbulb-icon.png) The code executed within a Plug-in is responsible for finding specific information, defined by the running microservice, and using it to configure services added to the  dependency-injection container.  For example, the RabbitMQ plug-in includes a module searching for all Exchange-Registries describing to which queues and topics messages are sent.  Another module within the plug-in finds all message handlers and subscribes them to their associated queue or topic.  Another common module trait is caching meta-data found when the application starts so it can be quickly used at runtime.
 
 ---
 
  The following will be discussed:
 
-* Declaring a *Plugin Module* class
-* Adding Module to a Plugin
+* Declaring a *Plug-in Module* class
+* Adding Modules to a Plug-in
 * Overriding the *Initialization* and *Configuration* base methods
 * Accessing *PluginContext* from within a module
-* Defining an overall *Plugin-Configuration* and accessing it from within the module
+* Defining an *Plug-in Configuration* and accessing it from within the module
 
 ## Module Declaration
 
-Modules are easy to create and add to a plugin.  In this section, one module will be added to the App.Component project and the Core.Component project will define two modules.  Complete the following to add the needed classes:
+Modules are easy to create and add to a plug-in.  In this section, one module will be added to the App.Component and WebApiHost projects while two modules will be added to the Core.Component project. Complete the following to add the needed classes:
 
 ```bash
 mkdir ./App.Component/Plugin/Modules
@@ -77,6 +82,8 @@ namespace Core.Component.Plugin.Modules
 }
 ```
 
+Lastly, add one module to the WebApiHost project:
+
 ```bash
 nano ./WebApiHost/Plugin/Modules/HostModuleOne.cs
 ```
@@ -94,7 +101,7 @@ namespace WebApiHost.Plugin.Modules
 }
 ```
 
-Next, add each of the modules to their respective project's Plugin definition by calling the AddModule method for each module:
+Then add each of the modules to their respective project's Plug-in definition by calling the *AddModule* method for each module:
 
 ```bash
 nano ./App.Component/Plugin/AppPlugin.cs
@@ -178,7 +185,7 @@ namespace WebApiHost.Plugin
 }
 ```
 
-Run the WebApiHost application and the SEQ logs will show the added plugin modules:
+Run the WebApiHost application and the SEQ logs will show the added plug-in modules:
 
 ```bash
 cd ./WebApiHost
@@ -189,11 +196,11 @@ dotnet run
 
 ## Initialization and Configuration
 
-When each Plugin Module is bootstrapped, the base PluginModule class has several methods that can be overridden to execute code at specific points with the process.  This section will discuss the *Initialize* and *Configure* methods and subsequent sections will discuss those pertaining to their specific topic.  For example, the Service Registration topic will discuss the methods called where services can be added to the dependency-injection container.  
+When each Plug-in Module is bootstrapped, the base *PluginModule* class has several methods that can be overridden to execute code at specific points with the process.  This section will discuss the *Initialize* and *Configure* methods and subsequent sections will discuss those pertaining to their specific topic.  For example, the Service Registration topic will discuss the methods called where services can be added to the dependency-injection container.  
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)Plugins don't need to be registered within the Startup class in any specific order.  However, the order in which the Modules are added to the Plugin determines the order in which they have their methods called.  This is only important for the Start and Stop methods.  For example, a plugin responsible for establishing connection will often need to be started before another dependent module and therefore be added first.  Also, when the Stop method is called, the order they are called is reversed.  This way, dependent objects can first be disposed before the associated connection.
+![IMAGE](./img/lightbulb-icon.png)Plug-ins don't need to be registered within the Startup class in any specific order.  However, the order in which the Modules are added to the Plug-in determines the order in which they have their methods called.  This is only important for the Start and Stop methods.  For example, a module responsible for establishing connections will often need to be started before another dependent module and therefore be added first.  Also, when the Stop method is called, the order they are called is reversed.  This way, dependent objects can first be disposed before their associated connection.
 
 ---
 
@@ -217,14 +224,15 @@ The following shows the order in which these methods are called:
 
 ### Initialization and Configuration Order
 
-* Plugin Modules are initialized and configured in the following order:
-* All Modules contained within Core plugins are first Initialized
-* Next, all Modules contained within Core plugins are Configured
-* Then all Modules within Application plugins are Initialized
-* This is following by all Application plugin Modules being Configured
-* Lastly, all Modules within the Host plugin are Initialized then Configured
+Plug-in Modules are initialized and configured in the following order:
 
-This shows that the order is based on the type of Plugin and processed in the following order:
+* All Modules contained within Core plug-ins are first Initialized
+* Next, all Modules contained within Core plug-ins are Configured
+* Then all Modules within Application plug-ins are Initialized
+* This is following by all Application plug-in Modules being Configured
+* Lastly, all Modules within the Host plug-in are Initialized then Configured
+
+This shows that the order is based on the type of Plug-in and processed in the following order:
 
 * Core
 * Application 
@@ -232,37 +240,37 @@ This shows that the order is based on the type of Plugin and processed in the fo
 
 ### Module Dependencies
 
-The Initialize method is called on all plugin modules followed by the Configure method.  When there are multiple Plugins within the same category, the Initialize method is first invoked on all plugin modules followed by the Configure method.  When designing a plugin, and it is anticipated that another plugin within the same category will need to reference information it provides, the logic should be placed within the Initialize method.  Therefore, when a plugin module needs to reference information provided by another plugin module within the same category, it should be placed within the Configure method.  This assures that the information will have been initialized.
+The *Initialize* method is called on all plug-in modules followed by the *Configure* method.  When there are multiple Plug-ins within the same category, the *Initialize* method is first invoked on all plug-in modules followed by the *Configure* method.  When designing a plug-in, and it is anticipated that another plug-in within the same category will need to reference information it provides, the logic should be placed within the *Initialize* method.  Therefore, when a plug-in module needing to reference information provided by another module, within the same category, it should be placed within the *Configure* method.  This assures that the information will have been initialized.
 
 ## Accessing PluginContext and its Uses
 
-Each derived Plugin Module can reference the property named Context of the the ModuleContext.  This class contains several helpful properties that can be accessed within the methods invoked on a module.  Such as the Initialize and Configure methods discussed above.  Additional properties will be discussed in within future topics when appropriate and the core properties will be discussed here.  
+Each derived Plug-in Module can reference the property named *Context* on the based *ModuleContext* class.  This class contains several helpful properties that can be accessed within the methods invoked on a module.  Such as the *Initialize* and *Configure* methods discussed above.  Additional properties will be discussed within future topics when appropriate.
 
 | Property      | Usage                                                        |
 | ------------- | ------------------------------------------------------------ |
-| AppHost       | Reference to the host plugin for reading associated metadata.  This can be helpful, for example, if the unique Id of the host's plugin is needed for recording associated information.  For example, message broker queues can be tagged with the Id of a microservice's host so all running instances can subscribe the the same queue belonging to it microservice. |
-| Plugin        | Reference to the plugin in which the module is contained.    |
-| Configuration | Reference to Microsoft's *IConfiguration* instance.  Can be used to read application settings pertaining to the plugin module stored within the  settings of the host process. |
-| LoggerFactory | Reference to Microsoft's *ILoggerFactory* instance.  Can be used for creating loggers for use within a module.  Note that this can only be used once the underlying *IServiceProvider* has been created.  If this property is accessed prior to this, an exception will be thrown.  Therefore, when logs need to be written before this time, the *NfExtensions.Logger* property should be used.  This property is a reference to the *IExtendedLogger* instance passed into the *CompositeContainer* extension method when Plugins are added within the host's *Startup* class. |
-| Logger        | Like the *LoggerFactory* property, can only be access after the *IServiceProvider* has been created.  This property differs from the *LoggerFactory* since is an already created logger with the type of the Plugin Module set as its Category.  The Category for Microsoft's logger is used to tag log messages so the source of the log can be determined. |
+| AppHost       | Reference to the host plug-in used for reading associated meta-data.  This can be helpful, for example, if the unique Id of the host's plug-in is needed for recording associated information.  For example, message broker queues can be tagged with the Id of a microservice's host so all running instances can subscribe the the same queue belonging to its microservice. |
+| Plugin        | Reference to the plug-in in which the module is contained.   |
+| Configuration | Reference to Microsoft's *IConfiguration* instance.  Can be used to read application settings pertaining to the plug-in module stored within the  settings of the host process. |
+| LoggerFactory | Reference to Microsoft's *ILoggerFactory* instance.  Can be used for creating loggers for use within a module.  Note that this can only be used once the underlying *IServiceProvider* has been created.  If this property is accessed prior to this, an exception will be thrown.  Therefore, when logs need to be written before this time, the *NfExtensions.Logger* property should be used.  This property is a reference to the *IExtendedLogger* instance passed into the *CompositeContainer* extension method when Plug-ins are added within the host's *Startup* class. |
+| Logger        | Like the *LoggerFactory* property, can only be access after the *IServiceProvider* has been created.  This property differs from the *LoggerFactory* since is an already created logger with the type of the Plug-in Module set as its Category.  The Category for Microsoft's logger is used to tag log messages so the source of the log can be determined. |
 
-Some of these properties will be demonstrated in upcoming topic examples and within the final example at the end that builds a functioning plugin.
+Some of these properties will be demonstrated in upcoming topic examples.
 
-## Plugin Level Configurations
+## Plug-in Level Configurations
 
-Some plugins require configuration options specified by the host application when the plugin is added within the host's *Startup* class.  This can be any information used by Modules within the plugin to vary its initialization and runtime behavior.  
+Some plug-ins require configuration options specified by the host application when the plug-in is added within the host's *Startup* class.  This can be any information used by Modules within the plug-in to vary its initialization and runtime behavior.  
 
-For example, the core messaging pipeline implemented by NetFusion implements the enricher pattern.  When a message is published, it passes through zero or more enrichers that can add information to the message.  The core messaging plugin, for example, provides an enricher that will add a Correlation Guid to all messages.  The host application can register additional enrichers after optionally clearing any default registrations.  A Plugin Configuration allows the host application to easily provide such settings to the modules contained with a plugin.
+For example, the core messaging pipeline implemented by NetFusion implements the enricher pattern.  When a message is published, it passes through zero or more enrichers that can add information to the message.  The core messaging plug-in, for example, provides an enricher that will add a Correlation Guid to all messages.  The host application can register additional enrichers after optionally clearing any default registrations.  A Plug-in Configuration allows the host application to easily provide such settings to the modules contained with a plug-in.
 
-The following will define a simple configuration containing message that will be logged by one of the application plugin modules.  All configuration classes implement the *IPluginConfig* marker interface.  
-
----
-
-![IMAGE](./img/lightbulb-icon.png)Plugin configurations should not be confused with application settings.  The *NetFusion.Settings* plugin provides light weight extensions on top of the already feature rich .NET configuration implementation.  This will be discussed within the Settings topic.  On the other hand, Plugin Configurations are specified in code when the host is started to control options of added plugins.
+The following will define a simple configuration containing a message that will be logged by one of the application plug-in modules.  All configuration classes implement the *IPluginConfig* marker interface.  
 
 ---
 
-Create the following plugin configuration:
+![IMAGE](./img/lightbulb-icon.png)Plug-in configurations should not be confused with application settings.  The *NetFusion.Settings* plug-in provides light weight extensions on top of the already feature rich .NET configuration implementation.  This will be discussed within the Settings topic.  On the other hand, Plug-in Configurations are specified in code when the host is started to control options of added plug-ins.
+
+---
+
+Create the following plug-in configuration:
 
 ```bash
 mkdir ./App.Component/Plugin/Configs
@@ -285,10 +293,10 @@ namespace App.Component.Plugin.Configs
 
 The only remaining steps are as follows:
 
-* Register the configuration type within the Plugin's metadata.
-* Reference the configuration within a Plugin Module.
+* Register the configuration type within the Plug-in's meta-data.
+* Reference the configuration within a Plug-in Module.
 
-Add a call to the AddConfig method within the constructor of the *AppPlugin* class: 
+Add a call to the *AddConfig* method within the constructor of the *AppPlugin* class: 
 
 ```bash
 nano ./App.Component/Plugin/AppPlugin.cs
@@ -335,7 +343,7 @@ dotnet run
 
 ![IMAGE](./img/composite-app/plugin-config-1.png)
 
-The output shows that a default instance of a *Plugin Configuration* is used, with it default values, if the host application does not override and configuration settings.  Next, override the message by adding the following code within the Startup class of the WebApiHost:
+The output shows that a default instance of a *Plug-in Configuration* is used, with it default values, if the host application does not override and configuration settings.  Next, override the message by adding the following code within the Startup class of the WebApiHost:
 
 ```bash
 nano ./WebApiHost/Startup.cs
@@ -360,7 +368,7 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
-The above code calls the InitPluginConfig method passing a delegate of the Plugin Configuration to be initialized.  Run the WebApiHost service again and verify that the message has changed.
+The above code calls the *InitPluginConfig* method passing a delegate of the Plug-in Configuration to be initialized.  Run the WebApiHost service again and verify that the message has changed.
 
 ```bach
 cd WebApiHost
@@ -369,9 +377,9 @@ dotnet run
 
 ![IMAGE](./img/composite-app/plugin-config-2.png)
 
-## Plugin Extending
+## Plug-in Extending
 
-Often one plugin will extend another by setting information on a configuration of the plugin being extended.  For example, the *NetFusion.RabbitMQ* plugin extends the base pipeline provided by the *NetFusion.Messaging* plugin by adding a *IMessagePublisher* implementation to the *MessageDispatchConfig* as follows:
+Often one plug-in will extend another by setting information on a configuration of the plug-in being extended.  For example, the *NetFusion.RabbitMQ* plug-in extends the base pipeline provided by the *NetFusion.Messaging* plug-in by adding a *IMessagePublisher* implementation to the *MessageDispatchConfig* as follows:
 
 ```C#
 public static class CompositeBuilderExtensions
@@ -388,18 +396,18 @@ public static class CompositeBuilderExtensions
 }
 ```
 
-Note that in the above code, the *RabbitMqPlugin* first adds any dependent plugins (Settings and Messaging) to the composite-container.  This is followed by adding the RabbitMQ plugin (RabbitMqPlugin).  Lastly, the plugin obtains the *MessageDispatchConfig* of the messaging plugin and adds the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plugin integrates and extends the base messaging plugin.
+Note that in the above code, the *RabbitMq Plug-in first adds any dependent plug-ins (Settings and Messaging) to the composite-container.  This is followed by adding the RabbitMQ plug-in (RabbitMqPlugin).  Lastly, the plug-in obtains the *MessageDispatchConfig* of the messaging plug-in and adds the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plug-in integrates and extends the base messaging pipeline.
 
-# Notes
+## Notes
 
-* The last topic within the Bootstrap section provides more practical examples of how Plugin Modules can be used.
-* Addition methods that can be override during the bootstrap process will be discussed in upcoming topics.
+* The last topic within the Bootstrap section provides more practical examples of how Plug-in Modules can be used.
+* Additional methods that can be overridden during the bootstrap process will be discussed in upcoming topics.
 
-# Next Steps
+## Next Steps
 
-Next, the concepts of Plugin Services and Known Plugin Types will be discussed.  Plugin services allows plugins to easily reference and consume services provided by other plugin modules.  Know Plugin Types provided a very simple way of saying:
+Next, the concepts of *Plug-in Services* and *Known Plug-in Types* will be discussed.  Plug-in services allows plug-ins to easily reference and consume services provided by other plug-in modules.  Know Plug-in Types provided a very simple way of saying:
 
-* "Find me all types, within all registered plugins, implementing IMessageWriter and provide instances.
+* "Find me all types, within all registered plug-ins, implementing IMessageWriter and provide instances.
 
 
 
