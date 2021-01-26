@@ -1,6 +1,6 @@
 # Bootstrap Overview
 
-This section explains the steps a Microservices follows when NetFusion is used to bootstrap a .NET 5 host process.  *NetFusion* allows a host process to be configured from a set of plugins whose services are added to *IServiceCollection*.  The *IServiceCollection* instance is available when Microsoft's *IHostBuilder* is created and initialized during host startup.
+This section explains the steps a Microservice follows when NetFusion is used to bootstrap a .NET 5 host process.  *NetFusion* allows a host process to be configured from a set of plugins whose services are added to *IServiceCollection*.  The *IServiceCollection* instance is available when Microsoft's *IHostBuilder* is created and initialized during host startup.
 
 *NetFusion* does not alter the default *IHostBuilder* process - it only augments and provides a well defined pattern for creating and configuring services added to *IServiceCollection*.  
 
@@ -12,7 +12,7 @@ This section explains the steps a Microservices follows when NetFusion is used t
 * Each plugin is deployed as a *NuGet* package allowing each microservice to be individually updated and deployed.
 * Core plugins, containing reusable infrastructure logic, can be shared between Microservices greatly reducing the code that must be written. 
 
-## Components
+## Concepts 
 
 The following sections provided simple examples illustrating key concepts of the bootstrap process. More advanced examples of each concept are presented by explaining uses within infrastructure plugins provided by NetFusion.  
 
