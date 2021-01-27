@@ -18,7 +18,7 @@ Messages derive from interfaces and base classes defined within the *NetFusion.M
 dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
 ```
 
-Create a command named *RegisterCustomerCommand* and add to the directory named *Commands* within the *Demo.Domain* project.  First define the return type of the command:
+Within the *Demo.Domain* project, add a command named *RegisterCustomerCommand* to the *Commands* directory.  First define the return type of the command within the *Entities* directory:
 
 ```bash
 nano ./src/Components/Demo.Domain/Entities/RegistrationStatus.cs
@@ -69,7 +69,7 @@ namespace Demo.Domain.Commands
 }
 ```
 
-In addition, create a directory named *Models* within the *Demo.WebApi* project and add the following class:
+In addition, create a directory named *Models* within the *Demo.WebApi* project then add the following class:
 
 ```bash
 nano ./src/Demo.WebApi/Models/CustomerModel.cs
@@ -97,7 +97,7 @@ The above example specifies *RegistrationStatus* as the return type for the comm
 
 Next, define the consumer responsible for handling the command.  When a command is published, a check is made to validate that there is only one consumer.  A consumer handles sent commands and transforms the command into calls to services, domain services, domain entities, and repositories.  
 
-The command handler component for this example will be placed in the *Demo.App* project.  Add the following NuGet packages to this project if not already present.
+The command handler component for this example will be placed in the *Demo.App* project.  Add the following *NuGet* packages to this project if not already present.
 
 ```bash
 dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Messaging
@@ -135,7 +135,7 @@ namespace Demo.App.Handlers
             // TODO:  Code calling Repositories, Domain Entity, and Services...
 
             return new RegistrationStatus {
-                IsSuccess = command.FirstName != "Vern",
+                IsSuccess = command.FirstName != "Forest",
                 ReferenceNumber = Guid.NewGuid().ToString(),
                 DateAccountActive = DateTime.UtcNow.AddDays(2)
             };
@@ -151,7 +151,7 @@ namespace Demo.App.Handlers
 
 ---
 
-To test the above code, add a controller to the *Demo.WebApi* project.  Create the following controller:
+To test the above code, add a controller to the *Demo.WebApi* project:
 
 ```bash
 nano ./src/Demo.WebApi/Controllers/RegistrationController.cs
@@ -210,7 +210,7 @@ dotnet run
 
 ![image](./img/messaging/command.sync.request.png)
 
-When verbose logging is enabled, the Messaging Plugin logs detailed information about the sent command and the consumer processing the command.  Also, if an exception is raised, a detailed log of the command's execution and exception details are logged.  This will be demonstrated in the next section.
+When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.  Also, if an exception is raised, a detailed log of the command's execution and exception details are logged.  This will be demonstrated in the next section.
 
 ![image](./img/messaging/command.sync.log.png)
 
@@ -255,7 +255,7 @@ namespace Demo.Domain.Commands
 }
 ```
 
-The command handler will inject and instance of the *IRegistrationDataAdapter* which will be implemented by a component that will load the data from the Internet.
+The command handler will inject and instance of the *IRegistrationDataAdapter* which will be implemented by a component loading the data from the Internet.
 
 Create this interface within the *Demo.Domain* project as follows:
 
@@ -514,7 +514,7 @@ dotnet run
 
 ![image](./img/messaging/command.async.request.png)
 
-When verbose logging is enabled, the Messaging Plugin logs detailed information about the sent command and the consumer processing the command.
+When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.
 
 ![image](./img/messaging/command.async.log.png)
 

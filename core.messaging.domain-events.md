@@ -199,8 +199,7 @@ namespace Demo.App.Services
         }
 
         [InProcessHandler]
-        public void FinishRegistration(
-            RegistrationPassedEvent passedEvent)
+        public void FinishRegistration(RegistrationPassedEvent passedEvent)
         {
             _logger.LogDebug("Reference Number: {refNum}",
                  passedEvent.ReferenceNumber);
@@ -242,8 +241,7 @@ namespace Demo.App.Services
         }
 
         [InProcessHandler]
-        public async Task CheckSimilarModel(
-            RegistrationFailedEvent failedEvent)
+        public async Task CheckSimilarModel(RegistrationFailedEvent failedEvent)
         {
             if (failedEvent.Make == "Yugo")
             {
@@ -278,7 +276,7 @@ dotnet run
 
 ![image](./img/messaging/domainevent.passed.request.png)
 
-When verbose logging is enabled, the Messaging Plugin logs detailed information about the published domain-event and the handlers:
+When verbose logging is enabled, the Messaging Plug-in logs detailed information about the published domain-event and the handlers:
 
 ![image](./img/messaging/domainevent.passed.log.png)
 

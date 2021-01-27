@@ -2,10 +2,11 @@
 
 Query filters provide extension points that can be invoked before a query is dispatched and after the result is returned from the query consumer.  This allows code to be injected for altering the query before it is sent to the consumer or before the result is returned.
 
-| nuget    | NetFusion.Messaging                                          |
-| -------- | ------------------------------------------------------------ |
-| register | services.CompositeAppBuilder().AddMessaging().Compose();     |
-| types    | QueryDispatchConfig, IPreQueryFilter, IPostQueryFilter       |
+| NuGet Packages | NetFusion.Messaging                                      |
+| -------------- | -------------------------------------------------------- |
+| Registration   | services.CompositeAppBuilder().AddMessaging().Compose(); |
+| Types          | QueryDispatchConfig, IPreQueryFilter, IPostQueryFilter   |
+| Sample Code    | NetFusion-Examples/Examples/Source/CQRS                  |
 
 A query filter is a class implementing one or both of the below interfaces:
 
@@ -20,7 +21,7 @@ NetFusion provides two filters that can be added to the query pipeline.  The *Qu
 
 Below are the current filters available within NetFusion:
 
-* *ResultMapQueryFilter* (Post Filter):  If the result type is a single object or an array of objects, this filter checks that the type, returned by the consumer, matches the type expected by the calling code.  If they are different, the filter delegates to the *IObjectMapper* to determine if a mapping is configured to convert between the two types.  For an array, each item will be mapped.  See the mapping section for additional details.
+* *ResultMapQueryFilter* (Post Filter):  If the result type is a single object or an array of objects, this filter checks if the type, returned by the consumer, matches the type expected by the calling code.  If they are different, the filter delegates to the *IObjectMapper* to determine if a mapping is configured to convert between the two types.  For an array, each item will be mapped.  See the mapping section for additional details.
 
 * *ExpressionQueryFilter* (Post Filter):  If the result of the query, returned from the consumer, implements the *IAttributedEntity* interface, the *IEntityScriptingService* is called to determine if a script named "DynamicQueryReadModel" is registered for the result type.  If so, a dynamic expression can be applied to the result.  This can be used for cases where calculations stored external to the Microservice need to be applied.  See the NetFusion.Roslyn section for additional details.
 
@@ -58,7 +59,7 @@ using System.Threading.Tasks;
 using Demo.Domain.Queries;
 using NetFusion.Base.Entity;
 using NetFusion.Messaging.Filters;
-using NetFusion.Messaging.Types;
+using NetFusion.Messaging.Types.Contracts;
 
 namespace Demo.Infra
 {
@@ -68,7 +69,7 @@ namespace Demo.Infra
     {
         private ITimestamp _queryWithTimestamp;
 
-        public Task OnPreExecute(IQuery query)
+        public Task OnPreExecuteAsync(IQuery query)
         {
             if (query is ITimestamp timestamp)
             {
@@ -79,7 +80,7 @@ namespace Demo.Infra
             return Task.CompletedTask;
         }
 
-        public Task OnPostExecute(IQuery query)
+        public Task OnPostExecuteAsync(IQuery query)
         {
             if (_queryWithTimestamp == null) return Task.CompletedTask;
 
@@ -214,7 +215,12 @@ namespace Demo.WebApi.Controllers
             var query = new QuerySensorData(deviceId);
             var reading = await _messaging.DispatchAsync(query);
 
-            return Ok(reading);
+            return Ok(new
+            {
+                reading.MinValue,
+                reading.MaxValue,
+                reading.AttributeValues
+            });
         }
     }
 }
@@ -255,7 +261,7 @@ cd ./src/Demo.WebApi
 dotnet run
 ```
 
-![IMAGE](./img/queries/query.filter.result.png)
+![IMAGE](./img/messaging/query.filter.result.png)
 
 ## Summary
 
