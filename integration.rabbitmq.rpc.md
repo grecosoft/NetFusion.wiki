@@ -163,7 +163,7 @@ Subscribing Microservices declare message handlers for the commands they underst
 * The queue name to which publishers can send commands.
 * The action-namespace to which publishers can send a command.
 * Any command messages with a route-key value matching the queue name will be dispatched to the message handler with the matching namespace.
-* Since a queue and action-namespaces are a means of allowing a micro-service to define commands it knows how to process, the queue name and namespaces need to be communicated to publishers that will be sending commands.
+* Since a queue and action-namespaces are a means of allowing a microservice to define commands it knows how to process, the queue name and namespaces need to be communicated to publishers that will be sending commands.
 * No identifier is appended to the queue name.
 
 To keep the subscriber decoupled from the publisher, define the following commands and domain entity:
@@ -278,7 +278,6 @@ The following shows an example posting a RPC command with two application client
 * Start the WebApi service:
 
 ```bash
-# Enter the following at shell to start the WebApi service:
 cd ./src/Demo.WebApi
 dotnet run
 ```
@@ -286,18 +285,16 @@ dotnet run
 * Start both subscribing clients:
 
 ```bash
-# Start another shell and enter the following:
 cd ./src/Demo.Subscriber
 dotnet run
 ```
 
 ```bash
-# Start another shell and enter the following:
 cd ./src/Demo/Demo.Subscriber
 dotnet run
 ```
 
-Following is the example data posted to the controller:
+Following is example data posted to the controller:
 
 ![IMAGE](./img/rabbitmq/rpc.exchange.post1.png)
 ![IMAGE](./img/rabbitmq/rpc.exchange.post2.png)

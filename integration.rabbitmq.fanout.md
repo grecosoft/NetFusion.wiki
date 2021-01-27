@@ -181,7 +181,6 @@ Then following shows an example posting a domain event with two application clie
 * Start the WebApi service:
 
 ```bash
-# Enter the following at shell to start the WebApi service:
 cd ./src/Demo.WebApi
 dotnet run
 ```
@@ -189,13 +188,11 @@ dotnet run
 * Start both subscribing clients:
 
 ```bash
-# Start another shell and enter the following:
 cd ./src/Demo.Subscriber
 dotnet run
 ```
 
 ```bash
-# Start another shell and enter the following:
 cd ./src/Demo/Demo.Subscriber
 dotnet run
 ```

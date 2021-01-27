@@ -1,13 +1,13 @@
 # REST/HAL - Overview
 
-The WebApi REST/HAL implementation is built on top of *ASP.NET Core* and easily allows defining resources and their associated relations (named links).  This allows an API to be easily discovered by clients since  standards based.
+The WebApi REST/HAL implementation is built on top of *ASP.NET Core* and easily allows defining resources and their associated relations (named links).  This allows an API to be easily discovered by clients since standards based.
 
 ## Advantages
 
 * Provides a simple and non-intrusive implementation of the [HAL Specification](http://stateless.co/hal_specification.html).
 * Type-safe way of specifying resource relations (named links) URIs without having hard-coded URL strings.
 * Resource links are specified external to the resources and API controllers.
-* Provides a fluent api based on controller and resource types for URL specification.
+* Provides a fluent API based on controller and model types for URL specification.
 * Delegates all URL generation to *ASP.NET Core* infrastructure.
 * Easy way of specifying embedded resources.
 

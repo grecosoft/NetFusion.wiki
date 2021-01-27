@@ -11,7 +11,7 @@ The following sections provide the steps for configuring and returning resources
 
 ## Setup
 
-The NuGet packages and configuration of the *NetFusion.Rest.Server* plugin can be found in the overview section.  This must be completed before following completing the examples.
+The NuGet packages and configuration of the *NetFusion.Rest.Server* plug-in can be found in the overview section.  This must be completed before following completing the examples.
 
 ## Resource Mapping
 
@@ -223,7 +223,7 @@ namespace Demo.WebApi.Controllers
 
 With the above example models and controllers in place, the following will illustrate each of the mapping methods for specifying resource links.  
 
-The specified links contained within derived *HalResourceMap* classes are read and cached when the *NetFusion.Rest.Server* plugin bootstraps.  When the client makes a request with an *Accept* header value of *application/json+hal*, the *HalJsonOutputFormatter* checks if any link meta-data exists for the model of the resource being returned.  If present, the link meta-data and the state of the model are used to generate the link URLs and associated with the resource.
+The specified links contained within derived *HalResourceMap* classes are read and cached when the *NetFusion.Rest.Server* plug-in bootstraps.  When the client makes a request with an *Accept* header value of *application/json+hal*, the *HalJsonOutputFormatter* checks if any link meta-data exists for the model of the resource being returned.  If present, the link meta-data and the state of the model are used to generate the link URLs and associated with the resource.
 
 ### Controller/Model Lambda Expression
 

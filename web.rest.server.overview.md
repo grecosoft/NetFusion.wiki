@@ -11,9 +11,7 @@ Service APIs are most often coded to return response models.  These models defin
 
 ## Plug-in Bootstrap Configuration
 
-The *NetFusion.Rest.Server* plugin is added to the composite-container by invoking the *AddRest()* method on the *ICompositeContainerBuilder* interface.   In addition, when returning *template* based resource URLs, the routing meta-data for all controllers need to be available for querying (on the server).  To enable the reading of controller route meta-data, set *enableRouteMetadata* property to *True* when adding the *NetFusion.Web.Mvc plugin* to the composite-container.
-
-Below shows the above two configurations:
+The *NetFusion.Rest.Server* plug-in is added to the composite-container by invoking the *AddRest()* method on the *ICompositeContainerBuilder* interface:
 
 ```C#
  public void ConfigureServices(IServiceCollection services)
@@ -62,13 +60,13 @@ var model = new ListingModel
 var resource = model.AsResource();
 ```
 
-## Resource HAL Link Metadata
+## Resource HAL Link Meta-data
 
-The URIs to be associated with a model are specified external from models and controllers.  During the bootstrap process, the *NetFusion.Rest.Server* plugin module finds all mapping classes and caches the information used at runtime to generate resource links.  The following is an example class consisting of mappings for the above resource and associated resources.  The next examples topic will describe the different types of links that can be defined.
+The URIs to be associated with a model are specified external from models and controllers.  During the bootstrap process, the *NetFusion.Rest.Server* plug-in module finds all mapping classes and caches the information used at runtime to generate resource links.  The following is an example class consisting of mappings for the above model and associated model.  The next examples topic will describe the different types of links that can be defined.
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)By associating links with a resource, the code accessing the REST API becomes much easier to maintain.  Also, this avoids having to hard-code the service's API URLs on client and having them become incorrect if the server changes the URL.  
+![IMAGE](./img/lightbulb-icon.png)By associating links with a resource, the code accessing the REST API becomes much easier to maintain.  Also, this avoids having to hard-code the service's API URLs on clients and having them become incorrect if the server changes the URL.  
 
 ---
 
@@ -92,11 +90,11 @@ public class ResourceMappings : HalResourceMap
 }
 ```
 
-All HAL resource mappings derive from the *HalResourceMap* class and can be located anywhere within a plugin (usually the assembly containing the ASP.NET Web application).  
+All HAL resource mappings derive from the *HalResourceMap* class and can be located anywhere within a plug-in (usually the assembly containing the ASP.NET Web application).  
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)The specified links contained within derived *HalResourceMap* classes are read and cached when the *NetFusion.Rest.Server* plugin bootstraps.  When the client makes a request with an *Accept* header value of *application/json+hal*, the *HalJsonOutputFormatter* checks if any link metadata exists for the model of the resource being returned.  If present, the link meta-data and the state of the model are used to generate the link URLs which are associated with the resource.
+![IMAGE](./img/lightbulb-icon.png)The specified links contained within derived *HalResourceMap* classes are read and cached when the *NetFusion.Rest.Server* plug-in bootstraps.  When the client makes a request with an *Accept* header value of *application/json+hal*, the *HalJsonOutputFormatter* checks if any link meta-data exists for the model of the resource being returned.  If present, the link meta-data and the state of the model are used to generate the link URLs which are associated with the resource.
 
 ---
 
@@ -178,7 +176,7 @@ The above example invokes the *AsResources* on the array of *Class* models.  Sin
 
 #### Embedding Model Collection into Parent Resource
 
-This example is the same as the prior but a list of *Class* models, not wrapped in resources, embedded into the parent resource.  Since these models are not wrapped in resources, they will not be processed by the  *HalJsonOutputFormatter*.
+This example is the same as the prior but a list of *Class* models, not wrapped in resources, embedded into the parent resource.  Since these models are not wrapped in resources, they will not be processed by the *HalJsonOutputFormatter*.
 
 ```C#
 var studentRes = new Student
@@ -280,7 +278,7 @@ Multiple embedded resources can be specified by providing additional values sepa
 
 ### Additional Resource Methods
 
-When returning collections of resources or models, it is best to always return them as embedded items into a parent resource.  This allows future changes to be easily made by embedding additional needed resources into the parent.  If there is no logical parent resource, the *HalResource.New* method can be used.  
+When returning collections of resources or models, it is best to always return them as embedded items into a parent resource.  This allows future changes to be easily made by embedding additional needed resources/models into the parent.  If there is no logical parent resource, the *HalResource.New* method can be used.  
 
 The following returns an empty parent resource into which a collection of resources are embedded:
 
@@ -316,4 +314,4 @@ var resource = HalResource.New(customerModel,r => r.EmbedResources(ratings));
 
 ## Summary
 
-This topic provided information on how to create resources from response models and how to return additional resources and models by embedding into a parent resource.  The only remaining topic is defining the links (Urls) that should be associated with returned resources.  
+This topic provided information on how to create resources from response models and how to return additional resources and models by embedding into a parent resource.  The only remaining topic is defining the links (URLs) that should be associated with returned resources.  

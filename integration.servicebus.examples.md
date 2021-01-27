@@ -1,6 +1,6 @@
 # Azure Service Bus Examples
 
-The following sections provide examples of the various supported messaging patterns.  After completing the Setup instructions, code is added to the Publishing and Subscribing hosts.  Based on a service's needs, it can be either publisher, subscriber, or both.  Also, based on the messaging pattern, a publishing service will often subscribe to response queues.  
+The following sections provide examples of the various supported messaging patterns.  After completing the Setup instructions, code is added to the Publishing and Subscribing hosts.  Based on a service's needs, it can be either a publisher, subscriber, or both.  Also, based on the messaging pattern, a publishing service will often subscribe to response queues.  
 
 Microservices declare the Topics and Queue to which messages should be dispatched by deriving a class, for each Service Bus namespace, from the *NamespaceRegistryBase* class.  The derived implementation then overrides the base *OnDefineNamespace* method to define the queues and topics to be created.  Add the following class to the *Demo.Infra* project referenced by the *Demo.WebApp* service host:
 
@@ -50,7 +50,7 @@ namespace Demo.Subscriber
 
 ### Commands
 
-Message patterns where Commands are sent to Queues, are based on a message exchange agreement between the Subscriber and the Publisher.  The subscriber defines the queue to which other microservices send commands for execution.  In this case, the subscriber defines the queue and also subscribes to process the received commands.  Commands are used to request an action, implemented by another microservice, to be executed and may or may not have a response.  Since the subscriber declares the queue and is the service responsible for processing the command, it is also responsible for defining the structure of the command.  The command, created by the publishing microservice, will be populated with all the information required by the subscribing service.  Command processing is based on the *Competing-Consumer* dispatch pattern where only one subscribing microservice is delivered the command message for processing.  
+Message patterns where Commands are sent to Queues, are based on a message exchange agreement between the Subscriber and the Publisher.  The subscriber defines the queue to which other microservices send commands for execution.  In this case, the subscriber defines the queue and also subscribes to process the received commands.  Commands are used to request an action, implemented by another microservice, to be executed and may or may not have a response.  Since the subscriber declares the queue, and is the service responsible for processing the command, it is also responsible for defining the structure of the command.  The command, created by the publishing microservice, will be populated with all the information required by the subscribing service.  Command processing is based on the *Competing-Consumer* dispatch pattern where only one subscribing microservice is delivered the command message for processing.  
 
 ### Domain-Events
 
@@ -62,7 +62,7 @@ Commands often contain more information than Domain-Events since they must conve
 
 ## Messaging Pattern Examples
 
-The following sub sections provide examples of each support Messaging Pattern.  Before starting, open two shells pointing to the following directories where the Publisher and Subscriber applications will be executed:
+The following sub sections provide examples of each supported Messaging Pattern.  Before starting, open two shells pointing to the following directories where the Publisher and Subscriber applications will be executed:
 
 ``` bash
 NetFusion-Examples/Examples/Source/ServiceBus
@@ -75,7 +75,7 @@ This example shows sending a Command to a Subscriber defined queue where the Pub
 
 #### <u>Subscribing Service</u> (ServiceBusSubscriber)
 
-The Subscriber will define the Command and Queue for the business need it chooses to provide to other Publishing application services.  Within the *Commands* directory of the *Demo.Subscriber,* create the follow class representing the command other Microservices should send:
+The Subscriber will define the Command and Queue for the business need it chooses to provide to other Publishing application services.  Within the *Commands* directory of the *Demo.Subscriber,* create the following class representing the command other Microservices should send:
 
 ```bash
 mkdir ./src/Demo.Subscriber/Commands
@@ -125,7 +125,7 @@ namespace Demo.Subscriber
 
 A call to the *CreateQueue* method was added to the *OnDefineNamespace* method override.  The *CreateQueue* method takes as a generic parameter the command type associated with the queue and the name of the queue to be created as an argument.  Note the the constructor called on the base class is passed the namespace in which the queue should be created.  The specified namespace must match what is specified within the application settings file.
 
- The last step is to subscribe a method to be called when a command arrives on the queue.  Define the following class within the *Demo.Subscriber* project:
+The last step is to subscribe a method to be called when a command arrives on the queue.  Define the following class within the *Demo.Subscriber* project:
 
 ```bash
 nano ./src/Demo.Subscriber/MembershipProcessing.cs
@@ -151,7 +151,7 @@ namespace Demo.Subscriber
 }
 ```
 
-The message handler method is decorated with the *QueueSubscription* attribute and is passed the names of the namespace and queue to which the method should be subscribed. As the application starts, the plugin bootstraps and determines a queue named *card-issuance* should be created within the *netfusion-demo* namespace.  Also, the plugin detects all *QueueSubscription* decorated handler methods and subscribes them to the queue to be called when a command is sent.
+The message handler method is decorated with the *QueueSubscription* attribute and is passed the names of the namespace and queue to which the method should be subscribed. As the application starts, the plug-in bootstraps and determines a queue named *card-issuance* should be created within the *netfusion-demo* namespace.  Also, the plug-in detects all *QueueSubscription* decorated handler methods and subscribes them to the queue to be called when a command is sent.
 
 Next, execute the following command to run the Demo.Subscriber application at the command line:
 
@@ -166,7 +166,7 @@ The following shows that after the service starts, the queue has been created an
 
 #### <u>Publishing Service</u> (ServiceBus)
 
-The following will code to the publishing service required to send a Command to the defined Queue.  First, define a command with the same serialization structure as expected by the service defining and processing the queue.  Add the following class to the this location:
+The following will add code to the publishing service required to send a Command to the defined Queue.  First, define a command with the same serialization structure as expected by the service defining and processing the queue.  Add the following class to the this location:
 
 ```bash
 nano ./src/Components/Demo.Domain/Commands/IssueMembershipCard.cs
@@ -189,7 +189,7 @@ namespace Demo.Domain.Commands
 }
 ```
 
-Next, add the follow code to the already defined *NamespaceRegistery* class defined within the *Demo.Infra* project:
+Next, add the following code to the already defined *NamespaceRegistery* class defined within the *Demo.Infra* project:
 
 ```bash
 nano ./src/Components/Demo.Infra/NamespaceRegistry.cs
@@ -213,7 +213,7 @@ namespace Demo.Infra
 }
 ```
 
-The above instructs the plugin to dispatch the command of type *IssueMembershipCard* to the *card-issuance* queue when sent.  The call to the base class constructor indicates that all configurations within this class correspond to the *netfusion-demo* namespace.
+The above instructs the plug-in to dispatch the command of type *IssueMembershipCard* to the *card-issuance* queue when sent.  The call to the base class constructor indicates that all configurations within this class correspond to the *netfusion-demo* namespace.
 
 The only remaining step is to inject the *IMessagingSerivce* into the application component responsible for sending the command.  This example will send the command directly from an example WebApi controller.  Define the following class:
 
@@ -250,7 +250,7 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-The communication between the Publishing and Subscribing Microservices can be tested by publishing a message to the above controller method.  Before posting a message, start the publishing and subscriber services by typing *dotnet run* in the following directories:
+The communication between the Publishing and Subscribing Microservices can be tested by publishing a message to the above controller method.  Before posting a message, start the publishing and subscriber services:
 
 ``` batch
 cd ./src/Demo.WebApi
@@ -268,7 +268,7 @@ Next, using a HTTP client tool post a message matching the serialization structu
 
 ### Scenario: Command Sent to Queue with Future Correlated Response
 
-This scenario is the same as the prior except the Publishing service expects a Response to the Command to be delivered on another queue.  The response my happen near instantly or sometime in the near future.  The key here is that the Publishing services is not awaiting the response within the current HTTP request.  Since this example is similar to the prior, less detailed instructions will be provided.
+This scenario is the same as the prior except the Publishing service expects a Response to the Command to be delivered on another queue.  The response may happen near instantly or sometime in the near future.  The key here is that the Publishing services is not awaiting the response within the current HTTP request.  Since this example is similar to the prior, less detailed instructions will be provided.
 
 #### <u>Subscribing Service</u> (ServiceBusSubscriber)
 
@@ -429,7 +429,7 @@ namespace Demo.Domain.Commands
 }
 ```
 
-Notice how the Publisher defines the command as not have an associated response type and that the *CarFaxUpdateResult* derives from Message.  While not a strict requirement of the implementation, this show how the original command does not have an immediately expected response.
+Notice how the Publisher defines the command as not have an associated response type and that the *CarFaxUpdateResult* derives from Message.  While not a strict requirement of the implementation, this shows how the original command does not have an immediately expected response.
 
 Next, update the *NamespaceRegistry* class to contain the following:
 
@@ -460,7 +460,7 @@ namespace Demo.Infra
 }
 ```
 
-The above specifies when a *UpdateCarFaxReport* command is sent, it should be delivered to the *car-fax-report* queue.  In addition, after the subscribing service completes updated the report, the publishing service expects a correlated response send to the *car-fax-updates* queue.  The last additional step, not needed in the prior scenario, is to subscribe a local C# method to the response queue by adding the following class to location:
+The above specifies when a *UpdateCarFaxReport* command is sent, it should be delivered to the *car-fax-report* queue.  In addition, after the subscribing service completes updated the report, the publishing service expects a correlated response send to the *car-fax-updates* queue.  The last additional step, not needed in the prior scenario, is to subscribe a local C# method to the response queue by adding the following class:
 
 ```bash
 nano ./src/Components/Demo.App/Services/CarFaxResponsesHandler.cs
@@ -486,7 +486,7 @@ namespace Demo.App.Services
 }
 ```
 
-When the Plugin Bootstraps in each of the microserivces, the subscriber's queue is created and bound to the local C# method.  When the subscriber handles the command and the response is returned from the local handler method, it is determined that the received command message expects a response.  The plugin will automatically deliver the response to the specified reply queue to which the originating publisher service subscribes.  The following shows that reply queue that will be created:
+When the Plug-in Bootstraps in each of the microservices, the subscriber's queue is created and bound to the local C# method.  When the subscriber handles the command and the response is returned from the local handler method, it is determined that the received command message expects a response.  The plug-in will automatically deliver the response to the specified reply queue to which the originating publisher service subscribes.  The following shows the reply queue that will be created:
 
 ![IMAGE](./img/servicebus/scenario2-reply-queue.png)
 
@@ -534,10 +534,10 @@ Also notice how the *MessageId* and *CorrelationId* values are the same on the r
 This messaging pattern is not directly support by Azure Service Bus.  This example is almost identical to the prior example, however, the reply to the sent command is returned while the publisher awaits a response on a reply queue.  The pattern is implemented as follows:
 
 - The Subscriber service defines queues on which it will receive RPC commands.  
-- Unlike the other messaging patterns, multiple RPC commands can be received on the same queue.  This provides for efficient use of queues since by the very nature of RPC commands are short lived.  To distinguish the message within the queue, and associate it with with a specific subscribing message handler, the command has an associated Message Namespace.  
-- The Publisher, for each RPC queue to which it sends messages, the Plugin automatically creates a corresponding reply queue.  These queues are marked as being auto-deleted so they are automatically cleaned up once a microserivces terminates.
+- Unlike the other messaging patterns, multiple RPC commands can be received on the same queue.  This provides for efficient use of queues since by the very nature of RPC commands are short lived.  To distinguish the message within the queue, and associate it with with a specific subscribing message handler, the command has an associated *Message Namespace.*  
+- The Publisher, for each RPC queue to which it sends messages, the Plug-in automatically creates a corresponding reply queue.  These queues are marked as being auto-deleted so they are automatically cleaned up once a microservice terminates.
 - When running within a Microservice architecture, multiple instances of the same service will be executing.  Therefore, the RPC reply queue is created unique to each running instance.  
-- Also having multiple Subscribing Microserivces running allows for RPC commands to be distributed over the running instances since all subscribers process the same queue.
+- Also having multiple Subscribing microservices running allows for RPC commands to be distributed over the running instances since all subscribers process the same queue.
 
 #### <u>Subscribing Service</u> (ServiceBusSubscriber)
 
@@ -601,7 +601,7 @@ namespace Demo.Subscriber
 }
 ```
 
-Lastly, subscribe a handler method to the queue to process the received messages.  The handler will return the result which will be delivered back to the publisher on the reply queue specified on the sent command:
+Lastly, subscribe a handler method to the queue to process received messages for a specific Message Namespace.  The handler will return the result which will be delivered back to the publisher on the reply queue specified on the sent command:
 
 ```bash
 nano ./src/Demo.Subscriber/CalculationHandler.cs
@@ -635,7 +635,7 @@ namespace Demo.Subscriber
 
 #### <u>Publishing Service</u> (ServiceBus)
 
-The publishing Microserivces only needs to define a command matching the same serialization format as expected by the subscribing service and specify that when published, it should be delivered to the *BizCalculations* RPC queue.  Add a class containing the command to the following directory of the publishing service:
+The publishing microservices only needs to define a command matching the same serialization format as expected by the subscribing service and specify when published, it should be delivered to the *BizCalculations* RPC queue.  Add a class containing the command to the following directory of the publishing service:
 
 ```bash
 nano ./src/Components/Demo.Domain/Commands/CalculateRange.cs
@@ -781,7 +781,7 @@ If the publishing service is started, the topic will be created within Azure and
 
 ![IMAGE](./img/servicebus/scenario4-created-topic.png)
 
-These are the only declarations needed needed to dispatch a domain-event to a topic from the publishing service.
+These are the only declarations needed needed to dispatch a domain-event to a topic from the perspective of the publishing service.
 
 Lastly, add the following WebApi method for testing:
 
@@ -873,7 +873,7 @@ When the subscribing service is bootstrapped, a subscription is created on the t
 
 ### Domain-Event Published to Topic with Filtered Subscriptions
 
-This example extends the prior by creating another subscription with a filter limiting the events delivered. Since the Plugin creates all the needed queues, topics, and subscriptions consistently and not manually for each case, there needs to be a method of augmenting the subscriptions.  Filters are specified on a given subscription.  This example will show how to update a subscription to specify a filter.
+This example extends the prior by creating another subscription with a filter limiting the events delivered. Since the Plug-in creates all the needed queues, topics, and subscriptions consistently and not manually for each case, there needs to be a method of augmenting the subscriptions.  Filters are specified on a given subscription.  This example will show how to update a subscription to specify a filter.
 
 **<u>Subscribing Service</u> (ServiceBusSubscriber)** 
 
@@ -902,7 +902,7 @@ nano ./src/Components/Demo.Infra/NamespaceRegistry.cs
 ``` C#
 CreateTopic<NewListing>("property-listing", config =>
 {
-	config.SetBusMessageProps((bm, m) =>
+  config.SetBusMessageProps((bm, m) =>
   {
   	bm.ApplicationProperties["price"] = m.ListedPrice;
   });
@@ -913,7 +913,7 @@ The above specifies a delegate that is invoked before the message is published t
 
 **<u>Subscribing Service</u> (ServiceBusSubscriber)** 
 
-Within the *NamespaceRegistry* file contained with the Demo.Subscriber project, add the following to define the filter on the subscription:
+Within the *NamespaceRegistry* file contained within the Demo.Subscriber project, add the following to define the filter on the subscription:
 
 ```bash
 nano ./src/Demo.Subscriber/NamespaceRegistry.cs
@@ -951,7 +951,7 @@ Test the filter by publishing several messages with varying prices.
 
 This messaging pattern is not directly support by Azure Service Bus.  Nevertheless, it is easy to replicate.  The prior Topic examples deliver all messages to all associated topic subscriptions (and if a there is a specified filter and it evaluates to true).  Once a message is delivered to a subscription, it is dispatched to one of the subscribing consuming services.  Normally there will be multiple running instances of a single service executing in a microservice architecture attached to the same subscription.  However, it can be desirable to have a message delivered to all running instances of a given microservice.  This can be the case for sending out notifications to events happening within an application that needs to be communicated to all connection clients. 
 
-The only change between this example and the prior is the *IsFanout* property of the *TopicSubscription* attribute is set to true.  When this property is set to true and the Plugin bootstraps, a auto-delete subscription is created with a GUID appended to the subscription name.  This results in each running service instance having its own dedicated subscription.  The subscription is marked as auto-delete since these types of domain-event messages should be used when a service is only interested in messages when connected.  Therefore, this type of messaging pattern should be used for cases where the domain-event does not contain critical business domain knowledge that can't be lost.
+The only change between this example and the prior is the *IsFanout* property of the *TopicSubscription* attribute is set to true.  When this property is set to true and the Plug-in bootstraps, a auto-delete subscription is created with a GUID appended to the subscription name.  This results in each running service instance having its own dedicated subscription.  The subscription is marked as auto-delete since these types of domain-event messages should be used when a service is only interested in messages when connected.  Therefore, this type of messaging pattern should be used for cases where the domain-event does not contain critical business domain knowledge that can't be lost.
 
 #### **<u>Publishing Service</u> (ServiceBus)**
 
@@ -975,7 +975,7 @@ namespace Demo.Domain.Events
 }
 ```
 
-Next, update the *NamespaceRegistery* class containing within the Demo.Infra directory to specify with a *NewSubmission* event is published that is should be delivered to the *submissions* topic:
+Next, update the *NamespaceRegistery* class containing within the Demo.Infra directory to specify when a *NewSubmission* event is published that is should be delivered to the *submissions* topic:
 
 ```bash
 nano ./src/Components/Demo.Infra/NamespaceRegistry.cs

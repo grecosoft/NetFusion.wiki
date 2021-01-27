@@ -119,7 +119,7 @@ namespace Demo.WebApi.Controllers
 
 Subscribing Microservices declare message handlers for domain-events that are of interest.  When defining the message handler, the *TopicQueueAttribute* is used to specify the pattern for the binding.  The *TopicQueueAttribute* is used to specify the following:
 
-* The name used to identify the broker configuration on which the exchange and queue should be created.
+* The name used to identify the broker configuration on which the queue should be created.
 * The name of the queue to be created that will be bound to the message handler.
 * The associated exchange name.
 * The pattern, based on the *RouteKey* value, used to determine which messages should be placed within the queue when delivered to the exchange.
@@ -194,7 +194,6 @@ Then following shows an example posting a domain event with two client subscribe
 * Start the WebApi service:
 
 ```bash
-# Enter the following at shell to start the WebApi service:
 cd ./src/Demo.WebApi
 dotnet run
 ```
@@ -202,13 +201,11 @@ dotnet run
 * Start both subscribing clients:
 
 ```bash
-# Start another shell and enter the following:
 cd ./src/Demo.Subscriber
 dotnet run
 ```
 
 ```bash
-# Start another shell and enter the following:
 cd ./src/Demo/Demo.Subscriber
 dotnet run
 ```

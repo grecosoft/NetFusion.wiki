@@ -14,7 +14,7 @@ Domain events published to direct exchanges are often used for microservice inte
 
 ---
 
-For example, the following could be a *RouteKey* for a domain-event used to update other Microservices that an auto sale has been completed in a given make:  WV
+For example, the following could be a *RouteKey* for a domain-event used to update other Microservices that an auto sale has been completed for a given make:  WV
 
 ![IMAGE](./img/rabbitmq/direct_exchange.png)
 
@@ -45,7 +45,7 @@ Using the sample application as a reference, this class is contained within the 
 
 ## Publisher
 
-***Before starting, add the application settings and needed project NuGet packages shown within the RabbitMQ Overview section if not already completed.***
+***Before starting, add the application settings and needed NuGet packages shown within the RabbitMQ Overview section if not already completed.***
 
 For the above domain-event, the publisher defines a registry indicating the exchange to which the domain-event should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following direct exchange declaration:
 
@@ -113,7 +113,7 @@ namespace Demo.WebApi.Controllers
 
 Subscribing Microservices declare message handlers for the domain-events that are of interest.  When defining the message handler, the *DirectQueueAttribute* is used to specify the route-key(s) used with the binding.  The *DirectQueueAttribute* is used to specify the following:
 
-* The name used to identify the broker configuration on which the exchange and queue should be created.
+* The name used to identify the broker configuration on which the queue should be created.
 * The name of the queue to be created that will be bound to the message handler.
 * The associated exchange name.
 * The value of the *RouteKey(s)* used to determine which messages should delivered to the queue when published to the exchange.
@@ -188,7 +188,6 @@ Then following shows an example posting a domain event with two application clie
 * Start the WebApi service:
 
 ```bash
-# Enter the following at shell to start the WebApi service:
 cd ./src/Demo.WebApi
 dotnet run
 ```
@@ -196,13 +195,11 @@ dotnet run
 * Start both subscribing clients:
 
 ```bash
-# Start another shell and enter the following:
 cd ./src/Demo.Subscriber
 dotnet run
 ```
 
 ```bash
-# Start another shell and enter the following:
 cd ./src/Demo/Demo.Subscriber
 dotnet run
 ```

@@ -2,10 +2,11 @@
 
 The *NetFusion.RabbitMq* plugin provides the publishing and receiving of messages from *RabbitMq* exchanges.
 
-| nuget    | NetFusion.RabbitMQ                                           |
-| -------- | ------------------------------------------------------------ |
-| register | services.CompositeAppBuilder().AddRabbitMq().Compose();      |
-| types    | ExchangeRegistryBase, IMessageConsumer, [DirectQueue], [FanOutQueue], [RpcQueue], [ToppicQueue], [WorkQueue], IMessagingService |
+| NuGet Package | NetFusion.RabbitMQ                                           |
+| ------------- | ------------------------------------------------------------ |
+| Registration  | services.CompositeAppBuilder().AddRabbitMq().Compose();      |
+| Types         | ExchangeRegistryBase, IMessageConsumer, [DirectQueue], [FanOutQueue], [RpcQueue], [ToppicQueue], [WorkQueue], IMessagingService |
+| Sample Code   | NetFusion-Examples/Examples/Source/ServiceBus<br/>NetFusion-Examples/Examples/Source/ServiceBusSubscriber |
 
 ```bash
 dotnet add package NetFusion.RabbitMQ
@@ -17,20 +18,20 @@ dotnet add package NetFusion.RabbitMQ
 
 ---
 
-The *NetFusion.RabbitMq* plugin is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This library was selected since it provides interfaces at multiple levels of abstraction.  The *NetFusion.RabbitMq* plugin utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues.
+The *NetFusion.RabbitMq* plug-in is build on the [EasyNetQ](http://easynetq.com/) open-source project.  This library was selected since it provides interfaces at multiple levels of abstraction.  The *NetFusion.RabbitMq* plug-in utilizes the higher level connection and subscription interfaces but uses the lower level interface for declaring the exchanges and queues.
 
 ## Design Features
 
 The following lists the details of the implemented design.
 
 * As mentioned above, the responsibility of how a message is published is moved from the code dispatching the message to a configuration based on the message's type.
-* The *NetFusion.RabbitMQ* plugin delegates to the core *NetFusion.Messaging* plugin to find the associated message handler to which a received message should be dispatched.
-* One issue with message based applications is the discovering of the message types and how they are handled.  The plugin, as part of the bootstrap process, logs all message types and how they are delivered with their associated exchange/queue.
+* The *NetFusion.RabbitMQ* plug-in delegates to the core *NetFusion.Messaging* plug-in to find the associated message handler to which a received message should be dispatched.
+* One issue with message based applications is the discovering of the message types and how they are handled.  The plug-in, as part of the bootstrap process, logs all message types and how they are delivered with their associated exchange/queue.
 * Within a microservice based architecture, it is considered a best practice to share message serialization formats and not types between services.  For this reason, JSON is the default message serialization.  When publishing a message, the type of the message is used to determine if there is an associated exchange/queue.  On the receiving end of a message, the message parameter type for the subscribed handler method is used to determine the type into which the message is deserialized.
 
 ## Message Publisher
 
-The *NetFusion.RabbitMq* plugin extends the base *NetFusion.Messaging* plugin by providing an implementation of the base *IMessagePublisher* interface.  When configured, the modules within this plugin will determine the message types for which there are associated exchanges and queues.  Also, the plugin will prepare the needed broker connections by reading a section from the application's configuration file.  Lastly, there is a subscription module that finds the message handlers that should be subscribed to queues and invoked when a message arrives within the queue.  The following two steps are required to configure the plugin:
+The *NetFusion.RabbitMq* plug-in extends the base *NetFusion.Messaging* plug-in by providing an implementation of the base *IMessagePublisher* interface.  When configured, the modules within this plug-in will determine the message types for which there are associated exchanges and queues.  Also, the plug-in will prepare the needed broker connections by reading a section from the application's configuration file.  Lastly, there is a subscription module that finds the message handlers that should be subscribed to queues and invoked when a message arrives within the queue.  The following two steps are required to configure the plug-in:
 
 ### Add Configuration Section
 
@@ -70,7 +71,7 @@ The configuration file for both the publishing and subscribing applications are 
 
 ### Register RabbitMq Message publisher
 
-For message types with corresponding exchanges and queues to be published, the *RabbitMqPublisher* class must be registered with the base *NetFusion.Messaging* plugin.  When the *RabbitMQ* plugin is added to the composite-container, this registration automatically happens.
+For message types with corresponding exchanges and queues to be published, the *RabbitMqPublisher* class must be registered with the base *NetFusion.Messaging* plug-in.  When the *RabbitMQ* plug-in is added to the composite-container, this registration automatically happens.
 
 Since the use of *RabbitMQ* is an infrastructure decision, the following will add the corresponding NuGet package to the following projects:
 
@@ -80,9 +81,7 @@ dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Mes
 dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Messaging 
 ```
 
-
-
-Next, add the *RabbitMQ* plugin to the composite-container by calling the *AddRabbitMq* extension methods defined on *ICompositeContainerBuilder*.
+Next, add the *RabbitMQ* plug-in to the composite-container by calling the *AddRabbitMq* extension methods defined on *ICompositeContainerBuilder*.
 
 ```bash
 nano ./src/Demo.WebApi/Startup.cs
@@ -107,7 +106,7 @@ public void ConfigureServices(IServiceCollection services)
 
 ## Exchange Registries
 
-Applications specify which messages are published to an exchange by defining one or more *IExchangeRegistry* implementations.  Implementations of this type are discovered and instantiated during the plugin bootstrap process.  The *ExchangeRegistryBase* class provides a base implementation of this interface.  The following is an example:
+Applications specify which messages are published to an exchange by defining one or more *IExchangeRegistry* implementations.  Implementations of this type are discovered and instantiated during the plug-in bootstrap process.  The *ExchangeRegistryBase* class provides a base implementation of this interface.  The following is an example:
 
 ```C#
 public class ExchangeRegistry : ExchangeRegistryBase
@@ -156,7 +155,7 @@ The above will result in the following error log message:
 
 ![IMAGE](./img/rabbitmq/duplicate.exchange-name.error.png)
 
-However, for a RPC style message exchange, the following is valid since the specified action names are different.  RPC styles messages will be discussed within their respective section.  In summary, a RPC style command is sent to a work-queue defined by the consumer of the command (RpcRequests in the below code).  When the command is send to this exchange on the client, the command is tagged with the associated action name (in the below example this is the second argument being passed.)  The consumer uses this action name to invoke the correct handler.  This allows a single work-queue to be use for several related commands for increased efficiency.
+However, for a RPC style message exchange, the following is valid since the specified action names are different.  RPC styles messages will be discussed within their respective section.  In summary, a RPC style command is sent to a work-queue defined by the consumer of the command (RpcRequests in the below code).  When the command is sent to this exchange, the command is tagged with the associated action name (in the below example this is the second argument being passed.)  The consumer uses this action name to invoke the correct handler.  This allows a single work-queue to be use for several related commands for increased efficiency.
 
 ```C#
 public class ExchangeRegistry : ExchangeRegistryBase

@@ -183,7 +183,7 @@ namespace Demo.Infra.Repositories
 }
 ```
 
-Since the examples are based on a solution generated using the NetFusion Microservice template, it contains a plugin module that will register all repositories by convention:
+Since the examples are based on a solution generated using the NetFusion Microservice template, it contains a plug-in module that will register all repositories by convention:
 
 ```C#
 namespace Demo.Infra.Plugin.Modules

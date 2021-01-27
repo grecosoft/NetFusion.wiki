@@ -17,9 +17,9 @@ The examples documented below assume the developer is starting with the empty in
 * Publisher: NetFusion-Examples/Examples/Source/Demo
 * Subscriber: NetFusion-Examples/Examples/Source/DemoSubscriber
 
-## Configure Plugin
+## Configure Plug-in
 
-After the sample demo solution code is local, the first step is to install the *NetFusion.Azure.ServiceBus* plugin NuGet package. The solution has two host projects representing the Publisher and Subscriber roles.  The Publisher project follows the common DDD Microservice structure while the Subscriber is a simple console application.  Normally, both Microservices would be structured as the Publisher project.  
+After the sample demo solution code is local, the first step is to install the *NetFusion.Azure.ServiceBus* plug-in NuGet package. The solution has two host projects representing the Publisher and Subscriber roles.  The Publisher project follows the common DDD Microservice structure while the Subscriber is a simple console application.  Normally, both Microservices would be structured as the Publisher project.  
 
 The Publishing WebApi has component projects for each of the following:  Domain, Application, and Infrastructure.  At the command line or from within a development IDE, add the plugin NuGet to each of the following projects:
 
@@ -40,7 +40,7 @@ public void ConfigureServices(IServiceCollection services, new SerilogExtendedLo
 {
     services.CompositeContainer(_configuration)
         .AddSettings()
-        .AddAzureServiceBus()
+        .AddAzureServiceBus() // Add this line...
 
         .AddPlugin<InfraPlugin>()
         .AddPlugin<AppPlugin>()
@@ -60,21 +60,21 @@ nano ./src/Demo.Subscriber/Program.cs
 IHost host = new HostBuilder().ConfigureServices((hostContext, services) =>
     {
         services.CompositeContainer(hostContext.Configuration, new SerilogExtendedLogger())
-            .AddAzureServiceBus()
+            .AddAzureServiceBus()	// Add this line...
             .AddPlugin<HostPlugin>()
             .Compose();
      }) ...
 ```
 
-After configuring an Azure Service Bus Namespace within the next sections, the only remaining steps are:
+After configuring an Azure Service Bus Namespace within the next section, the only remaining steps are:
 
-* Add the connection string to the Azure Service Bus Namespace to the host application sittings files.
-* Create Commands and Domain-Events then specify the Queues and Topics to which they should be sent.
+* Add the connection string to the Azure Service Bus Namespace to the host application sitting files.
+* Create Commands and Domain-Events and specify the Queues and Topics to which they should be sent.
 * Subscribe to the Queues and Topics to receive messages. 
 
 ## Azure Service Bus
 
-This section shows the steps to define a Service Bus Namespace to which the Publishing and Subscribing applications will use to integrate by sending Commands and Publishing Domain-Events.
+This section shows the steps to define a Service Bus Namespace to which the Publishing and Subscribing applications will use to integrate by sending Commands and publishing Domain-Events.
 
 After logging in the Azure portal, complete the following to create a Service Bus Namespace and obtain its connection string:
 
@@ -96,7 +96,7 @@ After logging in the Azure portal, complete the following to create a Service Bu
 
 ![IMAGE](./img/servicebus/namespace-creating.png)
 
-- The last step is to obtain the connection string to be used in code to connect to the Namespace.
+- The last step is to obtain the connection string to be used in code for connecting to the Namespace.
 
 - On the left side navigation menu, click on the *Shared access policies link*.
 
@@ -112,12 +112,12 @@ After logging in the Azure portal, complete the following to create a Service Bu
 
 ## Host Application Settings 
 
-Add the following section to the *appsettings.json* for the following two project:
+Add the following section to the *appsettings.json* file for the following two projects:
 
 * **Publisher**:  Demo.WebApi
 * **Subscriber**: Demo.Subscriber
 
-The following adds the section to the settings where the NetFusion.Azure.SerivceBus plugin reads its configuration. Define the Namespace as follows:
+The following adds the section to the settings where the NetFusion.Azure.SerivceBus plug-in reads its configuration. Define the Namespace as follows:
 
 ```bash
 nano ./src/Demo.WebApi/appsettings.json
@@ -144,4 +144,4 @@ nano ./src/Demo.Subscriber/appsettings.json
 }
 ```
 
-Now that the Plugin has been configured, each of the examples in the next section can be completed.
+Now that the Plug-in has been configured, each of the examples in the next section can be completed.

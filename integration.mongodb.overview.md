@@ -2,10 +2,11 @@
 
 The NetFusion.MongoDb plug-in allows an instance of the *IMongoDbClient* implementation to be injected into a component for a given database settings class.  This component is most often a repository.  The *Mongo DB* plugin is implemented by the *NetFusion.MongoDB* NugGet package.  The plugin is added to the composite-container as follows within the applications *Startup* class:
 
-| nuget    | NetFusion.Redis                                      |
-| -------- | ---------------------------------------------------- |
-| register | services.CompositeAppBuilder().AddMongoDb().Compose(); |
-| types    | IMongoDbClient, EntityClassMap                       |
+| NuGet Package | NetFusion.Redis                                        |
+| ------------- | ------------------------------------------------------ |
+| Registration  | services.CompositeAppBuilder().AddMongoDb().Compose(); |
+| Types         | IMongoDbClient, EntityClassMap                         |
+| Sample Code   | NetFusion-Examples/Examples/Source/MongoDb             |
 
 ```bash
 dotnet add package NetFusion.MongoDB
@@ -122,7 +123,7 @@ If the mapping does not provide a collection name, the fully qualified type's na
 
 ## Entity Mappings
 
-The NetFusion.MongoDB plugin will automatically find all mapping classes and register them with the MongoDB driver.  
+The NetFusion.MongoDB plug-in will automatically find all mapping classes and register them with the MongoDB driver.  
 
 Also, the bootstrap process will call the *AddKnownPluginTypes* method on map instances before they are registered.  This allows plug-in entity mappings to register any types that are derived from the type being mapped.  This is not specific to NetFusion and is how the MongoDB driver knows how to deserialize derived types from a common base class.  The following is an example:
 
@@ -147,4 +148,4 @@ public class CustomerMapping : EntityClassMap<Customer>
 
 ## Summary
 
-The NetFusion.MongoDB plugin allows for MongoDb to be configured similar to other plugins.  The next section provides a working example.
+The NetFusion.MongoDB plug-in allows for MongoDb to be configured similar to other plug-ins.  The next section provides a working example.
