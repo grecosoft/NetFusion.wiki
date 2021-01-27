@@ -1,10 +1,11 @@
 # Messaging - Enrichers
 
-Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before it is sent to all registered message publishers.  By default, two enrichers are added that set the date the event was published and a correlation value.
+Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add properties to the message before sent to all registered message publishers.  By default, two enrichers are added that set the date the message was published and a correlation value.
 
-| nuget    | NetFusion.Messaging                                   |
-| -------- | ----------------------------------------------------- |
-| types    | MessageEnricher, IAttributedEntity                    |
+| NuGet Packages | NetFusion.Messaging                |
+| -------------- | ---------------------------------- |
+| Types          | MessageEnricher, IAttributedEntity |
+| Source Code    | NetFusion-Examples/Source/CQRS     |
 
 ---
 
@@ -12,7 +13,7 @@ Message enrichers are classes that can be registered during the bootstrap proces
 
 ---
 
-The following example will add the computer name to each published message.  Note that is example is a continuation of the code created in the *Message Publishers* section of the documentation.
+The following example will add the computer name to each published message.  Note that this example is a continuation of the code created in the *Message Publishers* section of the documentation.
 
 Add the following class to the *Demo.Infra* project.
 
@@ -73,7 +74,7 @@ public void ConfigureServices(IServiceCollection services)
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)**Note:**  *the above code is adding the new enricher but not first clearing.  The NetFusion.Messaging plugin automatically adds the DatePublishedEnricher and CorrelationEnricher and must first be cleared if not desired.  Enrichers can be cleared by calling ClearMessageEnrichers.*
+![IMAGE](./img/lightbulb-icon.png)**Note:**  *The above code is adding the new enricher but not first clearing.  The NetFusion.Messaging plug-in automatically adds the DatePublishedEnricher and CorrelationEnricher.  If these default enrichers are not desired, the ClearEnrichers method must first be called.*
 
 ---
 
@@ -85,6 +86,6 @@ dotnet run
 curl http://localhost:5000/api/messaging/extensions/new-customer
 ```
 
-Then verify that the log message written by the example publisher to the console.  Since the *ExamplePublisher* logs the messages as JSON, you should see the newly added property containing the machine name:
+Then verify the log message written to the console by the example publisher implemented in the last topic.  Since the *ExamplePublisher* logs the messages as JSON, you will see the newly added property containing the machine name:
 
 ![image](./img/messaging/enricher.console.log.png)

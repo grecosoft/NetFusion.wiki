@@ -4,15 +4,15 @@ The *NetFusion.Messaging* plug-in provides a technology independent in-memory im
 
 | nuget    | NetFusion.Messaging                                          |
 | -------- | ------------------------------------------------------------ |
-| register | services.CompositeAppBuilder().AddMessaging().Compose();     |
-| types    | MessageDispatchConfig, IMessagingService, IMessageConsumer, [InProcessHandler], Command, Command<>, DomainEvent, IEventSource |
-|sample code | NetFusion-Examples/Examples/Source/CQRS |
+| Registration | services.CompositeAppBuilder().AddMessaging().Compose(); |
+| Types | MessageDispatchConfig, IMessagingService, IMessageConsumer, [InProcessHandler], Command, Command<>, DomainEvent, IEventSource |
+|Sample Code | NetFusion-Examples/Examples/Source/CQRS |
 
 ``` bash
 dotnet add package NetFusion.Messaging 
 ```
 
-This base messaging plugin provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies (such as *RabbitMQ*, *Azure Service Bus*, and *Redis*) while providing a consistent messaging service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
+This base messaging plug-in provides integration points that can be extended when messages are published.  This allows supporting advanced messaging technologies (such as *RabbitMQ*, *Azure Service Bus*, and *Redis*) while providing a consistent messaging pipeline and service interface.  Also, this allows different messaging implementations to be used simultaneously allowing the developer to choose the implementation that best suits the needs for a given scenario.
 
 ## NuGet Packages
 
@@ -49,7 +49,7 @@ dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Mes
 dotnet add ./src/Components/Demo.App/Demo.App.csproj package Netfusion.Messaging
 ```
 
-Within the *Startup* class of the *Demo.WebApi* project, add the *NetFusion.Messaging* plugin to the composite-container by adding a call to the *AddMessaging* on the *ICompositeBuilder* reference as follows:
+Within the *Startup* class of the *Demo.WebApi* project, add the *NetFusion.Messaging* plug-in to the composite-container by adding a call to the *AddMessaging* on the *ICompositeContainerBuilder* reference as follows:
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
@@ -67,7 +67,7 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
-When the *NetFusion.Messaging* plugin is added to the composite-container, the *MessageDispatchConfig* configuration is also added.  This configuration contains the list of *IMessagePublisher* classes that should be called when messages are dispatched.  
+When the *NetFusion.Messaging* plug-in is added to the composite-container, the *MessageDispatchConfig* configuration is also added.  This configuration contains the list of *IMessagePublisher* classes that should be called when messages are dispatched.  
 
 ---
 
@@ -75,7 +75,7 @@ When the *NetFusion.Messaging* plugin is added to the composite-container, the *
 
 ---
 
-If in-process messaging is not desired, the *ClearMessagePublishers* method should be called on the *MessageDispatchConfig* class before adding additional publishers defined by other plugins (such as *NetFusion.RabbitMQ* and *NetFusion.Azure.ServiceBus*).  The *Publishers* section of the Wiki shows an example of creating and registering a custom publisher.
+If in-process messaging is not desired, the *ClearMessagePublishers* method should be called on the *MessageDispatchConfig* class before adding additional publishers defined by other plug-ins (such as *NetFusion.RabbitMQ* and *NetFusion.Azure.ServiceBus*).  The *Publishers* section of the Wiki shows an example of creating and registering a custom publisher.
 
 Below is an example of the bootstrap code required to clear all default publishers and then adding another implementation.
 
@@ -125,11 +125,11 @@ public class CustomerService : IMessageConsumer
 }
 ```
 
-The second event handler in the above example handles a command message.  Since the *ChangeEmailStatusCommand* has a result type of *StatusResult*, the method handler can return a response and it will automatically be assigned as the commands result.  
+The second event handler in the above example handles a command message.  Since the *ChangeEmailStatusCommand* has a result type of *StatusResult*, the method handler can return a response and it will automatically be assigned as the command's result.  
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)The *NetFusion.Messaging* plugin automatically registers all message consumers with the Service Collection with a *Scoped* lifetime.
+![IMAGE](./img/lightbulb-icon.png)The *NetFusion.Messaging* plug-in automatically registers all message consumers with the Service Collection with a *Scoped* lifetime.
 
 ---
 

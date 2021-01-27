@@ -2,19 +2,20 @@
 
 Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  
 
-| nuget    | NetFusion.Messaging                                   |
-| -------- | ----------------------------------------------------- |
-| types    | MessagePublisher, IntegrationTypes, MessageDispatchConfig |                    |
+| NuGet Package | NetFusion.Messaging                                       |
+| ------------- | --------------------------------------------------------- |
+| Types         | MessagePublisher, IntegrationTypes, MessageDispatchConfig |
+| SampleCode    | NetFusion-Examples/Source/CQRS                            |
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process and the publisher.  This is the publisher used by the messaging code examples shown thus far.
+![IMAGE](./img/lightbulb-icon.png)By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process as the publisher.  This is the publisher used by the messaging code examples shown thus far.
 
 ---
 
 Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Redis*, and/or *Azure Service Bus*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
 
-The following code shows clearing all default message publishers and manually adding a publisher used for demonstration.  The demonstration publisher simply logs the correlation ID of the message.
+The following code shows clearing all default message publishers and manually adding a publisher used for demonstration.  The demonstration publisher simply logs the correlation ID of the message and the message serialized to JSON.
 
 Create the following message publisher:
 
@@ -55,7 +56,7 @@ namespace Demo.Infra
 }
 ```
 
-Next, add the *ExamplePublisher* to the bootstrap configuration using the *MessageDispatchConfig* application container configuration as follows:
+Next, add the *ExamplePublisher* to the bootstrap configuration using the *MessageDispatchConfig* plug-in configuration as follows:
 
 ``` bash
 nano ./src/Demo.WebApi/Startup.cs
@@ -161,6 +162,6 @@ dotnet run
 curl http://localhost:5000/api/messaging/extensions/new-customer
 ```
 
-Then verify that the log message written by the example publisher is written to the console:
+Then verify that the log message recorded by the example publisher is written to the console:
 
 ![image](./img/messaging/publisher.console.log.png)

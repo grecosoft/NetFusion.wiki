@@ -1,20 +1,20 @@
 # Settings - Overview
 
-This plugin extends Microsoft's *Configuration Extensions* and allows for validation and direct injection of settings in dependent components.
-
-| nuget    | NetFusion.Settings                                    |
-| -------- | ----------------------------------------------------- |
-| register | services.CompositeAppBuilder().AddSettings().Compose(); |
-| types    | IAppSettings, [ConfigurationSection]                  |
-| sample sode | NetFusion-Examples/Source/Settings |
+| NuGet Package | NetFusion.Settings                                      |
+| ------------- | ------------------------------------------------------- |
+| Registration  | services.CompositeAppBuilder().AddSettings().Compose(); |
+| Types         | IAppSettings, [ConfigurationSection]                    |
+| Sample Code   | NetFusion-Examples/Source/Settings                      |
 
 ``` bash
 dotnet add package NetFusion.Settings
 ```
 
+This plug-in extends Microsoft's *Configuration Extensions* and allows for validation and direct injection of settings in dependent components.
+
 Settings are classes containing properties, loaded at runtime, that can be injected into components.  *NetFusion* is based on Microsoft's *Configuration Extensions* and provides the following:
 
-* The *NetFusion.Settings* plugin discovers all *IAppSettings* class definitions, representing application settings, from all registered plugins.  The settings plugin automatically registers the setting classes in the Service-Collection.  When injected into dependent components, the settings are loaded by delegating to *Microsoft's* Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
+* The *NetFusion.Settings* plug-in discovers all *IAppSettings* class definitions, representing application settings, from all registered plug-ins.  The settings plug-in automatically registers the setting classes in *IServiceCollection*.  When injected into dependent components, the settings are loaded by delegating to *Microsoft's* Configuration Extensions.  Components can inject the application setting classes directly into their constructors.
 * Instead of specifying the settings section path within the *Start* class as is often shown in examples, the path is specified directly on the settings type using the *ConfigurationSection* attribute.
 * After settings are loaded, the state of the object is validated.
 
@@ -22,13 +22,13 @@ The use of settings will be illustrated by providing code examples.  The code wi
 
 ## Bootstrapping Configuration
 
-Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* were not being used.  Begin by adding the following *NetFusion.Settings* NuGet package to the *Demo.App* project.
+Configuring the *IConfigurationBuilder* is the same as if *NetFusion.Settings* was not being used.  Begin by adding the following *NetFusion.Settings* NuGet package to the *Demo.App* project.
 
 ```bash
 dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Settings
 ```
 
-Specify within the *ConfigureServices* method of the web application's *Start* class that the *NetFusion.Settings* plugin should be added to the composite-container by calling the *AddSettings* method as follows:
+Specify within the *ConfigureServices* method of the web application's *Start* class that the *NetFusion.Settings* plug-in should be added to the composite-container by calling the *AddSettings* method as follows:
 
 ```bash
 nano ./src/Demo.WebApi/Startup.cs
@@ -135,7 +135,7 @@ nano ./src/Demo.WebApi/appsettings.json
 }
 ```
 
-## Injection Setting into Components
+## Injecting Setting into Components
 
 Next, create a Web API controller injecting the settings class and return it from an action method:
 

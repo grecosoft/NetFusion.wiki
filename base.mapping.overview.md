@@ -2,16 +2,16 @@
 
 The mapping plug-in provides structure for mapping source to target objects.  This is a common occurrence at the public API boundary where internal aggregates and domain entities are mapped to publicly exposed resource models.
 
-| nuget    | NetFusion.Mapping                                            |
-| -------- | ------------------------------------------------------------ |
-| register | services.CompositeAppBuilder().AddMapping().Compose();       |
-| types    | MappingStrategy, IMappingStrategyFactory, IObjectMapper, DelegateMap |
+| NuGet Package | NetFusion.Mapping                                            |
+| ------------- | ------------------------------------------------------------ |
+| Registration  | services.CompositeAppBuilder().AddMapping().Compose();       |
+| Types         | MappingStrategy, IMappingStrategyFactory, IObjectMapper, DelegateMap |
 
 ```bash
 dotnet add package NetFusion.Mapping
 ```
 
-The *NetFusion.Mapping* plugin contains an implementation to help structure code responsible for mapping objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
+The *NetFusion.Mapping* plug-in contains an implementation to help structure code responsible for mapping objects.  Instead of having this mapping code contained within services or helper classes, the goal is to make the mapping code easy to access without having to add additional code distracting from the core business logic.
 
 ---
 
@@ -19,7 +19,7 @@ The *NetFusion.Mapping* plugin contains an implementation to help structure code
 
 ---
 
-The following will show examples of mapping domain entities to models.  These examples will use manual mappings with *Linq* and use the *TinyMapper* open source mapping library for demonstration purposes.  While Linq is not mapping specific, it can be useful for coding mappings.
+The following will show examples of mapping domain entities to models.  These examples will use manual mappings with *Linq* and the *TinyMapper* open source mapping library for demonstration purposes.  While *Linq* is not mapping specific, it can be useful for coding mappings.
 
 ## Configuration
 
@@ -29,7 +29,7 @@ Assuming that the *Demo* solution is being used, add the *NetFusion.Mapping* NuG
 dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package NetFusion.Mapping
 ```
 
-After adding the above NuGet package, the mapping plugin needs to be added to the composite-container by invoking the *AddMapping* extension method.
+After adding the above *NuGet* package, the mapping plug-in needs to be added to the composite-container by invoking the *AddMapping* extension method.
 
 ```bash
 nano ./src/Demo.WebApi/Startup.cs
@@ -54,11 +54,11 @@ public void ConfigureServices(IServiceCollection services)
 
 ## Initial Setup for Examples
 
-The following code creates the needed entities and models that will be used by the mapping examples.  This will allow for more than a typical *Console.Writeline("Hello Word!");*
+The following code creates the needed entities and models that will be used by the mapping examples.
 
 ### Create Example Entities
 
-Within the *Demo.Domain* project, add the following class definitions to an *Entities* directory.  The following does not pertain to mapping but required for examples that follow.
+Within the *Demo.Domain* project, add the following class definitions to an *Entities* directory. 
 
 ```bash
 nano ./src/Components/Demo.Domain/Entities/Course.cs
@@ -213,7 +213,7 @@ namespace Demo.App.Plugin.Modules
 
 ### Create Example Models
 
-This will be the models into which the domain-entities are mapped and returned by the web-api method:
+These will be the models into which the domain-entities are mapped and returned by the WebApi method:
 
 ```bash
 nano ./src/Demo.WebApi/Models/StudentListingSummary.cs
@@ -279,7 +279,7 @@ This example shows a typical mapping example specified using C# code without the
 
 ### Create Mapping Strategy
 
-Add the following mapping strategy that is implemented with C# and LinQ to the *Mappings* directory of the *Demo.WebApi* project:
+Add the following mapping strategy implemented with Linq to the *Mappings* directory of the *Demo.WebApi* project:
 
 ```bash
 mkdir ./src/Demo.WebApi/Mappings
@@ -332,7 +332,7 @@ The above mapping strategy was created by deriving from the base generic *Mappin
 
 ### Expose Scenario as WebApi method
 
-Add the following method to the *MappingController* class created above with the required namespaces.
+Add the following method to the *MappingController* class created above and the required namespaces.
 
 ```bash
 nano ./src/Demo.WebApi/Controllers/MappingController.cs
@@ -364,11 +364,11 @@ curl http://localhost:5000/api/mapping/code-mapping
 
 ## Mapping Strategy Notes
 
-* During the bootstrap process, the *NetFusion.Mapping* plugin locates all *IMappingStrategy* types and stores a lookup in memory.
+* During the bootstrap process, the *NetFusion.Mapping* plug-in locates all *IMappingStrategy* types and stores a lookup in memory.
 * The *MappingStrategy* base class implements the *IMappingStrategy* interface and takes generic parameters specifying the associated source and target types.  This class provides the following two methods used to specify the mappings:
 
-  * __SourceToTarget__: Is passed the source object and should return an instance of the corresponding target object.
-  * __TargetToSource__: Is passed the target object and should return an instance of the corresponding source object.
+  * __SourceToTarget__: Is passed the source object and returns an instance of the corresponding target object.
+  * __TargetToSource__: Is passed the target object and returns an instance of the corresponding source object.
   * __Mapper__: This property is of type *IObjectMapper* and contains a reference to the service used to map one object to another.  This can be used within the above two mapping methods to map objects related to the source or targets objects being mapped within the strategy.
 
 ---
@@ -392,7 +392,7 @@ The implementation determines the mapping strategy to use for mapping a source t
 * If no mapping can be determined, an exception is thrown.
 * If more than one mapping is found, an exception is thrown.
 
-Note:  The *IObjectMapper* also provides *TryMap* which will attempt to map the entity and returns a boolean value indicating if the mapping was sucessful.  If *True* is returned, the mapped object is returned as an out parameter.
+Note:  The *IObjectMapper* also provides *TryMap* which will attempt to map the entity and returns a boolean value indicating if the mapping was successful.  If *True* is returned, the mapped object is returned as an out parameter.
 
 ## Derived Target Mapping Scenario
 
@@ -521,7 +521,7 @@ namespace Demo.WebApi.Mappings
 }
 ```
 
-Add the following method and required namespaces to the *SampleEntityService* that was created above:
+Add the following method and required namespaces to the *SampleEntityService* created above:
 
 ```bash
 nano ./src/Components/Demo.App/Services/SampleEntityService.cs
@@ -578,7 +578,7 @@ curl http://localhost:5000/api/mapping/derived-targets
 
 ![image](./img/mapping/mapping.derived.results.png)
 
-Note in this example, both the student and customer are being mapped to target types deriving from *ContactSummary*.  When the above mapping is executed in the controller, the corresponding derived *ContactSummary* mappings will be used.  In this case the *StudentContactMapping* and the *CustomerContactMappings* will be respectively used.
+Note in this example, both the student and customer are being mapped to target types deriving from *ContactSummary*.  When the above mapping is executed in the controller, the corresponding derived *ContactSummary* mappings will be used.  In this case the *StudentContactMapping* and the *CustomerContactMappings* will be used respectively.
 
 ## Mapping Dependency-Injection Scenario
 
@@ -741,7 +741,7 @@ public StudentCalcSummary GetStudentSummary()
 }
 ```
 
-Run Web Api service and Test by executing the following url:
+Run Web Api service and Test by executing the following URL:
 
 ```bash
 cd ./src/Demo.WebApi
@@ -756,7 +756,7 @@ curl http://localhost:5000/api/mapping/dependency-mapping
 The following shows an example of how to delegate mapping to an open-source mapping library.  For mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes. This example uses the open-source TinyMapper library as an example.
 
 ```bash
-dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper --version 3.0.3
+dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper
 ```
 
 ### Create Example Models
@@ -867,7 +867,7 @@ public CarSummary GetStudentCalcSummary()
 }
 ```
 
-Run Web Api srvice and Test by calling the following url:
+Run Web Api service and Test by calling the following URL:
 
 ```bash
 cd ./src/Demo.WebApi
@@ -932,6 +932,6 @@ The *DelegateMap* is a small helper class that will return instances based on th
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)**Note**:  One difference between implementing *IMappingStrategyFactory* and deriving from *MappingStrategy* is a single instance of the *IMappingStrategy* instances, returned from the factory, are cached and not created per-request.  Therefore they can not have services injected.
+![IMAGE](./img/lightbulb-icon.png)**Note**:  One difference between implementing *IMappingStrategyFactory* and deriving from *MappingStrategy* is that a single cached instance of the *IMappingStrategy* is returned from the factory and not created per-request.  Therefore they cannot have services injected.
 
 ---
