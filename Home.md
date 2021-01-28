@@ -1,17 +1,7 @@
-![IMAGE](./img/geometric-1732847_1280.jpg)
-
-
-
-![image](./img/netfusionlogo.png)
-
-# Composite Plugin Microservice Architecture
-
-*Great things are done by a series of small things that are brought together* - *Vincent Van Gogh*
+![IMAGE](./img/project_logo.jpg)
 
 ![Master Build & Publish](https://github.com/grecosoft/NetFusion/workflows/Master%20Build%20&%20Publish/badge.svg?branch=master)
 ![Microservice Template](https://github.com/grecosoft/NetFusion/workflows/Microservice%20Template/badge.svg)
-
-![image](https://raw.githubusercontent.com/wiki/grecosoft/NetFusion/img/DotNetCore.png)
 
 ![IMAGE](./img/lightbulb-icon.png)[**Quick Start**](./quick.start)
 
@@ -27,21 +17,21 @@ As more developers move towards implementing Microservice based solutions, it is
 
 **NetFusion** is a library enabling consistently between Microservices by providing the following:
 
-* A well defined plugin bootstrap process.
+* A well defined plug-in bootstrap process.
 * Provides an implementation of the CQRS pattern that can be extended.
 * Designed around Microservice architecture best practices.
 * Suggests a solution structure based on Domain-Driven-Design (DDD) best practices.
 * Has a core implementation not dependent on any open-source technologies.
-* Introduces new technologies and open-source libraries by extending the core with plugins.
-* Very loosely coupled. Only those plugins that a given host application utilizes are referenced.
+* Introduces new technologies and open-source libraries by extending the core with plug-ins.
+* Very loosely coupled. Only those plug-ins that a given host application utilizes are referenced.
 * Provides a consistent methodology for unit-testing.
 * Allows a complete Microservice to be build in seconds by providing a custom .NET Core CLI project template.
 
 ## Outcome
 
 * Allows developers to focus on the domain of an application since technology concerns are encapsulated within reusable plugins shared between applications and developers.
-* While the use of the CQRS implementation is not required, it provides a common message pipeline that can be extended by technology specific plugins such as RabbitMQ.
-* Easy to use from the .NET Core Generic Host since the outcome of the bootstrap process is the population of the *IServiceCollection* with services provided by plugins.
+* While the use of the CQRS implementation is not required, it provides a common message pipeline that can be extended by technology specific plug-ins such as RabbitMQ.
+* Easy to use from the .NET Core Generic Host since the outcome of the bootstrap process is the population of the *IServiceCollection* with services provided by plug-ins.
 
 ## Lets Get Started
 
