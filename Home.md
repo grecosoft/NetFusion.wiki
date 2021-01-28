@@ -1,4 +1,4 @@
-![IMAGE](./img/geometric.jpg)
+![IMAGE](./img/geometric-1732847_1280.jpg)
 
 
 
