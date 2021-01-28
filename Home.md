@@ -1,3 +1,7 @@
+![IMAGE](./img/geometric.jpg)
+
+
+
 ![image](./img/netfusionlogo.png)
 
 # Composite Plugin Microservice Architecture
