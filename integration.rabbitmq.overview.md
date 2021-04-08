@@ -39,31 +39,36 @@ The following shows an example configuration for an application using a single b
 
 ``` JSON
 {
-    "netfusion":
-    {
-        "rabbitMQ": {
-            "connections": [
-                {
-                    "busName": "testBus",
-                    "userName": "demo",
-                    "password": "papillion",
-                    "vHostName": "/netfusion",
-
-                    "hosts": [{
-                        "hostName": "localhost",
-                        "port": "5682"
-                    }],
-
-                    "queueSettings": [
-                        {
-                            "queueName": "SweetishAutos",
-                            "routeKeys": ["SAAB.*", "VOLVO.*", "NEVS.*"]
-                        }
-                    ]
-                }
-            ]
-        }
+  "Logging": {
+    "LogLevel": {
+      "Default": "Debug",
+      "System": "Information",
+      "Microsoft": "Information"
     }
+  },
+
+  "netfusion":
+  {
+    "rabbitMQ": {
+      "connections": {
+        "testBus": {
+          "username": "demo",
+          "password": "papillion",
+          "vHostName": "/netfusion",
+
+          "hosts": [{
+            "hostName": "localhost",
+            "port": "5682"
+          }],
+          "queueSettings": {
+            "SweetishAutos": {
+              "routeKeys": ["SAAB.*", "VOLVO.*", "NEVS.*"]
+            }
+          }
+        }
+      }
+    }
+  }
 }
 ```
 
@@ -174,37 +179,33 @@ Multiple message serializers can be registered and used at the same time.  This 
 
 ```JSON
 {
-    "netfusion":
-    {
-        "rabbitMQ": {
-            "connections": [
-                {
-                    "busName": "testBus",
-                    "userName": "demo",
-                    "password": "papillion",
-                    "vHostName": "/netfusion",
+  "netfusion":
+  {
+    "rabbitMQ": {
+      "connections": {
+        "testBus": {
+          "username": "demo",
+          "password": "papillion",
+          "vHostName": "/netfusion",
 
-                    "hosts": [{
-                        "hostName": "localhost",
-                        "port": "5682"
-                    }],
-                    "exchangeSettings":[
-                        {
-                            "exchangeName": "AutoSales",
-                            "contentType": "application/x-msgpack"
-                        }
-                    ],
-
-                    "queueSettings": [
-                        {
-                            "queueName": "SweetishAutos",
-                            "routeKeys": ["SAAB.*", "VOLVO.*", "NEVS.*"]
-                        }
-                    ]
-                }
-            ]
+          "hosts": [{
+            "hostName": "localhost",
+            "port": "5682"
+          }],
+          "exchangeSettings": {
+              "AutoSales": {
+                  "contentType": "application/x-msgpack"
+              }
+          },
+          "queueSettings": {
+            "SweetishAutos": {
+              "routeKeys": ["SAAB.*", "VOLVO.*", "NEVS.*"]
+            }
+          }
         }
+      }
     }
+  }
 }
 ```
 
