@@ -79,7 +79,7 @@ private static IHost BuildWebHost(string[] args)
 private static void SetupConfiguration(HostBuilderContext context, 
     IConfigurationBuilder builder)
 {
-    builder.AddAppSettings(context.HostingEnvironment);
+
 }
 ```
 
@@ -160,7 +160,7 @@ namespace Demo.WebApi.Controllers
             _settings = settings;
         }
 
-        [HttpGet()]
+        [HttpGet]
         public IActionResult GetSettings()
         {
             return Ok(_settings);

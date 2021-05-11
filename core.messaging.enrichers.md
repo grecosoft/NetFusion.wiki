@@ -32,10 +32,10 @@ namespace Demo.Infra
 {
     public class MachineNameEnricher : MessageEnricher
     {
-        public override Task EnrichAsync(IMessage message)
+        public Task EnrichAsync(IMessage message)
         {
             message.Attributes.SetStringValue("MachineName", Environment.MachineName);
-            return base.EnrichAsync(message);
+            return Task.CompletedTask;
         }
     }
 }

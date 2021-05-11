@@ -111,7 +111,7 @@ nano ./src/Components/Demo.Domain/Adapters/AutoSalesInfo.cs
 ```
 
 ```C#
-namespace Demo.Domain.Adapters
+namespace Demo.App.Adapters
 {
     public class AutoSalesInfo
     {
@@ -133,7 +133,7 @@ nano ./src/Components/Demo.Domain/Adapters/ISalesDataAdapter.cs
 ```C#
 using System.Threading.Tasks;
 
-namespace Demo.Domain.Adapters
+namespace Demo.App.Adapters
 {
     public interface ISalesDataAdapter
     {
@@ -156,7 +156,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Demo.Domain.Adapters;
 
-namespace Demo.Infra
+namespace Demo.Infra.Adapters
 {
     public class SalesDataAdapter : ISalesDataAdapter
     {
@@ -205,7 +205,8 @@ nano ./src/Components/Demo.Infra/Plugin/Modules/AdapterModule.cs
 ```
 
 ```C#
-using Demo.Domain.Adapters;
+using Demo.App.Adapters;
+using Demo.Infra.Adapters;
 using Microsoft.Extensions.DependencyInjection;
 using NetFusion.Bootstrap.Plugins;
 

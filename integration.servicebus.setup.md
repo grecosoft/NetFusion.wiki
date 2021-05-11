@@ -38,7 +38,7 @@ nano ./src/Demo.WebApi/Startup.cs
 ```C#
 public void ConfigureServices(IServiceCollection services, new SerilogExtendedLogger())
 {
-    services.CompositeContainer(_configuration)
+    services.CompositeContainer(_configuration, new NullExtendedLogger())
         .AddSettings()
         .AddAzureServiceBus() // Add this line...
 

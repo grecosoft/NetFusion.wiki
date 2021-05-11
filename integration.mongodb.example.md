@@ -131,7 +131,7 @@ nano ./src/Components/Demo.App/Repositories/IStateInfoRepository.cs
 using System.Threading.Tasks;
 using Demo.Domain.Entities;
 
-namespace Demo.Domain.Repositories
+namespace Demo.App.Repositories
 {
     public interface IStateInfoRepository
     {
@@ -153,7 +153,7 @@ using System.Threading.Tasks;
 using Demo.Domain.Entities;
 using MongoDB.Driver;
 using NetFusion.MongoDB;
-using Demo.Domain.Repositories;
+using Demo.App.Repositories;
 
 namespace Demo.Infra.Repositories
 {
@@ -190,7 +190,7 @@ namespace Demo.Infra.Plugin.Modules
 {
     public class RepositoryModule : PluginModule
     {
-        public override void ScanPlugins(ITypeCatalog catalog)
+        public override void ScanForServices(ITypeCatalog catalog)
         {
             catalog.AsImplementedInterface("Repository", ServiceLifetime.Scoped);
         }
@@ -209,7 +209,7 @@ namespace Demo.Infra.Plugin
     public class InfraPlugin : PluginBase
     {
         public override string PluginId => "29dcf4db-064a-479b-bac5-a8e5dcced5ac";
-        public override PluginTypes PluginType => PluginTypes.ApplicationPlugin;
+        public override PluginTypes PluginType => PluginTypes.AppPlugin;
         public override string Name => "Infrastructure Application Component";
 
         public InfraPlugin() {
@@ -233,10 +233,9 @@ nano ./src/Demo.WebApi/Controllers/StateInfoController.cs
 
 ```C#
 using Microsoft.AspNetCore.Mvc;
-using Demo.Infra.Repositories;
 using System.Threading.Tasks;
 using Demo.Domain.Entities;
-using Demo.Domain.Repositories;
+using Demo.App.Repositories;
 
 namespace Demo.WebApi.Controllers
 {

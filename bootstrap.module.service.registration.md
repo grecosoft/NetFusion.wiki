@@ -20,16 +20,16 @@ This section will discuss each of the available base registration methods that c
 | Method                  | When to Use                                                  |
 | ----------------------- | ------------------------------------------------------------ |
 | RegisterDefaultServices | This method is called first on all plug-in modules.  Service components that may be overridden by other plug-ins should be registered within this method.  The method is passed a reference to Microsoft's *IServiceCollection* to which services can be added.  Since this method is called first on all plug-ins, other plug-ins can override a default service implementation by registering another service within one of the remaining two methods. |
-| ScanPlugins             | This method allows a plug-in to register service components for types matching a specified criteria instead of manual registration.  A reference to *ITypeCatalog* is passed and used to select types to be added Microsoft's *IServiceCollection*.  The *ITypeCatalog* has methods accepting a predicate having a type passed to which the delegate returns true if the type matches the needed criteria.  All types matching the predicate are added the the DI Container using the specified scope.  Any services registered within this method, will override services registered within the *RegisterDefaultServices* method. |
+| ScanForServices             | This method allows a plug-in to register service components for types matching a specified criteria instead of manual registration.  A reference to *ITypeCatalog* is passed and used to select types to be added Microsoft's *IServiceCollection*.  The *ITypeCatalog* has methods accepting a predicate having a type passed to which the delegate returns true if the type matches the needed criteria.  All types matching the predicate are added the the DI Container using the specified scope.  Any services registered within this method, will override services registered within the *RegisterDefaultServices* method. |
 | RegisterServices        | This is the last registration method called and passed a reference to *IServiceCollection*. Any services registered within this method override any registrations made in the above two methods, |
 
- When the *ScanPlugin* method is overridden to search for types to register as services, the type of plug-in in which the module resides is taken into account.  
+ When the *ScanForServices* method is overridden to search for types to register as services, the type of plug-in in which the module resides is taken into account.  
 
 | Plug-in Type | Plug-in Types Searched                                       |
 | ------------ | ------------------------------------------------------------ |
-| Core         | The *ITypeCatalog* passed to the *ScanPlugins* method is populated with types from all registered plug-ins.  This is by design since core plug-ins provide reusable infrastructure implementations used by all types of plug-ins.  For example, the *NetFusion.MongoDB* plug-in can be used by application and other core plug-ins to implement their functionality. |
-| Application  | Since application plug-ins implement application-specific business logic and not reusable services to other plug-ins, the *ITypeCatalog* passed to the *ScanPlugins* method is only populated with types from registered application plug-ins and the host plug-in. |
-| Host         | There is only one host plug-in and is located within the process started to execute the microservice.  A Host plug-in is considered a specific type of application plug-in.  Therefore, the *ITypeCatalog* passed to the ScanPlugins method is only populated with types from registered application plug-ins and types contained within itself. |
+| Core         | The *ITypeCatalog* passed to the *ScanForServices* method is populated with types from all registered plug-ins.  This is by design since core plug-ins provide reusable infrastructure implementations used by all types of plug-ins.  For example, the *NetFusion.MongoDB* plug-in can be used by application and other core plug-ins to implement their functionality. |
+| Application  | Since application plug-ins implement application-specific business logic and not reusable services to other plug-ins, the *ITypeCatalog* passed to the *ScanForServices* method is only populated with types from registered application plug-ins and the host plug-in. |
+| Host         | There is only one host plug-in and is located within the process started to execute the microservice.  A Host plug-in is considered a specific type of application plug-in.  Therefore, the *ITypeCatalog* passed to the ScanForServices method is only populated with types from registered application plug-ins and types contained within itself. |
 
 ### Registering Default Services
 
@@ -260,7 +260,7 @@ namespace Core.Component.Plugin.Modules
 {
     public class NumberGeneratorModule : PluginModule
     {
-        public override void ScanPlugins(ITypeCatalog catalog)
+        public override void ScanForServices(ITypeCatalog catalog)
         {
             catalog.AsService<INumberGenerator>(
                 t => t.IsConcreteTypeDerivedFrom<INumberGenerator>(),

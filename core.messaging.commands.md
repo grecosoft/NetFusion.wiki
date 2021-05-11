@@ -265,7 +265,7 @@ nano ./src/Components/Demo.Domain/Adapters/AutoInfo.cs
 ```
 
 ```C#
-namespace Demo.Domain.Adapters
+namespace Demo.App.Adapters
 {
     public class AutoInfo
     {
@@ -283,7 +283,7 @@ nano ./src/Components/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
 ```C#
 using System.Threading.Tasks;
 
-namespace Demo.Domain.Adapters
+namespace Demo.App.Adapters
 {
     public interface IRegistrationDataAdapter
     {
@@ -306,7 +306,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Demo.Domain.Adapters;
 
-namespace Demo.Infra
+namespace Demo.Infra.Adapters
 {
     public class RegistrationDataAdapter : IRegistrationDataAdapter
     {
@@ -386,7 +386,7 @@ namespace Demo.Infra.Plugin
     public class InfraPlugin : PluginBase
     {
         public override string PluginId => "ABF99168-CFD0-4B7E-9704-4094C26FD019";
-        public override PluginTypes PluginType => PluginTypes.ApplicationPlugin;
+        public override PluginTypes PluginType => PluginTypes.AppPlugin;
         public override string Name => "Infrastructure Application Component";
 
         public InfraPlugin() {

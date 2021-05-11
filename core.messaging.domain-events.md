@@ -219,7 +219,7 @@ nano ./src/Components/Demo.App/Services/FollowupService.cs
 using System;
 using System.Linq;
 using System.Threading.Tasks;   
-using Demo.Domain.Adapters;
+using Demo.App.Adapters;
 using Demo.Domain.Events;
 using Microsoft.Extensions.Logging;
 using NetFusion.Common.Extensions;
