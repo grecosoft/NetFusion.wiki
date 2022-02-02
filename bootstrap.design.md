@@ -12,11 +12,12 @@ The following shows the main components that are responsible for bootstrapping t
 Plugins are responsible for the following:
 
 <ul>
-  <li>Contains metadata about the plugin such as Name, ID, Description, Source Url, and Documentation url.</li>
+  <li>Contains metadata about the plugin such as Name, ID, Description, Source Url, and Documentation Url.</li>
   <li>Registers one or more <em>Modules</em>.</li>
   <li>Registers zero or more Plugin Configurations.</li>
   <li>Defines Extension method used to add Plugin to the <em>CompositeBuilder</em>.</li>
 </ul>
+
 
 <ul>
 <li>Plugins are defined as one of the following types:</li>
@@ -30,7 +31,7 @@ Plugins are responsible for the following:
 
 ## Module
 
-Contains code implemented by the Plugin that should be executed at specific stages during the bootstrap process.  Modules preform the following:
+Contains code implemented by the Plugin executed at specific stages during the bootstrap process.  Modules preform the following:
 
 <ul>
   <li>Registers services within <em>IServiceCollection</em>.</li>
@@ -50,13 +51,14 @@ Contains code implemented by the Plugin that should be executed at specific stag
 The *CompositeContainerBuilder* is responsible for the following:
 
 <ul>
-  <li>Called by the Host application.  (i.e. from the GenericHost and/or Startup class).</li>
+  <li>Called by the Host application.</li>
   <li>Provides an API for adding Plugins from which the Microservice is built.</li>
   <li>Provides an API allowing plugin configurations to be overridden.</li>
   <li>Creates an instance of ComponentContainer associated with the Microsoft's <em>ServiceCollection</em> and Configuration abstractions. </li>
   <li>Provides <em>Compose</em> method to initialize the bootstrap process.</li>
   <li>All method calls delegate to the <em>CompositeContainer</em> instance.</li>
 </ul>
+
 
 ## CompositeContainer
 
@@ -74,7 +76,6 @@ The *CompositeAppBuilder* is responsible for implementing the bootstrap workflow
 <ul>
   <li>Validates all plugins.</li>
 </ul>
-
 <ul>
   <li>Composes all plugin Module properties of the following types:
     (think of this as a very simplified version Microsoft MEF that solves the problem at hand)
@@ -85,12 +86,15 @@ The *CompositeAppBuilder* is responsible for implementing the bootstrap workflow
     </ul>
 </ul>
 
+
 ## CompositeApp
 
-The *CompositeApp* represents the created composite application and is provides the following:
+The *CompositeApp* represents the created composite-application and is provides the following:
 
 <ul>
   <li>Provides <em>Start</em> and <em>Stop</em> methods used to start and stop all plugin modules.</li>
   <li>Provides a root object that can be used to create new lifetime scopes (only used if outside of a web-request)</li>
   <li>Provides access to a log with details of all the registered plugins.</li>
+  <li>Provides central method for determining the overall health of the composite-application.</li>
 </ul>
+
