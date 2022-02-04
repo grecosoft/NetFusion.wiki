@@ -94,7 +94,7 @@ namespace Core.Component.Plugin.Modules
 {
     public class CoreModuleTwo : PluginModule
     {
-        public ICheckValidRange ValidRanges { get; private set; }
+        public ICheckValidRange? ValidRanges { get; private set; }
 
         public override void Initialize()
         {
@@ -104,6 +104,11 @@ namespace Core.Component.Plugin.Modules
 
         public override void Configure()
         {
+            if (ValidRanges == null)
+            {
+                throw new ArgumentNullException(nameof(ValidRanges));
+            }
+
             NfExtensions.Logger.Log<PluginModule>(
                LogLevel.Information, $"Configuring: {GetType().Name}");
 
@@ -133,7 +138,7 @@ namespace App.Component.Plugin.Modules
 {
     public class AppModuleOne : PluginModule
     {
-        public ICheckValidRange ValidRanges { get; private set; } 
+        public ICheckValidRange? ValidRanges { get; private set; } 
 
         public override void Initialize()
         {
@@ -151,6 +156,11 @@ namespace App.Component.Plugin.Modules
 
         public override void Configure()
         {
+            if (ValidRanges == null)
+            {
+                throw new ArgumentNullException(nameof(ValidRanges));
+            }
+
             NfExtensions.Logger.Log<PluginModule>(
                LogLevel.Information, $"Configuring: {GetType().Name}");
 

@@ -3,11 +3,11 @@
 | NuGet Packages | NetFusion.Bootstrap                          |
 | -------------- | -------------------------------------------- |
 | Types          | PluginModule, IKnownPluginType               |
-| Sample Code    | NetFusion-Examples/Examples/Source/Bootstrap |
+| Sample Code    | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/Bootstrap)                                   |
 
-This topic discusses the concept of *Known Plug-in Types* used by modules to discover types defined by other plug-ins for which instances are created.  Since Core plug-ins provide services used by other Core and Application specific plug-ins, this feature is most often used when implementing Core plug-ins.  However, this feature can be used by all plug-in categories.  
+This topic discusses the concept of *Known Plug-in Types* used by modules to discover types defined by other plug-ins from which instances are created.  Since Core plug-ins provide services used by other Core and Application specific plug-ins, this feature is most often used when implementing Core plug-ins.  However, this feature can be used by all plug-in types.  
 
-Since Core Plug-ins are most often used by application specific microservices, and tend to be generic, they must find types defined by other plug-ins (most often defined within Application plug-ins) providing application-specific information used by the Core plug-in.  For example, the *NetFusion.Azure.ServiceBus* plug-in knows how to create topics and queues but does not know the details of the running application-specific microservice.  The Service Bus plug-in when bootstrapped, looks for all concrete types implementing *INamespaceRegistry* for which instances are created.  These application specific registry classes specify for which queue or topic a given type of message is associated.  As in this case, the information is often meta-data cached by the core plug-in used to implement its runtime functionality.
+Since Core Plug-ins are most often used by application specific microservices, and tend to be generic, they must find types defined by other plug-ins (most often defined within Application plug-ins) providing application-specific information used by the Core plug-in.  For example, the *NetFusion.Azure.ServiceBus* plug-in knows how to create topics and queues but does not know the details of the running application-specific microservice.  The Service Bus plug-in when bootstrapped, looks for all concrete types implementing *INamespaceRegistry* for which instances are created.  These application specific registry classes specify for which queue or topic a given type of message is associated.  As in this case, the information is often metadata cached by the core plug-in used to implement its runtime functionality.
 
 ## Defining Plug-in Known Types
 
@@ -54,8 +54,7 @@ namespace Core.Component.Plugin
         public CorePlugin() 
         {
             Description = "Plugin component containing non application specific components.";
-            
-            AddModule<CoreModuleOne>();
+	        AddModule<CoreModuleOne>();
             AddModule<CoreModuleTwo>();
             AddModule<ValidAddressModule>();
         }
@@ -74,8 +73,8 @@ namespace Core.Component
 {
     public class AllowedAddresses
     {
-        public string Source { get; set; }
-        public string[] IpAddresses { get; set; }
+        public string Source { get; set; } = "";
+        public string[] IpAddresses { get; set; } = Array.Empty<string>();
     }
 }
 ```
@@ -96,7 +95,7 @@ namespace Core.Component
 }
 ```
 
-The above defines the interface *IAllowedIpAddresses* as being of type *IKnownPluginType*.  This will allow any types implementing this interface to be discovered by the *ValidAddressModule* as shown next.
+The above defines the interface *IAllowedIpAddresses* deriving from *IKnownPluginType*.  This will allow any type implementing this interface to be discovered by the *ValidAddressModule* as shown next.
 
 Add a property declared as an enumerable of *IAllowedIpAddresses* to the module:
 
@@ -105,9 +104,6 @@ nano ./Core.Component/Plugin/Modules/ValidAddressModule.cs
 ```
 
 ```C#
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using NetFusion.Bootstrap.Plugins;
 
 namespace Core.Component.Plugin.Modules
@@ -118,6 +114,11 @@ namespace Core.Component.Plugin.Modules
 
         public override void Initialize()
         {
+            if (AllowedAddresses == null)
+            {
+                throw new ArgumentNullException(nameof(AllowedAddresses));
+            }
+            
             Console.WriteLine($"Number of Allowed Address Components: {AllowedAddresses.Count()}");
         }
     }
@@ -135,7 +136,7 @@ dotnet run
 
 ## Know-Type Implementations
 
-This section will declare three concrete classes deriving from *IAllowedIpAddresses*.  Once these classes are defined within other plug-in based projects, they will be atomically found by *ValidAddressModule*.  This example will add two such classes to the *App.Component* project and one to the *WebApiHost* project:
+This section will declare three concrete classes deriving from *IAllowedIpAddresses*.  Once these classes are defined within other plug-in based projects, they will be atomically found by the  *ValidAddressModule*.  This example will add two such classes to the *App.Component* project and one to the *WebApiHost* project:
 
 ```bash
 nano ./App.Component/InternalIpAddresses.cs
@@ -220,17 +221,17 @@ dotnet run
 
 ## Know-Type Discovery Rules
 
-This is the first place where the type of plug-in influences the bootstrap process.  When NetFusion determines the concrete classes for a given known-type, the type of plug-in in which the module is located is taken into consideration.  The above *ValidAddressModule* class is defined within a Core plug-in.  Therefore, when the *AllowedAddresses* property is populated, *NetFusion* looks within all Plug-ins for types:  Host, Application, and Core.  Below are the rules used to determine which plug-ins are searched:
+This is the first place where the type of plug-in influences the bootstrap process.  When NetFusion determines the concrete classes for a given known-type, the type of plug-in in which the module is located is taken into consideration.  The above *ValidAddressModule* class is defined within a Core plug-in.  Therefore, when the *AllowedAddresses* property is populated, *NetFusion* looks within all Plug-ins for types:  Host, Application, and Core for concrete implementations.  Below are the rules used to determine which plug-ins are searched:
 
 | Plug-in Type Containing Module | Plug-in Types Searched  | Note                                                         |
 | ------------------------------ | ----------------------- | ------------------------------------------------------------ |
 | Core                           | Core, Application, Host | Core plug-ins provide infrastructure based components used by other plug-ins.  Therefore, types contained within all plug-ins are searched for *IKnownPluginType* implementations. |
 | Application                    | Application, Host       | Since modules contained within *Application* plug-ins contain application-specific implementations, types searches are limited to other *Application* plug-ins and the Host. |
-| Host                           | Host, Application       | Since *Host* plug-ins are a specific type of application plug-in, responsible for running the microservice, types searches are limited to *Application* plug-ins and the Host itself. |
+| Host                           | Host                    | Since *Host* plug-ins are a specific type of application plug-in, responsible for running the microservice, searches are limited to types only it defines. |
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*The type of plug-in (Application, Host, or Core) determines the plug-ins from which the know-type implementation are searched and instantiated.  If the plug-in is a Core, such as the MongoDB plug-in, all plug-ins registered with the composite-container are searched.  However, if the plug-in is an application centric (Application/Host), only other registered application-centric plug-ins are searched.  This is by design since a core plug-in provides core services that can be used by all plug-in types.  However, an application-centric plug-in never provides services used outside of a given microservice.* 
+![IMAGE](./img/lightbulb-icon.png)*The type of plug-in (Application, Host, or Core) determines the plug-ins from which the know-type implementation are searched and instantiated.  If the plug-in is a Core, such as the NetFusion.Azure.ServiceBus plug-in, all plug-ins registered with the composite-container are searched.  However, if the plug-in is an application centric, only other registered application-centric plug-ins are searched.  This is by design since a core plug-in provides core services that can be used by all plug-in types.  However, an application-centric plug-in never provides services used outside of a given microservice.* 
 
 ---
 
@@ -256,10 +257,13 @@ namespace Core.Component.Plugin
 
 Next, implement the interface within the *ValidAddressModule* already having a reference to all the found *IAllowedIpAddresses* instances:
 
+``` bash
+nano ./Core.Component/Plugin/Modules/ValidAddressModule.cs	
+```
+
 ```C#
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Microsoft.Extensions.Logging;
+using NetFusion.Base;
 using NetFusion.Bootstrap.Plugins;
 
 namespace Core.Component.Plugin.Modules
@@ -267,18 +271,25 @@ namespace Core.Component.Plugin.Modules
     public class ValidAddressModule : PluginModule,
         IAddressValidation
     {
-        public IEnumerable<IAllowedIpAddresses> AllowedAddresses { get; private set; }
+        public IEnumerable<IAllowedIpAddresses>? AllowedAddresses { get; private set; }
 
-        private AllowedAddresses[] _addresses;
+        private AllowedAddresses[] _addresses = Array.Empty<AllowedAddresses>();
 
         public override void Initialize()
         {
-            Console.WriteLine($"Number of Allowed Address Components: {AllowedAddresses.Count()}");
+            if (AllowedAddresses == null)
+            {
+                throw new ArgumentNullException(nameof(AllowedAddresses));
+            }
+
+            NfExtensions.Logger.Log<ValidAddressModule>(
+                LogLevel.Warning,
+                $"Number of Allowed Address Components: {AllowedAddresses.Count()}");
 
             _addresses = AllowedAddresses.Select(a => a.ListAllowedAddresses()).ToArray();
         }
 
-        public string IsValidAddress(string ip)
+        public string? IsValidAddress(string ip)
         {
             var address = _addresses.FirstOrDefault(a => a.IpAddresses.Contains(ip));
             return address?.Source;

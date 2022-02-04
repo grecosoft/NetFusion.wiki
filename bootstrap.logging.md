@@ -175,14 +175,14 @@ Run the following if using Linux or MacOS:
 
 ```bash
 cd NetFusion-Examples/Examples/Setup/seq
-./setup.sh
+./install.sh
 ```
 
 Otherwise on Windows, type the following:
 
 ```bash
 cd NetFusion-Examples\Examples\Setup\seq
-setup.cmd
+install.cmd
 ```
 
 Once started, enter the following URL into a browser:
