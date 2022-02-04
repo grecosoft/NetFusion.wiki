@@ -3,22 +3,17 @@
 | NuGet Packages | NetFusion.Bootstrap                          |
 | -------------- | -------------------------------------------- |
 | Types          | PluginModule, IPluginModuleService           |
-| Sample Code    | NetFusion-Examples/Examples/Source/Bootstrap |
+| Sample Code    | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/Bootstrap)                                   |
 
-This topic will cover the concept of *Module Services*.  The bootstrap logic, implemented within modules, may need to be accessed by other modules within the same or different plug-in.  For example, the *NetFusion.Messaging* plug-in defines the following module:  *MessageDispatchModule*.  This module contains logic for dispatching messages to their associated message handlers.  Other plug-ins modules can access this module to dispatch received messages to their respective handlers.  For example, the *SubscriptionModule*, contained within the NetFusion.RabbitMQ plug-in, references the *MessageDispatchModule* to send messages to handlers when received on a subscription.
-
----
-
-![IMAGE](./img/lightbulb-icon.png) As discussed within the *Module Creation and Initialization* topic, any state maintained by one module and accessed by another must be loaded within the module's *Initialize* method.  Plug-ins referencing services provided by another plug-in are done so within the *Configure* method or any other method outside of the *Initialization* method.
-
----
+This topic will cover the concept of *Module Services*.  The logic, implemented within modules, may need to be accessed by other modules within the same or different plug-ins.  For example, the *NetFusion.Messaging* plug-in defines the following module:  *MessageDispatchModule*.  This module contains logic for dispatching messages to their associated message handlers.  Other plug-ins modules can access this module to dispatch received messages to their respective handlers.  For example, the *SubscriptionModule*, contained within the NetFusion.RabbitMQ plug-in, references the *MessageDispatchModule* to send messages to handlers when received on a subscription.
 
 ## Exposing Module Services
 
-Not all plug-in modules must expose their services if they only contain initialization logic.  A module's logic is exposed by completing the following:
+Not all plug-in modules must expose their services if only containing initialization logic.  A module's logic is exposed by completing the following:
 
 * Define an interface representing the service being exposed
 * Derive the interface from: *IPluginModuleService*
+* Have the module providing the service implement the interface
 * Define a property on the referencing module of the derived *IPluginModuleService* interface type
 
 This section will expose a service for one of the modules defined within the Core.Component project to be accessed by other plug-ins.  This example will be very simple to focus on the concept.  Start by defining a service interface to be implemented by the module:
@@ -35,12 +30,12 @@ namespace Core.Component.Plugin
 {
     public interface ICheckValidRange : IPluginModuleService
     {
-        Tuple<int, int> IsValidRange(int value);
+        Tuple<int, int>? IsValidRange(int value);
     }
 }
 ```
 
-Next, implement the interface within the CoreModuleOne module as follows:
+Next, implement the interface within the *CoreModuleOne* module as follows:
 
 ```bash
 nano ./Core.Component/Plugin/Modules/CoreModuleOne.cs
@@ -61,12 +56,12 @@ namespace Core.Component.Plugin.Modules
 
         public override void Initialize()
         {
+            Console.WriteLine($"Initializing: {GetType().Name}");
+            
             _validRanges.Add(Tuple.Create(5, 10));
             _validRanges.Add(Tuple.Create(22, 31));
             _validRanges.Add(Tuple.Create(42, 72));
             _validRanges.Add(Tuple.Create(100, 105));
-            
-            Console.WriteLine($"Initializing: {GetType().Name}");
         }
 
         public override void Configure()
@@ -74,7 +69,7 @@ namespace Core.Component.Plugin.Modules
             Console.WriteLine($"Configuring: {GetType().Name}");
         }
 
-        public Tuple<int, int> IsValidRange(int value)
+        public Tuple<int, int>? IsValidRange(int value)
         {
             return _validRanges.FirstOrDefault(r => value >= r.Item1 && value <= r.Item2);
         }
@@ -84,14 +79,15 @@ namespace Core.Component.Plugin.Modules
 
 ## Referencing Module Services
 
-This section will reference the *ICheckValidRange* from two other plug-in modules.  The service will be referenced by *CoreModuleTwo* contained within the same plug-in and also by *AppModuleOne* located within the *App.Component* project.  A module's service is referenced by simply defining a *Public* property of the service's interface type on the referencing plug-in module as shown below:
+This section will reference the *ICheckValidRange* service from two other plug-in modules.  The service will be referenced by *CoreModuleTwo* contained within the same plug-in and also by *AppModuleOne* located within the *App.Component* project.  A module's service is referenced by simply defining a *Public* property of the service's interface type on the referencing plug-in module as shown below:
 
 ```bash
 nano ./Core.Component/Plugin/Modules/CoreModuleTwo.cs
 ```
 
  ```C#
-using System;
+using Microsoft.Extensions.Logging;
+using NetFusion.Base;
 using NetFusion.Bootstrap.Plugins;
 
 namespace Core.Component.Plugin.Modules
@@ -99,20 +95,23 @@ namespace Core.Component.Plugin.Modules
     public class CoreModuleTwo : PluginModule
     {
         public ICheckValidRange ValidRanges { get; private set; }
-        
+
         public override void Initialize()
         {
-            Console.WriteLine($"Initializing: {GetType().Name}");
+            NfExtensions.Logger.Log<PluginModule>(
+                LogLevel.Information, $"Initializing: {GetType().Name}");
         }
 
         public override void Configure()
         {
-            Console.WriteLine($"Configuring: {GetType().Name}");
+            NfExtensions.Logger.Log<PluginModule>(
+               LogLevel.Information, $"Configuring: {GetType().Name}");
 
             var range = ValidRanges.IsValidRange(24);
             if (range != null)
             {
-                Console.WriteLine($"24 is value range[{range.Item1}, {range.Item2}]");
+                NfExtensions.Logger.Log<CoreModuleTwo>(
+                     LogLevel.Warning, $"24 is value range[{range.Item1}, {range.Item2}]");
             }
         }
     }
@@ -124,44 +123,49 @@ nano ./App.Component/Plugin/Modules/AppModuleOne.cs
 ```
 
 ```C#
-using System;
 using App.Component.Plugin.Configs;
 using Core.Component.Plugin;
+using Microsoft.Extensions.Logging;
+using NetFusion.Base;
 using NetFusion.Bootstrap.Plugins;
 
 namespace App.Component.Plugin.Modules
 {
     public class AppModuleOne : PluginModule
     {
-        public ICheckValidRange ValidRanges { get; private set; }
-        
+        public ICheckValidRange ValidRanges { get; private set; } 
+
         public override void Initialize()
         {
-            Console.WriteLine($"Initializing: {GetType().Name}");
+            NfExtensions.Logger.Log<PluginModule>(
+                LogLevel.Information, $"Initializing: {GetType().Name}");
+
             var config = Context.Plugin.GetConfig<HelloWorldConfig>();
 
-            if (! string.IsNullOrEmpty(config.Message))
+            if (!string.IsNullOrEmpty(config.Message))
             {
-                Console.WriteLine(
-                    $"The host application with the name of: {Context.AppHost.Name} says Hello {config.Message}");
+                NfExtensions.Logger.Log<AppModuleOne>(LogLevel.Warning,
+                  $"The host application with the name of: {Context.AppHost.Name} says Hello {config.Message}");
             }
         }
 
         public override void Configure()
         {
-            Console.WriteLine($"Configuring: {GetType().Name}");
-            
+            NfExtensions.Logger.Log<PluginModule>(
+               LogLevel.Information, $"Configuring: {GetType().Name}");
+
             var range = ValidRanges.IsValidRange(102);
             if (range != null)
             {
-                Console.WriteLine($"102 is value range[{range.Item1}, {range.Item2}]");
+                NfExtensions.Logger.Log<AppModuleOne>(
+                    LogLevel.Warning, $"102 is value range[{range.Item1}, {range.Item2}]");
             }
         }
     }
 }
 ```
 
-Note how the two referencing plug-in modules access the service within their *Configure* methods.  This assures that the service provided by the declaring plug-in module has been initialized.
+Note how the two referencing plug-in modules access the service within their *Configure* methods.  This assures that the service provided by the declaring plug-in module has been initialized.  Any information provided by a module's service should be populated within its *Initialize* method and consumed from the dependent plug-in's *Configuration* methods.
 
 Run the *WebAppHost* service and verify the log messages showing the two valid ranges:
 

@@ -3,13 +3,13 @@
 | NuGet Packages | NetFusion.Bootstrap                          |
 | -------------- | -------------------------------------------- |
 | Types          | PluginModule                                 |
-| Sample Code    | NetFusion-Examples/Examples/Source/Bootstrap |
+| Sample Code    | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/Bootstrap) |
 
-This topic will discuss adding modules to plug-ins.  A Plug-in can have one or more *Modules* registered that are called during the bootstrap process.  All code to be executed for a Plug-in goes within a module.  
+This topic will discuss adding modules to plug-ins.  A Plug-in can have one or more *Modules* registered that are called during the bootstrap process.  All code to be executed by a Plug-in goes within a module.  
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) The code executed within a Plug-in is responsible for finding specific information, defined by the running microservice, and using it to configure services added to the  dependency-injection container.  For example, the RabbitMQ plug-in includes a module searching for all Exchange-Registries describing to which queues and topics messages are sent.  Another module within the plug-in finds all message handlers and subscribes them to their associated queue or topic.  Another common module trait is caching meta-data found when the application starts so it can be quickly used at runtime.
+![IMAGE](./img/lightbulb-icon.png) The code executed within a *Module* is responsible for finding specific information and using it to configure services added to the  dependency-injection container.  For example, the RabbitMQ plug-in includes a module that searches for all Exchange-Registries describing the queues and topics messages are sent.  Likewise, another module within the plug-in finds all message handlers and subscribes them to their associated queue or topic.  Another common module trait is caching meta-data found when the application starts so it can be efficiently used at runtime.
 
 ---
 
@@ -17,9 +17,9 @@ This topic will discuss adding modules to plug-ins.  A Plug-in can have one or m
 
 * Declaring a *Plug-in Module* class
 * Adding Modules to a Plug-in
-* Overriding the *Initialization* and *Configuration* base methods
-* Accessing *PluginContext* from within a module
-* Defining an *Plug-in Configuration* and accessing it from within the module
+* Overriding the *Initialization* and *Configuration* methods
+* Accessing the *PluginContext* from within a module
+* Defining an *Plug-in Configuration* and accessing it from within a module
 
 ## Module Declaration
 
@@ -28,9 +28,10 @@ Modules are easy to create and add to a plug-in.  In this section, one module wi
 ```bash
 mkdir ./App.Component/Plugin/Modules
 mkdir ./Core.Component/Plugin/Modules
+mkdir ./WebApiHost/Plugin/Modules
 ```
 
-Add one module classes to the App.Component project:
+Add a module class to the App.Component project:
 
 ```bash
 nano ./App.Component/Plugin/Modules/AppModuleOne.cs
@@ -200,7 +201,7 @@ When each Plug-in Module is bootstrapped, the base *PluginModule* class has seve
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)Plug-ins don't need to be registered within the Startup class in any specific order.  However, the order in which the Modules are added to the Plug-in determines the order in which they have their methods called.  This is only important for the Start and Stop methods.  For example, a module responsible for establishing connections will often need to be started before another dependent module and therefore be added first.  Also, when the Stop method is called, the order they are called is reversed.  This way, dependent objects can first be disposed before their associated connection.
+![IMAGE](./img/lightbulb-icon.png)The order in which the Modules are added to the Plug-in determines the order in which they have their methods called.  This can be important for the Start and Stop methods.  For example, a module responsible for establishing connections will often need to be started before another dependent module and would be added first.  Also, when the Stop method is called, the order they are called is reversed.  This way, dependent objects can first be disposed before their associated connection.
 
 ---
 
@@ -209,12 +210,14 @@ This section will simply add log messages to each of these methods.  For each of
 ```C#
 public override void Initialize()
 {
-    Console.WriteLine($"Initializing: {GetType().Name}");
+    NfExtensions.Logger.Log<PluginModule>(
+        LogLevel.Information, $"Initializing: {GetType().Name}");
 }
 
 public override void Configure()
 {
-    Console.WriteLine($"Configuring: {GetType().Name}");
+    NfExtensions.Logger.Log<PluginModule>(
+        LogLevel.Information, $"Configuring: {GetType().Name}");
 }
 ```
 
@@ -226,21 +229,18 @@ The following shows the order in which these methods are called:
 
 Plug-in Modules are initialized and configured in the following order:
 
-* All Modules contained within Core plug-ins are first Initialized
-* Next, all Modules contained within Core plug-ins are Configured
-* Then all Modules within Application plug-ins are Initialized
-* This is following by all Application plug-in Modules being Configured
-* Lastly, all Modules within the Host plug-in are Initialized then Configured
+* All modules are *Initialized* in order of their plug-in's type:  Core, Application, Host
+* All modules are *Configured* in order of their plugin-in's type:  Core, Application, Host
 
-This shows that the order is based on the type of Plug-in and processed in the following order:
+Within a given plug-in, logic within a Module's Configure method is guaranteed to be executed after any other Module's Initialize method.  When Modules are contained within different Plug-Ins, Modules within higher classified Plug-ins are guaranteed to have their Configure method invoked after all Modules within lower classified Plug-ins.  Plug-ins are classified from lower to higher precedence in the following order:
 
-* Core
-* Application 
-* Host
+- Core (Contains reusable Modules used by Application level Plug-ins)
+- Application (Contains application centric logic often based on Core Plug-ins)
+- Host (Provides an application's API and built on top of  application and core Plug-Ins)
 
 ### Module Dependencies
 
-The *Initialize* method is called on all plug-in modules followed by the *Configure* method.  When there are multiple Plug-ins within the same category, the *Initialize* method is first invoked on all plug-in modules followed by the *Configure* method.  When designing a plug-in, and it is anticipated that another plug-in within the same category will need to reference information it provides, the logic should be placed within the *Initialize* method.  Therefore, when a plug-in module needing to reference information provided by another module, within the same category, it should be placed within the *Configure* method.  This assures that the information will have been initialized.
+The initialization and configuration order needs to be taken into account when designing Plug-Ins.  Modules are used to organize a Plugin-In's logic into smaller well defined parts.  For example, one module might gather information using reflection - fine all method handlers subscribing a queue.  While another module uses this metadata and appends additional queue specific information.  In such a case, the first module would place its logic within the Initialize method while the second module's logic would be contained within the Configure method.
 
 ## Accessing PluginContext and its Uses
 
@@ -258,15 +258,15 @@ Some of these properties will be demonstrated in upcoming topic examples.
 
 ## Plug-in Level Configurations
 
-Some plug-ins require configuration options specified by the host application when the plug-in is added within the host's *Startup* class.  This can be any information used by Modules within the plug-in to vary its initialization and runtime behavior.  
+Some plug-ins require configuration options specified by the host application when the plug-in is added within the host's *Program* class.  This can be any information used by Modules within the plug-in to vary its initialization and runtime behavior.  
 
-For example, the core messaging pipeline implemented by NetFusion implements the enricher pattern.  When a message is published, it passes through zero or more enrichers that can add information to the message.  The core messaging plug-in, for example, provides an enricher that will add a Correlation Guid to all messages.  The host application can register additional enrichers after optionally clearing any default registrations.  A Plug-in Configuration allows the host application to easily provide such settings to the modules contained with a plug-in.
+For example, the core messaging pipeline implemented by NetFusion implements the enricher pattern.  When a message is published, it passes through zero or more enrichers that can add information to the message.  The core messaging plug-in, for example, provides an enricher that will add a Correlation Guid to all messages.  The host application can access the messaging plug-in's configuration and  register additional enrichers after optionally clearing any default registrations.  A Plug-in Configuration allows the host application to easily provide such settings to the modules contained with a plug-in.
 
-The following will define a simple configuration containing a message that will be logged by one of the application plug-in modules.  All configuration classes implement the *IPluginConfig* marker interface.  
+The following will define a simple configuration containing a message that will be logged by the application plug-in modules.  All configuration classes implement the *IPluginConfig* marker interface.  
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)Plug-in configurations should not be confused with application settings.  The *NetFusion.Settings* plug-in provides light weight extensions on top of the already feature rich .NET configuration implementation.  This will be discussed within the Settings topic.  On the other hand, Plug-in Configurations are specified in code when the host is started to control options of added plug-ins.
+![IMAGE](./img/lightbulb-icon.png)Plug-in configurations should not be confused with application settings.  The *NetFusion.Settings* plug-in provides light weight extensions on top of the already feature rich .net configuration implementation.  This will be discussed within the Settings topic.  On the other hand, Plug-in Configurations are specified in code when the host is started to control options of added plug-ins.
 
 ---
 
@@ -284,7 +284,7 @@ namespace App.Component.Plugin.Configs
 {
     public class HelloWorldConfig : IPluginConfig
     {
-        public string Message { get; private set; } = "World"
+        public string Message { get; private set; } = "World";
 
         public void SetMessage(string message) => Message = message;
     }
@@ -303,16 +303,30 @@ nano ./App.Component/Plugin/AppPlugin.cs
 ```
 
 ```C#
-public AppPlugin()
+using App.Component.Plugin.Modules;
+using NetFusion.Bootstrap.Plugins;
+using App.Component.Plugin.Configs;
+
+namespace App.Component.Plugin
 {
-    Description = "Example component containing application services.";
-    
-    AddConfig<HelloWorldConfig>();
-    AddModule<AppModuleOne>();
+    public class AppPlugin : PluginBase
+    {
+        public override string PluginId => "9a9ba50a-0347-455c-b2fd-68a82221d2ae";
+        public override PluginTypes PluginType => PluginTypes.AppPlugin;
+        public override string Name => "Application Services Component";
+
+        public AppPlugin()
+        {
+            Description = "Example component containing application services.";
+
+            AddConfig<HelloWorldConfig>();
+            AddModule<AppModuleOne>();
+        }
+    }
 }
 ```
 
-Next, reference the Configuration within the *AppModuleOne* class and write the configured message to the console:
+Next, reference the Configuration within the *AppModuleOne* class and log the configured message:
 
 ```bash
 nano ./App.Component/Plugin/Modules/AppModuleOne.cs
@@ -321,20 +335,39 @@ nano ./App.Component/Plugin/Modules/AppModuleOne.cs
 Within the Initialize method, add the following code to read the Configuration:
 
 ```C#
-public override void Initialize()
-{
-    Console.WriteLine($"Initializing: {GetType().Name}");
-    var config = Context.Plugin.GetConfig<HelloWorldConfig>();
+using App.Component.Plugin.Configs;
+using Microsoft.Extensions.Logging;
+using NetFusion.Base;
+using NetFusion.Bootstrap.Plugins;
 
-    if (! string.IsNullOrEmpty(config.Message))
+namespace App.Component.Plugin.Modules
+{
+    public class AppModuleOne : PluginModule
     {
-    	Console.WriteLine(
-      	$"The host application with the name of: {Context.AppHost.Name} says Hello {config.Message}");
+        public override void Initialize()
+        {
+            NfExtensions.Logger.Log<PluginModule>(
+                LogLevel.Information, $"Initializing: {GetType().Name}");
+
+            var config = Context.Plugin.GetConfig<HelloWorldConfig>();
+
+            if (!string.IsNullOrEmpty(config.Message))
+            {
+                Console.WriteLine(
+                  $"The host application with the name of: {Context.AppHost.Name} says Hello {config.Message}");
+            }
+        }
+
+        public override void Configure()
+        {
+            NfExtensions.Logger.Log<PluginModule>(
+               LogLevel.Information, $"Configuring: {GetType().Name}");
+        }
     }
 }
 ```
 
-Next running the WebApi host and observe the message written to the log:
+Next, run the WebApi host and observe the message written to the log:
 
 ```bash
 cd WebApiHost 
@@ -343,29 +376,24 @@ dotnet run
 
 ![IMAGE](./img/composite-app/plugin-config-1.png)
 
-The output shows that a default instance of a *Plug-in Configuration* is used, with it default values, if the host application does not override and configuration settings.  Next, override the message by adding the following code within the Startup class of the WebApiHost:
+The output shows that a default instance of a *Plug-in Configuration* is used with default values f the host application does not override and configuration settings.  Next, override the message by adding the following code within the Program class of the WebApiHost:
 
 ```bash
-nano ./WebApiHost/Startup.cs
+nano ./WebApiHost/Program.cs
 ```
 
 ```C#
-public void ConfigureServices(IServiceCollection services)
-{
-    services.CompositeContainer(Configuration, new SerilogExtendedLogger())
+// ..
 
-        // Register Additional Plugins Here:
+// Add Plugins to the Composite-Container:
+builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger()) 
+    .AddPlugin<CorePlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .InitPluginConfig((HelloWorldConfig config) => config.SetMessage("is anyone home?"))
+    .Compose();
 
-        .AddPlugin<CorePlugin>()
-        .AddPlugin<AppPlugin>()
-        .AddPlugin<WebApiPlugin>()
-
-        .InitPluginConfig((HelloWorldConfig config) => config.SetMessage("is anyone home?"))
-
-        .Compose();
-
-    services.AddControllers();
-}
+// ..
 ```
 
 The above code calls the *InitPluginConfig* method passing a delegate of the Plug-in Configuration to be initialized.  Run the WebApiHost service again and verify that the message has changed.
@@ -382,32 +410,49 @@ dotnet run
 Often one plug-in will extend another by setting information on a configuration of the plug-in being extended.  For example, the *NetFusion.RabbitMQ* plug-in extends the base pipeline provided by the *NetFusion.Messaging* plug-in by adding a *IMessagePublisher* implementation to the *MessageDispatchConfig* as follows:
 
 ```C#
-public static class CompositeBuilderExtensions
+namespace NetFusion.RabbitMQ.Plugin
 {
-    public static ICompositeContainerBuilder AddRabbitMq(this ICompositeContainerBuilder composite)
+    public class RabbitMqPlugin : PluginBase
     {
-        return composite
-            .AddSettings()
-            .AddMessaging()
-            .AddPlugin<RabbitMqPlugin>()
-            .InitPluginConfig<MessageDispatchConfig>(config => 
-                config.AddPublisher<RabbitMqPublisher>());
+        public override string PluginId => "2B389655-E790-4D30-B19C-C06AB8096C6A";
+        public override PluginTypes PluginType => PluginTypes.CorePlugin;
+        public override string Name => "NetFusion: RabbitMQ";
+        
+        public RabbitMqPlugin()
+        {
+            AddConfig<RabbitMqConfig>();
+            
+            AddModule<BusModule>();
+            AddModule<PublisherModule>();
+            AddModule<SubscriberModule>();
+        }
+    }
+    
+    public static class CompositeBuilderExtensions
+    {
+        // Adds the RabbitMQ plugin to the composite application.
+        public static ICompositeContainerBuilder AddRabbitMq(this ICompositeContainerBuilder composite)
+        {
+            return composite
+                .AddSettings()
+                .AddMessaging()
+                .AddPlugin<RabbitMqPlugin>()
+                
+                // Extend the base messaging pipeline by adding the RabbitMqPublisher.
+                .InitPluginConfig<MessageDispatchConfig>(config => 
+                    config.AddPublisher<RabbitMqPublisher>());
+        }
     }
 }
 ```
 
-Note that in the above code, the *RabbitMq Plug-in first adds any dependent plug-ins (Settings and Messaging) to the composite-container.  This is followed by adding the RabbitMQ plug-in (RabbitMqPlugin).  Lastly, the plug-in obtains the *MessageDispatchConfig* of the messaging plug-in and adds the *RabbitMqPublisher* to the base messaging pipeline.  This is how the *RabbitMQ* plug-in integrates and extends the base messaging pipeline.
-
-## Notes
-
-* The last topic within the Bootstrap section provides more practical examples of how Plug-in Modules can be used.
-* Additional methods that can be overridden during the bootstrap process will be discussed in upcoming topics.
+Note that in the above code, the *RabbitMq* Plug-in first adds any dependent plug-ins (Settings and Messaging) to the composite-container.  This is followed by adding the RabbitMQ plug-in (RabbitMqPlugin).  Lastly, the plug-in obtains the *MessageDispatchConfig* of the messaging plug-in and adds the *RabbitMqPublisher* to the messaging pipeline.  This is how the *RabbitMQ* plug-in integrates and extends the base messaging pipeline.
 
 ## Next Steps
 
 Next, the concepts of *Plug-in Services* and *Known Plug-in Types* will be discussed.  Plug-in services allows plug-ins to easily reference and consume services provided by other plug-in modules.  Know Plug-in Types provided a very simple way of saying:
 
-* "Find me all types, within all registered plug-ins, implementing IMessageWriter and provide instances.
+* "Find me all types, within all registered plug-ins, implementing IWidget and provide instances.
 
 
 

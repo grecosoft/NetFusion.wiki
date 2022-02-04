@@ -9,7 +9,7 @@
 dotnet add package NetFusion.Serilog
 ```
 
-The last section showed a partial log written when the Web Application was bootstrapped.  The first phase of the NetFusion bootstrap executes before the dependency-injection container is created and can't inject the *ILogger* interface.  Therefore, the bootstrap process logs to an IExtendedLogger implementation passed to the *CompositeContainer* extension method.  The last section specified the *NullExtendedLogger* logger as follows:
+The last section showed a partial log written when the Web Application was bootstrapped.  The first phase of the NetFusion bootstrap executes before the dependency-injection container is created so an instance of *ILogger* can't be injected.  Therefore, the bootstrap process logs to an IExtendedLogger implementation passed to the *CompositeContainer* extension method.  The last section specified the *NullExtendedLogger* logger as follows:
 
 ``` C#
 // Add Plugins to the Composite-Container:
@@ -51,7 +51,7 @@ dotnet add ./WebApiHost/WebApiHost.csproj package Serilog.Sinks.Seq
 nano ./WebApiHost/Program.cs
 ```
 
-After completing the above 5 steps, the *Program.cs* file will now be as follows:
+After completing the above 5 steps, the *Program.cs* file will be as follows:
 
 ```C#
 using App.Component.Plugin;
