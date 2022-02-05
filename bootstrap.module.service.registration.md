@@ -3,13 +3,13 @@
 | NuGet Packages | NetFusion.Bootstrap                                       |
 | -------------- | --------------------------------------------------------- |
 | Types          | PluginModule, IServiceCollection(Microsoft), ITypeCatalog |
-| Sample Code    | NetFusion-Examples/Examples/Source/Bootstrap              |
+| Sample Code    | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/Bootstrap) |
 
 *NetFusion* allows Plug-in Modules to register service components with Microsoft's *IServiceCollection*.  Services are added by overriding  base methods provided by the *PluginModule* parent class.  Similar to the other based *PluginModule* methods, the registration methods are called in a specific order.  This topic will review the provided registration methods and when each one should be used.
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) The registration of service components within modules allows the Startup class to remain void of large amounts of registrations.  Also, the NetFusion plug-in architecture allows for easy code reuse between microservices since all service registration details are encapsulated within a plug-in's modules.  Having all registrations contained within a plug-in, does not require the developer of the consuming microservice to understand the details of how the services should be registered.  
+![IMAGE](./img/lightbulb-icon.png) The registration of service components within modules allows the host's Program class to remain void of large amounts of registrations.  Also, the NetFusion plug-in architecture allows for easy code reuse between microservices since all service registration details are encapsulated within a plug-in's modules.  Having all registrations contained within a plug-in, does not require the developer of the consuming microservice to understand the details of how the services should be registered.  
 
 ---
 
@@ -23,13 +23,13 @@ This section will discuss each of the available base registration methods that c
 | ScanForServices             | This method allows a plug-in to register service components for types matching a specified criteria instead of manual registration.  A reference to *ITypeCatalog* is passed and used to select types to be added Microsoft's *IServiceCollection*.  The *ITypeCatalog* has methods accepting a predicate having a type passed to which the delegate returns true if the type matches the needed criteria.  All types matching the predicate are added the the DI Container using the specified scope.  Any services registered within this method, will override services registered within the *RegisterDefaultServices* method. |
 | RegisterServices        | This is the last registration method called and passed a reference to *IServiceCollection*. Any services registered within this method override any registrations made in the above two methods, |
 
- When the *ScanForServices* method is overridden to search for types to register as services, the type of plug-in in which the module resides is taken into account.  
+When the *ScanForServices* method is overridden to search for types to register as services, the type of plug-in in which the module resides is taken into account.  
 
 | Plug-in Type | Plug-in Types Searched                                       |
 | ------------ | ------------------------------------------------------------ |
-| Core         | The *ITypeCatalog* passed to the *ScanForServices* method is populated with types from all registered plug-ins.  This is by design since core plug-ins provide reusable infrastructure implementations used by all types of plug-ins.  For example, the *NetFusion.MongoDB* plug-in can be used by application and other core plug-ins to implement their functionality. |
+| Core         | The *ITypeCatalog* passed to the *ScanForServices* method is populated with types from all registered plug-ins.  This is by design since core plug-ins provide reusable infrastructure implementations used by all types of plug-ins. |
 | Application  | Since application plug-ins implement application-specific business logic and not reusable services to other plug-ins, the *ITypeCatalog* passed to the *ScanForServices* method is only populated with types from registered application plug-ins and the host plug-in. |
-| Host         | There is only one host plug-in and is located within the process started to execute the microservice.  A Host plug-in is considered a specific type of application plug-in.  Therefore, the *ITypeCatalog* passed to the ScanForServices method is only populated with types from registered application plug-ins and types contained within itself. |
+| Host         | There is only one host plug-in and is located within the process started to execute the microservice.  A Host plug-in is considered a specific type of application plug-in.  Therefore, the *ITypeCatalog* passed to the ScanForServices method is only populated with types contained within itself. |
 
 ### Registering Default Services
 
@@ -182,9 +182,13 @@ dotnet run
 
 ![IMAGE](./img/composite-app/override-service-registration.png)
 
+If you examine the log entry for the Application Compontent within SEQ, you will see that the IValidNumbers service was registered:
+
+![IMAGE](./img/composite-app/service-registeration-log.png)
+
 ### Scanning Plug-ins for type Registrations
 
-This example shows scanning for types implementing a specific interface and registering them within the Service Collection.  Create the following interface within the *Core.Component* project for which concrete types can be derived and discovered:
+This example shows scanning for types implementing a specific interface and registering them within the Service Collection.  Create the following interface within the *Core.Component* project for which concrete types can be derived and registered:
 
 ```bash
 nano ./Core.Component/INumberGenerator.cs
@@ -301,6 +305,8 @@ namespace Core.Component.Plugin
     }
 }
 ```
+
+The following will create a Web controller that will inject instances of the registered *INumberGenerator* serivces and returns a list of all the generated numbers from all registred generators:
 
 ```bash
 nano ./WebApiHost/Controllers/GeneratorController.cs
