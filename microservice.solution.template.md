@@ -2,7 +2,7 @@
 
 To increase developer productivity, a custom project template has been created similar to Microsoft's *webapi* template.  However, this template will create a solution consisting of the following projects:
 
-* __Domain__: Contains the application's domain model.
+* __Domain__: Contains the application's domain model and logic.
 * __App__:  Contains the application business services, event-handlers, command-handlers, and query-handlers.
 * __Infra__: Contains any classes that are implementation specific such as repositories or calls to external services.
 * __WebApi__: The host application providing a REST Api.
@@ -66,41 +66,6 @@ If the solution was for *manufacturing*, the following would be examples:
 * Mfg.Quality
 * Mfg.Shipping
 
-## Test Controller
-
-The generated solution contains a WebApi controller that will return the application's composite log.  The composite log is a structure that can be serialized to JSON showing the plug-in details from which a microservice is composed.  Following sections will discuss the concept of a plug-in and how one is coded.  This controller can be used to test the proper running of the service.  **NOTE:  In a production service, this controller should be removed or have authorization applied.**
-
-```C#
-using System;
-using Microsoft.AspNetCore.Mvc;
-using NetFusion.Bootstrap.Container;
-
-namespace Accounting.Audit.WebApi.Controllers
-{
-    /// <summary>
-    /// Example controller returning the a detailed log describing
-    /// the plugins from which the application was composed.
-    /// </summary>
-    [ApiController, Route("api/composite")]
-    public class CompositeController : ControllerBase
-    {
-        private readonly ICompositeApp _compositeApp;
-
-        public CompositeController(ICompositeApp compositeApp)
-        {
-            _compositeApp = compositeApp ??
-                throw new ArgumentNullException(nameof(compositeApp));
-        }
-
-        [HttpGet("log")]
-        public IActionResult GetLog()
-        {
-            return Ok(_compositeApp.Log);
-        }
-    }
-}
-```
-
 ## Run the Web Host
 
 If the web host is not currently running, complete the following within the *Accounting.Audit* directory:
@@ -113,7 +78,7 @@ dotnet run
 
 ![IMAGE](./img/tools/service.running.console.png)
 
-Next, issue a HTTP GET to the following URL:  http://localhost:6200/api/composite/log
+Next, issue a HTTP GET to the following URL:  http://localhost:6200/mgt/composite/log
 
 The following is an example executing the URL:
 
@@ -128,8 +93,6 @@ Make sure that the service is not currently running outside of Docker as discuss
 ```bash
 docker-compose up -d
 ```
-
-![IMAGE](./img/tools/docker-compose-output.png)
 
 After this command is executed, the created Docker image can be seen by running the following command:
 
@@ -155,7 +118,7 @@ Below you will see the docker image and also the corresponding running container
 
 ![IMAGE](./img/tools/vscode.docker.png)
 
-Requesting the http://localhost:6200/api/composite/log will again show the composite log for the Microservice running as a Docker container.
+Requesting the http://localhost:6200/mgt/composite/log will again show the composite log for the Microservice running as a Docker container.
 
 The following command can be executed to stop and remove the created container:
 
