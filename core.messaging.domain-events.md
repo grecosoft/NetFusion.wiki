@@ -1,6 +1,6 @@
 # Messaging - Domain Events
 
-The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  Domain events are used to notify other components within the same service or other microservices of a change to the state managed by the microservice.
+The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  Domain events are used to notify other components of a change to the state managed by the microservice.
 
 ---
 
@@ -89,11 +89,11 @@ nano ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
 using System;
 using System.Threading.Tasks;
 using Demo.Domain.Commands;
-using Demo.Domain.Events;
 using Demo.Domain.Entities;
-using Demo.Domain.Adapters;
 using System.Linq;
 using NetFusion.Messaging;
+using Demo.App.Adapters;
+using Demo.Domain.Events;
 
 namespace Demo.App.Handlers
 {
@@ -106,8 +106,8 @@ namespace Demo.App.Handlers
             IMessagingService messaging,
             IRegistrationDataAdapter adapter)
         {
-            _messaging = messaging;
              _adapter = adapter;
+            _messaging = messaging;
         }
 
         [InProcessHandler]
@@ -142,7 +142,7 @@ namespace Demo.App.Handlers
         }
 
         private Task NotifyPassedRegistration(
-            RegistrationStatus status, 
+            RegistrationStatus status,
             RegisterAutoCommand command)
         {
             if (status.IsSuccess)
@@ -156,13 +156,13 @@ namespace Demo.App.Handlers
         }
 
         private Task NotifyFailedRegistration(
-            RegistrationStatus status, 
+            RegistrationStatus status,
             RegisterAutoCommand command)
         {
             if (!status.IsSuccess)
             {
                 var failedEvent = new RegistrationFailedEvent(
-                    status.ReferenceNumber, 
+                    status.ReferenceNumber,
                     command.Make, command.Model,
                     command.Year);
 
@@ -265,7 +265,7 @@ namespace Demo.App.Services
 
 As for command handlers, a domain-event handler can be synchronous or asynchronous.  The second event handler shows an example of an asynchronous handler by issuing a HTTP request.
 
-Invoke the controller to verify that the above two services are called based on the status of the registration.  The below will also show the detailed log if an exception were to happen in one of the event handlers.
+Invoke the controller to verify the above two services are called based on the status of the registration.  The below will also show the detailed log if an exception were to happen in one of the event handlers.
 
 The following shows an example of submitting a request resulting in the publishing of the passed domain-event:
 
@@ -278,7 +278,9 @@ dotnet run
 
 When verbose logging is enabled, the Messaging Plug-in logs detailed information about the published domain-event and the handlers:
 
-![image](./img/messaging/domainevent.passed.log.png)
+![image](./img/messaging/domainevent.passed.log1.png)
+
+![image](./img/messaging/domainevent.passed.log2.png)
 
 Next, submit a request that will result in the publishing of a failed domain-event:
 
@@ -286,7 +288,9 @@ Next, submit a request that will result in the publishing of a failed domain-eve
 
 The following shows the corresponding log:
 
-![image](./img/messaging/domainevent.failed.log.png)
+![image](./img/messaging/domainevent.failed.log1.png)
+
+![image](./img/messaging/domainevent.failed.log2.png)
 
 Lastly, submit a request that will result in an exception being thrown from an event handler:
 

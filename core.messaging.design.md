@@ -25,10 +25,10 @@ Plugin module responsible for locating all *IMessageConsumer* concrete classes a
 
 ## IMessageEnricher
 
-Interface implemented by a class that is invoked and passed the published message.  Implementations can set common property values on all messages consistently from a central location.  Since all derived messages support *IAttributedEntity*, a set of dynamic properties can be associated with all messages without having to define static properties.   For example, the below are two default enrichers:
+Interface implemented by a classes responsible for adding key/value pairs to a passed message.  Implementations can set common property values on all messages consistently from a central location.  For example, the below are two default enrichers:
 
-* ***DatePublishedEnricher***:  Adds a dynamic property with the date the message was published.  
-* ***CorrelationEnricher***:  Adds a GUID value used to identify the message.
+* ***DatePublishedEnricher***:  Adds a key/value with the date the message was published.  
+* ***CorrelationEnricher***:  Adds a GUID key/value used to identify the message.
 
 ## MessageEnricherModule
 

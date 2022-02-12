@@ -1,6 +1,6 @@
 # Messaging - Commands
 
-The *IMessagingService* interface is used to send *Commands*.  Commands are used to update the state managed by a microservice.  The processing of a command can also result in a domain-event being published to notify other microservices of the change.   For in-process command consumers, the command handler can be either synchronous or asynchronous.  
+The *IMessagingService* interface is used to send *Commands*.  Commands are used to update the state managed by a microservice.  The processing of a command can also result in domain-events being published to notify other components of the change.   For in-process command consumers, the command handler can be either synchronous or asynchronous.  
 
 ---
 
@@ -10,7 +10,7 @@ The *IMessagingService* interface is used to send *Commands*.  Commands are used
 
 ## Publishing Commands (Synchronous Handler)
 
-The first example will be publishing a command to a consumer having a synchronous message handler.  Note that these examples provide more than the typical *HelloWorld* example.
+The first example will be publishing a command to a consumer having a synchronous message handler.  Note that these examples provide more than the typical *HelloWorld* example!
 
 Messages derive from interfaces and base classes defined within the *NetFusion.Messaging.Types* assembly. Commands are often part of an application's domain.  For this reason, these examples place the commands within the *Demo.Domain* project.  Add the corresponding *NuGet* package to the *Demo.Domain* project if not already present:
 
@@ -197,6 +197,24 @@ namespace Demo.WebApi.Controllers
 
             return Ok(status);
         }
+
+        [HttpPost("auto")]
+        public async Task<IActionResult> RegisterAuto([FromBody] AutoRegistrationModel model)
+        {
+            var command = new RegisterAutoCommand(
+                model.Make,
+                model.Model,
+                model.Year,
+                model.State);
+
+            var status = await _messaging.SendAsync(command);
+            if (!status.IsSuccess)
+            {
+                return BadRequest("Registration Failed");
+            }
+
+            return Ok(status);
+        }
     }
 }
 ```
@@ -210,17 +228,27 @@ dotnet run
 
 ![image](./img/messaging/command.sync.request.png)
 
-When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.  Also, if an exception is raised, a detailed log of the command's execution and exception details are logged.  This will be demonstrated in the next section.
+When debug logging is enabled, the Messaging Plug-in logs detailed information about the sent commands and the consumer processing the command.  Also, if an exception is raised, a log of the command's execution and exception details are logged.  This will be demonstrated in the next section.  The following shows the initial log written when the message is published:
 
-![image](./img/messaging/command.sync.log.png)
+![IMAGE](img/messaging/command-dispatch-log.png)
 
-It should also be be noted that even though the command's handler was synchronous, the *Send* command on the *IMessagingService* is still asynchronous.  This allows the implementation of the command handler to change overtime without having to refactor the caller.  Also, if a command is handled synchronous or asynchronous, should not be the concern of the caller.  This allows the caller to be loosely coupled to the message consumer.
+Next, a logs are written by each message-publisher configured to deliver the message when published.  We have only configured in-process messaging so the *InProcessMessagePublisher* will write a log showing the details of how the message will be delivered.  In this case, the log shows the details of the component that will handle the command.
+
+![IMAGE](img/messaging/command-publisher-log.png)
+
+Lastly, for command message types, the result of the command is logged:
+
+![IMAGE](img/messaging/command-result-log.png)
+
+To view logs for the delivery of a specific message, the CorrelationId property can be used. 
+
+It should also be noted that even though the command's handler was synchronous, the *Send* command on the *IMessagingService* is still asynchronous.  This allows the implementation of the command handler to change overtime without having to refactor the caller.  Also, if a command is handled synchronous or asynchronous, should not be the concern of the caller.  This allows the caller to be loosely coupled to the message consumer.
 
 ## Publishing Commands (Asynchronous Handler)
 
-This example shows a command being handled by an asynchronous consumer method.  This example will create a new command that is based on the same result type as the previous example.  This will allow the examples to be separate from one another.  The command handler will invoke a URL to download a JSON file containing data used when processing the command.
+This example shows a command being handled by an asynchronous consumer method.  This example will create a new command that is based on the same result type as the previous example.  The command handler will invoke a URL to download a JSON file containing data used when processing the command.
 
-Create a command named *RegisterAutoCommand* within the *Command* directory of the *Demo.Domain* project:
+Create a command named *RegisterAutoCommand* within the *Commands* directory of the *Demo.Domain* project:
 
 ```bash
 cd ../../
@@ -255,17 +283,16 @@ namespace Demo.Domain.Commands
 }
 ```
 
-The command handler will inject and instance of the *IRegistrationDataAdapter* which will be implemented by a component loading the data from the Internet.
+The command handler will inject the *IRegistrationDataAdapter* contract implemented by a component loading the data from the Internet.
 
-Create this interface within the *Demo.Domain* project as follows:
+Create this class within the *Demo.Domain* project as follows:
 
 ```bash
-mkdir ./src/Components/Demo.Domain/Adapters
-nano ./src/Components/Demo.Domain/Adapters/AutoInfo.cs
+nano ./src/Components/Demo.Domain/Entities/AutoInfo.cs
 ```
 
 ```C#
-namespace Demo.App.Adapters
+namespace Demo.Domain.Entities
 {
     public class AutoInfo
     {
@@ -276,11 +303,14 @@ namespace Demo.App.Adapters
 }
 ```
 
+Then add the following contract to the *Demo.App* project:
+
 ```bash
-nano ./src/Components/Demo.Domain/Adapters/IRegistrationDataAdapter.cs
+nano ./src/Components/Demo.App/Adapters/IRegistrationDataAdapter.cs
 ```
 
 ```C#
+using Demo.Domain.Entities;
 using System.Threading.Tasks;
 
 namespace Demo.App.Adapters
@@ -295,16 +325,17 @@ namespace Demo.App.Adapters
 Implement this interface within the *Demo.Infra* project:
 
 ```bash
-nano ./src/Components/Demo.Infra/RegistrationDataAdapter.cs
+nano ./src/Components/Demo.Infra/Adapters/RegistrationDataAdapter.cs
 ```
 
 ```C#
 using System.Linq;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Demo.App.Adapters;
+using Demo.Domain.Entities;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
-using Demo.Domain.Adapters;
 
 namespace Demo.Infra.Adapters
 {
@@ -325,14 +356,16 @@ namespace Demo.Infra.Adapters
             var httpClient = new HttpClient();
 
             HttpResponseMessage response = await httpClient.GetAsync(
-                @"https://raw.githubusercontent.com/grecosoft/NetFusion/master/examples/data/valid_autos.json");
+                @"https://raw.githubusercontent.com/grecosoft/NetFusion-Examples/master/Examples/Data/valid_autos.json");
 
             response.EnsureSuccessStatusCode();
             string responseBody = await response.Content.ReadAsStringAsync();
 
             _logger.LogDebug(responseBody);
 
-            var data = JsonConvert.DeserializeObject<AutoRegDataResponse>(responseBody);
+            var data = JsonSerializer.Deserialize<AutoRegDataResponse>(responseBody, 
+                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+
             return data.AutoInfo.Where(a => a.Year == forYear).ToArray();
         }
 
@@ -355,7 +388,8 @@ nano ./src/Components/Demo.Infra/Plugin/Modules/AdapterModule.cs
 ```
 
 ```C#
-using Demo.Domain.Adapters;
+using Demo.App.Adapters;
+using Demo.Infra.Adapters;
 using Microsoft.Extensions.DependencyInjection;
 using NetFusion.Bootstrap.Plugins;
 
@@ -378,20 +412,20 @@ nano ./src/Components/Demo.Infra/Plugin/InfraPlugin.cs
 ```
 
 ```C#
-using Demo.Infra.Plugin.Modules;
 using NetFusion.Bootstrap.Plugins;
+using Demo.Infra.Plugin.Modules;
 
 namespace Demo.Infra.Plugin
 {
     public class InfraPlugin : PluginBase
     {
-        public override string PluginId => "ABF99168-CFD0-4B7E-9704-4094C26FD019";
+        public override string PluginId => "29dcf4db-064a-479b-bac5-a8e5dcced5ac";
         public override PluginTypes PluginType => PluginTypes.AppPlugin;
         public override string Name => "Infrastructure Application Component";
 
         public InfraPlugin() {
             AddModule<RepositoryModule>();
-            AddModule<AdapterModule>(); // Add this line
+            AddModule<AdapterModule>();     // Add this line
 
             Description = "Plugin component containing the application infrastructure.";
         }
@@ -410,9 +444,9 @@ using System;
 using System.Threading.Tasks;
 using Demo.Domain.Commands;
 using Demo.Domain.Entities;
-using Demo.Domain.Adapters;
 using System.Linq;
 using NetFusion.Messaging;
+using Demo.App.Adapters;
 
 namespace Demo.App.Handlers
 {
@@ -514,14 +548,10 @@ dotnet run
 
 ![image](./img/messaging/command.async.request.png)
 
-When verbose logging is enabled, the Messaging Plug-in logs detailed information about the sent command and the consumer processing the command.
-
-![image](./img/messaging/command.async.log.png)
-
 Next, submit a request containing an invalid value to trigger an exception so the content of the log can be viewed:
 
 ![image](./img/messaging/command.async.error.request.png)
 
 The following shows the detailed error log:
 
-![image](./img/messaging/command.async.error.log.png)
+![image](./img/messaging/command-error-log.png)

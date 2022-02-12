@@ -5,17 +5,17 @@ Message publishers are responsible for delivering messages to consumers.  There 
 | NuGet Package | NetFusion.Messaging                                       |
 | ------------- | --------------------------------------------------------- |
 | Types         | MessagePublisher, IntegrationTypes, MessageDispatchConfig |
-| SampleCode    | NetFusion-Examples/Source/CQRS                            |
+| SampleCode    | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/CQRS/src) |
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)By default, the *InProcessMessage* publisher is registered and is responsible for delivering messages to subscribers contained within the same process as the publisher.  This is the publisher used by the messaging code examples shown thus far.
+![IMAGE](./img/lightbulb-icon.png)By default, the *InProcessMessage* publisher is registered and responsible for delivering messages to subscribers contained within the same process as the publisher.  This is the publisher used by the messaging code examples shown thus far.
 
 ---
 
 Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Redis*, and/or *Azure Service Bus*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
 
-The following code shows clearing all default message publishers and manually adding a publisher used for demonstration.  The demonstration publisher simply logs the correlation ID of the message and the message serialized to JSON.
+The following code shows clearing all default message publishers and manually adding a custom publisher.  The example publisher simply logs the correlation ID of the message and the message serialized to JSON.
 
 Create the following message publisher:
 
@@ -35,7 +35,7 @@ using NetFusion.Messaging.Types.Contracts;
 
 namespace Demo.Infra
 {
-    public class ExamplePublisher : MessagePublisher
+    public class ExamplePublisher : IMessagePublisher
     {
         private readonly ILogger<ExamplePublisher> _logger;
         public IntegrationTypes IntegrationType => IntegrationTypes.Internal;
@@ -59,36 +59,34 @@ namespace Demo.Infra
 Next, add the *ExamplePublisher* to the bootstrap configuration using the *MessageDispatchConfig* plug-in configuration as follows:
 
 ``` bash
-nano ./src/Demo.WebApi/Startup.cs
+nano ./src/Demo.WebApi/Program.cs
 ```
 
 ```C#
-public void ConfigureServices(IServiceCollection services)
-{
-    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
+// ..
 
-        .AddSettings()
-        .AddMessaging()
+// Add Plugins to the Composite-Container:
+builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddMessaging()
 
-        .InitPluginConfig<MessageDispatchConfig>(config =>
-        {
-            config.ClearPublishers();
-            config.AddPublisher<ExamplePublisher>();
-        })
+    .InitPluginConfig<MessageDispatchConfig>(config =>
+    {
+        config.ClearPublishers();
+        config.AddPublisher<ExamplePublisher>();
+    })
 
-        .AddPlugin<InfraPlugin>()
-        .AddPlugin<AppPlugin>()
-        .AddPlugin<DomainPlugin>()
-        .AddPlugin<WebApiPlugin>()
-        .Compose();
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Compose();
 
-    services.AddControllers(); 
-}
+// ..
 ```
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) **NOTE:**  *After running this example, make sure that the call to clear any registered providers and adding the example provider are removed or commented out.  If not, other examples will not correctly function.*
+![IMAGE](./img/lightbulb-icon.png) **NOTE:**  *After running this example, make sure that the call to clear any registered publishers and adding the example publisher are removed or commented out.  If not, other examples will not correctly function.*
 
 ---
 
@@ -165,3 +163,7 @@ curl http://localhost:5000/api/messaging/extensions/new-customer
 Then verify that the log message recorded by the example publisher is written to the console:
 
 ![image](./img/messaging/publisher.console.log.png)
+
+If the Bootstrap logs are expanded for the Messaging Plugin to display the MessageDispatchModule logs, a child collection lists all the found message Publishers and which ones are configured:
+
+![IMAGE](img/messaging/configured.publishers.log.png)
