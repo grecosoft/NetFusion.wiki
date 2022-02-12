@@ -12,7 +12,7 @@ The *IMessagingService* interface is used to dispatch Queries.  For in-process c
 | -------------- | ------------------------------------------------------------ |
 | Registration   | services.CompositeAppBuilder().AddMessaging().Compose();     |
 | Types          | IMessagingService, Query<>, IQueryConsumer, [InProcessHandler] |
-| Sample Source  | NetFusion-Examples/Examples/Source/CQRS                      |
+| Sample Source  | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/CQRS/src) |
 
 ## NuGet Packages
 
@@ -26,30 +26,21 @@ The query pattern is implemented within the following NuGet packages:
 
 The query implementation is based on the CQRS (Command Query Responsibility Segregation) pattern.  This pattern suggests that it is beneficial to have actions that modify the state of an application separate from querying of the application state.  The rational is the process for updating an application's state is usually more involved and requires steps not necessary for querying.  This allows querying of the application's state to be more efficient and not necessarily dependent on the loading of complete domain-models.  This allows the query implementation to utilize more efficient methods of accessing the data.
 
-The use of queries will be illustrated by providing code examples.  The code within this section assumes a solution created by running the Microservice template as a starting point.  If a project has not been created, complete the following:  [Creating New Microservice](./microservice.solution.template). Or the solution within the following repository directory can be used as a starting point:
-
-* *NetFusion-Examples/Examples/Source/Demo*
-
 ## Bootstrap Configuration
 
-For queries to be dispatched, the messaging plug-in must be added to the composite-container.  The following shows adding of the plug-in within the WebApi project's *Startup* class:
+For queries to be dispatched, the messaging plug-in must be added to the composite-container.  The following shows adding of the plug-in within the WebApi project's *Program* class:
 
 ```C#
 public void ConfigureServices(IServiceCollection services)
-{
-    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
+// Add Plugins to the Composite-Container:
+builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddMessaging()
 
-        .AddSettings()
-        .AddMessaging()
-
-        .AddPlugin<InfraPlugin>()
-        .AddPlugin<AppPlugin>()
-        .AddPlugin<DomainPlugin>()
-        .AddPlugin<WebApiPlugin>()
-        .Compose();
-
-    services.AddControllers();
-}
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Compose();
 ```
 
 ## Example
@@ -107,11 +98,11 @@ namespace Demo.Domain.Queries
 This example will download the data to be queried from the Internet.  Create the following adapter to download the data:
 
 ```bash
-nano ./src/Components/Demo.Domain/Adapters/AutoSalesInfo.cs
+nano ./src/Components/Demo.Domain/Entities/AutoSalesInfo.cs
 ```
 
 ```C#
-namespace Demo.App.Adapters
+namespace Demo.Domain.Entities
 {
     public class AutoSalesInfo
     {
@@ -124,14 +115,15 @@ namespace Demo.App.Adapters
 }
 ```
 
-The following contract represents a call to an external data-data source:
+The following contract represents a call to an external data-source:
 
 ```bash
-nano ./src/Components/Demo.Domain/Adapters/ISalesDataAdapter.cs
+nano ./src/Components/Demo.App/Adapters/ISalesDataAdapter.cs
 ```
 
 ```C#
 using System.Threading.Tasks;
+using Demo.Domain.Entities;
 
 namespace Demo.App.Adapters
 {
@@ -145,16 +137,17 @@ namespace Demo.App.Adapters
 The following adapter class implements the adapter interface by invoking an external URL and converts the response into the *AutoSalesInfo* class contained within the domain:
 
 ``` bash
-nano ./src/Components/Demo.Infra/SalesDataAdapter.cs
+nano ./src/Components/Demo.Infra/Adapters/SalesDataAdapter.cs
 ```
 
 ```C#
 using System.Linq;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Demo.App.Adapters;
+using Demo.Domain.Entities;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
-using Demo.Domain.Adapters;
 
 namespace Demo.Infra.Adapters
 {
@@ -182,7 +175,9 @@ namespace Demo.Infra.Adapters
 
             _logger.LogDebug(responseBody);
 
-            var data = JsonConvert.DeserializeObject<InventoryResponse>(responseBody);
+            var data = JsonSerializer.Deserialize<InventoryResponse>(responseBody, 
+                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase 			  });
+            
             return data.SalesInfo.Where(s => s.Make == make && s.Year == year).ToArray();
         }
 
@@ -233,7 +228,7 @@ nano ./src/Components/Demo.App/Handlers/AutoSalesHandler.cs
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Demo.Domain.Adapters;
+using Demo.App.Adapters;
 using Demo.Domain.Entities;
 using Demo.Domain.Queries;
 using NetFusion.Messaging;
@@ -286,7 +281,6 @@ nano ./src/Demo.WebApi/Controllers/InventoryController.cs
 ```
 
 ```C#
-using System.Threading.Tasks;
 using Demo.Domain.Entities;
 using Demo.Domain.Queries;
 using Microsoft.AspNetCore.Mvc;
@@ -326,9 +320,13 @@ dotnet run
 Test the dispatching of the query by invoking the WebApi method as follows:
 ![image](./img/messaging/query.request.png)
 
-The following shows the verbose log written when a query is dispatched:
+The following shows the debug log written when a query is dispatched:
 
 ![image](./img/messaging/query.log.png)
+
+After the query is dispatched, a log entry is also written displaying its corresponding result:
+
+![image](./img/messaging/query.log.result.png)
 
 The next example sends a request that will result in a server side exception.  The details of the log are also shown:
 

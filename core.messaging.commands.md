@@ -158,7 +158,6 @@ nano ./src/Demo.WebApi/Controllers/RegistrationController.cs
 ```
 
 ```C#
-using System.Threading.Tasks;
 using Demo.Domain.Commands;
 using Demo.WebApi.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -301,6 +300,7 @@ namespace Demo.Domain.Entities
         public int Year { get; set;}
     }
 }
+
 ```
 
 Then add the following contract to the *Demo.App* project:
@@ -336,6 +336,7 @@ using System.Threading.Tasks;
 using Demo.App.Adapters;
 using Demo.Domain.Entities;
 using Microsoft.Extensions.Logging;
+
 
 namespace Demo.Infra.Adapters
 {
@@ -447,6 +448,7 @@ using Demo.Domain.Entities;
 using System.Linq;
 using NetFusion.Messaging;
 using Demo.App.Adapters;
+using Demo.Domain.Events;
 
 namespace Demo.App.Handlers
 {

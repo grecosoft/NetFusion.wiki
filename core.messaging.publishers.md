@@ -103,12 +103,12 @@ using NetFusion.Messaging.Types;
 
 namespace Demo.Domain.Events
 {
-    public class RegistrationDomainEvent : DomainEvent
+    public class NewCustomerDomainEvent : DomainEvent
     {
         public string FirstName { get; }
         public string LastName { get; }
 
-        public RegistrationDomainEvent(string firstName, string lastName)
+        public NewCustomerDomainEvent(string firstName, string lastName)
         {
             FirstName = firstName;
             LastName = lastName;
@@ -124,7 +124,6 @@ nano ./src/Demo.WebApi/Controllers/ExtensionsController.cs
 ```
 
 ```C#
-using System.Threading.Tasks;
 using Demo.Domain.Events;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
@@ -145,7 +144,7 @@ namespace Demo.WebApi.Controllers
         [HttpGet ("new-customer")]
         public Task TestPublisher()
         {
-            var registration = new RegistrationDomainEvent("Lisa", "Smith");
+            var registration = new NewCustomerDomainEvent("Lisa", "Smith");
             return _messaging.PublishAsync(registration);
         }
     }

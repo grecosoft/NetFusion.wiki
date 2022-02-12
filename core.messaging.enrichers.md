@@ -73,6 +73,32 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
 
 ---
 
+Add the following domain-event:
+
+``` bash
+nano ./src/Demo.Domain/Events/NewCustomerDomainEvent.cs
+```
+
+``` C#
+using NetFusion.Messaging.Types;
+
+namespace Demo.Domain.Events
+{
+    public class NewCustomerDomainEvent : DomainEvent
+    {
+        public string FirstName { get; }
+        public string LastName { get; }
+
+        public NewCustomerDomainEvent(string firstName, string lastName)
+        {
+            FirstName = firstName;
+            LastName = lastName;
+        }
+    }
+}
+
+```
+
 Add the following test controller:
 
 ``` bash
@@ -100,7 +126,7 @@ namespace Demo.WebApi.Controllers
         [HttpGet ("new-customer")]
         public Task TestPublisher()
         {
-            var registration = new RegistrationDomainEvent("Lisa", "Smith");
+            var registration = new NewCustomerDomainEvent("Lisa", "Smith");
             return _messaging.PublishAsync(registration);
         }
     }

@@ -1,12 +1,12 @@
 # Queries Filters
 
-Query filters provide extension points that can be invoked before a query is dispatched and after the result is returned from the query consumer.  This allows code to be injected for altering the query before it is sent to the consumer or before the result is returned.
+Query filters provide extension points invoked before a query is dispatched and after the result is returned from the query consumer.  This allows code to be injected for altering the query before it is sent to the consumer or before the result is returned.
 
 | NuGet Packages | NetFusion.Messaging                                      |
 | -------------- | -------------------------------------------------------- |
 | Registration   | services.CompositeAppBuilder().AddMessaging().Compose(); |
 | Types          | QueryDispatchConfig, IPreQueryFilter, IPostQueryFilter   |
-| Sample Code    | NetFusion-Examples/Examples/Source/CQRS                  |
+| Sample Code   |  [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/CQRS/src) |
 
 A query filter is a class implementing one or both of the below interfaces:
 
@@ -67,14 +67,11 @@ namespace Demo.Infra
         IPreQueryFilter,
         IPostQueryFilter
     {
-        private ITimestamp _queryWithTimestamp;
-
         public Task OnPreExecuteAsync(IQuery query)
         {
             if (query is ITimestamp timestamp)
             {
                 timestamp.CurrentDate = DateTime.UtcNow;
-                _queryWithTimestamp = timestamp;
             }
 
             return Task.CompletedTask;
@@ -82,12 +79,11 @@ namespace Demo.Infra
 
         public Task OnPostExecuteAsync(IQuery query)
         {
-            if (_queryWithTimestamp == null) return Task.CompletedTask;
-
-            if (query.Result is IAttributedEntity attributed)
+            if (query is ITimestamp timestamp && query.Result is IAttributedEntity attributed)
             {
-                attributed.Attributes.Values.DayOfWeek = _queryWithTimestamp.CurrentDate.DayOfWeek;
+                attributed.Attributes.Values.DayOfWeek = timestamp.CurrentDate.DayOfWeek;
             }
+            
             return Task.CompletedTask;
         }
     }
@@ -117,7 +113,6 @@ namespace Demo.Domain.Queries
         }
 
         public DateTime CurrentDate { get; set; }
-        public string Message { get; set; }
     }
 }
 ```
@@ -128,7 +123,8 @@ nano ./src/Components/Demo.Domain/Queries/SensorReading.cs
 
 ```C#
 using System.Collections.Generic;
-using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
+using Destructurama.Attributed;
 using NetFusion.Base.Entity;
 
 namespace Demo.Domain.Queries
@@ -143,7 +139,7 @@ namespace Demo.Domain.Queries
         public double MinValue { get; set; }
         public double MaxValue { get; set; }
 
-        [IgnoreDataMember]
+        [NotLogged, JsonIgnore]
         public IEntityAttributes Attributes { get; }
 
         public IDictionary<string, object> AttributeValues
@@ -162,18 +158,25 @@ nano ./src/Components/Demo.App/Handlers/TimestampHandler.cs
 ```
 
 ```C#
-using System;
 using Demo.Domain.Queries;
+using Microsoft.Extensions.Logging;
 using NetFusion.Messaging;
 
 namespace Demo.App.Handlers
 {
     public class TimestampHandler : IQueryConsumer
     {
+        private readonly ILogger _logger;
+        
+        public TimestampHandler(ILogger<TimestampHandler> logger)
+        {
+            _logger = logger;
+        }
+        
         [InProcessHandler]
         public SensorReading When(QuerySensorData query)
         {
-            Console.WriteLine($"Reading Device: {query.DeviceId}");
+            _logger.LogDebug($"Query Time: {query.CurrentDate}");
 
             return new SensorReading
             {
@@ -190,7 +193,6 @@ nano ./src/Demo.WebApi/Controllers/QueryFilterController.cs
 ```
 
 ```C#
-using System.Threading.Tasks;
 using Demo.Domain.Queries;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
@@ -210,7 +212,7 @@ namespace Demo.WebApi.Controllers
         }
 
         [HttpGet("devices/{deviceId}/data")]
-        public async Task<IActionResult> ReadSensorData([FromQuery]string deviceId)
+        public async Task<IActionResult> ReadSensorData([FromRoute]string deviceId)
         {
             var query = new QuerySensorData(deviceId);
             var reading = await _messaging.DispatchAsync(query);
@@ -226,32 +228,27 @@ namespace Demo.WebApi.Controllers
 }
 ```
 
-Lastly, within the Startup class, add the query filter to the *QueryDispatchConfig* as follows:
+Lastly, within the Program class, add the query filter to the *QueryDispatchConfig* as follows:
 
 ```bash
-nano ./src/Demo.WebApi/Startup.cs
+nano ./src/Demo.WebApi/Program.cs
 ```
 
 ```C#
-public void ConfigureServices(IServiceCollection services)
-{
-    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
-        .AddSettings()
-        .AddMessaging()
+// Add Plugins to the Composite-Container:
+builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddMessaging()
 
-        .InitPluginConfig<QueryDispatchConfig>(c =>
-            {
-               c.AddFilter<TimeQueryFilter>();
-            })
+    .InitPluginConfig<QueryDispatchConfig>(c =>
+    {
+        c.AddFilter<TimeQueryFilter>();
+    })
 
-        .AddPlugin<InfraPlugin>()
-        .AddPlugin<AppPlugin>()
-        .AddPlugin<DomainPlugin>()
-        .AddPlugin<WebApiPlugin>()
-        .Compose();
-
-    services.AddControllers(); 
-}
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Compose();
 ```
 
 Test the filter by running the WebApi process and invoking the API:
@@ -263,6 +260,10 @@ dotnet run
 
 ![IMAGE](./img/messaging/query.filter.result.png)
 
+The following shows the complete log:
+
+![IMAGE](img/messaging/query.filter.log.png)
+
 ## Summary
 
-Query filters allow code that applies to a category of queries to be centrality located and eliminates the need to invoked the logic manually before and after the execution of the query.
+Query filters allow code that applies to a category of queries that is centrality located and eliminates the need to invoke the logic manually before and after the execution of the query.
