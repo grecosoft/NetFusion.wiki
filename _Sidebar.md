@@ -23,7 +23,6 @@
   * [Overview](./core.settings.overview)
 * **Health Checks**
   * [Overview](core.health.checks)
-
 * **CQRS**
   * ***Messaging*** 
     [(Design)](./core.messaging.design)
