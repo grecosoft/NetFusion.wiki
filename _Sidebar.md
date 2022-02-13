@@ -7,21 +7,22 @@
 ## NetFusion-Core
 
 * **Bootstrap**
-	[(Design)](./bootstrap.design)
-	* [Overview](bootstrap.overview)
-	* [Plugins](bootstrap.plugins)
-	* [Builder](bootstrap.builder)
-	* [Logging](bootstrap.logging)
-	* ***Modules***
+  [(Design)](./bootstrap.design)
+  * [Overview](bootstrap.overview)
+  * [Plugins](bootstrap.plugins)
+  * [Builder](bootstrap.builder)
+  * [Logging](bootstrap.logging)
+  * ***Modules***
       * [Initialization](bootstrap.module.initialization)
       * [Services](bootstrap.module.services)
       * [Known-Types](bootstrap.module.knowntypes)
       * [Service Registration](bootstrap.module.service.registration)
       * [Logging](bootstrap.module.logging)
       * [Execution](bootstrap.module.execution)
-  
 * **Settings**
   * [Overview](./core.settings.overview)
+* **Health Checks**
+  * [Overview](core.health.checks)
 
 * **CQRS**
   * ***Messaging*** 
@@ -35,10 +36,8 @@
     [(Design)](./core.query.design)
     * [Queries Overview](./core.queries.overview)
     * [Query Filters](./core.queries.filters)
-
 * **Validation**
   * [Overview](./base.validation.overview)
-
 * **Mappings**
   * [Overview](./base.mapping.overview)
 
