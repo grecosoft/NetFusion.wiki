@@ -6,10 +6,10 @@ The *NetFusion.AzureServiceBus* plug-in provides the publishing and receiving of
 | -------- | ------------------------------------------------------------ |
 | Registrations | services.CompositeAppBuilder().AddAzureServiceBus().Compose(); |
 | Types | NamespaceRegistryBase, IMessageConsumer, [QueueSubscription], [TopicSubscription], [RpcQueueSubscription], IMessagingService |
-|Sample Code | NetFusion-Examples/Examples/Source/ServiceBus<br />NetFusion-Examples/Examples/Source/ServiceBusSubscriber |
+|Sample Code | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/ServiceBus) |
 
 ```bash
-dotnet add package NetFusion.AzureServiceBus
+dotnet add package NetFusion.Azure.ServiceBus
 ```
 
 ---
@@ -18,7 +18,7 @@ dotnet add package NetFusion.AzureServiceBus
 
 ---
 
-The *NetFusion.Azure.ServiceBus* plug-in extends the main messaging pipeline defined by the core *NetFusion.Messaging* plug-in. When a *NetFusion* based microservice bootstraps, the *ServiceBus* plug-in adds an implementation of the *IMessagePublisher* interface to the collection of processors invoked when a message is published. All messages, regardless of the implementation technology used to deliver the message, are published by injecting the *IMessagingService* contract into a dependent component such as a WebApi controller.
+The *NetFusion.Azure.ServiceBus* plug-in extends the main messaging pipeline defined by the core *NetFusion.Messaging* plug-in. When a *NetFusion* based microservice bootstraps, the *ServiceBus* plug-in adds an implementation of the *IMessagePublisher* interface to the collection of *Publishers* invoked when a message is published. All messages, regardless of the implementation technology used to deliver the message, are published by injecting the *IMessagingService* contract into a dependent component such as a WebApi controller.
 
 As with all other messaging delivery plug-ins, the *ServiceBus* plug-in allows for easy configuration of different messaging pattern exchanges between publishers and consumers. The plug-in when bootstrapped, finds all topic, queue, and subscription definitions to be created and issues commands to the *ServiceBus REST Management Api*. 
 

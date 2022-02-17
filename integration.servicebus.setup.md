@@ -26,30 +26,29 @@ The Publishing WebApi has component projects for each of the following:  Domain,
 ``` batch
 dotnet add ./src/Components/Demo.App/Demo.App.csproj package NetFusion.Azure.ServiceBus
 dotnet add ./src/Components/Demo.Domain/Demo.Domain.csproj package NetFusion.Messaging.Types
-dotnet add ./src/Demo.Subscriber/Subscriber.csproj package NetFusion.Azure.ServiceBus
+dotnet add ./src/Demo.Subscriber/Demo.Subscriber.csproj package NetFusion.Azure.ServiceBus
 ```
 
-Next, invoke the *AddAzureSerivceBus* method on the composite containers of both the Publisher and Subscribing host applications.  This code is found in the *Setup.cs* file of the Publisher and the *Program.cs* file of the Subscribing console application.
+Next, invoke the *AddAzureSerivceBus* method on the composite containers of both the Publisher and Subscribing host applications.  This code is found in the *Program.cs* file of the Publisher and the *Program.cs* file of the Subscribing console application.
 
 ```bash
-nano ./src/Demo.WebApi/Startup.cs
+nano ./src/Demo.WebApi/Program.cs
 ```
 
 ```C#
-public void ConfigureServices(IServiceCollection services, new SerilogExtendedLogger())
-{
-    services.CompositeContainer(_configuration, new NullExtendedLogger())
-        .AddSettings()
-        .AddAzureServiceBus() // Add this line...
+//..
 
-        .AddPlugin<InfraPlugin>()
-        .AddPlugin<AppPlugin>()
-        .AddPlugin<DomainPlugin>()
-        .AddPlugin<WebApiPlugin>()
-        .Compose();
+// Add Plugins to the Composite-Container:
+builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddAzureServiceBus()  // <-- Add this line
 
-    services.AddControllers();
-}
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Compose();
+
+//..
 ```
 
 ```bash
@@ -68,8 +67,8 @@ IHost host = new HostBuilder().ConfigureServices((hostContext, services) =>
 
 After configuring an Azure Service Bus Namespace within the next section, the only remaining steps are:
 
-* Add the connection string to the Azure Service Bus Namespace to the host application sitting files.
-* Create Commands and Domain-Events and specify the Queues and Topics to which they should be sent.
+* Add the connection string to the Azure Service Bus Namespace to the host application setting files.
+* Create Commands / Domain-Events and specify the Queues and Topics to which they should be sent.
 * Subscribe to the Queues and Topics to receive messages. 
 
 ## Azure Service Bus

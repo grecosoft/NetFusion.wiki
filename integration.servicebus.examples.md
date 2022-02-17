@@ -75,7 +75,7 @@ This example shows sending a Command to a Subscriber defined queue where the Pub
 
 #### <u>Subscribing Service</u> (ServiceBusSubscriber)
 
-The Subscriber will define the Command and Queue for the business need it chooses to provide to other Publishing application services.  Within the *Commands* directory of the *Demo.Subscriber,* create the following class representing the command other Microservices should send:
+The Subscriber will define the Command and Queue for the business need it provides to other Publishing application services.  Within the *Commands* directory of the *Demo.Subscriber,* create the following class representing the command other Microservices should send:
 
 ```bash
 mkdir ./src/Demo.Subscriber/Commands
@@ -99,7 +99,7 @@ namespace Demo.Subscriber.Commands
 }
 ```
 
-After defining the command, a Queue will be defined on which the command will be received.  Update the *NamespaceRegistry* class defined above to reflect the following:
+After defining the command, a Queue will be defined on which the command will be received.  Update the *NamespaceRegistry* class defined above to the following:
 
 ```bash
 nano ./src/Demo.Subscriber/NamespaceRegistry.cs
@@ -112,7 +112,7 @@ using NetFusion.Azure.ServiceBus.Namespaces;
 namespace Demo.Subscriber
 {
     public class NamespaceRegistry : NamespaceRegistryBase
-    {
+    { 
         public NamespaceRegistry() : base("netfusion-demo") { }
 
         protected override void OnDefineNamespace()
@@ -344,6 +344,7 @@ nano ./src/Demo.Subscriber/AutoProcessing.cs
 
 ``` C#
 using System;
+using System.Threading.Tasks;
 using Demo.Subscriber.Commands;
 using NetFusion.Azure.ServiceBus.Subscriber;
 using NetFusion.Common.Extensions;
@@ -354,11 +355,13 @@ namespace Demo.Subscriber
     public class AutoProcessing : IMessageConsumer
     {
         [QueueSubscription("netfusion-demo", "car-fax-report")]
-        public CarFaxUpdateResult OnUpdateReport(UpdateCarFaxReport command)
+        public async Task<CarFaxUpdateResult> OnUpdateReport(UpdateCarFaxReport command)
         {
             Console.WriteLine(command.ToIndentedJson());
 
             var reportId = Guid.NewGuid().ToString();
+
+            await Task.Delay(TimeSpan.FromSeconds(10));
             
             return new CarFaxUpdateResult
             {
@@ -429,7 +432,7 @@ namespace Demo.Domain.Commands
 }
 ```
 
-Notice how the Publisher defines the command as not have an associated response type and that the *CarFaxUpdateResult* derives from Message.  While not a strict requirement of the implementation, this shows how the original command does not have an immediately expected response.
+Notice how the Publisher defines the command as not having an associated response type and that the *CarFaxUpdateResult* derives from Message.  While not a strict requirement of the implementation, this shows how the original command does not have an immediately expected response.
 
 Next, update the *NamespaceRegistry* class to contain the following:
 
@@ -460,7 +463,7 @@ namespace Demo.Infra
 }
 ```
 
-The above specifies when a *UpdateCarFaxReport* command is sent, it should be delivered to the *car-fax-report* queue.  In addition, after the subscribing service completes updated the report, the publishing service expects a correlated response send to the *car-fax-updates* queue.  The last additional step, not needed in the prior scenario, is to subscribe a local C# method to the response queue by adding the following class:
+The above specifies when a *UpdateCarFaxReport* command is sent, it should be delivered to the *car-fax-report* queue.  In addition, after the subscribing service completes updated the report, the publishing service expects a correlated response sent to the *car-fax-updates* queue.  The last additional step, not needed in the prior scenario, is to subscribe a local C# method to the response queue by adding the following class:
 
 ```bash
 nano ./src/Components/Demo.App/Services/CarFaxResponsesHandler.cs
@@ -746,7 +749,7 @@ namespace Demo.Domain.Events
         public decimal ListedPrice { get; set; }
         public string Realtor { get; set; }
         public int SquareFeet { get; set; }
-        public int ZipCode { get; set; }
+        public string ZipCode { get; set; }
         public string Zip { get; set; }
     }
 }
