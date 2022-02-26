@@ -1067,3 +1067,12 @@ namespace Demo.Subscriber
 Next run one instance of the Publishing service and two instances of the Subscription service.  Then post data to the WebApi route to test.  Notice that when the domain-event is published, it will be delivered to both running subscribing services.
 
 ![IMAGE](./img/servicebus/scenario4-fanout.png)
+
+## Message Properties
+
+When publishing a message to Azure Service Bus, the Service Bus message has properties used  to control how the message is handled.  NetFusion provides IMessage extension methods that can be used to set the following values used by Azure Service Bus:
+
+* **MessageId**: Set by the *CorrelationEnricher* if registered (automatically registered by the Messaging Plugin unless removed.)
+* **CorrelationId**:  Set by the *CorrelationEnricher* if registered (automatically registered by the Messaging Plugin unless removed.)
+* **TimeToLive**: Determine how long the message will remain within a queue if not processed,
+* **Subject**:  Allows the publisher to indicate the purpose of the message to the subscriber. 
