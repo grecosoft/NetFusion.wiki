@@ -1,4 +1,4 @@
-# RabbitMq - Topic Exchanges
+# Topic Exchanges
 
 A topic message exchange is based on a string value consisting of a pattern used to determine the associated queues to which the message should be delivered.  Domain-events are published to topic exchanges and are often used for microservice integration.  The values within the *RouteKey* are often based on property values of the associated domain-event.
 
@@ -16,169 +16,254 @@ For example, the following could be a *RouteKey* for a domain-event used to upda
 
 For the above example route-key, the following are valid matching patterns:  
 
-* VW.\*.2017
+* VW.\*.2017 (all 2017 VW models)
 * VW.AllTrack.\* (for all years of the same make and model)
 
 ![IMAGE](./img/rabbitmq/topic_exchange.png)
 
-The following is an example of a domain-event:
+---
 
-```bash
-nano ./src/Components/Demo.Domain/Events/AutoSalesCompleted.cs
-```
+![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer .  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
 
-```C#
-using NetFusion.Messaging.Types;
+---
 
-namespace Demo.Domain.Events
-{
-    public class AutoSaleCompleted : DomainEvent
-    {
-        public string Make { get; set; }
-        public string Model { get; set; }
-        public int Year { get; set; }
-        public string Color { get; set; }
-        public bool IsNew { get; set; }
-    }
-}
-```
+### Define Domain-Event
 
-Using the sample application as a reference, this class is contained within the *Events* directory of the *Demo.Domain* project.
-
-## Publisher
-
-***Before starting, add the application settings and needed project NuGet packages shown within the RabbitMQ Overview section if not already completed.***
-
-For the above domain-event, the publisher defines a registry indicating the exchange to which it should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call to the *DefineTopicExchange* method:
-
-```bash
-nano ./src/Components/Demo.Infra/ExchangeRegistry.cs
-```
-
-```C#
-using Demo.App.DomainEvents;
-using NetFusion.RabbitMQ.Publisher;
-
-namespace Demo.Infra
-{
-    public class ExchangeRegistry : ExchangeRegistryBase
-    {
-        protected override void OnRegister()
-        {
-            DefineTopicExchange<AutoSaleCompleted>("CompletedAutoSales", "testBus");
-        }
-    }
-}
-```
-
-This indicates that when the *AutoSaleCompleted* domain event is published, it should be sent to the "CompletedAutoSales" exchange defined on the broker referenced by the "testBus" application configuration setting.
-
-The following is an example of the domain-event being published from an WebApi controller:
-
-```bash
-nano ./src/Demo.WebApi/Controllers/SampleTopicController.cs
-```
-
-```bash
-using System;
-using System.Threading.Tasks;
-using Demo.Domain.Events;
-using Microsoft.AspNetCore.Mvc;
-using NetFusion.Messaging;
-using NetFusion.Messaging.Types.Attributes;
-
-namespace Demo.WebApi.Controllers
-{
-    [Route("api/[controller]")]
-    [ApiController]
-    public class SampleTopicController : ControllerBase
-    {
-        private readonly IMessagingService _messaging;
-
-        public SampleTopicController(
-            IMessagingService messaging)
-        {
-            _messaging = messaging ?? throw new ArgumentNullException(nameof(messaging));
-        }
-
-        [HttpPost("auto/sales")]
-        public Task RecordAutoSale([FromBody]AutoSaleCompleted salesCompleted)
-        {
-            salesCompleted.SetRouteKey(
-                salesCompleted.Make,
-                salesCompleted.Model,
-                salesCompleted.Year);
-
-            return _messaging.PublishAsync(salesCompleted);
-        }
-    }
-}
-```
-
-## Subscriber
-
-Subscribing Microservices declare message handlers for domain-events that are of interest.  When defining the message handler, the *TopicQueueAttribute* is used to specify the pattern for the binding.  The *TopicQueueAttribute* is used to specify the following:
-
-* The name used to identify the broker configuration on which the queue should be created.
-* The name of the queue to be created that will be bound to the message handler.
-* The associated exchange name.
-* The pattern, based on the *RouteKey* value, used to determine which messages should be placed within the queue when delivered to the exchange.
-
-Define the event that will be used by the subscriber's event handlers:
-
-```
-nano ./src/Demo.Subscriber/Events/AutoSalesCompleted.cs
-```
+Add the following domain-event class to the Examples.RabbitMQ.Domain/Events directory:
 
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.Subscriber.Events
+namespace Examples.RabbitMQ.Domain.Events;
+
+public class AutoSaleCompleted : DomainEvent
 {
-    public class AutoSaleCompleted : DomainEvent
+    public string Make { get; }
+    public string Model { get; }
+    public int Year { get; }
+    public string? Color { get; init; }
+    public bool? IsNew { get; init; }
+
+    public AutoSaleCompleted(string make, string model, int year)
     {
-        public string Make { get; set; }
-        public string Model { get; set; }
-        public int Year { get; set; }
-        public string Color { get; set; }
-        public bool IsNew { get; set; }
+        Make = make;
+        Model = model;
+        Year = year;
     }
 }
 ```
 
-The following shows two different event handlers being specified for the same queue but for different patterns:
+### Define Exchange (Publishing Microservice)
 
-```bash 
-nano ./src/Demo.Subscriber/SampleTopicHandler.cs
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *AutoSalesCompleted* domain-event is published that it should be delivered to the *CompletedAutoSales* topic exchange:
+
+``` C#
+protected override void OnDefineEntities()
+{
+    DefineExchange<AutoSaleCompleted>(exchange =>
+    {
+        exchange.ExchangeType = ExchangeType.Topic;
+        exchange.ExchangeName = "CompletedAutoSales";
+        exchange.AlternateExchangeName = "NonRouted_CompletedAutoSales";
+        exchange.WhenDomainEvent(m => m.Make != "Yugo");
+        exchange.RouteKey( m => $"{m.Make}.{m.Model}.{m.Year}");
+    });
+}
 ```
 
-```C#
+The above routing completes the following:
+
+- Creates a topic exchange named CompletedAutoSales
+- Specifies that the value of the route key should consist of a pattern containing the value of the Make, Model, and Year. 
+- Specifies a predicate so any published domain-event that is an Yugo will not be delivered to the exchange.
+
+### Define Subscription (Subscribing Microservice)
+
+The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange having a matching routing pattern.  Define the following handler:
+
+``` C#
 using System;
-using Demo.Subscriber.Events;
+using Examples.RabbitMQ.Domain.Events;
 using NetFusion.Common.Extensions;
-using NetFusion.Messaging;
-using NetFusion.RabbitMQ.Subscriber;
 
-namespace Demo.Subscriber
+namespace Examples.RabbitMQ.App.Handlers;
+
+public class AutoSalesHandler
 {
-    public class SampleTopicHandler : IMessageConsumer
+    public void OnGermanAutoSales(AutoSaleCompleted completedSale)
     {
-        [TopicQueue("testBus", "GermanAutosSales", "CompletedAutoSales",
-            "VW.*.2017", "BMW.*.2018")]
-        public void GermanAutoSales(AutoSaleCompleted completedSale)
-        {
-            Console.WriteLine(completedSale.ToIndentedJson());
-        }
-
-        [TopicQueue("testBus", "AmericanAutosSales", "CompletedAutoSales",
-            "Chevy.*.2017", "Buick.*.2019")]
-        public void AmericanAutoSales(AutoSaleCompleted completedSale)
-        {
-            Console.WriteLine(completedSale.ToIndentedJson());
-        }
+        Console.WriteLine(nameof(OnGermanAutoSales));
+        Console.WriteLine(completedSale.ToIndentedJson());
+    }
+    
+    public void OnAmericanAutoSales(AutoSaleCompleted completedSale)
+    {
+        Console.WriteLine(nameof(OnAmericanAutoSales));
+        Console.WriteLine(completedSale.ToIndentedJson());
     }
 }
 ```
+
+Define the following routes to dispatch the received domain-events to the above handler methods when received a specific queue:
+
+``` C#
+using EasyNetQ.Topology;
+using Examples.RabbitMQ.App.Handlers;
+using Examples.RabbitMQ.Domain.Events;
+using NetFusion.Integration.RabbitMQ;
+
+namespace Examples.RabbitMq.Infra;
+
+public class RabbitMqBusRouter : RabbitMqRouter
+{
+    public RabbitMqBusRouter() : base("testBus")
+    {
+    }
+
+    protected override void OnDefineEntities()
+    {
+        SubscribeToExchange<AutoSaleCompleted>("CompletedAutoSales",
+            new[] {"VW.*.2017", "BMW.*.2018" },
+            route =>
+            {
+                route.ToConsumer<AutoSalesHandler>(c => c.OnGermanAutoSales,
+                    meta =>
+                    {
+                        meta.QueueName = "GermanAutosSales";
+                    });
+            });
+        
+        SubscribeToExchange<AutoSaleCompleted>("CompletedAutoSales",
+            new[] {"Chevy.Corvette.*", "Buick.*.2019" },
+            route =>
+            {
+                route.ToConsumer<AutoSalesHandler>(c => c.OnAmericanAutoSales,
+                    meta =>
+                    {
+                        meta.QueueName = "AmericanAutosSales";
+                    });
+            });
+    }
+}
+```
+
+### Define Api Model
+
+Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/Models
+
+``` C#
+using System.ComponentModel.DataAnnotations;
+
+namespace Examples.RabbitMQ.WebApi.Models;
+
+public class AutoSalesModel
+{
+    [Required] public string Make { get; set; } = string.Empty;
+    [Required] public string Model { get; set; } = string.Empty;
+    [Required] public string Color { get; set; } = string.Empty;
+    public int Year { get; set; } 
+    public bool IsNew { get; set; }
+}
+```
+
+### Define Api Controller
+
+``` bash
+[HttpPost("auto/sales")]
+public async Task<IActionResult> AutoSales(AutoSalesModel model)
+{
+    if (!ModelState.IsValid)
+    {
+        return BadRequest(ModelState);
+    }
+
+    var domainEvent = new AutoSaleCompleted(model.Make, model.Model, model.Year)
+    {
+        Color = model.Color,
+        IsNew = model.IsNew
+    };
+
+    await _messaging.PublishAsync(domainEvent);
+    return Ok();
+}
+```
+
+## Execute Example
+
+Complete the following to run the example microservice and send a HTTP Post method to the example controller:
+
+### Execute Microservice
+
+``` bash
+cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+dotnet run
+```
+
+### Send Requests
+
+Post the following requests to:  http://localhost:5000/api/example/properties/sold
+
+``` Json
+{
+    "make": "BMW",
+    "model": "850",
+    "year": 2018,
+    "color": "Red",
+    "isNew": false
+}
+```
+
+![IMAGE](./img/rabbitmq/topic.exchange.post.bmw.png)
+
+![IMAGE](./img/rabbitmq/topic.exchange.german.png)
+
+``` json
+{
+    "make": "Chevy",
+    "model": "Corvette",
+    "year": 2030,
+    "color": "White",
+    "isNew": true
+}
+```
+
+![IMAGE](./img/rabbitmq/topic.exchange.post.chevy.png)
+
+![IMAGE](./img/rabbitmq/topic.exchange.american.png)
+
+### RabbitMQ Configurations
+
+Since the *IsAutoCreateEnabled* configuration property was set within the *Program.cs* file when bootstrapping the microservice, the specified exchange and queues are automatically created:
+
+![IMAGE](./img/rabbitmq/topic.created.exchange.png)
+
+![IMAGE](./img/rabbitmq/topic.created.queue.german.png)
+
+![IMAGE](./img/rabbitmq/topic.created.queue.american.png)
+
+
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)When the CompletedAutoSales exchange was created, the *AlternateExchangeName* was set to *NonRouted_CompletedAutoSales*.  When a domain-event is published and can't be delivered to any of the bound queues with a matching Route Key pattern, it will be send to this exchange.  A queue with the same name is created and bound to the exchange to store and non-delivered messages.
+
+---
+
+To test non-delivered messages being delivered to the alternate exchange/queue, post the following:
+
+``` json
+{
+    "make": "Honda",
+    "model": "Accord",
+    "year": 2021,
+    "color": "Silver",
+    "isNew": false
+}
+```
+
+The following shows that the queue now contains one message:
+
+![IMAGE](./img/rabbitmq/topic.queue.non-routed.png)
 
 ## Notes
 
@@ -187,54 +272,3 @@ namespace Demo.Subscriber
 * Multiple patterns can be specified for a single handler/queue binding.
 * The route key patterns can be specified externally within the application configuration.
 
-## Example
-
-Then following shows an example posting a domain event with two client subscribers executing.  Note how the messages are delivered round-robin between the two instances.
-
-* Start the WebApi service:
-
-```bash
-cd ./src/Demo.WebApi
-dotnet run
-```
-
-* Start both subscribing clients:
-
-```bash
-cd ./src/Demo.Subscriber
-dotnet run
-```
-
-```bash
-cd ./src/Demo/Demo.Subscriber
-dotnet run
-```
-
-* Use an HTTP client to issue a POST.
-* View the messages being delivered to each of the clients round-robin.
-
-Following is the example data posted to the controller:
-
-![IMAGE](./img/rabbitmq/topic.exchange.post.png)
-
-The following shows the exchanges and queues created within RabbitMQ for this example.
-
-Following are the details of the created topic exchange:
-
-![IMAGE](./img/rabbitmq/topic.created.exchange.png)
-
-And the following are the list of created queues on the exchange with their associated details:
-
-![IMAGE](./img/rabbitmq/topic.created.queues.png)
-
-The following is the queue defined for German brands:
-
-![IMAGE](./img/rabbitmq/topic.german.queue.png)
-
-And the following is the queue defined for American brands:
-
-![IMAGE](./img/rabbitmq/topic.american.queue.png)
-
-The following shows two clients running and messaging being round-robin between them:
-
-![IMAGE](./img/rabbitmq/topic.running.clients.gif)
