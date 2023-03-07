@@ -1,4 +1,4 @@
-# RabbitMq - Direct Exchanges
+# Direct Exchanges
 
 A direct message exchange is based on a string value comparison used to determine the associated queues to which the message should be delivered.  Domain-Events are published to direct exchanges and are often used for microservice integration.  
 
@@ -6,7 +6,7 @@ Note that this is very similar to a topic exchange but the string value is not b
 
 ## Overview
 
-Domain events published to direct exchanges are often used for microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, define queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
+Domain events published to direct exchanges are often used for microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, defines queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
 
 ---
 
@@ -18,161 +18,237 @@ For example, the following could be a *RouteKey* for a domain-event used to upda
 
 ![IMAGE](./img/rabbitmq/direct_exchange.png)
 
-The following is an example of a domain-event.  Note that for this example, the domain-event will be directly bound to the posted HTTP state and published.  The route-key will be specified within the Web controller.  This is a developer decision, however, most resources suggest making domain-events non-mutable.
 
-```bash
-nano ./src/Components/Demo.Domain/Events/PropertySold.cs
-```
 
-```C#
+---
+
+![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer .  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
+
+---
+
+### Define Domain-Event
+
+Add the following domain-event class to the Examples.RabbitMQ.Domain/Events directory:
+
+``` C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.Domain.Events
+namespace Examples.RabbitMQ.Domain.Events;
+
+public class PropertySold : DomainEvent
 {
-    public class PropertySold : DomainEvent
+    public string Address { get; }
+    public string City { get; }
+    public string State { get; }
+    public string Zip { get; }
+    public decimal AskingPrice { get; init; }
+    public decimal SoldPrice { get; init; }
+
+    public PropertySold(string address, string city, string state, string zip)
     {
-        public string Address { get; set; }
-        public string City { get; set; }
-        public string State { get; set; }
-        public string Zip { get; set; }
-        public decimal AskingPrice { get; set; }
-        public decimal SoldPrice { get; set; }
+        Address = address;
+        City = city;
+        State = state;
+        Zip = zip;
     }
 }
 ```
 
-Using the sample application as a reference, this class is contained within the events directory of the *Demo.Domain* project.
+### Define Exchange (Publishing Microservice)
 
-## Publisher
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *PropertySold* domain-event is published that it should be delivered to the *RealEstate* direct exchange:
 
-***Before starting, add the application settings and needed NuGet packages shown within the RabbitMQ Overview section if not already completed.***
-
-For the above domain-event, the publisher defines a registry indicating the exchange to which the domain-event should be published.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following direct exchange declaration:
-
-```bash
-nano ./src/Components/Demo.Infra/ExchangeRegistry.cs
-```
-
-```C#
-using Demo.Domain.Events;
-using NetFusion.RabbitMQ.Publisher;
-
-namespace Demo.Infra
+``` C#
+DefineExchange<PropertySold>(exchange =>
 {
-    public class ExchangeRegistry : ExchangeRegistryBase
-    {
-        protected override void OnRegister()
-        {
-            DefineDirectExchange<PropertySold>("RealEstate", "testBus");
-        }
-    }
-}
+    exchange.ExchangeType = ExchangeType.Direct;
+    exchange.ExchangeName = "RealEstate";
+    exchange.RouteKey(e => e.State);
+    exchange.WhenDomainEvent(e => e.Zip != "15068");
+});
 ```
 
-This indicates that when the *PropertySold* domain event is published, it should be sent to the "RealEstate" exchange defined on the broker referenced by the "testBus" application configuration settings.
+The above routing completes the following:
 
-The following is an example of the domain-event being published from an WebApi controller:
+- Creates a direct exchange named RealEstate
+- Specifies that the value of the state property should be used as the route key
+- Specifies a predicate so any published domain-event with a zip code of 15068 will not be delivered to the exchange.
 
-```bash
-nano ./src/Demo.WebApi/Controllers/SampleDirectController.cs
-```
+### Define Subscription (Subscribing Microservice)
 
-```C#
+The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange having a matching routing key(s).  Define the following handler:
+
+``` C#
 using System;
+using System.Threading;
 using System.Threading.Tasks;
-using Demo.Domain.Events;
+using Examples.RabbitMQ.Domain.Events;
+using NetFusion.Common.Extensions;
+
+namespace Examples.RabbitMQ.App.Handlers;
+
+public class RealEstateHandler
+{
+    public async Task OnNorthEastProperty(PropertySold domainEvent, CancellationToken token)
+    {
+        Console.WriteLine(nameof(OnNorthEastProperty));
+        
+        await Task.Delay(TimeSpan.FromMilliseconds(1), token);
+        Console.WriteLine(domainEvent.ToIndentedJson());
+        
+        token.ThrowIfCancellationRequested();
+    }
+    
+    public void OnSouthEastProperty(PropertySold domainEvent, CancellationToken token)
+    {
+        Console.WriteLine(nameof(OnSouthEastProperty));
+        Console.WriteLine(domainEvent.ToIndentedJson());
+    }
+}
+```
+
+Define the following routes to dispatch the received domain-events to the above handler methods when received a specific queue:
+
+``` C#
+protected override void OnDefineEntities()
+{
+    SubscribeToExchange<PropertySold>("RealEstate", 
+        new []{ "CT", "NY", "NH", "ME" }, 
+        route => route.ToConsumer<RealEstateHandler>(
+            c => c.OnNorthEastProperty,
+            queue =>
+            {
+                queue.QueueName = "NorthEastProperties";
+            }));
+
+    SubscribeToExchange<PropertySold>("RealEstate", 
+        new []{ "NC", "SC", "FL" }, 
+        route => route.ToConsumer<RealEstateHandler>(
+            c => c.OnSouthEastProperty,
+            queue =>
+            {
+                queue.QueueName = "SouthEastProperties";
+            }));
+}
+```
+
+### Define Api Model
+
+Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/Models
+
+``` C#
+using System.ComponentModel.DataAnnotations;
+
+namespace Examples.RabbitMQ.WebApi.Models;
+
+public class PropertySoldModel
+{
+    [Required] public string Address { get; set; } = string.Empty;
+    [Required] public string City { get; set; } = string.Empty;
+    [Required] public string State { get; set; } = string.Empty;
+    [Required] public string Zip { get; set; } = string.Empty;
+    
+    public decimal AskingPrice { get; init; }
+    public decimal SoldPrice { get; init; }
+}
+```
+
+### Define Api Controller
+
+``` C#
+using Examples.RabbitMQ.Domain.Events;
+using Examples.RabbitMQ.WebApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
-using NetFusion.Messaging.Types.Attributes;
 
-namespace Demo.WebApi.Controllers
+namespace Examples.RabbitMq.WebApi.Controllers;
+
+[ApiController, Route("api/[controller]")]
+public class ExampleController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class SampleDirectController : ControllerBase
+    private readonly IMessagingService _messaging;
+
+    public ExampleController(IMessagingService messaging)
     {
-        private readonly IMessagingService _messaging;
+        _messaging = messaging;
+    }
 
-        public SampleDirectController(
-            IMessagingService messaging)
+    [HttpPost("properties/sold")]
+    public async Task<IActionResult> PropertySold(PropertySoldModel model)
+    {
+        if (!ModelState.IsValid)
         {
-            _messaging = messaging ?? throw new ArgumentNullException(nameof(messaging));
+            return BadRequest(ModelState);
         }
 
-        [HttpPost("property/sales")]
-        public Task RecordPropertySale([FromBody]PropertySold propertyEvent)
+        var domainEvent = new PropertySold(model.Address, model.City, model.State, model.Zip)
         {
-            propertyEvent.SetRouteKey(propertyEvent.State);
-            return _messaging.PublishAsync(propertyEvent);
-        }
+            AskingPrice = model.AskingPrice,
+            SoldPrice = model.SoldPrice
+        };
+
+        await _messaging.PublishAsync(domainEvent);
+        return Ok();
     }
 }
 ```
 
-## Subscriber
+## Execute Example
 
-Subscribing Microservices declare message handlers for the domain-events that are of interest.  When defining the message handler, the *DirectQueueAttribute* is used to specify the route-key(s) used with the binding.  The *DirectQueueAttribute* is used to specify the following:
+Complete the following to run the example microservice and send a HTTP Post method to the example controller:
 
-* The name used to identify the broker configuration on which the queue should be created.
-* The name of the queue to be created that will be bound to the message handler.
-* The associated exchange name.
-* The value of the *RouteKey(s)* used to determine which messages should delivered to the queue when published to the exchange.
+### Execute Microservice
 
-The following shows two different event handlers being specified for the same exchange but for different queues bound by a set of route-key values:
-
-```bash
-mkdir ./src/Demo.Subscriber/Events
-nano ./src/Demo.Subscriber/Events/PropertySold.cs
+``` bash
+cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+dotnet run
 ```
 
-```C#
-using NetFusion.Messaging.Types;
+### Send Requests
 
-namespace Demo.Subscriber.Events
+Post the following requests to:  http://localhost:5000/api/example/properties/sold
+
+``` JSON
 {
-    public class PropertySold : DomainEvent
-    {
-        public string Address { get; set; }
-        public string City { get; set; }
-        public string State { get; set; }
-        public string Zip { get; set; }
-        public decimal AskingPrice { get; set; }
-        public decimal SoldPrice { get; set; }
-    }
+    "address": "444 Main Street",
+    "city": "Cheshire",
+    "state": "CT",
+    "zip": "06410",
+    "askingPrice": 560000,
+    "soldPrice": 555000
 }
 ```
 
-```bash
-nano ./src/Demo.Subscriber/SampleDirectHandler.cs
-```
+![IMAGE](./img/rabbitmq/direct.exchange.post.ct.png)
 
-```C#
-using System;
-using Demo.Subscriber.Events;
-using NetFusion.Common.Extensions;
-using NetFusion.Messaging;
-using NetFusion.RabbitMQ.Subscriber;
-
-namespace Demo.Subscriber
+![IMAGE](./img/rabbitmq/direct.exchange.northeast.png)
+``` json
 {
-    public class SampleDirectHandler : IMessageConsumer
-    {
-        [DirectQueue("testBus", "NorthEast", "RealEstate",
-            "CT", "NY", "NH", "ME")]
-        public void NorthEast(PropertySold propertySold)
-        {
-            Console.WriteLine(propertySold.ToIndentedJson());
-        }
-
-        [DirectQueue("testBus", "SouthEast", "RealEstate",
-            "NC", "SC", "FL")]
-        public void SouthEast(PropertySold propertySold)
-        {
-            Console.WriteLine(propertySold.ToIndentedJson());
-        }
-    }
+    "address": "143 West Franklyn Street",
+    "city": "Chapel Hill",
+    "state": "NC",
+    "zip": "27516",
+    "askingPrice": 460000,
+    "soldPrice": 455000
 }
 ```
+
+![IMAGE](./img/rabbitmq/direct.exchange.post.nc.png)
+
+![MAGE](./img/rabbitmq/direct.exchange.southeast.png)
+
+- When a domain-event is published for the state of *CT*, the log shows the message was delivered to the *NorthEastProperties* queue. 
+- Likewise, when a domain-event is published for the state of *NC*, the log shows the message was delivered to the *SouthEastProperties* queue.
+
+### RabbitMQ Configurations
+
+Since the *IsAutoCreateEnabled* configuration property was set within the *Program.cs* file when bootstrapping the microservice, the specified exchange and queues are automatically created:
+
+![IMAGE](./img/rabbitmq/direct.created.exchange.png)
+
+![IMAGE](./img/rabbitmq/direct.created.queue.northeast.png)
+
+![IMAGE](./img/rabbitmq/direct.created.queue.southeast.png)
 
 ## Notes
 
@@ -181,50 +257,5 @@ namespace Demo.Subscriber
 * Multiple route-keys can be specified for a single handler/queue binding.
 * The route keys can be specified externally within the application configuration.
 
-## Example
 
-Then following shows an example posting a domain event with two application client subscribers executing.  Note how the messages are delivered round-robin between the two instances.
 
-* Start the WebApi service:
-
-```bash
-cd ./src/Demo.WebApi
-dotnet run
-```
-
-* Start both subscribing clients:
-
-```bash
-cd ./src/Demo.Subscriber
-dotnet run
-```
-
-```bash
-cd ./src/Demo/Demo.Subscriber
-dotnet run
-```
-
-* Use an HTTP client to issue a POST.
-* View the messages being delivered to each of the clients round-robin.
-
-Following is the example data posted to the controller:
-
-![IMAGE](./img/rabbitmq/direct.exchange.post.png)
-
-The following shows the exchanges and queues created within RabbitMQ for this example.
-
-Following are the details of the created direct exchange:
-
-![IMAGE](./img/rabbitmq/direct.created.exchange.png)
-
-And the following are the list of created queues on the exchange with their associated details:
-
-![IMAGE](./img/rabbitmq/direct.created.queues.png)
-
-![IMAGE](./img/rabbitmq/direct.northeast.queue.png)
-
-![IMAGE](./img/rabbitmq/direct.southeast.queue.png)
-
-The following shows two clients running and messaging being delivered round-robin between them:
-
-![IMAGE](./img/rabbitmq/direct.running.clients.gif)
