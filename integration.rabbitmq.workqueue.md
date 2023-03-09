@@ -1,4 +1,4 @@
-# RabbitMq - Work Queues
+# Work Queue
 
 Unlike the previous discussed exchanges and queues, work queues do not have a concept of an exchange.  
 
@@ -8,13 +8,7 @@ Unlike the previous discussed exchanges and queues, work queues do not have a co
 
 ---
 
-Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where the other exchanges are used to allow one microservice to integrate with another by publishing domain-events, a command is used to explicitly tell a microservice to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
-
----
-
-![IMAGE](./img/lightbulb-icon.png)Given that this style of communication does not define an exchange, the route-key specified as a message property is used to identify the queue to which it should be published.  If multiple consumers are bound to the queue, the command will be delivered round-robin.
-
----
+Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not directly known, the publisher knows of the specific consumer that will process the command.  Where exchanges are used to allow one microservice to integrate with another by publishing domain-events, a command is used to explicitly tell a microservice to take an action.  Commands are sent to work queues to preform longer running tasks that can be completed asynchronously.
 
 ## Overview
 
@@ -22,148 +16,151 @@ The route-key specified as a message property is used to determine the queue to 
 
 ![IMAGE](./img/rabbitmq/workqueue_exchange.png)
 
-The following is an example of a command that will be associated with a work queue.
+---
 
-```bash
-nano ./src/Components/Demo.Domain/Commands/SendEmail.cs
-```
+![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer .  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
 
-```C#
+---
+
+### Define Command
+
+Add the following command class to the Examples.RabbitMQ.Domain/Commands directory:
+
+``` C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.Domain.Commands
+namespace Examples.RabbitMQ.Domain.Commands;
+
+public class SendEmail : Command
 {
-    public class SendEmail : Command
+    public string Subject { get; }
+    public string FromAddress { get; }
+    public string[] ToAddresses { get; }
+    public string Message { get; }
+
+    public SendEmail(string subject, string fromAddress, string[] toAddresses, string message)
     {
-        public string Subject { get; set; }
-        public string FromAddress { get; set; }
-        public string[] ToAddresses { get; set; }
-        public string Message { get; set; }
+        Subject = subject;
+        FromAddress = fromAddress;
+        ToAddresses = toAddresses;
+        Message = message;
     }
 }
 ```
 
-Using the sample application as a reference, this class is contained within the *Commands* directory of the *Demo.Domain* project.
+### Define Queue (Subscribing Microservice)
 
-## Publisher
+The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Define the following handler:
 
-***Before starting, add the application settings and needed project NuGet packages shown within the RabbitMQ Overview section if not already completed.***
-
-For the above command, the publisher defines a registry entry indicating the queue to which it should be sent.  This registry can be found within the *Demo.Infra* project of the sample application.  The file is named *ExchangeRegistry* and contains the following topic exchange declaration.  Add the call to the *DefineWorkQueue* method as follows:
-
-```bash
-nano ./src/Components/Demo.Infra/ExchangeRegistry.cs
-```
-
-```C#
-using Demo.Domain.Commands;
-using NetFusion.RabbitMQ.Publisher;
-
-namespace Demo.Infra
-{
-    public class ExchangeRegistry : ExchangeRegistryBase
-    {
-        protected override void OnRegister()
-        {
-            DefineWorkQueue<SendEmail>("GenerateAndSendEmail", "testBus");
-        }
-    }
-}
-```
-
-This indicates that when the *SendEmail* command is sent, it should be delivered to the "GenerateAndSendEmail" work queue defined on the broker referenced by the "testBus" application configuration setting.
-
-The following is an example of the command being published from an WebApi controller:
-
-```bash
-nano ./src/Demo.WebApi/Controllers/SampleWorkQueueController.cs
-```
-
-```C#
+``` C#
 using System;
-using System.Threading.Tasks;
-using Demo.Domain.Commands;
-using Microsoft.AspNetCore.Mvc;
-using NetFusion.Messaging;
-
-namespace Demo.WebApi.Controllers
-{
-    [Route("api/[controller]")]
-    [ApiController]
-    public class SampleWorkQueueController : ControllerBase
-    {
-        private readonly IMessagingService _messaging;
-
-        public SampleWorkQueueController(
-            IMessagingService messaging)
-        {
-            _messaging = messaging ?? throw new ArgumentNullException(nameof(messaging));
-        }
-
-        [HttpPost("send/email")]
-        public Task SendEmail([FromBody]SendEmail command)
-        {
-            return _messaging.SendAsync(command);
-        }
-    }
-}
-```
-
-## Subscriber
-
-Subscribing microservices declare message handlers for the commands they understand how to process.  When defining the message handler, the *WorkQueueAttribute* is used to specify the queue's name.  Since this type of handler is bound to a queue on the default exchanged, an exchange name is not specified.  The *WorkQueueAttribute* is used to specify the following:
-
-* The name used to identify the broker configuration on which the queue should be created.
-* The queue name to which publishers can send commands.
-* Any command messages with a route-key value matching the queue name will be dispatched to the message handler.
-* Since a work queue is a means of allowing a microservice to define commands it knows how to process, the queue name needs to be communicated to publishers that will be sending commands.
-* No identifier is appended to the queue name.
-
-The following is the command definition used by the subscriber:
-
-```bash
-mkdir ./src/Demo.Subscriber/Commands
-nano ./src/Demo.Subscriber/Commands/SendEmail.cs
-```
-
-```C#
-using NetFusion.Messaging.Types;
-
-namespace Demo.Subscriber.Commands
-{
-    public class SendEmail : Command
-    {
-        public string Subject { get; set; }
-        public string FromAddress { get; set; }
-        public string[] ToAddresses { get; set; }
-        public string Message { get; set; }
-    }
-}
-```
-
-The following shows a handler subscribing to a work queue:
-
-```bash
-nano ./src/Demo.Subscriber/SampleWorkQueueHandler.cs
-```
-
-```C#
-using System;
-using Demo.Subscriber.Commands;
+using Examples.RabbitMQ.Domain.Commands;
 using NetFusion.Common.Extensions;
-using NetFusion.Messaging;
-using NetFusion.RabbitMQ.Subscriber;
 
-namespace Demo.Subscriber
+namespace Examples.RabbitMQ.App.Handlers;
+
+public class EmailHandler
 {
-    public class SampleWorkQueueHandler : IMessageConsumer
+    public void OnSendEmail(SendEmail command)
     {
-    [WorkQueue("testBus", "GenerateAndSendEmail")]
-        public void GenerateEmail(SendEmail email)
-        {
-            Console.WriteLine(email.ToIndentedJson());
-        }
+        Console.WriteLine(nameof(OnSendEmail));
+        Console.WriteLine(command.ToIndentedJson());
     }
+}
+```
+
+Define the following route to dispatch the received command to the above handler method when received on the associated queue:
+
+``` C#
+protected override void OnDefineEntities()
+{   
+    DefineQueue<SendEmail>(route =>
+    {
+        route.ToConsumer<EmailHandler>(c => c.OnSendEmail, queue =>
+        {
+            queue.QueueName = "ProcessEmails";
+        });
+    });
+}
+```
+
+The above routing completes the following:
+
+- Define a queue named ProcessEmails.
+- When a command is received on the ProcessEmails queue, it should be dispatched to the *OnSendEmail* method of the *EmailHandler* class.
+
+### Define Route (Publishing Microservice)
+
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *SendEmail* command is sent that it should be delivered to the *ProcessEmails* queue:
+
+``` C#
+protected override void OnDefineEntities()
+{
+    RouteToQueue<SendEmail>("ProcessEmails");
+}
+```
+
+The above routing completes the following:
+
+- Todo
+
+### Define Api Model
+
+Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/Models:
+
+``` C#
+using System.ComponentModel.DataAnnotations;
+
+namespace Examples.RabbitMQ.WebApi.Models;
+
+public class SendEmailModel
+{
+    [Required] public string Subject { get; set; } = string.Empty;
+    [Required] public string FromAddress { get; set; } = string.Empty;
+    [Required] public string[] ToAddresses { get; set; } = Array.Empty<string>();
+    [Required] public string Message { get; set; } = string.Empty;
+}
+```
+
+### Define Api Controller
+
+``` C#
+[HttpPost("send/email")]
+public async Task<IActionResult> SendEmail(SendEmailModel model)
+{
+    if (!ModelState.IsValid)
+    {
+        return BadRequest(ModelState);
+    }
+
+    var command = new SendEmail(model.Subject, model.FromAddress, model.ToAddresses, model.Message);
+
+    await _messaging.SendAsync(command);
+    return Ok();
+}
+```
+
+## Execute Example
+
+Complete the following to run the example microservice and send a HTTP Post method to the example controller:
+
+### Execute Microservice
+
+``` bash
+cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+dotnet run
+```
+
+### Send Requests
+
+Post the following requests to:  http://localhost:5000/api/example/properties/sold
+
+``` Json
+{
+    "subject": "Out of Coffee",
+    "fromAddress": "john.smith@gmail.com",
+    "toAddresses": ["amy.white@gmail.com", "mark.smith@yahoo.com"],
+    "message": "More is needed ASAP!"
 }
 ```
 
@@ -175,44 +172,8 @@ namespace Demo.Subscriber
 * Work-queues are defined on the default exchange.
 * When the publisher sends a command, the command message's route-key is automatically set.
 
-## Example
 
-Then following shows an example posting a command with two application client subscribers executing.  Note how the messages are delivered round-robin between the two.
 
-* Start the WebApi service:
 
-```bash
-cd ./src/Demo.WebApi
-dotnet run
-```
 
-* Start both subscribing clients:
 
-```bash
-cd ./src/Demo.Subscriber
-dotnet run
-```
-
-```bash
-cd ./src/Demo/Demo.Subscriber
-dotnet run
-```
-
-* Use an HTTP client to issue a POST.
-* View the messages being delivered to each of the clients round-robin.
-
-Following is the example data posted to the controller:
-
-![IMAGE](./img/rabbitmq/workqueue.exchange.post.png)
-
-The following is the queue on the default exchange:
-
-![IMAGE](./img/rabbitmq/workqueue.created.queue.png)
-
-The following are the details for the queue:
-
-![IMAGE](./img/rabbitmq/workqueue.details.png)
-
-The following shows two clients running and messaging being received:
-
-![IMAGE](./img/rabbitmq/workqueue.running.clients.gif)
