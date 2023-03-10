@@ -1,18 +1,170 @@
-# RabbitMq - Fan-Out Exchanges
+# Fan-Out Exchanges
 
-Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Domain-events published to fan-out exchanges are often used for microservice notifications.  
-
----
-
-![IMAGE](./img/lightbulb-icon.png) *When publishing a message to a fan-out exchange, the round-robin distribution pattern is not used.  Instead, the message is delivered to all queues bound to the exchange.*
-
----
+Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Instead, the queue dispatches the message to all bound queues.  
 
 ## Overview
 
-Domain-events associated with a fan-out exchange do not utilize the route-key.  Also, the subscribers are only notified of the domain-events when they are connected to the exchange and bound to a queue.  Since these type of domain-events are used for broadcasting notifications, subscribers are only concerned about the notifications occurring when connected.
+Domain-events associated with a fan-out exchange do not utilize the route-key. 
 
 ![IMAGE](./img/rabbitmq/fanout_exchange.png)
+
+---
+
+![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer .  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
+
+---
+
+### Define Domain-Event
+
+Add the following domain-event class to the Examples.RabbitMQ.Domain/Events directory:
+
+``` C#
+using NetFusion.Messaging.Types;
+
+namespace Examples.RabbitMQ.Domain.Events;
+
+public class ConfigurationUpdated : DomainEvent
+{
+    public string MinLogLevel { get; }
+    public bool ClearStatistics { get; }
+    public int RestoreAfterSeconds { get; }
+
+    public ConfigurationUpdated(string minLogLevel, bool clearStatistics, int restoreAfterSeconds)
+    {
+        MinLogLevel = minLogLevel;
+        ClearStatistics = clearStatistics;
+        RestoreAfterSeconds = restoreAfterSeconds;
+    }
+}
+```
+
+### Define Exchange (Publishing Microservice)
+
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *ConfigurationUpdated* domain-event is published that it should be delivered to the *ConfigurationUpdates* direct exchange:
+
+``` C#
+DefineExchange<ConfigurationUpdated>(exchange =>
+      {
+          exchange.ExchangeType = ExchangeType.Fanout;
+          exchange.ExchangeName = "ConfigurationUpdates";
+          exchange.IsDurable = false;
+      });
+```
+
+The above routing completes the following:
+
+- todo
+
+### Define Subscription (Subscribing Microservice)
+
+The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange.  Define the following handler:
+
+``` C#
+using System;
+using Examples.RabbitMQ.Domain.Events;
+using NetFusion.Common.Extensions;
+
+namespace Examples.RabbitMQ.App.Handlers;
+
+public class ConfigurationHandler
+{
+    public void OnConfigurationUpdate(ConfigurationUpdated domainEvent)
+    {
+        Console.WriteLine(nameof(OnConfigurationUpdate));
+        Console.WriteLine(domainEvent.ToIndentedJson());
+    }
+}
+```
+
+Define the following routes to dispatch the received domain-events to the above handler method when received a specific queue:
+
+``` C#
+SubscribeToFanOutExchange<ConfigurationUpdated> ("ConfigurationUpdates", 
+    route => route.ToConsumer<ConfigurationHandler>(
+        c => c.OnConfigurationUpdate, queue =>
+        {
+            queue.QueueName = "UpdateServiceConfiguration";
+            queue.IsAutoDelete = true;
+        }), isPerServiceInstance: false);
+```
+
+### Define Api Model
+
+Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/Models
+
+``` C#
+using System.ComponentModel.DataAnnotations;
+
+namespace Examples.RabbitMQ.WebApi.Models;
+
+public class ConfigurationModel
+{
+    [Required] public string MinLogLevel { get; set; } = string.Empty;
+    public bool ClearStatistics { get; set; }
+    public int RestoreAfterSeconds { get; set; }
+}
+```
+
+### Define Api Controller
+
+``` C#
+[HttpPost("services/configuration")]
+public async Task<IActionResult> UpdateConfiguration(ConfigurationModel model)
+{
+    if (!ModelState.IsValid)
+    {
+        return BadRequest(ModelState);
+    }
+
+    var domainEvent = new ConfigurationUpdated(model.MinLogLevel, model.ClearStatistics, model.RestoreAfterSeconds);
+    await _messaging.PublishAsync(domainEvent);
+    return Ok();
+}
+```
+
+## Execute Example
+
+Complete the following to run the example microservice and send a HTTP Post method to the example controller:
+
+### Execute Microservice
+
+``` bash
+
+```
+
+### Send Requests
+
+Post the following requests to:  http://localhost:5000/api/example/properties/sold
+
+``` json
+{
+    "minLogLevel": "Debug",
+    "clearStatistics": true,
+    "restoreAfterSeconds": 60
+}
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 The following is an example of a domain-event used for sending a notification:
 

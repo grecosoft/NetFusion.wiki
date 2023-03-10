@@ -23,7 +23,7 @@ For the above example route-key, the following are valid matching patterns:
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer .  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
+![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
 
 ---
 
@@ -245,7 +245,7 @@ Since the *IsAutoCreateEnabled* configuration property was set within the *Progr
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)When the CompletedAutoSales exchange was created, the *AlternateExchangeName* was set to *NonRouted_CompletedAutoSales*.  When a domain-event is published and can't be delivered to any of the bound queues with a matching Route Key pattern, it will be send to this exchange.  A queue with the same name is created and bound to the exchange to store and non-delivered messages.
+![IMAGE](./img/lightbulb-icon.png)When the CompletedAutoSales exchange was created, the *AlternateExchangeName* was set to *NonRouted_CompletedAutoSales*.  When a domain-event is published and can't be delivered to any of the bound queues with a matching Route Key pattern, it will be send to this exchange.  A queue with the same name is created and bound to the exchange to store any non-delivered messages.
 
 ---
 
@@ -268,7 +268,7 @@ The following shows that the queue now contains one message:
 ## Notes
 
 * If a message is published and there are no queues with patterns matching the *RouteKey*, the message is discarded.
-* The name of the created queue on the exchange is appended with the identity value of the plug-in representing the subscribing host application.  This naming convention is by design and allows multiple instances of the consuming Microservice to be executed at once.  When multiple instances of the same Microservice are executing, the messages are delivered round-robin.
+* When multiple instances of the same Microservice are executing, the messages are delivered round-robin.
 * Multiple patterns can be specified for a single handler/queue binding.
 * The route key patterns can be specified externally within the application configuration.
 

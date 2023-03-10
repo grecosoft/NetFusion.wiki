@@ -64,7 +64,7 @@ public class ServiceReport : Command
 
 ### Define Queue (Subscribing Microservice)
 
-The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method saves the command for processing once the information required to create the response is available.  For this example, the command will be just saved in memory by using a singleton registered repository.  Create the interface defining the repository within the following location:  
+The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method saves the command for processing until the information required to create the response is available.  For this example, the command will be just saved in memory by using a singleton registered repository.  Create the interface defining the repository within the following location:  
 
 ``` bash
 ./src/Components/Examples.RabbitMQ.App/Repositories

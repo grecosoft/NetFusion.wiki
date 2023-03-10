@@ -1,6 +1,6 @@
 # Work Queue - with Response
 
-This messaging pattern is similar to Work Queue pattern, however, the publishing Microservice expects an asynchronous response on a replay queue.  When the response is received, it can be correlated by the the original request.
+This messaging pattern is similar to Work Queue pattern, however, the publishing Microservice expects an asynchronous response on a replay queue.  When the response is received, it can be correlated with the the original request.
 
 ## Overview
 
@@ -8,7 +8,7 @@ When the handler of the microservice defining the Queue returns a response, it w
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer .  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
+![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
 
 ---
 
@@ -34,7 +34,7 @@ public class GenerateCarFaxReport : Command<CarFaxReport>
 }
 ```
 
-The above command is defined is defined to return a CarFaxReport command as defined as follows:
+The above command is defined to return a *CarFaxReport* command defined as follows:
 
 ``` C#
 using NetFusion.Messaging.Types;
@@ -219,11 +219,7 @@ Post the following requests to:  http://localhost:5000/api/example/generate/carf
 
 ## Notes
 
-* If a command is published for which there are no connected clients the message will be stored in the queue.
-* The command message is sent to the queue with the name matching the message's route-key value.
-* Since the queue name is not unique for each running consumer, command messages will be delivered round-robin to executing clients.
-* Work-queues are defined on the default exchange.
-* When the publisher sends a command, the command message's route-key is automatically set.
+* 
 
 
 

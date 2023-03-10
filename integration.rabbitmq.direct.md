@@ -6,7 +6,7 @@ Note that this is very similar to a topic exchange but the string value is not b
 
 ## Overview
 
-Domain events published to direct exchanges are often used for microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, defines queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next the subscriber is started.
+Domain events published to direct exchanges are often used for microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, defines queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next time the subscriber starts.
 
 ---
 
@@ -22,7 +22,7 @@ For example, the following could be a *RouteKey* for a domain-event used to upda
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer .  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
+![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
 
 ---
 
@@ -253,7 +253,7 @@ Since the *IsAutoCreateEnabled* configuration property was set within the *Progr
 ## Notes
 
 * If a message is published for which there are no queues matching the *RouteKey*, the message is discarded.
-* The name of the created queue on the exchange is appended with the identity value of the plug-in representing the subscribing host application.  This naming convention is by design and allows multiple instances of the consuming Microservice to be executed at once.  When multiple instances of the same microservice are executing, the messages are delivered round-robin.
+* When multiple instances of the same microservice are executing, the messages are delivered round-robin.
 * Multiple route-keys can be specified for a single handler/queue binding.
 * The route keys can be specified externally within the application configuration.
 

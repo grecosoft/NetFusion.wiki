@@ -14,25 +14,36 @@ dotnet add package NetFusion.Integration.RabbitMQ
 
 ## Supported Features
 
-- Sending a Command to work queue for asynchronous processing
-- Sending a Command to work queue for processing having an asynchronous response returned on a reply queue
+- Sending Commands to work queues for asynchronous processing
+- Sending Commands to work queues for processing having an asynchronous response returned on a reply queue
 - Publishing of Domain-Events to Direct, Topic, and Fanout exchanges
-- Sending a RPC Commands between microservices
+- Sending RPC Commands between microservices
 - Optional automatic creation of all Exchanges, Queues, Bindings, and Subscriptions
 
 ## Adding RabbitMQ Plugin to Microservice
 
-The following assumes the Microservice template, provided by NetFusion, was used to create the initial microservice based solution as was done for the examples.  The following shows the structure of a microservice solution generated from the template and used for the RabbitMQ examples:
-
-![MAGE](./img/rabbitmq/example.solution.png)
-
-The examples can be following by making a copy of the Example microservice found here:
+The following assumes the Example template, provided by NetFusion, was used to create the initial microservice based solution.  Execute the following to create a solution using the template.  First, install the template by executing the following:
 
 ``` bash
-NetFusion-Examples/Examples/Source/Example
+dotnet new install NetFusion.Templates.Examples
 ```
 
-The solution containing the completed RabbitMQ examples is here:  
+Create a directory for the example:
+
+``` bash
+mkdir Examples.RabbitMQ
+```
+
+Execute the following to generate the solution:
+
+``` bash
+cd Examples.RabbitMQ
+dotnet new netfusion-examples -p 5003
+cd src/
+dotnet build
+```
+
+The solution containing the completed RabbitMQ examples can be found here:  
 
 ``` bash
 NetFusion-Examples/Examples/Source/Examples.RabbitMQ
@@ -89,7 +100,7 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
 
 ### Configuration Settings
 
-Define the configuration section within app settings.json used by the plugin:
+Define the configuration section within app *settings.json* used by the plugin:
 
 ``` json
 {
@@ -121,7 +132,7 @@ Define the configuration section within app settings.json used by the plugin:
 
 When a command is sent or domain-event published, a class derived from *RabbitMqRouter* providing a fluent api is used to determine how the message is routed to RabbitMQ.  The microservice sending the message specifies the queue or exchanged to which the message will be delivered.  The subscribing microservice uses the same fluent api to specify how a received message is dispatched to an associated message handler.  
 
-Create the following class named *RabbitMqBusRouter* within the *Examples.RabbitMq.Infra* project:
+Create the following class named *RabbitMqBusRouter* within the *Examples.RabbitMq.Infra* project within the *Routers* directory:
 
 ``` C#
 using NetFusion.Integration.RabbitMQ;
@@ -141,7 +152,7 @@ public class RabbitMqBusRouter : RabbitMqRouter
 }
 ```
 
-The value passed to the base constructor (testBus in this case) is the name of the connection specified within the application settings to which the routing applies.
+The value passed to the base constructor (*testBus* in this case) is the name of the connection specified within the application settings to which the routing applies.
 
 Each example, in the sections that follow, will add message routes to the above class.
 
