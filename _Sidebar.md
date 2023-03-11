@@ -52,7 +52,7 @@
 	* [Design](./integration.servicebus.design) 
 
 * **RabbitMQ**
-  * [Setup](./integration-rabbitmq-overview)
+  * [Setup](./integration-rabbitmq-setup)
   * [Direct Exchanges](./integration-rabbitmq-direct)
   * [Topic Exchanges](./integration-rabbitmq-topic)
   * [Fanout Exchanges](./integration-rabbitmq-fanout)
