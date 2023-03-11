@@ -1,4 +1,4 @@
-# Work Queue
+# ![IMAGE](./img/netfusion-nuget.png) Work Queue
 
 Unlike the previous discussed exchanges and queues, work queues do not have a concept of an exchange.  
 
@@ -15,12 +15,6 @@ Unlike the Direct, Topic, and Fan-Out exchanges, where the consumers are not dir
 The route-key specified as a message property is used to determine the queue to which the command is sent.  A given work-queue can only be associated with a single type of command.  
 
 ![IMAGE](./img/rabbitmq/workqueue_exchange.png)
-
----
-
-![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
-
----
 
 ### Define Command
 
@@ -87,11 +81,11 @@ protected override void OnDefineEntities()
 The above routing completes the following:
 
 - Define a queue named ProcessEmails.
-- When a command is received on the ProcessEmails queue, it should be dispatched to the *OnSendEmail* method of the *EmailHandler* class.
+- When a command is received on the ProcessEmails queue, it will be dispatched to the *OnSendEmail* method of the *EmailHandler* class.
 
 ### Define Route (Publishing Microservice)
 
-Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *SendEmail* command is sent that it should be delivered to the *ProcessEmails* queue:
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify, when a *SendEmail* command is sent, that it should be delivered to the *ProcessEmails* queue:
 
 ``` C#
 protected override void OnDefineEntities()
@@ -99,10 +93,6 @@ protected override void OnDefineEntities()
     RouteToQueue<SendEmail>("ProcessEmails");
 }
 ```
-
-The above routing completes the following:
-
-- Todo
 
 ### Define Api Model
 
@@ -142,7 +132,7 @@ public async Task<IActionResult> SendEmail(SendEmailModel model)
 
 ## Execute Example
 
-Complete the following to run the example microservice and send a HTTP Post method to the example controller:
+Complete the following to run the example microservice and send a HTTP Post request to the example controller:
 
 ### Execute Microservice
 
@@ -153,7 +143,7 @@ dotnet run
 
 ### Send Requests
 
-Post the following requests to:  http://localhost:5000/api/example/properties/sold
+Post the following requests to:  http://localhost:5000/api/example/send/email
 
 ``` Json
 {
@@ -163,6 +153,14 @@ Post the following requests to:  http://localhost:5000/api/example/properties/so
     "message": "More is needed ASAP!"
 }
 ```
+
+![IMAGE](./img/rabbitmq/workqueue.exchange.post.png)
+
+![IMAGE](./img/rabbitmq/workqueue.message.png)
+
+## RabbitMQ Configurations
+
+![IMAGE](./img/rabbitmq/workqueue.created.queue.png)
 
 ## Notes
 

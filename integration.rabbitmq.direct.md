@@ -1,4 +1,4 @@
-# Direct Exchanges
+# ![IMAGE](./img/netfusion-nuget.png) Direct Exchanges
 
 A direct message exchange is based on a string value comparison used to determine the associated queues to which the message should be delivered.  Domain-Events are published to direct exchanges and are often used for microservice integration.  
 
@@ -6,7 +6,7 @@ Note that this is very similar to a topic exchange but the string value is not b
 
 ## Overview
 
-Domain events published to direct exchanges are often used for microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, defines queues to which events will be received matching specified route-keys.  If a consumer is not executing, the message will be queued and delivered the next time the subscriber starts.
+Domain events published to direct exchanges are often used for microservice integrations.  The publisher defines the exchange to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the exchange.  The consumers, knowing the exchange name, defines queues to which events will be received matching specified route-keys.  If a consumer is not executing, the messages will be queued and delivered the next time the subscriber starts.
 
 ---
 
@@ -14,17 +14,9 @@ Domain events published to direct exchanges are often used for microservice inte
 
 ---
 
-For example, the following could be a *RouteKey* for a domain-event used to update other Microservices that an auto sale has been completed for a given make:  WV
+For example, the following could be a *RouteKey* for a domain-event used to update other microservices that an auto sale has been completed for a given make:  
 
 ![IMAGE](./img/rabbitmq/direct_exchange.png)
-
-
-
----
-
-![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
-
----
 
 ### Define Domain-Event
 
@@ -56,7 +48,7 @@ public class PropertySold : DomainEvent
 
 ### Define Exchange (Publishing Microservice)
 
-Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *PropertySold* domain-event is published that it should be delivered to the *RealEstate* direct exchange:
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify that a *PropertySold* domain-event should be delivered to the *RealEstate* direct exchange when published: 
 
 ``` C#
 DefineExchange<PropertySold>(exchange =>
@@ -107,7 +99,7 @@ public class RealEstateHandler
 }
 ```
 
-Define the following routes to dispatch the received domain-events to the above handler methods when received a specific queue:
+Define the following routes to dispatch the received domain-events to the above handler methods when received on a specific queue:
 
 ``` C#
 protected override void OnDefineEntities()
@@ -195,7 +187,7 @@ public class ExampleController : ControllerBase
 
 ## Execute Example
 
-Complete the following to run the example microservice and send a HTTP Post method to the example controller:
+Complete the following to run the example microservice and send a HTTP Post request to the example controller:
 
 ### Execute Microservice
 
@@ -242,7 +234,7 @@ Post the following requests to:  http://localhost:5000/api/example/properties/so
 
 ### RabbitMQ Configurations
 
-Since the *IsAutoCreateEnabled* configuration property was set within the *Program.cs* file when bootstrapping the microservice, the specified exchange and queues are automatically created:
+Since the *IsAutoCreateEnabled* configuration property was set to true within the *Program.cs* file when bootstrapping the microservice, the specified exchange and queues are automatically created:
 
 ![IMAGE](./img/rabbitmq/direct.created.exchange.png)
 

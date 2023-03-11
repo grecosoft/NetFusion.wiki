@@ -153,34 +153,7 @@ The above routing completes the following:
 
 ---
 
-### Add Enrichers to Message Pipeline
-
-Complete the following to add enrichers that will set message attributes and every published messages:
-
-Add the following Nuget packages to the Examples.RabbitMQ.Infa project:
-
-``` bash
-dotnet add ./src/Components/Examples.RabbitMQ.Infra/Examples.RabbitMQ.Infra.csproj  package NetFusion.Services.Messaging
-```
-
-Add the following code to the Program.cs file of the host microservice:
-
-``` bash
-.AddRabbitMq()
-.InitPluginConfig<RabbitMqConfig>(c => c.IsAutoCreateEnabled = true)
-.InitPluginConfig<MessageDispatchConfig>(c =>
-{
-    c.AddEnricher<CorrelationEnricher>();
-    c.AddEnricher<DateOccurredEnricher>();
-    c.AddEnricher<HostEnricher>();
-})
-```
-
-The above enrichers do the following:
-
-- CorrelationEnricher - Adds MessageId and CorrelationId Guid values to every published message.
-- DateOccurredEnricher - Adds the date the message was published.
-- HostEnricher - Adds information about the host microservice. 
+- 
 
 When the message is written to the console when executing this example, the attributes will be present containing all of the above information.
 

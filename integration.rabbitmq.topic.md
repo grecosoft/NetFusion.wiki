@@ -1,4 +1,4 @@
-# Topic Exchanges
+# ![IMAGE](./img/netfusion-nuget.png) Topic Exchanges
 
 A topic message exchange is based on a string value consisting of a pattern used to determine the associated queues to which the message should be delivered.  Domain-events are published to topic exchanges and are often used for microservice integration.  The values within the *RouteKey* are often based on property values of the associated domain-event.
 
@@ -20,12 +20,6 @@ For the above example route-key, the following are valid matching patterns:
 * VW.AllTrack.\* (for all years of the same make and model)
 
 ![IMAGE](./img/rabbitmq/topic_exchange.png)
-
----
-
-![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
-
----
 
 ### Define Domain-Event
 
@@ -55,7 +49,7 @@ public class AutoSaleCompleted : DomainEvent
 
 ### Define Exchange (Publishing Microservice)
 
-Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *AutoSalesCompleted* domain-event is published that it should be delivered to the *CompletedAutoSales* topic exchange:
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify that a *AutoSalesCompleted* domain-event should be delivered to the *CompletedAutoSales* topic exchange when published: 
 
 ``` C#
 protected override void OnDefineEntities()
@@ -104,7 +98,7 @@ public class AutoSalesHandler
 }
 ```
 
-Define the following routes to dispatch the received domain-events to the above handler methods when received a specific queue:
+Define the following routes to dispatch the received domain-events to the above handler methods when received on a specific queue:
 
 ``` C#
 using EasyNetQ.Topology;
@@ -190,7 +184,7 @@ public async Task<IActionResult> AutoSales(AutoSalesModel model)
 
 ## Execute Example
 
-Complete the following to run the example microservice and send a HTTP Post method to the example controller:
+Complete the following to run the example microservice and send a HTTP Post request to the example controller:
 
 ### Execute Microservice
 
@@ -201,7 +195,7 @@ dotnet run
 
 ### Send Requests
 
-Post the following requests to:  http://localhost:5000/api/example/properties/sold
+Post the following requests to:  http://localhost:5000/api/example/auto/sales
 
 ``` Json
 {
@@ -233,7 +227,7 @@ Post the following requests to:  http://localhost:5000/api/example/properties/so
 
 ### RabbitMQ Configurations
 
-Since the *IsAutoCreateEnabled* configuration property was set within the *Program.cs* file when bootstrapping the microservice, the specified exchange and queues are automatically created:
+Since the *IsAutoCreateEnabled* configuration property was set to true within the *Program.cs* file when bootstrapping the microservice, the specified exchange and queues are automatically created:
 
 ![IMAGE](./img/rabbitmq/topic.created.exchange.png)
 

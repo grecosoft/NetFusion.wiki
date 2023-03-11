@@ -1,4 +1,4 @@
-# RabbitMQ Plugin Setup
+# ![IMAGE](./img/netfusion-nuget.png)RabbitMQ Plugin Setup
 
 The *NetFusion.Integration.RabbitMq* plugin provides sending commands to queue and publishing domain-events to exchanges.
 
@@ -76,9 +76,7 @@ The RabbitMQ plugin requires an implementation of *ISerializationManager* to be 
 dotnet add ./src/Components/Examples.RabbitMQ.Infra/Examples.RabbitMQ.Infra.csproj package NetFusion.Services.Serialization
 ```
 
-The registration can be done in the *Compose* method which is the last place services can be registered as shown below in the complete code listing.
-
-### Complete Code Listing
+The registration can be done in the *Compose* method which is the last place services can be registered as shown below in the complete code listing.  With the above changes, the *Program.cs* file should now have the following code:
 
 ``` C#
 // Add Plugins to the Composite-Container:
@@ -87,6 +85,59 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
 
     .AddRabbitMq()
     .InitPluginConfig<RabbitMqConfig>(c => c.IsAutoCreateEnabled = true)
+
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Compose(s =>
+    { 
+        s.AddSingleton<ISerializationManager, SerializationManager>();
+    });
+```
+
+### Add Enrichers to Message Pipeline
+
+When a message is published, an enricher can be added to set message attributes consistently on every published message.  The *NetFusion.Services.Messaging* Nuget contains the following predefined enrichers:
+
+- CorrelationEnricher - Adds MessageId and CorrelationId Guid values to every published message.
+- DateOccurredEnricher - Adds the date the message was published.
+- HostEnricher - Adds information about the host microservice. 
+
+Add the following Nuget packages to the Examples.RabbitMQ.Infa project:
+
+``` bash
+dotnet add ./src/Components/Examples.RabbitMQ.Infra/Examples.RabbitMQ.Infra.csproj  package NetFusion.Services.Messaging
+```
+
+Add the following code to the *Program.cs* file of the host microservice:
+
+``` bash
+.AddRabbitMq()
+.InitPluginConfig<RabbitMqConfig>(c => c.IsAutoCreateEnabled = true)
+.InitPluginConfig<MessageDispatchConfig>(c =>
+{
+    c.AddEnricher<CorrelationEnricher>();
+    c.AddEnricher<DateOccurredEnricher>();
+    c.AddEnricher<HostEnricher>();
+})
+```
+
+### Completed Bootstrap Code
+
+``` C#
+// Add Plugins to the Composite-Container:
+builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddSettings()
+
+    .AddRabbitMq()
+    .InitPluginConfig<RabbitMqConfig>(c => c.IsAutoCreateEnabled = true)
+    .InitPluginConfig<MessageDispatchConfig>(c =>
+    {
+        c.AddEnricher<CorrelationEnricher>();
+        c.AddEnricher<DateOccurredEnricher>();
+        c.AddEnricher<HostEnricher>();
+    })
 
     .AddPlugin<InfraPlugin>()
     .AddPlugin<AppPlugin>()
@@ -130,7 +181,7 @@ Define the configuration section within app *settings.json* used by the plugin:
 
 ### RabbitMQ Router
 
-When a command is sent or domain-event published, a class derived from *RabbitMqRouter* providing a fluent api is used to determine how the message is routed to RabbitMQ.  The microservice sending the message specifies the queue or exchanged to which the message will be delivered.  The subscribing microservice uses the same fluent api to specify how a received message is dispatched to an associated message handler.  
+When a command is sent or domain-event published, a class derived from *RabbitMqRouter* providing a fluent api, is used to determine how the message is routed to RabbitMQ.  The microservice sending the message specifies the queue or exchanged to which the message will be delivered.  The subscribing microservice uses the same fluent api to specify how a received message is dispatched to an associated message handler.  
 
 Create the following class named *RabbitMqBusRouter* within the *Examples.RabbitMq.Infra* project within the *Routers* directory:
 
@@ -154,9 +205,9 @@ public class RabbitMqBusRouter : RabbitMqRouter
 
 The value passed to the base constructor (*testBus* in this case) is the name of the connection specified within the application settings to which the routing applies.
 
-Each example, in the sections that follow, will add message routes to the above class.
+Each example will add message routes to the above class.
 
-
+![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
 
 
 
