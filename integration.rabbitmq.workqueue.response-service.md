@@ -1,4 +1,4 @@
-# Work Queue - Response Service
+# ![IMAGE](./img/netfusion-nuget.png) Work Queue - Response Service
 
 This example shows how to utilize the *IResponseService* for sending responses back to the sender of a the original command. The *Work Queue - with Response example* returns the response to the sender as soon as the command is processed from the queue.  The message returned from the commands handler is sent directly back to the original sender by placing the response within their specified replay queue for future processing.
 
@@ -38,7 +38,7 @@ public class GenerateServiceReport : Command<ServiceReport>
 }
 ```
 
-The above command is defined is defined to return a *ServiceReport* command defined as follows:
+The above command is defined to return a *ServiceReport* command as follows:
 
 ``` C#
 using NetFusion.Messaging.Types;
@@ -64,11 +64,7 @@ public class ServiceReport : Command
 
 ### Define Queue (Subscribing Microservice)
 
-The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method saves the command for processing until the information required to create the response is available.  For this example, the command will be just saved in memory by using a singleton registered repository.  Create the interface defining the repository within the following location:  
-
-``` bash
-./src/Components/Examples.RabbitMQ.App/Repositories
-```
+The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method saves the command for processing until the information required to create the response is available.  For this example, the command will be just saved in memory by using a singleton registered repository.  Create the interface defining the repository within the following location:  Examples.RabbitMQ.App/Repositories
 
 ``` C#
 using Examples.RabbitMQ.Domain.Commands;
@@ -83,11 +79,7 @@ public interface IPendingAutoServiceRepository
 }
 ```
 
-Place the repository implementation within the following location:
-
-``` bash
-,/src/Components/Examples.RabbitMQ.Infra/Repositories
-```
+Place the repository implementation within the following location:  Examples.RabbitMQ.Infra/Repositories
 
 ``` C#
 using System;
@@ -138,11 +130,7 @@ public class PendingAutoServiceRepository : IPendingAutoServiceRepository
 }
 ```
 
-Add the repository to the microservice's dependency-injection container by adding the following to the existing *RepositoryModule* located within the infrastructure plugin:
-
-``` bash
-./src/Components/Examples.RabbitMQ.Infra/Plugin/Modules/RepositoryModule.cs
-```
+Add the repository to the microservice's dependency-injection container by adding the following to the existing *RepositoryModule* located within the infrastructure plugin:  Examples.RabbitMQ.Infra/Plugin/Modules/RepositoryModule.cs
 
 ``` C#
 using Examples.RabbitMQ.App.Repositories;
@@ -160,7 +148,7 @@ public class RepositoryModule : PluginModule
 }
 ```
 
-Define the following handler that will inject and save the received command to the repository:
+Define the following handler that will inject the above repository and save the received command to the repository:
 
 ``` C#
 using System;
@@ -200,9 +188,11 @@ DefineQueue<GenerateServiceReport>(route =>
 });
 ```
 
+Note that unlike the *Work Queue - with Response* example, the above routing code calls the *DefineQueue* method and not the *DefineQueueWithResponse* method.  This is because the response will not be returned directly from the message handler.
+
 ### Define Route (Publishing Microservice)
 
-The publishing microservice will route *GenerateServiceReport* commands so they are published to the *GenerateCarServiceReports* queue defined by the subscribing microservice shown above.  The route will also specify the replay queue and message handler to be invoked when future responses to commands are received.  Define the following handler:
+The publishing microservice will route *GenerateServiceReport* commands so they are published to the *GenerateCarServiceReports* queue defined by the subscribing microservice shown above.  The route will also specify the replay queue and message handler to be invoked when future responses to commands are received.  Besides the different message type and queue names, this code is identical to that used in the *Work Queue - With Response* example.  Define the following handler:
 
 ``` C#
 using System;
@@ -232,20 +222,18 @@ RouteToQueueWithResponse<GenerateServiceReport, ServiceReport>("GenerateCarServi
 
 ### Define Api Models
 
-Create the following classes within the following directory: 
-
-``` bash
-./src/Examples.RabbitMQ.WebApi/Models
-```
+Create the following classes within the following directory:  Examples.RabbitMQ.WebApi/Models
 
 ``` C#
+using System.ComponentModel.DataAnnotations;
+
 namespace Examples.RabbitMQ.WebApi.Models;
 
 public class AutoServiceModel
 {
-    public string Make { get; set; } = string.Empty;
-    public string Model { get; set; } = string.Empty;
-    public string Year { get; set; } = string.Empty;
+    [Required] public string Make { get; set; } = string.Empty;
+    [Required] public string Model { get; set; } = string.Empty;
+    [Required] public string Year { get; set; } = string.Empty;
     public int Miles { get; set; }
     public DateOnly? DateLastServiced { get; set; }
     public string? Notes { get; set; }
@@ -278,7 +266,6 @@ public async Task<IActionResult> GenerateServiceReport([FromBody]AutoServiceMode
 
     var command = new GenerateServiceReport(model.Make, model.Model, model.Year, model.Miles)
     {
-        DateLastServiced = DateOnly.Parse("12/10/2021"),
         Notes = model.Notes
     };
 
@@ -315,7 +302,7 @@ public async Task<IActionResult> CompleteServiceReport([FromBody]ServiceReportMo
 
 ## Execute Example
 
-Complete the following to run the example microservice and send a HTTP Post method to the example controller:
+Complete the following to run the example microservice and send a HTTP Post requests to the example controller:
 
 ### Execute Microservice
 
@@ -326,7 +313,9 @@ dotnet run
 
 ### Send Requests
 
-Post the following request to:  http://localhost:5001/api/example/auto/services/report
+Post the following request to:  http://localhost:5000/api/example/auto/services/report
+
+This will post the initial command requesting a service request that will not be completed until sometime in the future.
 
 ``` json
 {
@@ -338,7 +327,15 @@ Post the following request to:  http://localhost:5001/api/example/auto/services/
 }
 ```
 
-Post the following request to: http://localhost:5001/api/example/auto/services/report/complete
+![IMAGE](./img/rabbitmq/workqueue.response.service.post.png)
+
+The following shows the initial received request that is saved by the subscribing microservice:
+
+![IMAGE](./img/rabbitmq/workqueue.response.initial.command.png)
+
+Next, a request will be make to the WebApi controller with the results of the inspection.  This will result in the original command being loaded from the repository and having its corresponding replay command sent back to the originating microservice:
+
+Post the following request to: http://localhost:5000/api/example/auto/services/report/complete
 
 ``` json
 {
@@ -352,9 +349,9 @@ Post the following request to: http://localhost:5001/api/example/auto/services/r
 }
 ```
 
+![IMAGE](./img/rabbitmq/workqueue.respose.service.post2.png)
 
-
-
+![IMAGE](./img/rabbitmq/workqueue.response.reply.command.png)
 
 
 

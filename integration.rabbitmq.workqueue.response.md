@@ -1,4 +1,4 @@
-# Work Queue - with Response
+# ![IMAGE](./img/netfusion-nuget.png) Work Queue - with Response
 
 This messaging pattern is similar to Work Queue pattern, however, the publishing Microservice expects an asynchronous response on a replay queue.  When the response is received, it can be correlated with the the original request.
 
@@ -8,13 +8,13 @@ When the handler of the microservice defining the Queue returns a response, it w
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
+![IMAGE](./img/lightbulb-icon.png)*The subscribing microservice might not be able to return a response directly from the handler method.  In a business application, the microservice's handler might save the received command message and return a response after a certain business process takes place.  In this case, the IQueueResponseService can be used to send a response once it is ready.  An example of using the IQueueResponseService will be shown in an upcoming example*.* 
 
 ---
 
 ### Define Command
 
-Add the following command class to the Examples.RabbitMQ.Domain/Commands directory:
+Add the following command classes to the Examples.RabbitMQ.Domain/Commands directory:
 
 ``` C#
 using NetFusion.Messaging.Types;
@@ -60,7 +60,7 @@ public class CarFaxReport : Command
 
 ### Define Queue (Subscribing Microservice)
 
-The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method returns an object of the command's response type.  This response command will be delivered back to the publishing microservice on the specified replay queue.  Define the following handler:
+The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method returns an object of the command's response type.  This response command will be delivered back to the publishing microservice on the specified replay queue.  Define the following handler within this directory:  Examples.RabbitMQ.App/Handlers
 
 ``` C#
 using System;
@@ -86,7 +86,7 @@ public class CarFaxGenerationHandler
 }
 ```
 
-Define the following route to dispatch the received command to the above handler method when received on the associated queue:
+Define the following route to dispatch the received command to the above handler method when received on the associated queue.  Add the following code to the *OnDefineEntities* method of the *RabbitMqBusRouter* class:  Examples.RabbitMQ.Infra/Routers/RabbitMqBusRouter.cs
 
 ``` C#
 DefineQueueWithResponse<GenerateCarFaxReport, CarFaxReport>(route =>
@@ -101,17 +101,12 @@ DefineQueueWithResponse<GenerateCarFaxReport, CarFaxReport>(route =>
 The above routing completes the following:
 
 - Defines a queue named GenerateCarFaxReports.
-- When a command is received on the GenerateCarFaxReports queue, it should be dispatched to the *GenerateCarFax* method of the *CarFaxGenerationHandler* class.
+- When a command is received on the *GenerateCarFaxReports* queue, it should be dispatched to the *GenerateCarFax* method of the *CarFaxGenerationHandler* class.
 
----
-
-![IMAGE](./img/lightbulb-icon.png)*Often the subscribing microservice might not be able to return a response directly from the handler method.  In a business application, the microservice's handler might save the received command message and return a response after a certain business process takes place.  In this case, the IQueueResponseService can be used to send a response once it is ready.  An example of using the IQueueResponseService will be shown in an upcoming example* 
-
----
 
 ### Define Route (Publishing Microservice)
 
-Define the following handler:
+The publishing microservice defines a route to deliver the message of type *GenerateCarFaxReport* to the *GenerateCarFaxReports* when sent.  It also specifies the handler to which the response message should be dispatched and it corresponding reply queue.  Define the following handler within this directory:  Examples.RabbitMQ.App/Handlers
 
 ``` C#
 using System;
@@ -130,7 +125,7 @@ public class CarFaxReportHandler
 }
 ```
 
-Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *GenerateCarFaxReport* command is sent it should be delivered to the *GenerateCarFaxReports* queue.  
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *GenerateCarFaxReport* command is sent it should be delivered to the *GenerateCarFaxReports* queue:   Examples.RabbitMQ.Infra/Routers/RabbitMqBusRouter.cs
 
 ``` C#
 RouteToQueueWithResponse<GenerateCarFaxReport, CarFaxReport>("GenerateCarFaxReports", route =>
@@ -149,13 +144,9 @@ The above routing completes the following:
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*When the publishing microservice sends a command with an expected response, it must specify a MessageId or CorrelationId so that it can match the response back the to the original published command.*  This can be done manually in code or as the follows shows, a message enricher can be added to automatically mark each published message with these identity values. 
+![IMAGE](./img/lightbulb-icon.png)*When the publishing microservice sends a command with an expected response, it must specify a MessageId or CorrelationId so that it can match the response back to the original published command.*  This can be done manually in code or automatically by adding a message enricher to the message pipeline to mark each published message with these identity values.  The *Setup* topic shows how to add message enrichers.
 
 ---
-
-- 
-
-When the message is written to the console when executing this example, the attributes will be present containing all of the above information.
 
 ### Define Api Controller
 
@@ -190,9 +181,17 @@ dotnet run
 
 Post the following requests to:  http://localhost:5000/api/example/generate/carfax/V234SDS234/FL
 
-## Notes
+![IMAGE](./img/rabbitmq/workqueue.response.post.png)
 
-* 
+![IMAGE](./img/rabbitmq/workqueue.response.messages.png.png)
+
+The above shows that the subscribing microservice received the command on the *GenerateCarFaxReports* queue and responded by sending a replay message on the reply queue specified by the publishing microservice.  The second arrow shows the response command delivered to the replay queue and dispatched to the message handler.
+
+## RabbitMQ Configuration
+
+The following shows the created receiving and replay queue that where created:
+
+![IMAGE](./img/rabbitmq/workqueue.created.receiving.reply.queues.png)
 
 
 
