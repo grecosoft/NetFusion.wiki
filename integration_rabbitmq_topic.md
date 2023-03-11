@@ -47,7 +47,7 @@ public class AutoSaleCompleted : DomainEvent
 }
 ```
 
-### Define Exchange (Publishing Microservice)
+### Publishing Microservice
 
 Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify that a *AutoSalesCompleted* domain-event should be delivered to the *CompletedAutoSales* topic exchange when published: 
 
@@ -71,7 +71,7 @@ The above routing completes the following:
 - Specifies that the value of the route key should consist of a pattern containing the value of the Make, Model, and Year. 
 - Specifies a predicate so any published domain-event that is an Yugo will not be delivered to the exchange.
 
-### Define Subscription (Subscribing Microservice)
+### Subscribing Microservice
 
 The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange having a matching routing pattern.  Define the following handler:
 
@@ -207,9 +207,9 @@ Post the following requests to:  http://localhost:5000/api/example/auto/sales
 }
 ```
 
-![IMAGE](./img/rabbitmq/topic.exchange.post.bmw.png)
+![IMAGE](./img/rabbitmq/topic_exchange_post_bmw.png)
 
-![IMAGE](./img/rabbitmq/topic.exchange.german.png)
+![IMAGE](./img/rabbitmq/topic_exchange_german.png)
 
 ``` json
 {
@@ -221,19 +221,19 @@ Post the following requests to:  http://localhost:5000/api/example/auto/sales
 }
 ```
 
-![IMAGE](./img/rabbitmq/topic.exchange.post.chevy.png)
+![IMAGE](./img/rabbitmq/topic_exchange_post_chevy.png)
 
-![IMAGE](./img/rabbitmq/topic.exchange.american.png)
+![IMAGE](./img/rabbitmq/topic_exchange_american.png)
 
 ### RabbitMQ Configurations
 
 Since the *IsAutoCreateEnabled* configuration property was set to true within the *Program.cs* file when bootstrapping the microservice, the specified exchange and queues are automatically created:
 
-![IMAGE](./img/rabbitmq/topic.created.exchange.png)
+![IMAGE](./img/rabbitmq/topic_created_exchange.png)
 
-![IMAGE](./img/rabbitmq/topic.created.queue.german.png)
+![IMAGE](./img/rabbitmq/topic_created_queue_german.png)
 
-![IMAGE](./img/rabbitmq/topic.created.queue.american.png)
+![IMAGE](./img/rabbitmq/topic_created_queue_american.png)
 
 
 
@@ -257,7 +257,7 @@ To test non-delivered messages being delivered to the alternate exchange/queue, 
 
 The following shows that the queue now contains one message:
 
-![IMAGE](./img/rabbitmq/topic.queue.non-routed.png)
+![IMAGE](./img/rabbitmq/topic_queue_non-routed.png)
 
 ## Notes
 

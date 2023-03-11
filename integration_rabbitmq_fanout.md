@@ -32,7 +32,7 @@ public class ConfigurationUpdated : DomainEvent
 }
 ```
 
-### Define Exchange (Publishing Microservice)
+### Publishing Microservice
 
 Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *ConfigurationUpdated* domain-event is published that it should be delivered to the *ConfigurationUpdates* direct exchange:
 
@@ -45,7 +45,7 @@ DefineExchange<ConfigurationUpdated>(exchange =>
 });
 ```
 
-### Define Subscription (Subscribing Microservice)
+### Subscribing Microservice
 
 The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange.  Define the following handler:
 
@@ -141,11 +141,11 @@ Post the following request to:  http://localhost:5000/api/example/services/confi
 }
 ```
 
-![IMAGE](./img/rabbitmq/fanout.exchange.post.png)
+![IMAGE](./img/rabbitmq/fanout_exchange_post.png)
 
 If the above request is made several times, the following shows how the command is routed round-robin between two executing microserivces.  This is the behavior when the *isPerServiceInstance* is specified as false.
 
-![IMAGE](./img/rabbitmq/fanout.exchange.roundrobin.gif)
+![IMAGE](./img/rabbitmq/fanout_exchange_round-robin.gif)
 
 Next, the above example will be repeated but with the *isPerServiceInstance* set to true.  This will result in each running microservice having it own assigned queue.  The result will be that each running microservice instance will be delivered the message.  
 
@@ -155,11 +155,11 @@ Next, the above example will be repeated but with the *isPerServiceInstance* set
 
 ---
 
-![IMAGE](./img/rabbitmq/fanout.exchange.all.gif)
+![IMAGE](./img/rabbitmq/fanout_exchange_all.gif)
 
 ## RabbitMQ Configuration
 
 The following shows the two independent queues created for each microservice when the *isPerServiceInstance* is set to true:
 
-![IMAGE](./img/rabbitmq/fanout.created.queues.png)
+![IMAGE](./img/rabbitmq/fanout_created_queues.png)
 

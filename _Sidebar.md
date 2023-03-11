@@ -51,14 +51,15 @@
 	* [Examples](./integration.servicebus.examples)
 	* [Design](./integration.servicebus.design) 
 
-* **RabbitMQ**
-	[(Design)](./infrastructure.rabbitmq.design)
-  * [Overview](./integration.rabbitmq.overview)
-  * [Direct Exchanges](./integration.rabbitmq.direct)
-  * [Topic Exchanges](./integration.rabbitmq.topic)
-  * [Fanout Exchanges](./integration.rabbitmq.fanout)
-  * [Work Queues](./integration.rabbitmq.workqueue)
-  * [RPC Messaging Style](./integration.rabbitmq.rpc)
+* **RabbitMQ**)
+  * [Setup](./integration_rabbitmq_overview)
+  * [Direct Exchanges](./integration_rabbitmq_direct)
+  * [Topic Exchanges](./integration_rabbitmq_topic)
+  * [Fanout Exchanges](./integration_rabbitmq_fanout)
+  * [Work Queues](./integration_rabbitmq_workqueue)
+  * [Work Queues-With Response](./integration_rabbitmq_workqueue_response)
+  * [Work Queues-With Service](./integration_rabbitmq_workqueue_service)
+  * [RPC Messaging Style](./integration_rabbitmq_rpc)
 
 * **Redis**
   * [Overview](./integration.redis.overview)

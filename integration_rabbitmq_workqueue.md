@@ -42,7 +42,7 @@ public class SendEmail : Command
 }
 ```
 
-### Define Queue (Subscribing Microservice)
+### Subscribing Microservice
 
 The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Define the following handler:
 
@@ -83,7 +83,7 @@ The above routing completes the following:
 - Define a queue named ProcessEmails.
 - When a command is received on the ProcessEmails queue, it will be dispatched to the *OnSendEmail* method of the *EmailHandler* class.
 
-### Define Route (Publishing Microservice)
+### Publishing Microservice
 
 Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify, when a *SendEmail* command is sent, that it should be delivered to the *ProcessEmails* queue:
 
@@ -154,13 +154,13 @@ Post the following requests to:  http://localhost:5000/api/example/send/email
 }
 ```
 
-![IMAGE](./img/rabbitmq/workqueue.exchange.post.png)
+![IMAGE](./img/rabbitmq/workqueue_exchange_post.png)
 
-![IMAGE](./img/rabbitmq/workqueue.message.png)
+![IMAGE](./img/rabbitmq/workqueue_message.png)
 
 ## RabbitMQ Configurations
 
-![IMAGE](./img/rabbitmq/workqueue.created.queue.png)
+![IMAGE](./img/rabbitmq/workqueue_created_queue.png)
 
 ## Notes
 
@@ -169,8 +169,3 @@ Post the following requests to:  http://localhost:5000/api/example/send/email
 * Command messages will be delivered round-robin to executing clients.
 * Work-queues are defined on the default exchange.
 * When the publisher sends a command, the command message's route-key is automatically set.
-
-
-
-
-

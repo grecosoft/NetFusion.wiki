@@ -58,7 +58,7 @@ public class CarFaxReport : Command
 }
 ```
 
-### Define Queue (Subscribing Microservice)
+### Subscribing Microservice
 
 The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method returns an object of the command's response type.  This response command will be delivered back to the publishing microservice on the specified replay queue.  Define the following handler within this directory:  Examples.RabbitMQ.App/Handlers
 
@@ -104,7 +104,7 @@ The above routing completes the following:
 - When a command is received on the *GenerateCarFaxReports* queue, it should be dispatched to the *GenerateCarFax* method of the *CarFaxGenerationHandler* class.
 
 
-### Define Route (Publishing Microservice)
+### Publishing Microservice
 
 The publishing microservice defines a route to deliver the message of type *GenerateCarFaxReport* to the *GenerateCarFaxReports* when sent.  It also specifies the handler to which the response message should be dispatched and it corresponding reply queue.  Define the following handler within this directory:  Examples.RabbitMQ.App/Handlers
 
@@ -181,9 +181,9 @@ dotnet run
 
 Post the following requests to:  http://localhost:5000/api/example/generate/carfax/V234SDS234/FL
 
-![IMAGE](./img/rabbitmq/workqueue.response.post.png)
+![IMAGE](./img/rabbitmq/workqueue_response_post.png)
 
-![IMAGE](./img/rabbitmq/workqueue.response.messages.png.png)
+![IMAGE](./img/rabbitmq/workqueue_response_messages.png)
 
 The above shows that the subscribing microservice received the command on the *GenerateCarFaxReports* queue and responded by sending a replay message on the reply queue specified by the publishing microservice.  The second arrow shows the response command delivered to the replay queue and dispatched to the message handler.
 
@@ -191,7 +191,7 @@ The above shows that the subscribing microservice received the command on the *G
 
 The following shows the created receiving and replay queue that where created:
 
-![IMAGE](./img/rabbitmq/workqueue.created.receiving.reply.queues.png)
+![IMAGE](./img/rabbitmq/workqueue_response_created_queues.png)
 
 
 

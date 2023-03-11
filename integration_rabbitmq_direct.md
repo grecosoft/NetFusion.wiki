@@ -211,9 +211,9 @@ Post the following requests to:  http://localhost:5000/api/example/properties/so
 }
 ```
 
-![IMAGE](./img/rabbitmq/direct.exchange.post.ct.png)
+![IMAGE](./img/rabbitmq/direct_exchange_post_ct.png)
 
-![IMAGE](./img/rabbitmq/direct.exchange.northeast.png)
+![IMAGE](./img/rabbitmq/direct_exchange_northeast.png)
 ``` json
 {
     "address": "143 West Franklyn Street",
@@ -225,9 +225,9 @@ Post the following requests to:  http://localhost:5000/api/example/properties/so
 }
 ```
 
-![IMAGE](./img/rabbitmq/direct.exchange.post.nc.png)
+![IMAGE](./img/rabbitmq/direct_exchange_post_nc.png)
 
-![MAGE](./img/rabbitmq/direct.exchange.southeast.png)
+![MAGE](./img/rabbitmq/direct_exchange_southeast.png)
 
 - When a domain-event is published for the state of *CT*, the log shows the message was delivered to the *NorthEastProperties* queue. 
 - Likewise, when a domain-event is published for the state of *NC*, the log shows the message was delivered to the *SouthEastProperties* queue.
@@ -236,11 +236,11 @@ Post the following requests to:  http://localhost:5000/api/example/properties/so
 
 Since the *IsAutoCreateEnabled* configuration property was set to true within the *Program.cs* file when bootstrapping the microservice, the specified exchange and queues are automatically created:
 
-![IMAGE](./img/rabbitmq/direct.created.exchange.png)
+![IMAGE](./img/rabbitmq/direct_created_exchange.png)
 
-![IMAGE](./img/rabbitmq/direct.created.queue.northeast.png)
+![IMAGE](./img/rabbitmq/direct_created.queue_northeast.png)
 
-![IMAGE](./img/rabbitmq/direct.created.queue.southeast.png)
+![IMAGE](./img/rabbitmq/direct_created_queue_southeast.png)
 
 ## Notes
 

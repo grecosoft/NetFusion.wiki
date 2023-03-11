@@ -62,7 +62,7 @@ public class ServiceReport : Command
 }
 ```
 
-### Define Queue (Subscribing Microservice)
+### Subscribing Microservice
 
 The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method saves the command for processing until the information required to create the response is available.  For this example, the command will be just saved in memory by using a singleton registered repository.  Create the interface defining the repository within the following location:  Examples.RabbitMQ.App/Repositories
 
@@ -190,7 +190,7 @@ DefineQueue<GenerateServiceReport>(route =>
 
 Note that unlike the *Work Queue - with Response* example, the above routing code calls the *DefineQueue* method and not the *DefineQueueWithResponse* method.  This is because the response will not be returned directly from the message handler.
 
-### Define Route (Publishing Microservice)
+### Publishing Microservice
 
 The publishing microservice will route *GenerateServiceReport* commands so they are published to the *GenerateCarServiceReports* queue defined by the subscribing microservice shown above.  The route will also specify the replay queue and message handler to be invoked when future responses to commands are received.  Besides the different message type and queue names, this code is identical to that used in the *Work Queue - With Response* example.  Define the following handler:
 
@@ -327,11 +327,11 @@ This will post the initial command requesting a service request that will not be
 }
 ```
 
-![IMAGE](./img/rabbitmq/workqueue.response.service.post.png)
+![IMAGE](./img/rabbitmq/workqueue_response_service_post1.png)
 
 The following shows the initial received request that is saved by the subscribing microservice:
 
-![IMAGE](./img/rabbitmq/workqueue.response.initial.command.png)
+![IMAGE](./img/rabbitmq/workqueue_response_initial_command.png)
 
 Next, a request will be make to the WebApi controller with the results of the inspection.  This will result in the original command being loaded from the repository and having its corresponding replay command sent back to the originating microservice:
 
@@ -349,9 +349,6 @@ Post the following request to: http://localhost:5000/api/example/auto/services/r
 }
 ```
 
-![IMAGE](./img/rabbitmq/workqueue.respose.service.post2.png)
+![IMAGE](./img/rabbitmq/workqueue_respose_service_post2.png)
 
-![IMAGE](./img/rabbitmq/workqueue.response.reply.command.png)
-
-
-
+![IMAGE](./img/rabbitmq/workqueue_response_reply_command.png)
