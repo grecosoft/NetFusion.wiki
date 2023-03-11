@@ -1,4 +1,4 @@
-# Fan-Out Exchanges
+# ![IMAGE](./img/netfusion-nuget.png) RabbitMQ: Fan-Out Exchanges
 
 Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Instead, the queue dispatches the message to all bound queues.  
 
@@ -162,5 +162,4 @@ Next, the above example will be repeated but with the *isPerServiceInstance* set
 The following shows the two independent queues created for each microservice when the *isPerServiceInstance* is set to true:
 
 ![IMAGE](./img/rabbitmq/fanout.created.queues.png)
-
 

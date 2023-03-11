@@ -1,4 +1,4 @@
-# ![IMAGE](./img/netfusion-nuget.png) Work Queue
+# ![IMAGE](./img/netfusion-nuget.png) RabbitMQ: Work Queue
 
 Unlike the previous discussed exchanges and queues, work queues do not have a concept of an exchange.  
 

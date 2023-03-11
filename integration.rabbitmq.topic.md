@@ -1,4 +1,4 @@
-# ![IMAGE](./img/netfusion-nuget.png) Topic Exchanges
+# ![IMAGE](./img/netfusion-nuget.png) RabbitMQ: Topic Exchanges
 
 A topic message exchange is based on a string value consisting of a pattern used to determine the associated queues to which the message should be delivered.  Domain-events are published to topic exchanges and are often used for microservice integration.  The values within the *RouteKey* are often based on property values of the associated domain-event.
 

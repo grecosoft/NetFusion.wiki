@@ -1,4 +1,4 @@
-# ![IMAGE](./img/netfusion-nuget.png) Work Queue - with Response
+# ![IMAGE](./img/netfusion-nuget.png) RabbitMQ: Work Queue - with Response
 
 This messaging pattern is similar to Work Queue pattern, however, the publishing Microservice expects an asynchronous response on a replay queue.  When the response is received, it can be correlated with the the original request.
 

@@ -1,4 +1,4 @@
-# ![IMAGE](./img/netfusion-nuget.png)RabbitMQ Plugin Setup
+# ![IMAGE](./img/netfusion-nuget.png)RabbitMQ: Plugin Setup
 
 The *NetFusion.Integration.RabbitMq* plugin provides sending commands to queue and publishing domain-events to exchanges.
 

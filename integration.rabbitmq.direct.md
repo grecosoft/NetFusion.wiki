@@ -1,4 +1,4 @@
-# ![IMAGE](./img/netfusion-nuget.png) Direct Exchanges
+# ![IMAGE](./img/netfusion-nuget.png) RabbitMQ: Direct Exchanges
 
 A direct message exchange is based on a string value comparison used to determine the associated queues to which the message should be delivered.  Domain-Events are published to direct exchanges and are often used for microservice integration.  
 
@@ -46,7 +46,7 @@ public class PropertySold : DomainEvent
 }
 ```
 
-### Define Exchange (Publishing Microservice)
+### Publishing Microservice
 
 Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify that a *PropertySold* domain-event should be delivered to the *RealEstate* direct exchange when published: 
 
@@ -66,7 +66,7 @@ The above routing completes the following:
 - Specifies that the value of the state property should be used as the route key
 - Specifies a predicate so any published domain-event with a zip code of 15068 will not be delivered to the exchange.
 
-### Define Subscription (Subscribing Microservice)
+### Subscribing Microservice
 
 The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange having a matching routing key(s).  Define the following handler:
 

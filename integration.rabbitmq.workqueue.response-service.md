@@ -1,4 +1,4 @@
-# ![IMAGE](./img/netfusion-nuget.png) Work Queue - Response Service
+# ![IMAGE](./img/netfusion-nuget.png) RabbitMQ: Work Queue - Response Service
 
 This example shows how to utilize the *IResponseService* for sending responses back to the sender of a the original command. The *Work Queue - with Response example* returns the response to the sender as soon as the command is processed from the queue.  The message returned from the commands handler is sent directly back to the original sender by placing the response within their specified replay queue for future processing.
 
