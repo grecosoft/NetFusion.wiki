@@ -216,30 +216,44 @@ public class PropertyTaxModel
 ### Define Api Controller
 
 ``` C#
-[HttpPost("calculations/auto/tax")]
-public async Task<IActionResult> CalculateAutoTax([FromBody] AutoTaxModel model)
+namespace Examples.ServiceBus.WebApi.Controllers;
+
+[ApiController, Route("api/[controller]")]
+public class ExampleController : ControllerBase
 {
-    if (!ModelState.IsValid)
+    private readonly IMessagingService _messaging;
+    
+    public ExampleController(
+        IMessagingService messaging, )
     {
-        return BadRequest(ModelState);
+        _messaging = messaging;
+    }
+    
+    [HttpPost("calculations/auto/tax")]
+    public async Task<IActionResult> CalculateAutoTax([FromBody] AutoTaxModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var command = new CalculateAutoTax(model.Vin, model.ZipCode);
+        var result = await _messaging.SendAsync(command);
+        return Ok(result);
     }
 
-    var command = new CalculateAutoTax(model.Vin, model.ZipCode);
-    var result = await _messaging.SendAsync(command);
-    return Ok(result);
-}
-
-[HttpPost("calculations/property/tax")]
-public async Task<IActionResult> CalculatePropertyTax([FromBody] PropertyTaxModel model)
-{
-    if (!ModelState.IsValid)
+    [HttpPost("calculations/property/tax")]
+    public async Task<IActionResult> CalculatePropertyTax([FromBody] PropertyTaxModel model)
     {
-        return BadRequest(ModelState);
-    }
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
 
-    var command = new CalculatePropertyTax(model.Address, model.City, model.State, model.Zip);
-    var result = await _messaging.SendAsync(command);
-    return Ok(result);
+        var command = new CalculatePropertyTax(model.Address, model.City, model.State, model.Zip);
+        var result = await _messaging.SendAsync(command);
+        return Ok(result);
+    }
 }
 ```
 
@@ -250,7 +264,7 @@ Complete the following to run the example microservice and send a HTTP Post requ
 ### Execute Microservice
 
 ``` bash
-cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+cd ./Examples.ServiceBus/src/Examples.ServiceBus.WebApi/
 dotnet run
 ```
 

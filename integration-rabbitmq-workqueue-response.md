@@ -151,18 +151,32 @@ The above routing completes the following:
 ### Define Api Controller
 
 ``` C#
-[HttpPost("generate/carfax/{vin}/{state}")]
-public async Task<IActionResult> GenerateCarFax(string vin, string state)
+namespace Examples.RabbitMQ.WebApi.Controllers;
+
+[ApiController, Route("api/[controller]")]
+public class ExampleController : ControllerBase
 {
-    if (!ModelState.IsValid)
+    private readonly IMessagingService _messaging;
+
+    public ExampleController(
+        IMessagingService messaging)
     {
-        return BadRequest(ModelState);
+        _messaging = messaging;
     }
+  
+    [HttpPost("generate/carfax/{vin}/{state}")]
+    public async Task<IActionResult> GenerateCarFax(string vin, string state)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
 
-    var command = new GenerateCarFaxReport(vin, state);
+        var command = new GenerateCarFaxReport(vin, state);
 
-    await _messaging.SendAsync(command);
-    return Ok();
+        await _messaging.SendAsync(command);
+        return Ok();
+    }
 }
 ```
 
@@ -173,7 +187,7 @@ Complete the following to run the example microservice and send a HTTP Post meth
 ### Execute Microservice
 
 ``` bash
-cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+cd ./Examples.RabbitMQ/src/Examples.RabbitMQ.WebApi/
 dotnet run
 ```
 

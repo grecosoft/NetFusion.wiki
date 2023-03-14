@@ -115,18 +115,32 @@ public class SendEmailModel
 ### Define Api Controller
 
 ``` C#
-[HttpPost("send/email")]
-public async Task<IActionResult> SendEmail(SendEmailModel model)
+namespace Examples.RabbitMQ.WebApi.Controllers;
+
+[ApiController, Route("api/[controller]")]
+public class ExampleController : ControllerBase
 {
-    if (!ModelState.IsValid)
+    private readonly IMessagingService _messaging;
+
+    public ExampleController(
+        IMessagingService messaging)
     {
-        return BadRequest(ModelState);
+        _messaging = messaging;
     }
+  
+    [HttpPost("send/email")]
+    public async Task<IActionResult> SendEmail(SendEmailModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
 
-    var command = new SendEmail(model.Subject, model.FromAddress, model.ToAddresses, model.Message);
+        var command = new SendEmail(model.Subject, model.FromAddress, model.ToAddresses, model.Message);
 
-    await _messaging.SendAsync(command);
-    return Ok();
+        await _messaging.SendAsync(command);
+        return Ok();
+    }
 }
 ```
 
@@ -137,7 +151,7 @@ Complete the following to run the example microservice and send a HTTP Post requ
 ### Execute Microservice
 
 ``` bash
-cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+cd ./Examples.RabbitMQ/src/Examples.RabbitMQ.WebApi/
 dotnet run
 ```
 

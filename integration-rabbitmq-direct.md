@@ -192,7 +192,7 @@ Complete the following to run the example microservice and send a HTTP Post requ
 ### Execute Microservice
 
 ``` bash
-cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+cd ./Examples.RabbitMQ/src/Examples.RabbitMQ.WebApi/
 dotnet run
 ```
 

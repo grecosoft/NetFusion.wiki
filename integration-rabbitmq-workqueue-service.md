@@ -256,47 +256,65 @@ public class ServiceReportModel
 ### Define Api Controller
 
 ``` C#
-[HttpPost("auto/services/report")]
-public async Task<IActionResult> GenerateServiceReport([FromBody]AutoServiceModel model)
+namespace Examples.RabbitMQ.WebApi.Controllers;
+
+[ApiController, Route("api/[controller]")]
+public class ExampleController : ControllerBase
 {
-    if (!ModelState.IsValid)
+    private readonly IMessagingService _messaging;
+    private readonly IQueueResponseService _queueResponse;
+    private readonly IPendingAutoServiceRepository _serviceRepository;
+
+    public ExampleController(
+        IMessagingService messaging, 
+        IQueueResponseService queueResponse,
+        IPendingAutoServiceRepository serviceRepository)
     {
-        return BadRequest(ModelState);
+        _messaging = messaging;
+        _queueResponse = queueResponse;
+        _serviceRepository = serviceRepository;
     }
 
-    var command = new GenerateServiceReport(model.Make, model.Model, model.Year, model.Miles)
+    [HttpPost("auto/services/report")]
+    public async Task<IActionResult> GenerateServiceReport([FromBody]AutoServiceModel model)
     {
-        Notes = model.Notes
-    };
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
 
-    await _messaging.SendAsync(command);
-    return Ok(command.GetCorrelationId());
-}
-```
+        var command = new GenerateServiceReport(model.Make, model.Model, model.Year, model.Miles)
+        {
+            Notes = model.Notes
+        };
 
-``` C#
-[HttpPost("auto/services/report/complete")]
-public async Task<IActionResult> CompleteServiceReport([FromBody]ServiceReportModel model)
-{
-    if (!ModelState.IsValid)
-    {
-        return BadRequest(ModelState);
+        await _messaging.SendAsync(command);
+        return Ok(command.GetCorrelationId());
     }
-
-    var pendingRequest = _serviceRepository.Get(model.CorrelationId);
-    if (pendingRequest == null)
+    
+    [HttpPost("auto/services/report/complete")]
+    public async Task<IActionResult> CompleteServiceReport([FromBody]ServiceReportModel model)
     {
-        return NotFound();
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var pendingRequest = _serviceRepository.Get(model.CorrelationId);
+        if (pendingRequest == null)
+        {
+            return NotFound();
+        }
+
+        var report = new ServiceReport(pendingRequest.Make, pendingRequest.Model,
+            model.TotalCost,
+            model.RequiredServices);
+
+
+        await _queueResponse.RespondToSenderAsync(pendingRequest, report);
+        _serviceRepository.Remove(model.CorrelationId);
+        return Ok();
     }
-
-    var report = new ServiceReport(pendingRequest.Make, pendingRequest.Model,
-        model.TotalCost,
-        model.RequiredServices);
-
-
-    await _queueResponse.RespondToSenderAsync(pendingRequest, report);
-    _serviceRepository.Remove(model.CorrelationId);
-    return Ok();
 }
 ```
 
@@ -307,7 +325,7 @@ Complete the following to run the example microservice and send a HTTP Post requ
 ### Execute Microservice
 
 ``` bash
-cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+cd ./Examples.RabbitMQ/src/Examples.RabbitMQ.WebApi/
 dotnet run
 ```
 

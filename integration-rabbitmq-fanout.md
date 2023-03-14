@@ -104,17 +104,31 @@ public class ConfigurationModel
 ### Define Api Controller
 
 ``` C#
-[HttpPost("services/configuration")]
-public async Task<IActionResult> UpdateConfiguration(ConfigurationModel model)
+namespace Examples.RabbitMQ.WebApi.Controllers;
+
+[ApiController, Route("api/[controller]")]
+public class ExampleController : ControllerBase
 {
-    if (!ModelState.IsValid)
+    private readonly IMessagingService _messaging;
+
+    public ExampleController(
+        IMessagingService messaging)
     {
-        return BadRequest(ModelState);
+        _messaging = messaging;
     }
 
-    var domainEvent = new ConfigurationUpdated(model.MinLogLevel, model.ClearStatistics, model.RestoreAfterSeconds);
-    await _messaging.PublishAsync(domainEvent);
-    return Ok();
+    [HttpPost("services/configuration")]
+    public async Task<IActionResult> UpdateConfiguration(ConfigurationModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var domainEvent = new ConfigurationUpdated(model.MinLogLevel, model.ClearStatistics, model.RestoreAfterSeconds);
+        await _messaging.PublishAsync(domainEvent);
+        return Ok();
+    }
 }
 ```
 
@@ -125,7 +139,7 @@ Complete the following to run the example microservice and send a HTTP Post meth
 ### Execute Microservice
 
 ``` bash
-cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+cd ./Examples.RabbitMQ/src/Examples.RabbitMQ.WebApi/
 dotnet run
 ```
 

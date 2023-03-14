@@ -151,7 +151,7 @@ Complete the following to run the example microservice and send a HTTP Post requ
 ### Execute Microservice
 
 ``` bash
-cd ./Example.ServiceBus/src/Examples.ServiceBus.WebApi/
+cd ./Examples.ServiceBus/src/Examples.ServiceBus.WebApi/
 dotnet run
 ```
 

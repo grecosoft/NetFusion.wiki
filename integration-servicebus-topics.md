@@ -112,23 +112,19 @@ public class PropertySoldModel
 ### Define Api Controller
 
 ``` C#
-using Examples.RabbitMQ.Domain.Events;
-using Examples.RabbitMQ.WebApi.Models;
-using Microsoft.AspNetCore.Mvc;
-using NetFusion.Messaging;
-
-namespace Examples.RabbitMq.WebApi.Controllers;
+namespace Examples.ServiceBus.WebApi.Controllers;
 
 [ApiController, Route("api/[controller]")]
 public class ExampleController : ControllerBase
 {
     private readonly IMessagingService _messaging;
-
-    public ExampleController(IMessagingService messaging)
+    
+    public ExampleController(
+        IMessagingService messaging, )
     {
         _messaging = messaging;
     }
-
+    
     [HttpPost("properties/sold")]
     public async Task<IActionResult> PropertySold(PropertySoldModel model)
     {
@@ -156,7 +152,7 @@ Complete the following to run the example microservice and send a HTTP Post requ
 ### Execute Microservice
 
 ``` bash
-cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+cd ./Examples.ServiceBus/src/Examples.ServiceBus.WebApi/
 dotnet run
 ```
 

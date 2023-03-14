@@ -163,22 +163,36 @@ public class AutoSalesModel
 ### Define Api Controller
 
 ``` bash
-[HttpPost("auto/sales")]
-public async Task<IActionResult> AutoSales(AutoSalesModel model)
+namespace Examples.RabbitMQ.WebApi.Controllers;
+
+[ApiController, Route("api/[controller]")]
+public class ExampleController : ControllerBase
 {
-    if (!ModelState.IsValid)
+    private readonly IMessagingService _messaging;
+
+    public ExampleController(
+        IMessagingService messaging)
     {
-        return BadRequest(ModelState);
+        _messaging = messaging;
     }
-
-    var domainEvent = new AutoSaleCompleted(model.Make, model.Model, model.Year)
+  
+    [HttpPost("auto/sales")]
+    public async Task<IActionResult> AutoSales(AutoSalesModel model)
     {
-        Color = model.Color,
-        IsNew = model.IsNew
-    };
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
 
-    await _messaging.PublishAsync(domainEvent);
-    return Ok();
+        var domainEvent = new AutoSaleCompleted(model.Make, model.Model, model.Year)
+        {
+            Color = model.Color,
+            IsNew = model.IsNew
+        };
+
+        await _messaging.PublishAsync(domainEvent);
+        return Ok();
+    }
 }
 ```
 
@@ -189,7 +203,7 @@ Complete the following to run the example microservice and send a HTTP Post requ
 ### Execute Microservice
 
 ``` bash
-cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+cd ./Examples.RabbitMQ/src/Examples.RabbitMQ.WebApi/
 dotnet run
 ```
 

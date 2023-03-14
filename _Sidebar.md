@@ -46,10 +46,13 @@
   * [Overview](./integration.serialization.overview)
 
 * **Azure Service Bus**
-	* [Overview](./integration.servicebus.overview)
-	* [Setup](./integration.servicebus.setup)
-	* [Examples](./integration.servicebus.examples)
-	* [Design](./integration.servicebus.design) 
+	* [Setup](./integration-servicebus-setup)
+	* [Queues](./integration-servicebus-queues)
+	* [Queues-With Response](./integration-servicebus-queues-responses)
+	* [Queues-With Service](./integration-servicebus-queues-service)
+	* [Topics / Subscriptions](./integration-servicebus-topics) 
+	* [Topics / Subscriptions-With Filters](./integration-servicebus-topic-filters) 
+	* [RPC Messaging Style](./integration-servicebus-rpc)
 
 * **RabbitMQ**
   * [Setup](./integration-rabbitmq-setup)
