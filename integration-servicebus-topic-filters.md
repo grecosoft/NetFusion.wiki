@@ -2,91 +2,106 @@
 
 ## Overview
 
-Domain events published to topics and often used for microservice integrations.  The publisher defines the topic to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the topic.  The consumers, knowing the topic name, defines subscriptions to which events will be received matching an optional filer.  If a consumer is not executing, the messages will be queued and delivered the next time the subscriber starts.
+Domain events published to topics and often used for microservice integrations.  The publisher defines the topic to which a given domain-event will be published.  However, the publisher does not know of all the consumers of the topic.  The consumers, knowing the topic name, defines subscriptions to which events will be received matching a filer.  If a consumer is not executing, the messages will be queued and delivered the next time the subscriber starts.
 
 ### Define Domain-Event
 
-Add the following domain-event class to the Examples.RabbitMQ.Domain/Events directory:
+Add the following domain-event class to the Examples.ServiceBus.Domain/Events directory:
 
 ``` C#
 using NetFusion.Messaging.Types;
 
 namespace Examples.ServiceBus.Domain.Events;
 
-public class PropertySold : DomainEvent
+public class AutoSaleCompleted : DomainEvent
 {
-    public string Address { get; }
-    public string City { get; }
-    public string State { get; }
-    public string Zip { get; }
-    public decimal AskingPrice { get; init; }
-    public decimal SoldPrice { get; init; }
+    public string Make { get; }
+    public string Model { get; }
+    public int Year { get; }
+    public string? Color { get; init; }
+    public bool? IsNew { get; init; }
 
-    public PropertySold(string address, string city, string state, string zip)
+    public AutoSaleCompleted(string make, string model, int year)
     {
-        Address = address;
-        City = city;
-        State = state;
-        Zip = zip;
+        Make = make;
+        Model = model;
+        Year = year;
     }
 }
 ```
 
 ### Publishing Microservice
 
-Add the following code to the *ServiceBusRouter* *OnDefineEntities* method to specify that a *PropertySold* domain-event should be delivered to the *RealEstate* direct exchange when published: 
+Add the following code to the *ServiceBusRouter* *OnDefineEntities* method to specify that a *AutoSalesCompleted* domain-event should be delivered to the *CompletedAutoSales* topic when published: 
 
 ``` C#
-DefineTopic<PropertySold>(topic =>
+DefineTopic<AutoSaleCompleted>(topic =>
 {
-    topic.TopicName = "RealEstate";
-    topic.WhenDomainEvent(e => e.Zip != "15068");
+    topic.TopicName = "CompletedAutoSales";
+    topic.SetMessageProperties((m, e) => m.ApplicationProperties["Make"] = e.Make);
 });
 ```
 
 The above routing completes the following:
 
-- Creates a topic named RealEstate
-- Specifies a predicate so any published domain-event with a zip code of 15068 will not be delivered to the topic.
+- Creates a topic named CompletedAutoSales
+- Sets the properties on the service-bus message that can be used in filters specified by subscribers
 
 ### Subscribing Microservice
 
-The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange.  Define the following handler:
+The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the topic.  Define the following handler:
 
 ``` C#
 using System;
-using System.Threading;
-using System.Threading.Tasks;
 using Examples.ServiceBus.Domain.Events;
 using NetFusion.Common.Extensions;
 
 namespace Examples.ServiceBus.App.Handlers;
 
-public class RealEstateHandler
+public class AutoSalesHandler
 {
-    public async Task OnPropertySold(PropertySold domainEvent, CancellationToken token)
+    public void OnGermanAutoSales(AutoSaleCompleted completedSale)
     {
-        Console.WriteLine(nameof(OnPropertySold));
-        
-        await Task.Delay(TimeSpan.FromMilliseconds(1), token);
-        Console.WriteLine(domainEvent.ToIndentedJson());
-        
-        token.ThrowIfCancellationRequested();
+        Console.WriteLine(nameof(OnGermanAutoSales));
+        Console.WriteLine(completedSale.ToIndentedJson());
+    }
+    
+    public void OnAmericanAutoSales(AutoSaleCompleted completedSale)
+    {
+        Console.WriteLine(nameof(OnAmericanAutoSales));
+        Console.WriteLine(completedSale.ToIndentedJson());
     }
 }
 ```
 
-Define the following routes to dispatch the received domain-events to the above handler methods when received on a specific queue:
+Define the following routes to dispatch the received domain-events to the above handler methods when received on a specific subscription:
 
 ``` C#
-SubscribeToTopic<PropertySold>("RealEstate", route =>
+SubscribeToTopic<AutoSaleCompleted>("CompletedAutoSales", route =>
 {
-    route.ToConsumer<RealEstateHandler>(c => c.OnPropertySold, meta =>
+    route.ToConsumer<AutoSalesHandler>(c => c.OnAmericanAutoSales, meta =>
     {
-        meta.SubscriptionName = "SoldProperties";
+        meta.SubscriptionName = "AmericanSales";
+        meta.AddRule("AmericanMakeFiler", new SqlRuleFilter("Make IN  ('Ford', 'Buick')"));
+    });
+});
+
+SubscribeToTopic<AutoSaleCompleted>("CompletedAutoSales", route =>
+{
+    route.ToConsumer<AutoSalesHandler>(c => c.OnGermanAutoSales, meta =>
+    {
+        meta.SubscriptionName = "GermanSales";
+        meta.AddRule("GermanMakeFiler", new SqlRuleFilter("Make IN  ('VW', 'BMW')"));
     });
 });
 ```
+
+The above completes the following:
+
+- Creates a subscription named *AmericanSales* on the *CompletedAutoSales* topic
+- Specifies that only messages where the make is Ford or Build should be sent to the subscription
+- Creates a subscription named GermanSales on the CompletedAutoSales topic
+- Specifies that only messages where the make is VW or BMW should be send to the subscription
 
 ### Define Api Model
 
@@ -95,57 +110,37 @@ Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/
 ``` C#
 using System.ComponentModel.DataAnnotations;
 
-namespace Examples.ServiceBus.Infra.Plugin.Modules;
+namespace Examples.ServiceBus.WebApi.Models;
 
-public class PropertySoldModel
+public class AutoSalesModel
 {
-    [Required] public string Address { get; set; } = string.Empty;
-    [Required] public string City { get; set; } = string.Empty;
-    [Required] public string State { get; set; } = string.Empty;
-    [Required] public string Zip { get; set; } = string.Empty;
-    
-    public decimal AskingPrice { get; init; }
-    public decimal SoldPrice { get; init; }
+    [Required] public string Make { get; set; } = string.Empty;
+    [Required] public string Model { get; set; } = string.Empty;
+    [Required] public string Color { get; set; } = string.Empty;
+    public int Year { get; set; } 
+    public bool IsNew { get; set; }
 }
 ```
 
 ### Define Api Controller
 
 ``` C#
-using Examples.RabbitMQ.Domain.Events;
-using Examples.RabbitMQ.WebApi.Models;
-using Microsoft.AspNetCore.Mvc;
-using NetFusion.Messaging;
-
-namespace Examples.RabbitMq.WebApi.Controllers;
-
-[ApiController, Route("api/[controller]")]
-public class ExampleController : ControllerBase
+[HttpPost("auto/sales")]
+public async Task<IActionResult> AutoSales(AutoSalesModel model)
 {
-    private readonly IMessagingService _messaging;
-
-    public ExampleController(IMessagingService messaging)
+    if (!ModelState.IsValid)
     {
-        _messaging = messaging;
+        return BadRequest(ModelState);
     }
 
-    [HttpPost("properties/sold")]
-    public async Task<IActionResult> PropertySold(PropertySoldModel model)
+    var domainEvent = new AutoSaleCompleted(model.Make, model.Model, model.Year)
     {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
+        Color = model.Color,
+        IsNew = model.IsNew
+    };
 
-        var domainEvent = new PropertySold(model.Address, model.City, model.State, model.Zip)
-        {
-            AskingPrice = model.AskingPrice,
-            SoldPrice = model.SoldPrice
-        };
-
-        await _messaging.PublishAsync(domainEvent);
-        return Ok();
-    }
+    await _messaging.PublishAsync(domainEvent);
+    return Ok();
 }
 ```
 
@@ -156,7 +151,7 @@ Complete the following to run the example microservice and send a HTTP Post requ
 ### Execute Microservice
 
 ``` bash
-cd ./Example.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+cd ./Example.ServiceBus/src/Examples.ServiceBus.WebApi/
 dotnet run
 ```
 
@@ -165,25 +160,14 @@ dotnet run
 Post the following requests to:  http://localhost:5000/api/example/properties/sold
 
 ``` JSON
-{
-    "address": "444 Main Street",
-    "city": "Cheshire",
-    "state": "CT",
-    "zip": "06410",
-    "askingPrice": 560000,
-    "soldPrice": 555000
-}
+
 ```
-
-![IMAGE](./img/servicebus/topics_post1.png)
-
-![IMAGE](./img/servicebus/topics_message_log1.png)
 
 ## Service Bus Configurations
 
 Since the *IsAutoCreateEnabled* configuration property was set to true within the *Program.cs* file when bootstrapping the microservice, the specified topic and subscription are automatically created:
 
-![IMAGE](./img/servicebus/topics_created_topic1.png)
+
 
 
 
