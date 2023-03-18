@@ -207,7 +207,9 @@ The value passed to the base constructor (*testBus* in this case) is the name of
 
 Each example will add message routes to the above class.
 
+---
+
 ![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
 
-
+---
 
