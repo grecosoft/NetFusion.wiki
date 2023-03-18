@@ -211,7 +211,7 @@ public class ServiceReportHandler
 }
 ```
 
-Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *GenerateServiceReport* command is sent it should be delivered to the *GenerateCarServiceReports* queue and responses should be received on the *FinishedServiceReports* and dispatched to the *ServiceReportHandler*. 
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *GenerateServiceReport* command is sent it should be delivered to the *GenerateCarServiceReports* queue and responses should be received on the *FinishedServiceReports* and dispatched to the *OnServiceReportReceived* method defined on *ServiceReportHandler*. 
 
 ``` C#
 RouteToQueueWithResponse<GenerateServiceReport, ServiceReport>("GenerateCarServiceReports",
@@ -317,6 +317,8 @@ public class ExampleController : ControllerBase
     }
 }
 ```
+
+The above controller injects the *IPendingAutoServiceRepository* instance used to load the prior saved command.  Then the method invokes the *ResponseToSenderAsync* method defined on *IQueueResponseService* to send the response associated with the command back to the original sending microservice.
 
 ## Execute Example
 

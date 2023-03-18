@@ -44,7 +44,7 @@ public class SendEmail : Command
 
 ### Subscribing Microservice
 
-The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Define the following handler:
+The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Add the following handler class to the Examples.RabbitMQ.App/Handlers directory:
 
 ``` C#
 using System;
@@ -81,7 +81,7 @@ protected override void OnDefineEntities()
 The above routing completes the following:
 
 - Define a queue named ProcessEmails.
-- When a command is received on the ProcessEmails queue, it will be dispatched to the *OnSendEmail* method of the *EmailHandler* class.
+- When a command is received on the *ProcessEmails* queue, it will be dispatched to the *OnSendEmail* method of the *EmailHandler* class.
 
 ### Publishing Microservice
 
@@ -113,6 +113,8 @@ public class SendEmailModel
 ```
 
 ### Define Api Controller
+
+Add the following controller to the Examples.RabbitMQ.WebApi/Controllers directory:
 
 ``` C#
 namespace Examples.RabbitMQ.WebApi.Controllers;

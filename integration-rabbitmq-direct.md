@@ -68,7 +68,7 @@ The above routing completes the following:
 
 ### Subscribing Microservice
 
-The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange having a matching routing key(s).  Define the following handler:
+The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange having a matching routing key(s).  Within Examples.RabbitMQ.App/Handlers, define the following handler 
 
 ``` C#
 using System;
@@ -126,7 +126,7 @@ protected override void OnDefineEntities()
 
 ### Define Api Model
 
-Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/Models
+Add the model to the following directory:  Examples.RabbitMQ.WebApi/Models
 
 ``` C#
 using System.ComponentModel.DataAnnotations;
@@ -146,6 +146,8 @@ public class PropertySoldModel
 ```
 
 ### Define Api Controller
+
+Add the controller to the following directory:  Examples.RabbitMQ.WebApi/Controllers
 
 ``` C#
 using Examples.RabbitMQ.Domain.Events;

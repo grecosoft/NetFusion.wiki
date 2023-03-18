@@ -60,7 +60,7 @@ public class CarFaxReport : Command
 
 ### Subscribing Microservice
 
-The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method returns an object of the command's response type.  This response command will be delivered back to the publishing microservice on the specified replay queue.  Define the following handler within this directory:  Examples.RabbitMQ.App/Handlers
+The subscribing microservice defines the queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method returns an object of the command's response type.  This response command will be delivered back to the publishing microservice on the specified replay queue.  Define the following handler within this directory:  Examples.RabbitMQ.App/Handlers
 
 ``` C#
 using System;
@@ -106,7 +106,7 @@ The above routing completes the following:
 
 ### Publishing Microservice
 
-The publishing microservice defines a route to deliver the message of type *GenerateCarFaxReport* to the *GenerateCarFaxReports* when sent.  It also specifies the handler to which the response message should be dispatched and it corresponding reply queue.  Define the following handler within this directory:  Examples.RabbitMQ.App/Handlers
+The publishing microservice defines a route to deliver the message of type *GenerateCarFaxReport* to the *GenerateCarFaxReports* queue when sent.  It also specifies the handler to which the response message should be dispatched and the corresponding reply queue.  Define the following handler within this directory:  Examples.RabbitMQ.App/Handlers
 
 ``` C#
 using System;
@@ -125,12 +125,12 @@ public class CarFaxReportHandler
 }
 ```
 
-Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *GenerateCarFaxReport* command is sent it should be delivered to the *GenerateCarFaxReports* queue:   Examples.RabbitMQ.Infra/Routers/RabbitMqBusRouter.cs
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method:  Examples.RabbitMQ.Infra/Routers/RabbitMqBusRouter.cs
 
 ``` C#
 RouteToQueueWithResponse<GenerateCarFaxReport, CarFaxReport>("GenerateCarFaxReports", route =>
 {
-    route.ToConsumer<CarFixReportHandler>(c => c.ReportGenerated, queue =>
+    route.ToConsumer<CarFaxReportHandler>(c => c.ReportGenerated, queue =>
     {
         queue.QueueName = "CompletedCarFaxReports";
     });

@@ -1,6 +1,6 @@
 # ![IMAGE](./img/netfusion-nuget.png) RabbitMQ: Fan-Out Exchanges
 
-Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Instead, the queue dispatches the message to all bound queues.  
+Unlike the direct and topic exchanges, a fan-out message exchange does not use the RouteKey to determine which queues a message should be delivered.  Instead, the exchange dispatches the message to all bound queues.  
 
 ## Overview
 
@@ -34,7 +34,7 @@ public class ConfigurationUpdated : DomainEvent
 
 ### Publishing Microservice
 
-Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *ConfigurationUpdated* domain-event is published that it should be delivered to the *ConfigurationUpdates* direct exchange:
+Add the following code to the *RabbitMqBusRouter* *OnDefineEntities* method to specify when a *ConfigurationUpdated* domain-event is published it should be delivered to the *ConfigurationUpdates* direct exchange:
 
 ``` C#
 DefineExchange<ConfigurationUpdated>(exchange =>
@@ -78,7 +78,7 @@ SubscribeToFanOutExchange<ConfigurationUpdated> ("ConfigurationUpdates",
         }), isPerServiceInstance: false);
 ```
 
-The above complete the following:
+The above completes the following:
 
 - Defines a queue name *UpdateServiceConfiguration* bound to the *ConfigurationUpdates* exchange
 - Specifies that the queue should be deleted when all consuming microservices are stopped
@@ -165,7 +165,7 @@ Next, the above example will be repeated but with the *isPerServiceInstance* set
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*Setting the isPerServiceInstance to true can be used to broadcast a message to all running microserivces running within container coordinator such as Kubernetes.  This can be done with a given message is relevant to all tuning Microservice instances.  The above example simulates an event that is published when the log level should be changed.  In this case, we would want the message to be delivered to all running microservice instances and not round-robin to a single instance.* 
+![IMAGE](./img/lightbulb-icon.png)*Setting the isPerServiceInstance to true can be used to broadcast a message to all running microserivces running within container coordinator such as Kubernetes.  This can be done with a given message is relevant to all running Microservice instances.  The above example simulates an event that is published when the log level should be changed.  In this case, we would want the message to be delivered to all running microservice instances and not round-robin to a single instance.* 
 
 ---
 

@@ -28,7 +28,7 @@ Also, the message id is set if not already present on the command.  For each RPC
 
 ### Define RPC Commands
 
-The following two commands will be published to the same RPC queue and differentiated based on their assigned message-namespace.  The commands calculate auto and property taxes and both return the same response.  Define the following response class and the two commands within the following directory:  Examples.RabbitMQ.Domain/Commands
+The following two commands will be published to the same RPC queue and differentiated based on their assigned message-namespace.  The commands calculate auto and property taxes and both return the same response type.  Define the following response class and the two commands within the following directory:  Examples.RabbitMQ.Domain/Commands
 
 ```C#
 using System;
@@ -154,10 +154,10 @@ DefineRpcQueueRoute<CalculatePropertyTax, TaxCalc>("TaxCalculations", route =>
 The above completes the following:
 
 - Each RPC command has their associated message-namespace specific by using the *MessageNamespace* attribute.
-- The handler is the same as all other handers but the command type and its associated message-namespace is used to determine the called handler method.
-- A queue named TaxCalculations is defined on which the commands will be received with a pre-fetch count of 5.
+- The handler is the same as all other handers but the command type and its associated message-namespace are used to determine the called handler method.
+- A queue named *TaxCalculations* is defined on which the commands will be received with a pre-fetch count of 5.
 - The *DefineRpcQueueRoute* method is called to specify the handler methods to be invoked when each type of command is received.
-- **NOTE**:  The message-namespace has to be specified using the MessageNamespace or can be specified when calling the *DefineRpcQueueRoute* method as a parameter.  If specified in both places, the parameter specified value will be used.
+- **NOTE**:  The message-namespace has to be specified using the *MessageNamespace* attribute or can be specified when calling the *DefineRpcQueueRoute* method as a parameter.  If specified in both places, the parameter specified value will be used.
 
 ### Publishing Microservice
 

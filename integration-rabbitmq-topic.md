@@ -17,7 +17,7 @@ For example, the following could be a *RouteKey* for a domain-event used to upda
 For the above example route-key, the following are valid matching patterns:  
 
 * VW.\*.2017 (all 2017 VW models)
-* VW.AllTrack.\* (for all years of the same make and model)
+* Volvo.S60.\* (for all years of the same make and model)
 
 ![IMAGE](./img/rabbitmq/topic_exchange.png)
 
@@ -73,7 +73,7 @@ The above routing completes the following:
 
 ### Subscribing Microservice
 
-The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange having a matching routing pattern.  Define the following handler:
+The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange having a matching routing pattern.  Within the directory Examples.RabbitMQ.App/Handlers, define the following handler:
 
 ``` C#
 using System;
@@ -143,7 +143,7 @@ public class RabbitMqBusRouter : RabbitMqRouter
 
 ### Define Api Model
 
-Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/Models
+Add a model to the following directory:  Examples.RabbitMQ.WebApi/Models
 
 ``` C#
 using System.ComponentModel.DataAnnotations;
@@ -161,6 +161,8 @@ public class AutoSalesModel
 ```
 
 ### Define Api Controller
+
+Add a controller to the following directory:  Examples.RabbitMQ.WebApi/Controllers
 
 ``` bash
 namespace Examples.RabbitMQ.WebApi.Controllers;

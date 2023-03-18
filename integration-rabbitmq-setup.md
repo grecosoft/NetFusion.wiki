@@ -34,7 +34,7 @@ Create a directory for the example:
 mkdir Examples.RabbitMQ
 ```
 
-Execute the following to generate the solution:
+Execute the following to generate the solution within the directory:
 
 ``` bash
 cd Examples.RabbitMQ
@@ -104,7 +104,7 @@ When a message is published, an enricher can be added to set message attributes 
 - DateOccurredEnricher - Adds the date the message was published.
 - HostEnricher - Adds information about the host microservice. 
 
-Add the following Nuget packages to the Examples.RabbitMQ.Infa project:
+Add the following Nuget packages to the *Examples.RabbitMQ.Infa* project:
 
 ``` bash
 dotnet add ./src/Components/Examples.RabbitMQ.Infra/Examples.RabbitMQ.Infra.csproj  package NetFusion.Services.Messaging
@@ -183,7 +183,7 @@ Define the configuration section within app *settings.json* used by the plugin:
 
 When a command is sent or domain-event published, a class derived from *RabbitMqRouter* providing a fluent api, is used to determine how the message is routed to RabbitMQ.  The microservice sending the message specifies the queue or exchanged to which the message will be delivered.  The subscribing microservice uses the same fluent api to specify how a received message is dispatched to an associated message handler.  
 
-Create the following class named *RabbitMqBusRouter* within the *Examples.RabbitMq.Infra* project within the *Routers* directory:
+Add the following class named *RabbitMqBusRouter* to the *Examples.RabbitMq.Infra* project within the *Routers* directory:
 
 ``` C#
 using NetFusion.Integration.RabbitMQ;
@@ -209,7 +209,38 @@ Each example will add message routes to the above class.
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
+![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The documentation and example code are separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
 
 ---
+
+## Running SEQ and RabbitMQ in Docker
+
+The above configuration file specifies connections based on instances of SEQ and RabbitMQ running within Docker.  To run the examples locally, the following script can be executed to deploy both services to docker:
+
+``` bash
+cd Examples.RabbitMQ/docker
+docker-compose up -d
+```
+
+When completed, the following can be executed to remove the services running in Docker:
+
+``` bash
+cd Examples.RabbitMQ/docker
+docker-compose down
+docker volume rm dev-seq_data
+docker volume rm dev-rabbit_data
+docker volume rm dev-rabbit_logs
+```
+
+The SEQ log Web interface can be found here:	http://localhost:8051/
+
+The RabbitMQ Admin interface can be found here:  http://http://localhost:15682
+User:  admin, Password: admin
+
+The example microservice used within the examples can be executed as follows:
+
+``` bash
+cd Examples.RabbitMQ/src/Examples.RabbitMQ.WebApi/
+dotnet run
+```
 
