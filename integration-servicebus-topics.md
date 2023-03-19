@@ -34,7 +34,7 @@ public class PropertySold : DomainEvent
 
 ### Publishing Microservice
 
-Add the following code to the *ServiceBusRouter* *OnDefineEntities* method to specify that a *PropertySold* domain-event should be delivered to the *RealEstate* direct exchange when published: 
+Add the following code to the *ServiceBusRouter* *OnDefineEntities* method to specify that a *PropertySold* domain-event should be delivered to the *RealEstate* topic when published: 
 
 ``` C#
 DefineTopic<PropertySold>(topic =>
@@ -51,7 +51,7 @@ The above routing completes the following:
 
 ### Subscribing Microservice
 
-The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the exchange.  Define the following handler:
+The subscribing microservice defines a route, specifying the method to be called, when a domain-event is published to the topic.  Define the following handler:
 
 ``` C#
 using System;
@@ -90,7 +90,7 @@ SubscribeToTopic<PropertySold>("RealEstate", route =>
 
 ### Define Api Model
 
-Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/Models
+Add a corresponding model to the following directory:  Examples.ServiceBus.WebApi/Models
 
 ``` C#
 using System.ComponentModel.DataAnnotations;

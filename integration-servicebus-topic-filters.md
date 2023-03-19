@@ -99,13 +99,13 @@ SubscribeToTopic<AutoSaleCompleted>("CompletedAutoSales", route =>
 The above completes the following:
 
 - Creates a subscription named *AmericanSales* on the *CompletedAutoSales* topic
-- Specifies that only messages where the make is Ford or Build should be sent to the subscription
+- Specifies that only messages where the make is Ford or Buick should be sent to the subscription
 - Creates a subscription named GermanSales on the CompletedAutoSales topic
 - Specifies that only messages where the make is VW or BMW should be send to the subscription
 
 ### Define Api Model
 
-Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/Models
+Add a corresponding model to the following directory:  Examples.ServiceBus.WebApi/Models
 
 ``` C#
 using System.ComponentModel.DataAnnotations;
@@ -157,17 +157,41 @@ dotnet run
 
 ### Send Requests
 
-Post the following requests to:  http://localhost:5000/api/example/properties/sold
+Post the following requests to:  http://localhost:5000/api/example/auto/sales
 
 ``` JSON
-
+{
+    "make": "BMW",
+    "model": "325",
+    "year": 2005,
+    "color": "White",
+    "isNew": true
+}
 ```
+
+![IMAGE](./img/servicebus/topics_filter_post1.png)
+
+![IMAGE](./img/servicebus/topics_filer_message_log1.png)
+
+``` json
+{
+    "make": "Ford",
+    "model": "F150",
+    "year": 2020,
+    "color": "Silver",
+    "isNew": true
+}
+```
+
+![IMAGE](./img/servicebus/topics_filter_post2.png)
+
+![IMAGE](./img/servicebus/topics_filter_message_log2.png)
 
 ## Service Bus Configurations
 
-Since the *IsAutoCreateEnabled* configuration property was set to true within the *Program.cs* file when bootstrapping the microservice, the specified topic and subscription are automatically created:
+Since the *IsAutoCreateEnabled* configuration property was set to true within the *Program.cs* file when bootstrapping the microservice, the specified topic and subscriptions are automatically created:
 
-
+![IMAGE](./img/servicebus/topics_filter_created_topic.png)
 
 
 

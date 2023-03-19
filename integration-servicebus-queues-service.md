@@ -64,7 +64,7 @@ public class ServiceReport : Command
 
 ### Subscribing Microservice
 
-The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method saves the command for processing until the information required to create the response is available.  For this example, the command will be just saved in memory by using a singleton registered repository.  Create the interface defining the repository within the following location:  Examples.ServiceBus.App/Repositories
+The subscribing microservice defines the queue and a route specifying the method to be called when a command is sent to the queue.  Once the message is received by the handler, the method saves the command for processing until the information required to create the response is available.  For this example, the command will be just saved in memory by using a singleton registered repository.  Create the interface defining the repository within the following location:  Examples.ServiceBus.App/Repositories
 
 ``` C#
 using Examples.ServiceBus.Domain.Commands;
@@ -106,7 +106,6 @@ public class PendingAutoServiceRepository : IPendingAutoServiceRepository
         if (_requests.TryAdd(correlationId, serviceRequest))
         {
             Console.WriteLine("Request save for future processing.");
-
         }
     }
 
@@ -193,7 +192,7 @@ Note that unlike the *Queue - with Response* example, the above routing code cal
 
 ### Publishing Microservice
 
-The publishing microservice will route *GenerateServiceReport* commands so they are published to the *GenerateCarServiceReports* queue defined by the subscribing microservice shown above.  The route will also specify the replay queue and message handler to be invoked when future responses to commands are received.  Besides the different message type and queue names, this code is identical to that used in the *Queue - With Response* example.  Define the following handler:
+The publishing microservice will route *GenerateServiceReport* commands so they are published to the *GenerateCarServiceReports* queue defined by the subscribing microservice shown above.  The route will also specify the reply queue and message handler to be invoked when future responses to commands are received.  Besides the different message type and queue names, this code is identical to that used in the *Queue - With Response* example.  Define the following handler:
 
 ``` C#
 using System;
@@ -374,4 +373,4 @@ Post the following request to: http://localhost:5003/api/example/auto/services/r
 
 ![IMAGE](./img/servicebus/queues_response_post_request2.png)
 
-![IMAGE](./img/servicebus/queues_response_message_log1.png)
+![IMAGE](./img/servicebus/queues_response_message_log2.png)

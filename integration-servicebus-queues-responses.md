@@ -1,6 +1,6 @@
 # ![IMAGE](./img/netfusion-nuget.png) RabbitMQ: Queues - with Response
 
-This messaging pattern is similar to Work Queue pattern, however, the publishing Microservice expects an asynchronous response on a replay queue.  When the response is received, it can be correlated with the the original request.
+This messaging pattern is similar to Queue example, however, the publishing Microservice expects an asynchronous response on a replay queue.  When the response is received, it can be correlated with the the original request.
 
 ## Overview
 
@@ -8,7 +8,7 @@ When the handler of the microservice defining the Queue returns a response, it w
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)*The subscribing microservice might not be able to return a response directly from the handler method.  In a business application, the microservice's handler might save the received command message and return a response after a certain business process takes place.  In this case, the IQueueResponseService can be used to send a response once it is ready.  An example of using the IQueueResponseService will be shown in an upcoming example*.* 
+![IMAGE](./img/lightbulb-icon.png)*The subscribing microservice might not be able to return a response directly from the handler method.  In a business application, the microservice's handler might save the received command message and return a response after a certain business process takes place.  In this case, the IQueueResponseService can be used to send a response once it is ready.  An example of using the IQueueResponseService will be shown in an upcoming example.* 
 
 ---
 
@@ -100,13 +100,13 @@ DefineQueueWithResponse<GenerateCarFaxReport, CarFaxReport>(route =>
 
 The above routing completes the following:
 
-- Defines a queue named GenerateCarFaxReports.
+- Defines a queue named *GenerateCarFaxReports*.
 - When a command is received on the *GenerateCarFaxReports* queue, it should be dispatched to the *GenerateCarFax* method of the *CarFaxGenerationHandler* class.
 
 
 ### Publishing Microservice
 
-The publishing microservice defines a route to deliver the message of type *GenerateCarFaxReport* to the *GenerateCarFaxReports* when sent.  It also specifies the handler to which the response message should be dispatched and it corresponding reply queue.  Define the following handler within this directory:  Examples.ServiceBus.App/Handlers
+The publishing microservice defines a route to deliver the command of type *GenerateCarFaxReport* to the *GenerateCarFaxReports* queue when sent.  It also specifies the handler to which the response message should be dispatched and it corresponding reply queue.  Define the following handler within this directory:  Examples.ServiceBus.App/Handlers
 
 ``` C#
 using System;
@@ -125,7 +125,7 @@ public class CarFaxReportHandler
 }
 ```
 
-Add the following code to the *ServiceBusRouter* *OnDefineEntities* method to specify when a *GenerateCarFaxReport* command is sent it should be delivered to the *GenerateCarFaxReports* queue:   Examples.ServiceBus.Infra/Routers/ServiceBusRouter.cs
+Add the following code to the *ServiceBusRouter* *OnDefineEntities* method:   Examples.ServiceBus.Infra/Routers/ServiceBusRouter.cs
 
 ``` C#
 RouteToQueueWithResponse<GenerateCarFaxReport, CarFaxReport>("GenerateCarFaxReports", route => {

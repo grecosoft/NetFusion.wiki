@@ -34,7 +34,7 @@ Create a directory for the example:
 mkdir Examples.ServiceBus
 ```
 
-Execute the following to generate the solution:
+Execute the following to generate the solution within the directory:
 
 ``` bash
 cd Examples.ServiceBus
@@ -149,6 +149,24 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
     });
 ```
 
+### Running SEQ within Docker
+
+By default, NetFusion uses Serilog for writing logs.  These logs can be viewed within SEQ by running it within Docker.  Complete the following to deploy SEQ to Docker:
+
+``` bash
+cd Examples.ServiceBus/docker/
+docker-compose up -d
+```
+
+SEQ Web Interface:  http://http://localhost:8051
+
+When completed when the examples, the following can be used to remove SEQ from docker:
+
+``` bash
+docker-compose down
+docker volume rm dev-seq_data 
+```
+
 ### Create Azure Service Bus Resource
 
 Complete the following steps to create an Azure Service Bus resource.
@@ -188,7 +206,7 @@ Next, a configuration used by the Service Bus plugin will be added to the micros
 
 ![IMAGE](./img/servicebus/setup_namespace_accesskey.png)
 
-- Copy the value of the Primary Connection String updated the configuration settings using your associated namespace values as follows:
+- Copy the value of the *Primary Connection String* and updated the configuration settings using your associated namespace values as follows:
 
 ``` json
 {
@@ -214,9 +232,9 @@ Next, a configuration used by the Service Bus plugin will be added to the micros
 
 ```
 
-### RabbitMQ Router
+### Service Bus Router
 
-When a command is sent or domain-event published, a class derived from *RabbitMqRouter* providing a fluent api, is used to determine how the message is routed to Azure Service Bus.  The microservice sending the message specifies the queue or topic to which the message will be delivered.  The subscribing microservice uses the same fluent api to specify how a received message is dispatched to an associated message handler.  
+When a command is sent or domain-event published, a class derived from *NamespaceRouter* providing a fluent api, is used to determine how messages are routed to Azure Service Bus.  The microservice sending the message specifies the queue or topic to which the message will be delivered.  The subscribing microservice uses the same fluent api to specify how a received message is dispatched to an associated message handler.  
 
 Create the following class named *ServiceBusRouter* within the *Examples.ServiceBus.Infra* project within the *Routers* directory:
 
@@ -243,3 +261,13 @@ The value passed to the base constructor (*netfusionBus* in this case) is the na
 Each example will add message routes to the above class.
 
 ![IMAGE](./img/lightbulb-icon.png)*While the publisher and subscriber are usually two different microservices, these examples will only use a single microservice solution acting as both the publisher and consumer.  This allows the examples to focus on a single solution and only one process must be executed.  However, in a production environment, the publisher and consumer would be separate microservices.  The example code is separated into Publishing and Subscribing sections indicating which microservice the code would be placed.*  
+
+### Running Example Microservice
+
+Run the following to execution the example microservice:
+
+``` bash
+cd Examples.ServiceBus/src/Examples.ServiceBus.WebApi
+dotnet run
+```
+

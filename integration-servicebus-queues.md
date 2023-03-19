@@ -6,7 +6,7 @@ Message patterns where Commands are sent to Queues, are based on a message excha
 
 ### Define Command
 
-This example shows sending a Command to a Subscriber defined queue where the Publishing service does not expect a response.  After the message is sent to Azure Service Bus, the call will not return until the message is committed to durable storage.  The example defines a command named *SendEmail* representing a command sent to a Microservice responsible for delivering emails.   Add the following command class to the Examples.ServiceBus.Domain/Commands directory:
+This example shows sending a Command to a Subscriber defined queue where the Publishing service does not expect a response.  The example defines a command named *SendEmail* representing a command sent to a Microservice responsible for delivering emails.   Add the following command class to the Examples.ServiceBus.Domain/Commands directory:
 
 ``` C#
 using NetFusion.Messaging.Types;
@@ -32,7 +32,7 @@ public class SendEmail : Command
 
 ### Subscribing Microservice
 
-The subscribing microservice defines queue and a route specifying the method to be called when a command is sent to the queue.  Define the following handler within this directory Examples.ServiceBus.App/Handlers:
+The subscribing microservice defines the queue and a route specifying the method to be called when a command is sent to the queue.  Define the following handler within this directory Examples.ServiceBus.App/Handlers:
 
 ``` C#
 using System;
@@ -70,7 +70,7 @@ The above routing completes the following:
 
 ### Publishing Microservice
 
-Add the following code to the *ServiceBusRouter* *OnDefineEntities* method to specify, when a *SendEmail* command is sent, that it should be delivered to the *ProcessEmails* queue:
+Add the following code to the *ServiceBusRouter* *OnDefineEntities* method to specify, when a *SendEmail* command is sent, it should be delivered to the *ProcessEmails* queue:
 
 ``` C#
 protected override void OnDefineEntities()
