@@ -17,7 +17,13 @@
   * [Builder](bootstrap.builder)
   * [Logging](bootstrap.logging)
 
-
+* **Modules**
+  * [Initialization](bootstrap.module.initialization)
+  * [Services](bootstrap.module.services)
+  * [Known-Types](bootstrap.module.knowntypes)
+  * [Service Registration](bootstrap.module.service.registration)
+  * [Logging](bootstrap.module.logging)
+  * [Execution](bootstrap.module.execution)
 
 * **Settings**
   * [Overview](./core.settings.overview)
