@@ -12,10 +12,10 @@
 ## NetFusion-Core
 
 * **Bootstrapping**
-  * [Overview](bootstrap.overview)
-  * [Plugins](bootstrap.plugins)
-  * [Builder](bootstrap.builder)
-  * [Logging](bootstrap.logging)
+	* [Overview](bootstrap.overview)
+	* [Plugins](bootstrap.plugins)
+	* [Builder](bootstrap.builder)
+	* [Logging](bootstrap.logging)
 
   * ***Modules***
     * [Initialization](bootstrap.module.initialization)
