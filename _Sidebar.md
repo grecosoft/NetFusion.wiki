@@ -17,13 +17,7 @@
   * [Builder](bootstrap.builder)
   * [Logging](bootstrap.logging)
 
-  * ***Modules***
-    * [Initialization](bootstrap.module.initialization)
-    * [Services](bootstrap.module.services)
-    * [Known-Types](bootstrap.module.knowntypes)
-    * [Service Registration](bootstrap.module.service.registration)
-    * [Logging](bootstrap.module.logging)
-    * [Execution](bootstrap.module.execution)
+
 
 * **Settings**
   * [Overview](./core.settings.overview)
@@ -58,13 +52,13 @@
   * [Overview](integration.serialization.overview)
 
 * **Azure Service Bus**
-	* [Setup](integration-servicebus-setup)
-	* [Queues](integration-servicebus-queues)
-	* [Queues-With Response](integration-servicebus-queues-responses)
-	* [Queues-With Service](integration-servicebus-queues-service)
-	* [Topics / Subscriptions](integration-servicebus-topics) 
-	* [Topics / Subscriptions-With Filters](integration-servicebus-topic-filters) 
-	* [RPC Messaging Style](integration-servicebus-rpc)
+  * [Setup](integration-servicebus-setup)
+  * [Queues](integration-servicebus-queues)
+  * [Queues-With Response](integration-servicebus-queues-responses)
+  * [Queues-With Service](integration-servicebus-queues-service)
+  * [Topics / Subscriptions](integration-servicebus-topics) 
+  * [Topics / Subscriptions-With Filters](integration-servicebus-topic-filters) 
+  * [RPC Messaging Style](integration-servicebus-rpc)
 
 * **RabbitMQ**
   * [Setup](integration-rabbitmq-setup)
