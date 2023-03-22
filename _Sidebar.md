@@ -21,8 +21,12 @@
       * [Execution](bootstrap.module.execution)
 * **Settings**
   * [Overview](./core.settings.overview)
-* **Health Checks**
-  * [Overview](core.health.checks)
+* **Monitoring**
+  * [Setup](core-monitoring-setup)
+  * [Health-Check](core-monitoring-health)
+  * [Startup Check](core-monitoring-startup)
+  * [Readiness Check](core-monitoring-readiness)
+
 * **CQRS**
   * ***Messaging*** 
     [(Design)](./core.messaging.design)

@@ -13,7 +13,7 @@ Once the *Redis* plug-in is configured, the *IDatabase* and *IPublisher* interfa
 
 * [Basic Usage](https://stackexchange.github.io/StackExchange.Redis/Basics.html)
 
-The following shows a WebApi controller injecting a *IRedisService* reference used to access references to the *IDatabase* interface implementation:
+The following shows a WebApi controller injecting a *IRedisService* reference used to access a reference to the *IDatabase* interface implementation:
 
 ``` C#
 using Microsoft.AspNetCore.Mvc;
@@ -95,7 +95,7 @@ GET http://localhost:5005/api/examples/set/members/cars
 ]
 ```
 
-Lastly, execute the following to pop two member off of the set:
+Lastly, execute the following to pop two members off of the set:
 
 POST http://localhost:5005/api/examples/set/pop/cars
 

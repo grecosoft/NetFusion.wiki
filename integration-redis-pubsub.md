@@ -36,7 +36,7 @@ Within the *OnDefineEntities* base method override, is where the routes are adde
 
 ## Define Domain-Event
 
-Define the following domain-event within the following directory: src/Components/Examples.Redis.Domain/Events
+Define the domain-event within the following directory: src/Components/Examples.Redis.Domain/Events
 
 ``` C#
 using NetFusion.Messaging.Types;
@@ -81,7 +81,7 @@ If the *SetEventData* method is called as in the above example, the returned str
 
 ## Subscribing Microservice
 
-Add the following handler class that will be bound to the channel:
+Add the following handler class that will be bound to the channel within: Examples.Redis.App/Handlers
 
 ``` C#
 using System;
@@ -143,7 +143,7 @@ public class LogEntryModel
 
 ## Define Api Controller
 
-Add the following method to the *ExamplesController*:
+Add the following method to the *ExamplesController* within the Examples.Redis.WebApi/Controllers directory:
 
 ``` C#
 namespace Examples.Redis.WebApi.Controllers;

@@ -152,10 +152,10 @@ DefineRpcQueueRoute<CalculatePropertyTax, TaxCalc>("TaxCalculations", route =>
 The above completes the following:
 
 - Each RPC command has their associated message-namespace specific by using the *MessageNamespace* attribute.
-- The handler is the same as all other handers but the command type and its associated message-namespace is used to determine the called handler method.
+- The handler is the same as all other handers but the command type and its associated message-namespace are used to determine the called handler method.
 - A queue named *TaxCalculations* is defined on which the commands will be received.
 - The *DefineRpcQueueRoute* method is called to specify the handler methods to be invoked when each type of command is received.
-- **NOTE**:  The message-namespace has to be specified using the *MessageNamespace* attribute or can be specified when calling the *DefineRpcQueueRoute* method as a parameter.  If specified in both places, the parameter specified value will be used.
+- **NOTE**:  The message-namespace can be specified using the *MessageNamespace* attribute or can be specified when calling the *DefineRpcQueueRoute* method as a parameter.  If specified in both places, the parameter specified value will be used.
 
 ### Publishing Microservice
 
@@ -175,7 +175,7 @@ var result = await _messaging.SendAsync(command);
 
 ### Define Api Model
 
-Add a corresponding model to the following directory:  Examples.RabbitMQ.WebApi/Models
+Add a corresponding model to the following directory:  Examples.ServiceBus.WebApi/Models
 
 ``` C#
 using System.ComponentModel.DataAnnotations;
@@ -214,6 +214,8 @@ public class PropertyTaxModel
 ```
 
 ### Define Api Controller
+
+Add a method to the *ExamplesController* class contained within the following directory:  Examples.ServiceBus.WebApi/Controllers
 
 ``` C#
 namespace Examples.ServiceBus.WebApi.Controllers;
@@ -296,6 +298,6 @@ Post the following requests to:  http://localhost:5003/api/example/calculations/
 
 ## Service Bus Configuration
 
-The following shows the queue created by the subscribing microservice on which the RPC command are received (green arrow).  Also, the reply queue on which the publishing microservice receives its replies is shown by the blue arrow.
+The following shows the queue created by the subscribing microservice on which the RPC command are received.  Also, the reply queue on which the publishing microservice receives its replies is shown.
 
 ![IMAGE](./img/servicebus/queues_rpc_created.png)

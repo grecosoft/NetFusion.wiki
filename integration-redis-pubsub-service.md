@@ -2,7 +2,7 @@
 
 This topic shows how to use the *ISubscriptionService* to subscribe dynamically to a channel that might not be known until runtime.  The *ISubscriptionService* service is registered within the microservice's dependency-injection container when the plugin is added to the composite application and can be injected into other register components.
 
-This example will expose WebApi methods to allow subscribing and unsubscribing a method delegate to a specified channel.  The domain-event and publishing code from the last example will be used.
+This example will expose WebApi methods to allow subscribing and unsubscribing a method delegate to a specified channel.
 
 ## Define Domain-Event
 
@@ -45,7 +45,7 @@ If the *SetEventData* method is called as in the above example, the returned str
 
 ## Subscribing Microservice
 
-The subscribing microservice defines a service component into which ISubscriptionService is injected.  Since the use of Redis is an infrastructure concern, add the following class to the *Examples.Redis.Infra* project: 
+The subscribing microservice defines a service component into which *ISubscriptionService* is injected.  Since the use of Redis is an infrastructure concern, add the following class to the *Examples.Redis.Infra* project: 
 
 ``` C#
 using System;
@@ -116,7 +116,7 @@ public class ServiceModule : PluginModule
 
 ## Define Api Controller
 
-Add the following two methods to the *ExamplesController* to subscribe and unsubscribe to channels and a method to publish domain-events to the channel:
+Add the following two methods to the *ExamplesController* to subscribe/unsubscribe to channels and a method to publish domain-events to the channel:
 
 ``` C#
 using Examples.Redis.App.Services;

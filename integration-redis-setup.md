@@ -1,6 +1,6 @@
 # ![IMAGE](./img/netfusion-nuget.png)Redis: Plugin Setup
 
-The *NetFusion.Integration.Redis* plugin is a plugin based on *StackExchange.Redis* provides access to the database and allows publishing commands using Redis pub/sub.
+The *NetFusion.Integration.Redis* plugin is based on *StackExchange.Redis* Nuget and provides access to the database and allows publishing commands using Redis pub/sub.
 
 ```bash
 dotnet add package NetFusion.Integration.Redis
@@ -33,7 +33,7 @@ Create a directory for the example:
 mkdir Examples.Redis
 ```
 
-Execute the following to generate the solution:
+Execute the following to generate the solution within the directory:
 
 ``` bash
 cd Examples.Redis
@@ -42,7 +42,7 @@ cd src/
 dotnet build
 ```
 
-The solution containing the completed RabbitMQ examples can be found here:  
+The solution containing the completed Redis examples can be found here:  
 
 ``` bash
 NetFusion-Examples/Examples/Source/Examples.Redis
@@ -124,4 +124,33 @@ Define the configuration section within app *settings.json* used by the plugin:
 ### Database Connections
 
 Each database is identified by a name and used within code to reference a specific database.  Redis uses numbers to identify and partition the server into separate databases.  While this is optional in Redis it is required by the plugin.  The above indicates that the database named 'testdb' will be associated with the database having an identifier of 1.
+
+## Running SEQ and Redis in Docker
+
+The above configuration file specifies connections based on instances of SEQ and RabbitMQ running within Docker.  To run the examples locally, the following script can be executed to deploy both services to docker:
+
+``` bash
+cd Examples.Redis/docker
+docker-compose up -d
+```
+
+When completed, the following can be executed to remove the services running in Docker:
+
+``` bash
+cd Examples.Redis/docker
+docker-compose down
+docker volume rm dev-seq_data
+docker volume rm dev-redis_data
+```
+
+The SEQ log Web interface can be found here:	http://localhost:8051/
+
+The Redis interface can be found here:  http://localhost:8082
+
+The example microservice used within the examples can be executed as follows:
+
+``` bash
+cd Examples.Redis/src/Examples.Redis.WebApi/
+dotnet run
+```
 

@@ -1,14 +1,27 @@
-# Microservice Solution Overview
+# ![IMAGE](./img/netfusion-nuget.png)Microservice Solution Overview
 
-To increase developer productivity, a custom project template has been created similar to Microsoft's *webapi* template.  However, this template will create a solution consisting of the following projects:
+Since microservice based solutions are composed from a number of smaller independent services, a .NET solution template has been created.  The solution's structure is based on suggestions discussed in the following resource:
+
+[.NET Microservices: Architecture for Containerized .NET Applications](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/ )
+
+The template creates a solution consisting of the following projects:
 
 * __Domain__: Contains the application's domain model and logic.
 * __App__:  Contains the application business services, event-handlers, command-handlers, and query-handlers.
-* __Infra__: Contains any classes that are implementation specific such as repositories or calls to external services.
-* __WebApi__: The host application providing a REST Api.
+* __Infra__: Contains any implementation specific classes such as repositories or calls to external services.
+* __WebApi__: The host application providing a Web Api.
 * __Tests__: XUnit based test project.
 
-The following contains an overview of the microservice template.  For additional details please reference the [Microservice Template](./tools.dotnet.templates.microservice) topic.
+The following contains an overview of the microservice template. 
+
+## Installing Microservice Templete
+
+The template is installed from a NuGet package and is executed at the command line.  Execute the following to install the template:
+
+``` bash
+```
+
+
 
 ## Creating Solution
 
