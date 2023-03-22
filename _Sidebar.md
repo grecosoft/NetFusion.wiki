@@ -1,13 +1,13 @@
 ## NetFusion
 
-* **[Quick Start](./quick.start)**
+* **[Quick Start](quick.start)**
 
 * **Templates**
-	* [Microservice](./templates-microservice)
-	* [Containerization](./templates-containerization)
+	* [Microservice](templates-microservice)
+	* [Containerization](templates-containerization)
 	
 * **Resources**
-	* [Microservice Overview](./resource-microservices-overview)
+	* [Microservice Overview](resource-microservices-overview)
 
 ## NetFusion-Core
 
@@ -36,63 +36,63 @@
 
 * **CQRS**
   * ***Messaging*** 
-    * [Messaging Overview](./core.messaging.overview)
-    * [Commands](./core.messaging.commands)
-    * [Domain Events](./core.messaging.domain-events)
-    * [Message Publishers](./core.messaging.publishers)
-    * [Message Enrichers](./core.messaging.enrichers)
+    * [Messaging Overview](core.messaging.overview)
+    * [Commands](core.messaging.commands)
+    * [Domain Events](core.messaging.domain-events)
+    * [Message Publishers](core.messaging.publishers)
+    * [Message Enrichers](core.messaging.enrichers)
 
   * ***Queries***
-    * [Queries Overview](./core.queries.overview)
-    * [Query Filters](./core.queries.filters)
+    * [Queries Overview](core.queries.overview)
+    * [Query Filters](core.queries.filters)
 
 * **Validation**
-  * [Overview](./base.validation.overview)
+  * [Overview](base.validation.overview)
 
 * **Mappings**
-  * [Overview](./base.mapping.overview)
+  * [Overview](base.mapping.overview)
 
 ## NetFusion-Integration
 
 * **Serialization**
-  * [Overview](./integration.serialization.overview)
+  * [Overview](integration.serialization.overview)
 
 * **Azure Service Bus**
-	* [Setup](./integration-servicebus-setup)
-	* [Queues](./integration-servicebus-queues)
-	* [Queues-With Response](./integration-servicebus-queues-responses)
-	* [Queues-With Service](./integration-servicebus-queues-service)
-	* [Topics / Subscriptions](./integration-servicebus-topics) 
-	* [Topics / Subscriptions-With Filters](./integration-servicebus-topic-filters) 
-	* [RPC Messaging Style](./integration-servicebus-rpc)
+	* [Setup](integration-servicebus-setup)
+	* [Queues](integration-servicebus-queues)
+	* [Queues-With Response](integration-servicebus-queues-responses)
+	* [Queues-With Service](integration-servicebus-queues-service)
+	* [Topics / Subscriptions](integration-servicebus-topics) 
+	* [Topics / Subscriptions-With Filters](integration-servicebus-topic-filters) 
+	* [RPC Messaging Style](integration-servicebus-rpc)
 
 * **RabbitMQ**
-  * [Setup](./integration-rabbitmq-setup)
-  * [Direct Exchanges](./integration-rabbitmq-direct)
-  * [Topic Exchanges](./integration-rabbitmq-topic)
-  * [Fanout Exchanges](./integration-rabbitmq-fanout)
-  * [Work Queues](./integration-rabbitmq-workqueue)
-  * [Work Queues-With Response](./integration-rabbitmq-workqueue-response)
-  * [Work Queues-With Service](./integration-rabbitmq-workqueue-service)
-  * [RPC Messaging Style](./integration-rabbitmq-rpc)
+  * [Setup](integration-rabbitmq-setup)
+  * [Direct Exchanges](integration-rabbitmq-direct)
+  * [Topic Exchanges](integration-rabbitmq-topic)
+  * [Fanout Exchanges](integration-rabbitmq-fanout)
+  * [Work Queues](integration-rabbitmq-workqueue)
+  * [Work Queues-With Response](integration-rabbitmq-workqueue-response)
+  * [Work Queues-With Service](integration-rabbitmq-workqueue-service)
+  * [RPC Messaging Style](integration-rabbitmq-rpc)
 
 * **Redis**
-  * [Setup](./integration-redis-setup)
-  * [Database](./integration-redis-database)
-  * [Pub/Sub](./integration-redis-pubsub)
-  * [Subscription Service](./integration-redis-service)
+  * [Setup](integration-redis-setup)
+  * [Database](integration-redis-database)
+  * [Pub/Sub](integration-redis-pubsub)
+  * [Subscription Service](integration-redis-service)
 
 * **MongoDB**
-  * [Overview](./integration.mongodb.overview)
-  * [Example](./integration.mongodb.example)
+  * [Overview](integration.mongodb.overview)
+  * [Example](integration.mongodb.example)
 
 * **Roslyn**
-  * [Scripting](./integration.scripting.roslyn)
+  * [Scripting](integration.scripting.roslyn)
 
 ## NetFusion-Web
 
 * **REST/HAL**
-  * [Overview](./web.rest.overview)
-  * [Server Overview](./web.rest.server.overview)
-  * [Server Examples](./web.rest.server.examples)
-  * [Client Overview](./web.rest.client.overview)
+  * [Overview](web.rest.overview)
+  * [Server Overview](web.rest.server.overview)
+  * [Server Examples](web.rest.server.examples)
+  * [Client Overview](web.rest.client.overview)
