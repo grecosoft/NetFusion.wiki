@@ -3,19 +3,19 @@
 * **[Quick Start](quick.start)**
 
 * **Templates**
-	* [Microservice](templates-microservice)
-	* [Containerization](templates-containerization)
-	
+  * [Microservice](templates-microservice)
+  * [Containerization](templates-containerization)
+
 * **Resources**
-	* [Microservice Overview](resource-microservices-overview)
+  * [Microservice Overview](resource-microservices-overview)
 
 ## NetFusion-Core
 
 * **Bootstrapping**
-	* [Overview](bootstrap.overview)
-	* [Plugins](bootstrap.plugins)
-	* [Builder](bootstrap.builder)
-	* [Logging](bootstrap.logging)
+  * [Overview](bootstrap.overview)
+  * [Plugins](bootstrap.plugins)
+  * [Builder](bootstrap.builder)
+  * [Logging](bootstrap.logging)
 
   * ***Modules***
     * [Initialization](bootstrap.module.initialization)
