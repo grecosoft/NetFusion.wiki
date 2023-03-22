@@ -1,0 +1,1 @@
+# ![IMAGE](./img/netfusion-nuget.png)Microservice Containerization Template

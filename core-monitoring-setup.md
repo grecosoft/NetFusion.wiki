@@ -10,10 +10,10 @@ NetFusion integrates monitoring of a microservice into its defined plug-in archi
 
 ## Adding Monitoring to Microservice
 
-The following assumes the Example template, provided by NetFusion, was used to create the initial microservice based solution.  Execute the following to create a solution using the template.  First, install the template by executing the following:
+The following assumes the Microservice template, provided by NetFusion, was used to create the initial microservice based solution.  Execute the following to create a solution using the template.  First, install the template by executing the following:
 
 ``` bash
-dotnet new install NetFusion.Templates.Examples
+dotnet new install NetFusion.Templates
 ```
 
 Create a directory for the example:
@@ -26,7 +26,7 @@ Execute the following to generate the solution within the directory:
 
 ``` bash
 cd Examples.Monitoring
-dotnet new netfusion-examples -p 5007
+dotnet new netfusion-microservice -p 5007
 cd src/
 dotnet build
 ```
@@ -64,14 +64,14 @@ app.MapHealthCheck("/state/health", notHealthyStatus: 418);
 Microservice monitoring details are written to the log.  To run the examples locally, the following script can be executed to deploy SEQ to Docker:
 
 ``` bash
-cd ./Docker
+cd ./Examples.Monitoring/Docker
 docker-compose up -d
 ```
 
 When completed, the following can be executed to remove the services running in Docker:
 
 ``` bash
-cd ./Docker
+cd ./Examples.Monitoring/Docker
 docker-compose down
 docker volume rm dev-seq_data
 ```

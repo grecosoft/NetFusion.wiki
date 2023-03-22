@@ -22,10 +22,10 @@ dotnet add package NetFusion.Integration.RabbitMQ
 
 ## Adding RabbitMQ Plugin to Microservice
 
-The following assumes the Example template, provided by NetFusion, was used to create the initial microservice based solution.  Execute the following to create a solution using the template.  First, install the template by executing the following:
+The following assumes the Microservice template, provided by NetFusion, was used to create the initial microservice based solution.  Execute the following to create a solution using the template.  First, install the template by executing the following:
 
 ``` bash
-dotnet new install NetFusion.Templates.Examples
+dotnet new install NetFusion.Templates
 ```
 
 Create a directory for the example:
@@ -38,7 +38,7 @@ Execute the following to generate the solution within the directory:
 
 ``` bash
 cd Examples.RabbitMQ
-dotnet new netfusion-examples -p 5003
+dotnet new netfusion-microservice -p 5003
 cd src/
 dotnet build
 ```
@@ -218,14 +218,14 @@ Each example will add message routes to the above class.
 The above configuration file specifies connections based on instances of SEQ and RabbitMQ running within Docker.  To run the examples locally, the following script can be executed to deploy both services to docker:
 
 ``` bash
-cd Examples.RabbitMQ/docker
+cd NetFusion-Examples/Examples/Source/Examples.RabbitMQ/docker
 docker-compose up -d
 ```
 
 When completed, the following can be executed to remove the services running in Docker:
 
 ``` bash
-cd Examples.RabbitMQ/docker
+cd NetFusion-Examples/Examples/Source/Examples.RabbitMQ/docker
 docker-compose down
 docker volume rm dev-seq_data
 docker volume rm dev-rabbit_data

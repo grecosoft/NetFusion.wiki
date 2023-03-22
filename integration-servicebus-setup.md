@@ -22,10 +22,10 @@ dotnet add package NetFusion.Integration.ServiceBus
 
 ## Adding Service Bus Plugin to Microservice
 
-The following assumes the Example template, provided by NetFusion, was used to create the initial microservice based solution.  Execute the following to create a solution using the template.  First, install the template by executing the following:
+The following assumes the Microservice template, provided by NetFusion, was used to create the initial microservice based solution.  Execute the following to create a solution using the template.  First, install the template by executing the following:
 
 ``` bash
-dotnet new install NetFusion.Templates.Examples
+dotnet new install NetFusion.Templates
 ```
 
 Create a directory for the example:
@@ -38,7 +38,7 @@ Execute the following to generate the solution within the directory:
 
 ``` bash
 cd Examples.ServiceBus
-dotnet new netfusion-examples -p 5003
+dotnet new netfusion-microservice -p 5003
 cd src/
 dotnet build
 ```
@@ -154,7 +154,6 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
 By default, NetFusion uses Serilog for writing logs.  These logs can be viewed within SEQ by running it within Docker.  Complete the following to deploy SEQ to Docker:
 
 ``` bash
-cd Examples.ServiceBus/docker/
 docker-compose up -d
 ```
 

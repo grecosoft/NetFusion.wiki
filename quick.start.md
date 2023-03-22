@@ -1,4 +1,4 @@
-# Quick Start
+# ![IMAGE](./img/netfusion-nuget.png)Quick Start
 
 This section explains how to get up and running with a Microservice that can be used to start a new business solution or complete the sample exercises.
 
@@ -7,19 +7,32 @@ This section explains how to get up and running with a Microservice that can be 
 * Allows for efficient creation of Microservice based solutions.
 * Reduces complexity and provides consistent configuration between microservices.
 * Allows a microservice to be easily bootstrapped from a set of reusable plugins. 
+* Allows all plugin implementations to be based on a set of simple concepts.
 * Provides an expendable messaging pipeline based on the *CQRS* pattern.
-* Augments Microsoft's generic *IHostBuilder* without any changes.
-* Provides a set of plug-ins based on common technologies:  RabbitMq, Azure Service Bus, MongoDB, ...
+* Provides a set of plug-ins based on common technologies:  
+  * RabbitMq
+  * Azure Service Bus
+  * MongoDB
+  * Redis ...
 
-## Install .NET 5
+* Includes a template for creating new microservice based solutions.
+* Provides common fluent api used for specifying how domain-events and commands are published to message brokers such as Azure Service Bus and RabbitMQ.  The same api is also used to specify how a given message is dispatched to local consumer's when received.
+* Provides detailed logs on how a Microservice was composed from a set of plugins.  In addition, each plugin module can provided its own detailed logs.
+* Integrates runtime monitoring of the Microservice into the plugin architecture allowing for easy implementation of health checks used by container orchestrators such as Kubernetes.
+* Includes a template for containerizing a Microservice by adding project specific:
+  * Docker File
+  * Docker Compose File
+  * Kubernetes Deployment Resource
+  * Scripts for creating a local 3KD or Kind cluster for local development 
 
-Install the version 5 of .NET by following the instructions specific to your operating system. 
 
-[Download]( https://dotnet.microsoft.com/download/dotnet/5.0 )
+## Install .NET 
+
+Install .NET by following the [instructions](https://dotnet.microsoft.com/en-us/) specific to your operating system. 
 
 ## Install Development Environment
 
-There are several IDEs that can be used to develop .NET 5 applications.  Below a few are listed:
+There are several IDEs that can be used to develop .NET applications.  Below a few are listed:
 
 [Visual Studio Downloads](https://visualstudio.microsoft.com/)
 
@@ -27,11 +40,11 @@ There are several IDEs that can be used to develop .NET 5 applications.  Below a
 * Visual Studio code
 * Visual Studio for Mac
 
-[JetBrains Rider](https://www.jetbrains.com/rider/) - *My Personal Favorite*
+[JetBrains Rider](https://www.jetbrains.com/rider/) 
 
 ## Installing Docker (optional)
 
-While Docker is optional, it is highly recommend.  When working through the tutorials dependent on service installations such as MongoDB, RabbitMQ, SQL Server, and/or Redis - these can be quickly ran within containers without local software installs.  The tutorial section will provide the Docker compose file used to create all needed services.  
+While Docker is optional, it is highly recommend.  When working through the tutorials dependent on service installations such as MongoDB, RabbitMQ, SQL Server, and/or Redis - these can be quickly executed within containers without local software installs.  The tutorial section will provide the Docker compose file used to create the needed services.  
 
 Below are the Docker install instructions for the most common operating systems:
 
@@ -39,33 +52,17 @@ Below are the Docker install instructions for the most common operating systems:
 * [Ubuntu](https://docs.docker.com/install/linux/docker-ce/ubuntu/)
 * [Windows](https://docs.docker.com/docker-for-windows/install/)
 
-## Creating Microservice
+## Creating Microservices
 
-NetFusion provides a .NET project template that will create a Microservice solution at the command line. This solution can then be opened within your development environment of choice.  The solution is based on Domain-Driven Design (DDD) practices.  The created solution will have folders for common DDD concepts.  Most services will not use all of these concepts and the corresponding folder deleted.
+NetFusion provides a .NET project template that will create a Microservice solution at the command line. This solution can then be opened within your development environment of choice.  The solution is based on common Microservice organization and practices.  The created solution will have folders for common concepts.  Most services will not use all of these concepts and the corresponding folder deleted.
 
-When creating microservices that are part of a solution, the following naming convention is suggested:  *Solution.Context*.  For example:  Manufacturing.Inventory, Manufacturing.Quality ...
+When creating microservices that are part of a solution, the following naming convention is suggested:  *Solution.Context*.  For example:
 
-The following illustrates creating one of the Microservices belonging to a Manufacturing solution:
+- Auto.Recalls
+- Auto.Services
+- Auto.Sales
 
-```bash
-# Download the NetFusion project template NuGet:
-dotnet new --install NetFusion.Templates.MicroService
-
-# Create new Solution:
-mkdir Mfg.Quality
-cd Mfg.Quality
-dotnet new nf.micro-srv --port 6062 --service-name mfg-quality-api
-
-# Build and Run Microservice:
-dotnet build ./src
-cd src/Mfg.Quality.WebApi
-dotnet run
-
-# Test Microservice (or use PostMan):
-curl http://localhost:6062/api/composite/log -v
-```
-
-For additional information refer to: [Microservice Solution Template](microservice.solution.template)
+View the [Templates-Microservice](./templates-microservice) topic to lean how to install the template and create a microservice.
 
 ## Tutorials
 
@@ -89,83 +86,7 @@ https://github.com/grecosoft/NetFusion-Examples
 git clone git@github.com:grecosoft/NetFusion-Examples.git
 ```
 
----
 
-### Tutorial Setup
 
-The code for each tutorial is contained within separate solutions under the *Examples/Source* directory.  Either the completed code can be used or a tutorial's specific solution can be created from scratch and have code manually added.  All tutorial solutions start out with a solution generated by the *NetFusion Microservice Template* discussed in the next section.  The code for this baseline solution, before any specific tutorial code is added, can be found within the following directory:  *NetFusion-Examples/Source/Demo* and can be used as a starting point for each tutorial.  This baseline solution was created by running the following as discussed in the next topic:
 
-``` bash
-dotnet new --install NetFusion.Templates.MicroService
-mkdir Demo
-cd Demo
-dotnet new nf.micro-srv --port 5000 --service-name demo-api
-dotnet build ./src
-```
 
-After cloning the *NetFusion-Examples* repository, execute the following commands within the *Setup* directory.  When done, you will have all the needed services running in Docker required for the examples.
-
-#### Windows
-
-```bash
-# RUN ALL NEEDED SERVICES IN DOCKER (RabbitMQ, Redis, MongoDB, SQL Server)
-# - Creates all needed Docker Volumns 
-# - Executes docker-compose to create services
-cd NetFusion-Examples\Examples\Setup
-setup-demo-services.cmd
-
-# START THE DEMO APPLICATIONS (Use Two Terminals)
-# Terminal 1 (Subscriber):
-cd Demo\src\Demo.Subscriber
-dotnet run
-
-# Terminal 2 (WebApi)
-cd examples\Demo\src\Demo.WebApi
-dotnet run
-```
-
-#### Ubuntu/MacOS
-
-```bash
-# RUN ALL NEEDED SERVICES IN DOCKER (RabbitMQ, Redis, MongoDB, SQL Server)
-# - Creates all needed Docker Volumns 
-# - Executes docker-compose to create services
-cd ./NetFusion-Examples/Examples/Setup/
-sudo chmod +x ./setup-demo-services.sh
-./setup-demo-services.sh
-
-# START THE DEMO APPLICATIONS (Use Two Terminals)
-# Terminal 1 (Subscriber):
-cd ./Demo/src/Demo.Subscriber/
-dotnet run
-
-# Terminal 2 (WebApi)
-cd ./examples/Demo/src/Demo.WebApi/
-dotnet run
-```
-
-The tutorials listed on the side menu are in the order best followed for leaning.
-
-The tutorials provided several working examples that are beyond your typical *Console.Writeline("Hello World")* code examples.  While this makes each example longer, it provides the reader with a better understanding of how NetFusion can be utilized.
-
-When finished with the tutorials, you can remove the created containers and volumes by running the following after stopping both the running projects:
-
-#### Windows
-
-```bash
-delete-demo-services.cmd
-```
-
-#### Ubuntu/MacOS
-
-```bash
-sudo chmod +x ./delete-demo-services.sh
-./delete-demo-services.sh
-```
-
-### Notes
-
-* Each example provides the complete source code that can be copied as each tutorial is completed.
-* The shell commands to create blank files edited within the *Nano* editor have been provided.  The code can be copied into the editor and saved.  This works great on Ubuntu and MacOS.  However, if you are on Windows, the [Subsystem for Linux](https://docs.microsoft.com/en-us/windows/wsl/install-win10) can be used or Git Bash installed with [Git for Windows](https://git-scm.com/downloads).
-
-![IMAGE](./img/nano.png)
