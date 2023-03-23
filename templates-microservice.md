@@ -1,6 +1,6 @@
-# ![IMAGE](./img/netfusion-nuget.png)Microservice Solution Template
+# ![IMAGE](./img/netfusion-nuget.png) Microservice Solution Template
 
-Since microservice based solutions are composed from a number of smaller independent services, a .NET solution template has been created.  The solution's structure is based on suggestions discussed in the following resource:
+Since microservice based solutions are composed from a number of smaller independent services, a .NET solution template has been created.  The solution's structure is based on the following resource:
 
 [.NET Microservices: Architecture for Containerized .NET Applications](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/ )
 
@@ -53,28 +53,31 @@ dotnet new netfusion-microservice --port 6200
 dotnet build ./src
 ```
 
-Following is the created solution opened:
+Following is the created solution:
 
 [IMAGE]
 
 ## Running Microservice
 
-The created microservice solution is configured to send all *Serilog* generated logs to *SEQ*.  The following can be executed to run *SEQ* within *Docker*.  If you don't have Docker installed, the service will still start but an exception will be written if a connection could not be made.  The *SEQ* related code within the *Program.cs* can be removed if desired.  The code generated from the template has a *docker-compose.yml* file that can be used to run *SEQ* in *Docker*.
+The created microservice solution is configured to send all *Serilog* generated logs to *SEQ*.  The following can be executed to run *SEQ* within *Docker*.  If you don't have Docker installed, the service will still start but an exception will be written if a connection could not be made or the *SEQ* related code within the *Program.cs* can be removed if desired.  The code generated from the template has a *docker-compose.yml* file that can be used to run *SEQ* in *Docker*.
 
 ``` bash
+cd Auto.Recalls/seq/
 docker-compose up -d
 ```
 
 Execute the following within the *Auto.Recalls.WebApi* directory:
 
 ```bash
-cd src/Auto.Recalls.WebApi
+cd Auto.Recalls/src/Auto.Recalls.WebApi/
 dotnet run
 ```
 
 [IMAGE]
 
 The *SEQ Web Client* running in *Docker* can be access at the following URL:  http://localhost:8051
+
+[IMAGE]
 
 When the service is running in *Development*, a request can be made to the following URL to view the plugins from which the microservice has been composed:
 
@@ -88,6 +91,7 @@ The following can be executed to remove the NetFusion.Templates NuGet package te
 
 ``` bash
 dotnet new uninstall NetFusion.Templates
+cd Auto.Recalls/seq/
 docker-compose down
 docker volume rm dev-seq_data
 ```
