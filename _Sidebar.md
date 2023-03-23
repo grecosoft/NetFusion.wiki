@@ -13,7 +13,7 @@
 
 * **Bootstrapping**
   * [Overview](core-bootstrap-overview)
-  * [Plugins](core-bootstrap.plugins)
+  * [Plugins](core-bootstrap-plugins)
   * [Builder](core-bootstrap-builder)
   * [Logging](bootstrap.logging)
 
