@@ -28,11 +28,16 @@
 * **Settings**
   * [Overview](./core.settings.overview)
 
+* **Validation**
+  * [Overview](base.validation.overview)
+
 * **Monitoring**
   * [Setup](core-monitoring-setup)
   * [Health Check](core-monitoring-health)
   * [Startup Check](core-monitoring-startup)
   * [Readiness Check](core-monitoring-readiness)
+
+## NetFusion-Messaging
 
 * **CQRS**
   * ***Messaging*** 
@@ -46,16 +51,7 @@
     * [Queries Overview](core.queries.overview)
     * [Query Filters](core.queries.filters)
 
-* **Validation**
-  * [Overview](base.validation.overview)
-
-* **Mappings**
-  * [Overview](base.mapping.overview)
-
 ## NetFusion-Integration
-
-* **Serialization**
-  * [Overview](integration.serialization.overview)
 
 * **Azure Service Bus**
   * [Setup](integration-servicebus-setup)
@@ -85,6 +81,15 @@
 * **MongoDB**
   * [Overview](integration.mongodb.overview)
   * [Example](integration.mongodb.example)
+
+
+## NetFusion-Services
+
+* **Serialization**
+  * [Overview](integration.serialization.overview)
+
+* **Mappings**
+  * [Overview](base.mapping.overview)
 
 * **Roslyn**
   * [Scripting](integration.scripting.roslyn)
