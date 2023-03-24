@@ -90,11 +90,13 @@ The type of a plugin determines the scope of components defined within an assemb
 
 The most common examples of hosts are the WebApi and Console project types.  The microservice solution created by the template consists of the following projects:
 
-* **Examples.Bootstrapping.WebApi:**  WebApi project containing a plugin definition of type *HostPlugin*.  Contains the API exposed by the microservice.
-* **Examples.Bootstrapping.Domain:**  Class library containing a plugin definition of type *AppPlugin*.  Contains classes specific to the domain implemented by the microservice. 
-* **Examples.Bootstrapping.App:**  Class library containing a plugin definition of type AppPlugin.  Contains classes specific to the application required to implement the domain.  Often contains command and domain-event handlers, business services, and repository contracts.
-* **Examples.Bootstrapping.Infra:**  Class library containing a plugin definition of type AppPlugin.  Contains implementation specific classes such as repositories and other classes that are associated with a specific implementation technology.
-* **Examples.Bootstrapping.Tests:**  An XUnit test project containing unit-tests for classes contained in the above projects.  A test project is not referenced as part of the solution and therefore does not have a plugin definition.
+| Project                       | Description                                                  |
+| ----------------------------- | ------------------------------------------------------------ |
+| Examples.Bootstrapping.WebApi | WebApi project containing a plugin definition of type *HostPlugin*.  Contains the API exposed by the microservice. |
+| Examples.Bootstrapping.Domain | Class library containing a plugin definition of type *AppPlugin*.  Contains classes specific to the domain implemented by the microservice. |
+| Examples.Bootstrapping.App    | Class library containing a plugin definition of type AppPlugin.  Contains classes specific to the application required to implement the domain.  Often contains command and domain-event handlers, business services, and repository contracts. |
+| Examples.Bootstrapping.Infra  | Class library containing a plugin definition of type AppPlugin.  Contains implementation specific classes such as repositories and other classes that are associated with a specific implementation technology. |
+| Examples.Bootstrapping.Tests  | An XUnit test project containing unit-tests for classes contained in the above projects.  A test project is not referenced as part of the solution and therefore does not have a plugin definition. |
 
 ## Adding Additional Plugin
 
