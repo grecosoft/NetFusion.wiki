@@ -1,13 +1,13 @@
-# Plug-in Overview
+# Plugin Overview
 
-The role of a plug-in within the bootstrap process is as follows:
+The role of a plugin within the bootstrap process is as follows:
 
 * Provides meta-data values for required and optional properties used to describe the plugin
-* Adds one or more Plugin Modules containing its implementation
+* Adds one or more *Plugin Modules* containing its implementation
 * Adds an optional default configuration that can be overridden by the host when bootstrapped
 * Adds any other Plugins on which it depends
 
-If a Plug-in doesn't register any plugin modules, no code specific to the plugin is executed.  All plugin bootstrap logic is contained within one or more registered plugin modules.
+If a plugin doesn't register any modules, no code specific to the plugin is executed.  All plugin bootstrap logic is contained within one or more registered plugin modules.
 
 ---
 
@@ -17,7 +17,7 @@ If a Plug-in doesn't register any plugin modules, no code specific to the plugin
 
 ## Creating Microservice Solution 
 
-This topic will illustrate the properties of a Plugin by discussing the code created from the NetFusion microservice template.  The solution generated from the template is based on NetFusion's plugin architecture structured after microservice best practices.  Details about the microservice template can be found under the [templates](templates-microservice) section.
+This topic will illustrate the properties of a Plugin by discussing the code created from the *NetFusion* microservice template.  The solution generated from the template is based on NetFusion's plugin architecture structured after microservice best practices.  Details about the microservice template can be found under the [templates](templates-microservice) section.
 
 ---
 
@@ -47,7 +47,7 @@ The following shows the generated solution:
 
 ## Plugin Definitions
 
-Each project that is a plugin defines a class deriving from the *PluginBase* class as follows:
+Each project that is a plugin defines a class deriving from the *PluginBase* as follows:
 
 ``` C#
 using NetFusion.Core.Bootstrap.Plugins;
@@ -69,12 +69,14 @@ public class CrossCutPlugin : PluginBase
 
 The above class shows a definition of a plugin.  A plugin has the following properties:
 
-- **PluginId**:  String value that must be unique among all plugins added to the composite-application.  This value will be shown in the logs to uniquely identify the associated plugin.  The PluginId of the Host Plugin can also be use by other plugins to identity the owning microservice of objects it creates.
-- **PluginType**:  Enumerated value used to classify the type of plugin.  
-- **Name**:  Short name used to identify the plugin.
-- **Description**:  Optional description of the plugin.
-- **SourceUrl**:  Optional URL to the plugin's source.
-- **DocUrl**:  Optional URL to the plugin's documentation.
+| Property    | Description                                                  |
+| ----------- | ------------------------------------------------------------ |
+| PluginId    | String value that must be unique among all plugins added to the composite-application.  This value will be shown in the logs to uniquely identify the associated plugin.  The PluginId of the Host Plugin can also be use by other plugins to identity the owning microservice of objects it creates. |
+| PluginType  | Enumerated value used to classify the type of plugin.        |
+| Name        | Short name used to identify the plugin.                      |
+| Description | Optional description of the plugin.                          |
+| SourceUrl   | Optional URL to the plugin's source.                         |
+| DocUrl      | Optional URL to the plugin's documentation.                  |
 
 ## Plugin Types
 
