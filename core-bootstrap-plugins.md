@@ -1,8 +1,8 @@
-# ![IMAGE](./img/netfusion-nuget.png) Plugin Overview
+# ![IMAGE](./img/netfusion-nuget.png) Plugins Overview
 
 The role of a plugin within the bootstrap process is as follows:
 
-* Provides meta-data values for required and optional properties used to describe the plugin
+* Provides metadata values for required and optional properties used to describe the plugin
 * Adds one or more *Plugin Modules* containing its implementation
 * Adds an optional default configuration that can be overridden by the host when bootstrapped
 * Adds any other Plugins on which it depends
@@ -43,26 +43,30 @@ dotnet new netfusion-microservice --port 5009
 
 The following shows the generated solution:
 
-[IMAGE]
+![IMAGE](./img/bootstrap/plugins_project.png)
 
 ## Plugin Definitions
 
 Each project that is a plugin defines a class deriving from the *PluginBase* as follows:
 
 ``` C#
+using Examples.Bootstrapping.App.Plugin.Configs;
 using NetFusion.Core.Bootstrap.Plugins;
+using Examples.Bootstrapping.App.Plugin.Modules;
 
-namespace Examples.Bootstrapping.CrossCut.Plugin;
+namespace Examples.Bootstrapping.App.Plugin;
 
-public class CrossCutPlugin : PluginBase
+public class AppPlugin : PluginBase
 {
-    public override string PluginId => "7332C55B-E64C-430C-8836-488787CAC875";
-    public override PluginTypes PluginType => PluginTypes.CorePlugin;
-    public override string Name => "Cross-Cut Component";
+    public override string PluginId => "FA2A1F82-471C-44D0-A56C-01A7163D71C2";
+    public override PluginTypes PluginType => PluginTypes.AppPlugin;
+    public override string Name => "Application Services Component";
 
-    public CrossCutPlugin()
+    public AppPlugin()
     {
-        Description = "Example of a core plugin";
+        AddModule<ServiceModule>();
+
+        Description = "Plugin component containing the Microservice's application services.";
     }   
 }
 ```
@@ -71,7 +75,7 @@ The above class shows a definition of a plugin.  A plugin has the following prop
 
 | Property    | Description                                                  |
 | ----------- | ------------------------------------------------------------ |
-| PluginId    | String value that must be unique among all plugins added to the composite-application.  This value will be shown in the logs to uniquely identify the associated plugin.  The PluginId of the Host Plugin can also be use by other plugins to identity the owning microservice of objects it creates. |
+| PluginId    | String value that must be unique among all plugins added to the composite-container.  This value will be shown in the logs to uniquely identify the associated plugin.  The PluginId of the Host Plugin can also be use by other plugins to identity the owning microservice of objects it creates. |
 | PluginType  | Enumerated value used to classify the type of plugin.        |
 | Name        | Short name used to identify the plugin.                      |
 | Description | Optional description of the plugin.                          |
@@ -86,7 +90,7 @@ A Plug-in can be classified as one of the following types:
 * __AppPlugin__: One or more assemblies containing application specific logic.
 * __CorePlugin__: One or more assemblies containing reusable infrastructure components.
 
-The type of a plugin determines the scope of components defined within an assembly.  Core plugins implement infrastructure components that can be used by other core and application plugins.  Core plugins will often be used by multiple microservices whereas application plugins contain components specific to a microservice.  Additional differences between application and core plugins will be noted in the *Plugin Modules* section.
+The type of a plugin determines the scope of components defined within an assembly.  Core plugins implement infrastructure components that can be used by other core, application, or host plugins.  Core plugins will often be used by multiple microservices whereas application plugins contain components specific to a microservice.  Additional differences between application and core plugins will be noted in the *Plugin Modules* section.
 
 The most common examples of hosts are the WebApi and Console project types.  The microservice solution created by the template consists of the following projects:
 
@@ -100,9 +104,9 @@ The most common examples of hosts are the WebApi and Console project types.  The
 
 ## Adding Additional Plugin
 
-As shown above, the microservice generated solution does not define any projects classified as *CorePlugin* types.  Typically projects classified as the CorePlugin type implement cross-cutting concerns used by many microservices.  For example, the *NetFusion.Integration.ServiceBus* project is a core plugin since it extends the base messaging pipeline and can be used by multiple microserivces for integration.  
+As shown above, the microservice generated solution does not define any projects classified as *CorePlugin* types.  Typically projects classified as CorePlugin types implement cross-cutting concerns used by many microservices.  For example, the *NetFusion.Integration.ServiceBus* project is a core plugin since it extends the base messaging pipeline and can be used by multiple microserivces for integration.  
 
-However, this section will show adding a *CorePlugin* project to the solution since it will be needed for upcoming topics.  The below steps are done from the command line so they are not specific to any given IDE.  However, you can use the IDE of your choice to complete the same.
+However, this section will show adding a *CorePlugin* project to the solution since it will be needed for upcoming topics.  The below steps are done from the command line so not specific to any given IDE.  However, you can use the IDE of your choice to complete the same.
 
 ### Add Project to Solution
 
@@ -126,7 +130,7 @@ dotnet add ./src/Components/Examples.Bootstrapping.CrossCut/Examples.Bootstrappi
 
 ### Define Plugin Class
 
-Add the following plugin class definition the the following directory:  ./src/Components/Examples.Bootstrapping.CrossCut/Plugin
+Add the following plugin class definition to the following directory:  ./src/Components/Examples.Bootstrapping.CrossCut/Plugin
 
 ``` c#
 using NetFusion.Core.Bootstrap.Plugins;
@@ -148,7 +152,7 @@ public class AppPlugin : PluginBase
 
 ### Add Plugin to Composite Application
 
-The plugin must be added to the compose application when the host is bootstrapped to participate in the bootstrap process.  Open the *Program.cs* file contained within the following location:  ./src/Examples.Bootstrapping/Program.cs and add the following line of code:
+The plugin must be added to the compose-container when the host is bootstrapped to participate in the bootstrap process.  Open the *Program.cs* file contained within the following location:  ./src/Examples.Bootstrapping.WebApi/Program.cs and add the following line of code:
 
 ``` C#
 .AddPlugin<CrossCutPlugin>() 
@@ -168,11 +172,11 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
     .Compose();
 ```
 
-The above code will discussed discussed in detail within the next topic.
+The above code will be discussed in detail within the next topic.
 
 ## Plugin Logs
 
-A specific topic is dedicated to how plugin specific details are logged.  However, by default all registered plugins are included within the log when the microservice is started.  By default, the microservice generated solution is configured to use *Serilog* and write logs to *Seq*.  The generated service contains a Docker Compose file that can be used to run *SEQ* locally in *Docker*.  
+A specific topic is dedicated to how plugin specific details are logged.  However, by default all registered plugins are included within the log when the microservice is started.  By default, the microservice generated solution is configured to use *Serilog* and write logs to *Seq*.  The generated solution contains a Docker Compose file used to run *SEQ* locally in *Docker*.  
 
 Run *SEQ* in *Docker* by executing the following:
 
@@ -191,15 +195,15 @@ cd ./src/Examples.Bootstrapping.WebApi
 dotnet run
 ```
 
-Refresh the Web browser to view the logs written when bootstrapped.  
+Refresh the Web browser to view the logs written when bootstrapped.  The added core plugin will be shown in the log:
 
-[IMAGE]
+![IMAGE](./img/bootstrap/plugins_log1.png)
 
 Expand the following log entry associated with the Cross-Cut plugin that was just added:  "CorePlugin Cross-Cut Component Composed" to view the details of the plugin.  Additional logs will be written when modules are added to the plugin as shown in an upcoming topic.
 
-[IMAGE]
+![IMAGE](./img/bootstrap/plugins_log2.png)
 
-
+The next topic will show adding modules to a plugin which contains the code executed when the microservice is bootstrapped.
 
 
 

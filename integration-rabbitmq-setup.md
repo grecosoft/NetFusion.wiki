@@ -234,7 +234,7 @@ docker volume rm dev-rabbit_logs
 
 The SEQ log Web interface can be found here:	http://localhost:8051/
 
-The RabbitMQ Admin interface can be found here:  http://http://localhost:15682
+The RabbitMQ Admin interface can be found here:  http://localhost:15682
 User:  admin, Password: admin
 
 The example microservice used within the examples can be executed as follows:

@@ -1,13 +1,8 @@
-# Bootstrap Plug-in Known Types
+# ![IMAGE](./img/netfusion-nuget.png) Plugin Known Types
 
-| NuGet Packages | NetFusion.Bootstrap                          |
-| -------------- | -------------------------------------------- |
-| Types          | PluginModule, IKnownPluginType               |
-| Sample Code    | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/Bootstrap)                                   |
+This topic discusses the concept of *Known Plugin Types* used by modules to discover types defined by other plugins from which instances are created.  Since Core plugins provide services used by other Core and Application specific plugins, this feature is most often used when implementing Core plug-ins.  However, this feature can be used by all plugin types.  
 
-This topic discusses the concept of *Known Plug-in Types* used by modules to discover types defined by other plug-ins from which instances are created.  Since Core plug-ins provide services used by other Core and Application specific plug-ins, this feature is most often used when implementing Core plug-ins.  However, this feature can be used by all plug-in types.  
-
-Since Core Plug-ins are most often used by application specific microservices, and tend to be generic, they must find types defined by other plug-ins (most often defined within Application plug-ins) providing application-specific information used by the Core plug-in.  For example, the *NetFusion.Azure.ServiceBus* plug-in knows how to create topics and queues but does not know the details of the running application-specific microservice.  The Service Bus plug-in when bootstrapped, looks for all concrete types implementing *INamespaceRegistry* for which instances are created.  These application specific registry classes specify for which queue or topic a given type of message is associated.  As in this case, the information is often metadata cached by the core plug-in used to implement its runtime functionality.
+Since Core Plugins are most often used by application specific microservices, and tend to be generic, they must find types defined by other plugins (most often defined within Application plugins) providing application-specific information used by the Core plugin.  For example, the *NetFusion.Azure.ServiceBus* plugin knows how to create topics and queues but does not know the details of the running application-specific microservice.  The Service Bus plugin when bootstrapped, looks for all concrete types implementing *NamespaceRouter* for which instances are created.  These application specific route classes specify for which queue or topic a given type of message is associated.  As in this case, the information is often metadata cached by the core plugin used to implement its runtime functionality.
 
 ## Defining Plug-in Known Types
 
