@@ -15,16 +15,15 @@
   * [Overview](core-bootstrap-overview)
   * [Plugins](core-bootstrap-plugins)
   * [Builder](core-bootstrap-builder)
-  * [Logging](bootstrap.logging)
+  * [Modules](core-bootstrap-modules)
 
-* **Modules**
-  * [Initialization](bootstrap.module.initialization)
+* **Modules Details**
   * [Services](bootstrap.module.services)
   * [Known-Types](bootstrap.module.knowntypes)
   * [Service Registration](bootstrap.module.service.registration)
   * [Logging](bootstrap.module.logging)
   * [Execution](bootstrap.module.execution)
-
+  
 * **Settings**
   * [Overview](./core.settings.overview)
 

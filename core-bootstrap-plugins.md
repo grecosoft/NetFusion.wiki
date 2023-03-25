@@ -1,4 +1,4 @@
-# Plugin Overview
+# ![IMAGE](./img/netfusion-nuget.png) Plugin Overview
 
 The role of a plugin within the bootstrap process is as follows:
 

@@ -1,19 +1,85 @@
-# Bootstrap Builder
+# ![IMAGE](./img/netfusion-nuget.png) Bootstrap Builder
 
-| NuGet Package | NetFusion.Builder                                            |
-| ------------- | ------------------------------------------------------------ |
-| Types         | IServiceCollection (Microsoft), ICompositeContainerBuilder, ICompositeApp |
-| Sample Code   | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/Bootstrap) |
+This topic discusses bootstrapping a microservice from a set of plugins.  The example microservice built in the prior topic consisted on one Host plugin and 3 Application plugins.  While not typically added to a specific microservice solution, a Core plugin was added for used in upcoming topics.
 
-The Plug-in topic discussed how to add *PluginBase* derived classes to each of the projects representing the following:
+Under the hood, a *CompositeContainer* class is populated from a set of plugins from which the microservice will be bootstrapped.  After the composite-container is composed, the end result is the creation of a *CompositeApp* instance that can be started by the host.  This topic will discuss the code that is placed within the *Program.cs* to bootstrap the service.
 
-* Host Plug-in WebApi
-* Application Plug-in Class Library
-* Core Plug-in Class Library
+---
 
-When the host application starts, a reference to *ICompositeContainerBuilder* is obtained to which the plug-ins are added.  After all plug-ins are added, the *Compose* method is called which starts the bootstrap process.  *Modules*, discussed in an upcomming section, contain the code that executes as each Plug-in is bootstrapped.  
+![IMAGE](./img/lightbulb-icon.png) *NetFusion* is non-intrusive since it adds service-components to Microsoft's dependency-injection container.  These registered components can then be injected into application-components at runtime.  *Plugin Modules*, discussed in the next section, are responsible for initializing and configuring these service-components before they are added to the dependency-inject container. 
 
-While this section adds plug-ins, no code will be executed until modules are added.  When the *Compose* method is called, each plug-in module is executed resulting in a singleton instance of *ICompositeApp* being added to Microsoft's *IServiceCollection* dependency-injection container.   Before the host is ran, a reference to the built *ICompositeApp* instance is obtained and started.
+---
+
+## ICompositeContainerBuilder
+
+Plugins are added to the *CompositeContainer* by calling methods on the *ICompositeContainerBuilder* interface.  An extension method named *CompositeContainer* declared on Microsoft's *IServiceCollection* interface is called to obtain a reference.  The following shows the bootstrap code currently existing in the example microservice:
+
+``` C#
+// Add Plugins to the Composite-Container:
+builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddSettings()
+
+    .AddPlugin<CrossCutPlugin>()
+
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Compose();
+```
+
+After all plugins are added, the *Compose* method is called after which no additional plugins can be added.  When the compose method is called, the bootstrapping of each registered plugin begins.  The bootstrap process will be discussed at length when discussing Plugin Modules since the modules added to a plugin contain the code that is invoked during bootstrapping.  
+
+## Plugin Extension Method
+
+To make adding a plugin to the composite-application even easier, many of the plugins provided by NetFusion define an extension method that can be called directly.  Below is an example of an extension method provided by the RabbitMQ plugin:
+
+``` C#
+public static class CompositeBuilderExtensions
+{
+    // Adds the RabbitMQ plugin to the composite application.
+    public static ICompositeContainerBuilder AddRabbitMq(this ICompositeContainerBuilder composite)
+    {
+        return composite
+            .AddSettings()
+            .AddMessaging()
+            .AddPlugin<RabbitMqPlugin>()
+                
+            // Extend the base messaging pipeline by adding the RabbitMqPublisher.
+            .InitPluginConfig<MessageDispatchConfig>(config => 
+                config.AddPublisher<RabbitMqPublisher>());
+    }
+}
+```
+
+The above extension method completes the following:
+
+- Adds the plugins on which the implementation is dependent:  Settings and Messaging plugins.
+- Adds the plugin class implemented by the *RabbitMQ* plugin.
+- The *RabbitMQ* publishes command and domain-events by extending the messaging pipeline provided by the messaging plugin.  This is why the messaging plugin is added as a dependency by calling the *AddMessaging* method.
+- Then the plugin extends the base messaging pipeline by obtaining the Message Plugin's *MessageDispatchConfig* configuration and adding a publisher that will direct published message to RabbitMQ.
+
+The following shows how a microservice would be bootstrapped to used the RabbitMQ plugin:
+
+``` C#
+// Add Plugins to the Composite-Container:
+builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddSettings()
+  
+  	.AddRabbitMq() // <-- Added this line
+
+    .AddPlugin<CrossCutPlugin>()
+
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Compose();
+```
+
+## Starting Composite Application
+
+Calling the compose executes methods on each plugin module in a well defined order.  When the plugins are composed, they initialize all of state required so they can be started.  For example, when the *NetFusion.Integration.ServiceBus* plugin is composed, it collects all of the meta-data required to determine which Queues, Topics, and Subscriptions should be created.  However, a connection to ServiceBus is not established and the entities created until the *CompositeApp* is started.  
 
 ---
 
@@ -21,130 +87,14 @@ While this section adds plug-ins, no code will be executed until modules are add
 
 ---
 
-## Adding Plug-ins
+Referencing and starting the *CompositeApp* is the last step of the bootstrap process until the host is stopped and the *CompositeApp* is instructed to stop.  After the *Compose* method is called an instance of the created *CompositeApp* is registered within the dependency-injection container and can be referenced as *ICompositeApp*.  The following code shows referencing *IComposeApp* and starting the Web Service and composite-application:
 
-*NetFusion* is non-intrusive since it adds service-components to Microsoft's dependency-injection container which can be injected into application-components at runtime.  *Plug-in Modules*, discussed in the next section, are responsible for initializing and configuring these service-components before they are added to the dependency-inject container.  
-
----
-
-![IMAGE](./img/lightbulb-icon.png)*Having a plug-in library, such as provided by NetFusion, allows for reusable plug-ins to be bootstrapped and consistently configured.  Since plug-ins can be shared between Microservices, developer's productivity greatly increases.*  
-
----
-
-The following code shows obtaining a reference to *ICompositeContainerBuilder* to which the plug-ins defined within the last section are added.  This code is most often added to the *ConfigureServices* method of the *Startup* class for WebApi projects:
-
-``` bash
-nano ./WebApiHost/Startup.cs
-```
-
-When a new WebApi project is created, the minimal *Program* file is defined as follows:
-
-```C#
-// Add services to the container.
-
-builder.Services.AddControllers();
+``` C#
+// ...
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-app.MapControllers();
-
-app.Run();
-```
-
-The following shows the code referencing *ICompositeContainerBuilder* to which the plug-ins are added:
-
-```C#
-using App.Component.Plugin;
-using Core.Component.Plugin;
-using NetFusion.Base.Logging;
-using NetFusion.Builder;
-using WebApiHost.Plugin;
-
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-builder.Logging.AddConsole();
-
-// Add Plugins to the Composite-Container:
-builder.Services.CompositeContainer(builder.Configuration, new NullExtendedLogger())
-    .AddPlugin<CorePlugin>()
-    .AddPlugin<AppPlugin>()
-    .AddPlugin<WebApiPlugin>()
-    .Compose();
-
-var app = builder.Build();
-
-app.UseHttpsRedirection();
-app.UseAuthorization();
-
-app.MapControllers();
-
-await app.Run();    
-```
-
-The above code completes the following:
-
-* Calls the *CompositeContainer* *IServiceCollection* extension method to reference *ICompositeContainerBuilder* to which the plug-ins are added.
-* Invokes the *Compose* method to bootstrap the plug-ins.
-* The second parameter passed to *CompositeContainer* is a reference to a class implementing *IExtendedLogger* used to write logs before Microsofts's *ILogger* is available.  The *IExtendedLogger* also provides logging extensions to *ILogger* for writing structured logs as implemented by *SerilogExtendedLogger* discussed in the logging section.  The above code is passing an instance of *NullExtendedLogger* which simply writes logs to the console.
-
-Run the WebApi and observe the logs written to the console. 
-
-```bash
-cd ./WebApiHost
-dotnet run
-```
-
-The log writes details for each registered plug-in.  Additional logs are written once modules are added in a following section.  Note that the *NullExtendedLogger* just serializes the log parameters to JSON.  Since the logs are structure based, the log parameters and not directly written in the message.  Within the logging section, *Serilog* will be configured which knows how to display and search these types of structured log messages.  Below is an abbreviated version of the log showing a plug-in has been bootstrapped:
-
-```json
-{
-  "logLevel": 2,
-  "message": "NetFusion {Version} Bootstrapping"
-}
-{PluginType} {Name} Composed
-{PluginType} {Name} Composed
-{PluginType} {Name} Composed
-```
-
-## Starting and Stopping Composite Application
-
-After the Host application has added the needed plug-ins and invoked the *Compose* method, the *IServiceCollection* will have been fully populated.  Before calling the *RunAsync* method on WebApplication, all plug-in modules need to be started.  As part of the bootstrap process, a service named *IComposeApp* is registered within the DI container.  This interface represents the built application and provides methods for starting and stopping the plug-ins.  The following shows the completed *Program* file: 
-
-``` bash
-nano ./WebApiHost/Program.cs
-```
-
-```C#
-using App.Component.Plugin;
-using Core.Component.Plugin;
-using NetFusion.Base.Logging;
-using NetFusion.Bootstrap.Container;
-using NetFusion.Builder;
-using WebApiHost.Plugin;
-
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-builder.Logging.AddConsole();
-
-// Add Plugins to the Composite-Container:
-builder.Services.CompositeContainer(builder.Configuration, new NullExtendedLogger())
-    .AddPlugin<CorePlugin>()
-    .AddPlugin<AppPlugin>()
-    .AddPlugin<WebApiPlugin>()
-    .Compose();
-
-var app = builder.Build();
-
-app.UseHttpsRedirection();
-app.UseAuthorization();
-
-app.MapControllers();
+//...
 
 // Reference the Composite-Application to start the plugins then
 // start the web application.
@@ -154,30 +104,23 @@ var lifetime = app.Services.GetRequiredService<IHostApplicationLifetime>();
 lifetime.ApplicationStopping.Register(() =>
 {
     compositeApp.Stop();
+    Log.CloseAndFlush();
 });
-                  
+
+var runTask = app.RunAsync();
 await compositeApp.StartAsync();
-await app.RunAsync();    
+await runTask;
 ```
 
-The above code completes the following:
+Note that it is important call the RunAsync method on the WebApplication before starting the composite-application.  This should be done so the Web Server can start accepting requests while the composite-application is bootstrapped.  When running microservices within a container orchestrator such as *Kubernetes*, it will make web requests to determine when the microservice has been started so it can begin routing requests.  The [monitoring](core-monitoring-setup) topic contains information about start, health, and readiness checks.
 
-* Builds the WebApplication as typically done within a .NET host project.
-* Obtains a reference to *ICompositeContainerBuilder* by using the *CompositeContainer* *IServiceCollection* extension method.
-* Add the required plugins.
-* After the *WebApplication* is built, the *IServiceProvider* is available and used to obtain a reference to the created *ICompositeApp*.
-* The *StartAsync* method is invoked on the composite-application.
-* When the host is stopped, the *Stop* method is invoked on the composite-application.
-* *RunAsync* is then called on built *WebApplication*
+When the host is stopped, the *Stop* method is called on *ICompositeApp*.  This call is made from a delegate invoked when the *ApplicationStopping* event is raised on the *IHostApplicationLifetime* service.
 
 ## Summary
 
 When reusing shared functionality among microservices, the Host application often has to understand the details required to register and configure reusable services.  This becomes a maintenance issue when a reusable assembly is used among several Microservices.
 
-NetFusion solves this issue by encapsulating the initialization and configuration of a reusable services behind a concept of a plug-in.  Instead of having to configure and register services, all the Host application is responsible for is added Plug-ins to the *Composite Application*.  Plug-ins are added by referencing the *ICompositeContainerBuilder* returned from the *IServiceCollection* extension method.  
+NetFusion solves this issue by encapsulating the initialization and configuration of a reusable services behind a concept of a plug-n.  Instead of having to configure and register services, all the Host application is responsible for is added plugins to the *Composite Application*.  Plugins are added by referencing the *ICompositeContainerBuilder* returned from the *IServiceCollection* extension method.  
 
-After the plug-ins are added, and the *Compose* method is invoked on the *ICompositeContainerBuilder* interface, all plug-ins will have been called and their available services configured and added to the *IServiceCollection* DI Container.  These services can then be injected as normal into application specific components.
+After the plugins are added, and the *Compose* method is invoked on the *ICompositeContainerBuilder* interface, all plugins will have been called and their available services configured and added to the *IServiceCollection* DI Container.  These services can then be injected as normal into application specific components.
 
-## Next Steps
-
-The next section will add *Modules* to the plug-ins registered within this section.  Modules are responsible for running the code required when a Plug-in bootstraps.  Before modules are added, Serilog and SEQ will be added so the structured log messages can be easly viewed and searched.
