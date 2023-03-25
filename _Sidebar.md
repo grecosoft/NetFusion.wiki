@@ -18,8 +18,8 @@
   * [Modules](core-bootstrap-modules)
 
 * **Modules Details**
-  * [Services](core-module-services)
-  * [Known-Types](core-module-knowntypes)
+  * [Services](core-modules-services)
+  * [Known-Types](core-modules-knowntypes)
   * [Service Registration](bootstrap.module.service.registration)
   * [Logging](bootstrap.module.logging)
   * [Execution](bootstrap.module.execution)
