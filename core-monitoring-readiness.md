@@ -1,10 +1,10 @@
 # ![IMAGE](./img/netfusion-nuget.png)Monitoring: Readiness Check
 
-Unlike the health-check which can indicate a possible unrecoverable microservice, a readiness check indicates the Microserivce is healthy but should not currently have any requests routed.  Container orchestrators such as Kubernetes distinguishes between health and readiness checks since an unhealthy microservice will be recreated after a specific number of negative health checks.  If a given Microserivce needs to perform some dedicated processing or needs to have maintenance completed, the service can report that it is not ready so requests will be routed to other services within the cluster.
+Unlike the health-check which can indicate a possible unrecoverable microservice, a readiness check indicates the Microserivce is healthy but should not currently have any requests routed.  Container orchestrators such as Kubernetes distinguishes between health and readiness checks since an unhealthy microservice will be recreated after a specific number of negative health checks.  If a given microservice needs to perform some dedicated processing or needs to have maintenance completed, the service can report that it is not ready so requests will be routed to other services within the cluster.
 
 The current readiness status of a microservice can be changed by calling the method named *ToggleReadyStatus* on the *ICompositeApp* contract.  This example will simply expose an API that will delegate to this method to illustrate how the current readiness state can be queried.
 
-Add the following method to the *ExampleController* located within the ./src/Examples.Monitoring.WebApi/Controllers directory:
+Add the following method to the *ExampleController* located within the Examples.Monitoring.WebApi/Controllers directory:
 
 ``` C#
 using Examples.Monitoring.App.Plugin;
@@ -68,3 +68,4 @@ curl -X PUT http://localhost:5007/api/examples/ready-status/toggle
 curl http://localhost:5007/mgt/ready-check --verbose
 ```
 
+![IMAGE](./img/monitoring/readiness_check_Request.png)

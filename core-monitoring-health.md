@@ -232,7 +232,7 @@ Start by checking the current health of the microservice by executing the follow
 curl http://localhost:5007/mgt/health-check --verbose
 ```
 
-[IMAGE]
+![IMAGE](./img/monitoring/health_check_Request1.png)
 
 Since the current values of each module used to determine its health are both considered healthy values, the overall status of the composite-application reports a HTTP 200 OK status indicating a healthy status.
 
@@ -243,11 +243,9 @@ Next, make the following HTTP request to place the *PendingRequestsModule* modul
 	curl http://localhost:5007/mgt/health-check --verbose
 ```
 
-[IMAGE]
+![IMAGE](./img/monitoring/health_check_Request2.png)
 
 Now that one of the modules has a degraded status, HTTP 503 Service Unavailable status is returned indicated the microservice does not have a healthy status.  Since both the degraded and unhealthy statuses return a HTTP 500 status code, the header named Health-Check is added to the response indicating the specific status.
-
-[IMAGE]
 
 Next, execute the following HTTP request to place the *CachedItemsModule* in an unhealthy state:
 
@@ -256,7 +254,7 @@ Next, execute the following HTTP request to place the *CachedItemsModule* in an 
 	curl http://localhost:5007/mgt/health-check --verbose
 ```
 
-[IMAGE]
+![IMAGE](./img/monitoring/health_check_Request3.png)
 
 Since one module reported a degraded status and the other an unhealthy status, the health-check returns unhealthy since it is the more sever of the two statuses.
 
@@ -264,13 +262,13 @@ Since one module reported a degraded status and the other an unhealthy status, t
 
 When a health-check status returns a HTTP status other than 200 OK, the details determining the overall status of the microservice are logged.  Below shows the log entry create:
 
-[IMAGE]
+![IMAGE](./img/monitoring/health_request_Log1.png)
 
 For each module, the values of each aspect used to determine the overall health of the microservice, are logged giving the developer detailed information used to isolate the underlying cause.
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png) *When running a microservice within a container orchestrator such as Kubernetes, the health endpoint is called often and therefore NetFusion excludes these requests from the log.*
+![IMAGE](./img/lightbulb-icon.png) *When running a microservice within a container orchestrator such as Kubernetes, the health endpoint is called often and therefore NetFusion excludes these requests from the log if the HTTP result is a 200 OK.*
 
 ---
 
@@ -282,7 +280,7 @@ Lastly, execute the following to restore both modules to a healthy state:
 	curl http://localhost:5007/mgt/health-check --verbose
 ```
 
-[IMAGE]
+![IMAGE](./img/monitoring/health_check_Request4.png)
 
 
 
