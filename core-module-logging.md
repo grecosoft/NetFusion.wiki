@@ -1,11 +1,6 @@
-# Bootstrap Module Logging
+# ![IMAGE](./img/netfusion-nuget.png) Module Logging
 
-| NuGet Packages | NetFusion.Bootstrap                          |
-| -------------- | -------------------------------------------- |
-| Types          | PluginModule                                 |
-| Sample Code    | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/Bootstrap) |
-
-This topic discusses custom logging specific to plug-in modules. As part of the bootstrap process, each plug-in module can log information about its configuration.  The base *PluginModule* class provides a *Log* method that can be overridden to add logs to a dictionary:
+This topic discusses custom logging specific to plugin modules. As part of the bootstrap process, each plugin module can log information about its configuration.  The base *PluginModule* class provides a *Log* method that can be overridden to add logs to a dictionary:
 
 ```C#
 public override void Log(IDictionary<string, object> moduleLog)
