@@ -1,10 +1,6 @@
-# Messaging - Enrichers
+# ![IMAGE](./img/netfusion-nuget.png) Messaging - Enrichers
 
-Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add key/value pairs to the message before sending to all registered message publishers.  By default, two enrichers are added that set the date and time the message was published and a correlation value.
-
-| NuGet Packages | NetFusion.Messaging                |
-| -------------- | ---------------------------------- |
-| Types          | MessageEnricher                    |
+Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add key/value pairs to the message before sending to all registered message publishers.  
 
 ---
 

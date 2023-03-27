@@ -20,9 +20,9 @@
 * **Modules Details**
   * [Services](core-modules-services)
   * [Known-Types](core-modules-knowntypes)
-  * [Service Registration](core-module-service-registration)
-  * [Logging](core-module-logging)
-  * [Execution](bootstrap.module.execution)
+  * [Service Registration](core-modules-service-registration)
+  * [Logging](core-modules-logging)
+  * [Execution](bootstrap.modules.execution)
   
 * **Settings**
   * [Overview](./core.settings.overview)
