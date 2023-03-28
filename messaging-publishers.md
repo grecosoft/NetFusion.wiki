@@ -1,11 +1,6 @@
-# Messaging - Publishers
+# ![IMAGE](./img/netfusion-nuget.png) Message Publishers
 
 Message publishers are responsible for delivering messages to consumers.  There can be multiple registered publishers used to dispatch messages.  
-
-| NuGet Package | NetFusion.Messaging                                       |
-| ------------- | --------------------------------------------------------- |
-| Types         | MessagePublisher, IntegrationTypes, MessageDispatchConfig |
-| SampleCode    | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/CQRS/src) |
 
 ---
 
@@ -13,66 +8,62 @@ Message publishers are responsible for delivering messages to consumers.  There 
 
 ---
 
-Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Redis*, and/or *Azure Service Bus*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
+Additional message publishers can be added to dispatch messages to external subscribers using technologies such as *RabbitMQ*, *Azure Service Bus*, and/or *Redis*.  Moving the determination of how a message is delivered from the *IMessagingService* implementation to publishers provides a single unified interface for sending commands and publishing domain-events to multiple destinations.
 
-The following code shows clearing all default message publishers and manually adding a custom publisher.  The example publisher simply logs the correlation ID of the message and the message serialized to JSON.
+## Define Message Publisher
 
-Create the following message publisher:
+The following message publisher will be simple.  If the message being published contains an attribute named "print" containing a valid color, the contents of the message will be written to the console in that color.
 
-```bash
-nano ./src/Components/Demo.Infra/ExamplePublisher.cs
-```
+Create the following message publisher within the directory:  Examples.Messaging.Infa/
 
 ```C#
+using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
 using NetFusion.Common.Extensions;
 using NetFusion.Messaging;
 using NetFusion.Messaging.Internal;
-using NetFusion.Messaging.Types.Attributes;
 using NetFusion.Messaging.Types.Contracts;
 
-namespace Demo.Infra
+namespace Examples.Messaging.Infra;
+
+public class PrintMessagePublisher : IMessagePublisher
 {
-    public class ExamplePublisher : IMessagePublisher
+    public IntegrationTypes IntegrationType => IntegrationTypes.Internal;
+    
+    public Task PublishMessageAsync(IMessage message, CancellationToken cancellationToken)
     {
-        private readonly ILogger<ExamplePublisher> _logger;
-        public IntegrationTypes IntegrationType => IntegrationTypes.Internal;
-
-        public ExamplePublisher(ILogger<ExamplePublisher> logger)
+        if (message.Attributes.TryGetValue("print", out string? color))
         {
-            _logger = logger;
+            var printColor = Enum.TryParse(color, ignoreCase: true,
+                out ConsoleColor consoleColor) ? consoleColor : ConsoleColor.Gray;
+
+            Console.ForegroundColor = printColor;
+            Console.WriteLine(message.ToIndentedJson());
         }
 
-        public Task PublishMessageAsync(IMessage message, CancellationToken cancellationToken)
-        {
-            _logger.LogDebug($"Message Correlation ID ==> {message.GetCorrelationId()}");
-            _logger.LogDebug(message.ToIndentedJson());
-
-            return Task.CompletedTask;
-        }
+        return Task.CompletedTask;
     }
 }
 ```
 
-Next, add the *ExamplePublisher* to the bootstrap configuration using the *MessageDispatchConfig* plug-in configuration as follows:
-
-``` bash
-nano ./src/Demo.WebApi/Program.cs
-```
+Next, add the *PrintMessagePublisher* to the bootstrap configuration using the *MessageDispatchConfig* plugin configuration as follows:
 
 ```C#
 // ..
 
 // Add Plugins to the Composite-Container:
 builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddSettings()
     .AddMessaging()
-
-    .InitPluginConfig<MessageDispatchConfig>(config =>
+    .InitPluginConfig<MessageDispatchConfig>(c =>
     {
-        config.ClearPublishers();
-        config.AddPublisher<ExamplePublisher>();
+        c.AddPublisher<PrintMessagePublisher>();  // <-- Add this line
+
+        c.AddEnricher<MachineNameEnricher>();
+        c.AddEnricher<CorrelationEnricher>();
+        c.AddEnricher<DateOccurredEnricher>();
+        c.AddEnricher<HostEnricher>();
     })
 
     .AddPlugin<InfraPlugin>()
@@ -84,21 +75,11 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
 // ..
 ```
 
----
+## Define Domain Event
 
-![IMAGE](./img/lightbulb-icon.png) **NOTE:**  *After running this example, make sure that the call to clear any registered publishers and adding the example publisher are removed or commented out.  If not, other examples will not correctly function.*
+Add the following domain-event if not already defined to the Examples.Messaging.Domain/Events directory:
 
----
-
-Test the above configuration by completing the following:
-
-Create the following test domain-event:
-
-```bash
-nano ./src/Components/Demo.Domain/Events/NewCustomerDomainEvent.cs
-```
-
-```C#
+``` C#
 using NetFusion.Messaging.Types;
 
 namespace Demo.Domain.Events
@@ -115,54 +96,86 @@ namespace Demo.Domain.Events
         }
     }
 }
+
 ```
 
-Next, create the following test WebApi controller:
+## Define Api Model
 
-```bash
-nano ./src/Demo.WebApi/Controllers/ExtensionsController.cs
+Define a model in the following location Examples.Messaging.WebApi/Models if not already defined.
+
+``` C#
+using System.ComponentModel.DataAnnotations;
+
+namespace Examples.Messaging.WebApi.Models;
+
+public class CustomerRegistration
+{
+    [Required]
+    public string FirstName { get; set; } = string.Empty;
+    
+    [Required]
+    public string LastName { get; set; } = string.Empty;
+}
 ```
+
+## Define Api Controller
+
+Add the following method to the MessagingController class:
 
 ```C#
-using Demo.Domain.Events;
+using Examples.Messaging.Domain.Events;
+using Examples.Messaging.WebApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
-namespace Demo.WebApi.Controllers
+namespace Examples.Messaging.WebApi.Controllers;
+
+[ApiController, Route("api/messaging")]
+public class MessageController : ControllerBase
 {
-    [Route("api/messaging/extensions")]
-    [ApiController]
-    public class ExtensionsController : ControllerBase
+    private readonly IMessagingService _messaging;
+
+    public MessageController(IMessagingService messaging)
     {
-        private readonly IMessagingService _messaging;
+        _messaging = messaging;
+    }
 
-        public ExtensionsController(IMessagingService messaging)
+    [HttpPost("print/customer/{color}")]
+    public async Task<IActionResult> PrintCustomer([FromBody]CustomerRegistration model, [FromRoute]string color)
+    {
+        if (!ModelState.IsValid)
         {
-            _messaging = messaging;
+            return BadRequest(ModelState);
         }
-
-        [HttpGet ("new-customer")]
-        public Task TestPublisher()
-        {
-            var registration = new NewCustomerDomainEvent("Lisa", "Smith");
-            return _messaging.PublishAsync(registration);
-        }
+        
+        var domainEvent = new NewCustomerDomainEvent(model.FirstName, model.LastName);
+        domainEvent.Attributes.Add("print", color);
+        
+        await _messaging.PublishAsync(domainEvent);
+        return Ok();
     }
 }
 ```
 
-Invoke test controller URL after running the WebApi project:
+## Execute Example
 
-```bash
-cd ./src/Demo.WebApi
+Complete the following to run the example microservice and send a HTTP Post request to the example controller:
+
+``` bash
+cd ./src/Examples.Messaging.WebApi
 dotnet run
-curl http://localhost:5000/api/messaging/extensions/new-customer
 ```
 
-Then verify that the log message recorded by the example publisher is written to the console:
+Post the following requests and verity that the log message is printed by the publisher in the correct color:
 
-![image](./img/messaging/publisher.console.log.png)
+http://localhost:5670/api/messaging/print/customer/Yellow
+
+[IMAGE]
+
+
+
+## Plugin Logs
 
 If the Bootstrap logs are expanded for the Messaging Plugin to display the MessageDispatchModule logs, a child collection lists all the found message Publishers and which ones are configured:
 
-![IMAGE](img/messaging/configured.publishers.log.png)
+[IMAGE]

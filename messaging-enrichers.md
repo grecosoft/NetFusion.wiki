@@ -1,20 +1,18 @@
-# ![IMAGE](./img/netfusion-nuget.png) Messaging - Enrichers
+# ![IMAGE](./img/netfusion-nuget.png) Message Enrichers
 
-Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add key/value pairs to the message before sending to all registered message publishers.  
-
----
-
-![IMAGE](./img/lightbulb-icon.png)Since messages are based on the *IMessage* interface, messages support a set of key/value pairs to which enrichers can add values without having to change the structure of the message.
+Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add key/value pairs to the message before sending to the registered message publishers.  
 
 ---
 
-The following example will add the computer name to each published message.  Note that this example is a continuation of the code created in the *Message Publishers* section of the documentation.
+![IMAGE](./img/lightbulb-icon.png)Since messages are based on the *IMessage* interface, messages support a set of key/value pairs to which enrichers can add values without having to change the structure of the message.  
 
-Add the following class to the *Demo.Infra* project.
+---
 
-```bash
-nano ./src/Components/Demo.Infra/MachineNameEnricher.cs
-```
+## Define Message Enricher
+
+The following example will add the computer name to each published message.  
+
+Add the following class to the *Examples.Messaging.Info* project.
 
 ```C#
 using System;
@@ -23,36 +21,34 @@ using NetFusion.Messaging.Enrichers;
 using NetFusion.Messaging.Types.Attributes;
 using NetFusion.Messaging.Types.Contracts;
 
-namespace Demo.Infra
+namespace Examples.Messaging.Infra;
+
+public class MachineNameEnricher : IMessageEnricher
 {
-    public class MachineNameEnricher : IMessageEnricher
+    public Task EnrichAsync(IMessage message)
     {
-        public Task EnrichAsync(IMessage message)
-        {
-            message.Attributes.SetStringValue("MachineName", Environment.MachineName);
-            return Task.CompletedTask;
-        }
+        message.Attributes.SetStringValue("MachineName", Environment.MachineName);
+        return Task.CompletedTask;
     }
 }
 ```
 
 Enrichers need to be registered during the bootstrap process as follows:
 
-```bash
-nano ./src/Demo.WebApi/Program.cs
+``` C#
+.InitPluginConfig<MessageDispatchConfig>(c => c.AddEnricher<MachineNameEnricher>())
 ```
+
+Examples.Messaging.WebApi/Program.cs
 
 ```C#
 // ..
 
+// Add Plugins to the Composite-Container:
 builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddSettings()
     .AddMessaging()
-
-    .InitPluginConfig<MessageDispatchConfig>(config =>
-    {
-        config.ClearPublishers();
-        config.AddEnricher<MachineNameEnricher>();
-    })
+    .InitPluginConfig<MessageDispatchConfig>(c => c.AddEnricher<MachineNameEnricher>())
 
     .AddPlugin<InfraPlugin>()
     .AddPlugin<AppPlugin>()
@@ -63,17 +59,13 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
 // ..
 ```
 
----
+## Define Domain Event
 
-![IMAGE](./img/lightbulb-icon.png)**Note:**  *The above code is adding the new enricher but not first clearing.  The NetFusion.Messaging plug-in automatically adds the DatePublishedEnricher and CorrelationEnricher.  If these default enrichers are not desired, the ClearEnrichers method must first be called.*
-
----
+A new domain-event and handler will be added to validate that machine name has been added to a published message.
 
 Add the following domain-event:
 
-``` bash
-nano ./src/Demo.Domain/Events/NewCustomerDomainEvent.cs
-```
+Examples.Messaging.Domain/Events
 
 ``` C#
 using NetFusion.Messaging.Types;
@@ -95,48 +87,159 @@ namespace Demo.Domain.Events
 
 ```
 
-Add the following test controller:
-
-``` bash
-nano ./src/Demo.WebApi/Controllers/ExtensionsController.cs
-```
+Add a corresponding message handler within the following directory:  Examples.Messaging.App/Handlers
 
 ``` C#
-using Demo.Domain.Events;
-using Microsoft.AspNetCore.Mvc;
-using NetFusion.Messaging;
+using System;
+using Examples.Messaging.Domain.Events;
+using NetFusion.Common.Extensions;
 
-namespace Demo.WebApi.Controllers
+namespace Examples.Messaging.App.Handlers;
+
+public class CustomerHandler
 {
-    [Route("api/messaging/extensions")]
-    [ApiController]
-    public class ExtensionsController : ControllerBase
+    public void OnNewCustomer(NewCustomerDomainEvent domainEvent)
     {
-        private readonly IMessagingService _messaging;
-
-        public ExtensionsController(IMessagingService messaging)
-        {
-            _messaging = messaging;
-        }
-
-        [HttpGet ("new-customer")]
-        public Task TestPublisher()
-        {
-            var registration = new NewCustomerDomainEvent("Lisa", "Smith");
-            return _messaging.PublishAsync(registration);
-        }
+        Console.WriteLine(domainEvent.ToIndentedJson());
     }
 }
 ```
 
-Test the above configuration by invoking the test controller after running the WebApi project:
+Add a corresponding routing to the *InMemoryRouter* class found here:  Examples.Messaging.Infa/Routers
 
-```bash
-cd ./src/Demo.WebApi
-dotnet run
-curl http://localhost:5000/api/messaging/extensions/new-customer
+``` C#
+using Examples.Messaging.App.Handlers;
+using Examples.Messaging.Domain.Events;
+using NetFusion.Messaging.InProcess;
+
+namespace Examples.Messaging.Infra.Routers;
+
+public class InMemoryRouter : MessageRouter
+{
+    protected override void OnConfigureRoutes()
+    {
+        OnDomainEvent<NewCustomerDomainEvent>(route =>
+        {
+            route.ToConsumer<CustomerHandler>(c => c.OnNewCustomer);
+        });
+    }
+}
 ```
 
-Since the *ExamplePublisher* logs the messages as JSON, you will see the newly added property containing the machine name:
+## Define Api Model
 
-![image](./img/messaging/enricher.console.log.png)
+Define a model in the following location Examples.Messaging.WebApi/Models
+
+``` C#
+using System.ComponentModel.DataAnnotations;
+
+namespace Examples.Messaging.WebApi.Models;
+
+public class CustomerRegistration
+{
+    [Required]
+    public string FirstName { get; set; } = string.Empty;
+    
+    [Required]
+    public string LastName { get; set; } = string.Empty;
+}
+```
+
+## Define Api Controller
+
+Define the below controller at the following location:  Examples.Messaging.WebApi/Controllers
+
+``` C#
+using Examples.Messaging.Domain.Events;
+using Examples.Messaging.WebApi.Models;
+using Microsoft.AspNetCore.Mvc;
+using NetFusion.Messaging;
+
+namespace Examples.Messaging.WebApi.Controllers;
+
+[ApiController, Route("api/messaging")]
+public class MessageController : ControllerBase
+{
+    private readonly IMessagingService _messaging;
+
+    public MessageController(IMessagingService messaging)
+    {
+        _messaging = messaging;
+    }
+
+    [HttpPost("register/customer")]
+    public async Task<IActionResult> RegisterCustomer(CustomerRegistration model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+        
+        var domainEvent = new NewCustomerDomainEvent(model.FirstName, model.LastName);
+        await _messaging.PublishAsync(domainEvent);
+        return Ok();
+    }
+}
+```
+
+Test by running the microservice and posting a message to the following URL:  http://localhost:5670/api/messaging/register/customer
+
+```bash
+cd ./src/Examples.Messaging.WebApi
+dotnet run
+```
+
+[IMAGE]
+
+When a message is published and logging is configured with the Debug log level, the messaging pipeline logs the complete message.  The following log entry shows that the computer name has been added to the published message:
+
+[IMAGE]
+
+## Builtin Enrichers
+
+NetFusion comes with some builtin enrichers that can be used.  The following enrichers are available:
+
+| Enricher             | Description                                                  |
+| -------------------- | ------------------------------------------------------------ |
+| CorrelationEnricher  | Adds a *CorrelationId* and *MessageId* to all published messages.  A *MessageId* is unique for each message.  The *CorrelationId* is unique for a given lifetime-scope.  For example, if multiple messages are published in the same Http request, all messages will have the same *CorrelationId* but each message will have an unique *MessageId* values. |
+| DateOccurredEnricher | Adds an attribute named *DateOccurred* with the current date and time the message was published. |
+| HostEnricher         | Adds an attribute named *Microservice* containing the name specified within the host's plugin definition.  Also, an attribute named *MicroserviceId* is added with the unique identity value of the microservice as specified within the host's plugin definition. |
+
+These enrichers are contained within the following NuGet:  *NetFusion.Services.Messaging*.  Add all of the above enrichers by completing the following steps:
+
+Install the NuGet package by running the following command:
+
+``` bash
+dotnet add ./src/Components/Examples.Messaging.Infra package NetFusion.Services.Messaging
+```
+
+Then update the *Program.cs* file as follows:
+
+``` C#
+// Add Plugins to the Composite-Container:
+builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+    .AddSettings()
+    .AddMessaging()
+    .InitPluginConfig<MessageDispatchConfig>(c =>
+    {
+        c.AddEnricher<MachineNameEnricher>();
+        c.AddEnricher<CorrelationEnricher>();
+        c.AddEnricher<DateOccurredEnricher>();
+        c.AddEnricher<HostEnricher>();
+    })
+
+    .AddPlugin<InfraPlugin>()
+    .AddPlugin<AppPlugin>()
+    .AddPlugin<DomainPlugin>()
+    .AddPlugin<WebApiPlugin>()
+    .Compose();
+```
+
+Run the microservice again and post another message to the controller.  Find the log entry of the published message and validate that the need message attributes have been added:
+
+[IMAGE]
+
+
+
+
+
