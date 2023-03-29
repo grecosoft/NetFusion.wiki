@@ -1,6 +1,6 @@
 # ![IMAGE](./img/netfusion-nuget.png) Message Enrichers
 
-Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add key/value pairs to the message before sending to the registered message publishers.  
+Message enrichers are classes that can be registered during the bootstrap process and called before a message is published.  These classes are used to add key/value pairs to the message before sending to registered message publishers.  
 
 ---
 
@@ -39,7 +39,7 @@ Enrichers need to be registered during the bootstrap process as follows:
 .InitPluginConfig<MessageDispatchConfig>(c => c.AddEnricher<MachineNameEnricher>())
 ```
 
-Examples.Messaging.WebApi/Program.cs
+*Examples.Messaging.WebApi/Program.cs*
 
 ```C#
 // ..
@@ -65,7 +65,7 @@ A new domain-event and handler will be added to validate that machine name has b
 
 Add the following domain-event:
 
-Examples.Messaging.Domain/Events
+*Examples.Messaging.Domain/Events*
 
 ``` C#
 using NetFusion.Messaging.Types;
@@ -84,10 +84,9 @@ namespace Demo.Domain.Events
         }
     }
 }
-
 ```
 
-Add a corresponding message handler within the following directory:  Examples.Messaging.App/Handlers
+Add a corresponding message handler within the following directory:  *Examples.Messaging.App/Handlers*
 
 ``` C#
 using System;
@@ -105,7 +104,7 @@ public class CustomerHandler
 }
 ```
 
-Add a corresponding routing to the *InMemoryRouter* class found here:  Examples.Messaging.Infa/Routers
+Add a corresponding route to the *InMemoryRouter* class found here:  *Examples.Messaging.Infa/Routers*
 
 ``` C#
 using Examples.Messaging.App.Handlers;
@@ -128,7 +127,7 @@ public class InMemoryRouter : MessageRouter
 
 ## Define Api Model
 
-Define a model in the following location Examples.Messaging.WebApi/Models
+Define a model in the following location: *Examples.Messaging.WebApi/Models*
 
 ``` C#
 using System.ComponentModel.DataAnnotations;
@@ -147,7 +146,7 @@ public class CustomerRegistration
 
 ## Define Api Controller
 
-Define the below controller at the following location:  Examples.Messaging.WebApi/Controllers
+Define the below controller at the following location:  *Examples.Messaging.WebApi/Controllers*
 
 ``` C#
 using Examples.Messaging.Domain.Events;
@@ -201,8 +200,8 @@ NetFusion comes with some builtin enrichers that can be used.  The following enr
 
 | Enricher             | Description                                                  |
 | -------------------- | ------------------------------------------------------------ |
-| CorrelationEnricher  | Adds a *CorrelationId* and *MessageId* to all published messages.  A *MessageId* is unique for each message.  The *CorrelationId* is unique for a given lifetime-scope.  For example, if multiple messages are published in the same Http request, all messages will have the same *CorrelationId* but each message will have an unique *MessageId* values. |
-| DateOccurredEnricher | Adds an attribute named *DateOccurred* with the current date and time the message was published. |
+| CorrelationEnricher  | Adds a *CorrelationId* and *MessageId* to all published messages.  A *MessageId* is unique for each message.  The *CorrelationId* is unique for a given lifetime-scope.  For example, if multiple messages are published in the same Http request, all messages will have the same *CorrelationId* but each message will have a unique *MessageId* values.  *Note*:  The enricher will only set the *CorrelationId* and *MessageId* if not already set on the message. |
+| DateOccurredEnricher | Adds an attribute named *DateOccurred* with the current date and time the message was published if not already present. |
 | HostEnricher         | Adds an attribute named *Microservice* containing the name specified within the host's plugin definition.  Also, an attribute named *MicroserviceId* is added with the unique identity value of the microservice as specified within the host's plugin definition. |
 
 These enrichers are contained within the following NuGet:  *NetFusion.Services.Messaging*.  Add all of the above enrichers by completing the following steps:

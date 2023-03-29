@@ -14,7 +14,7 @@ Additional message publishers can be added to dispatch messages to external subs
 
 The following message publisher will be simple.  If the message being published contains an attribute named "print" containing a valid color, the contents of the message will be written to the console in that color.
 
-Create the following message publisher within the directory:  Examples.Messaging.Infa/
+Create the following message publisher within the directory:  *Examples.Messaging.Infa/*
 
 ```C#
 using System;
@@ -77,7 +77,7 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
 
 ## Define Domain Event
 
-Add the following domain-event if not already defined to the Examples.Messaging.Domain/Events directory:
+Add the following domain-event if not already defined to the *Examples.Messaging.Domain/Events* directory:
 
 ``` C#
 using NetFusion.Messaging.Types;
@@ -101,7 +101,7 @@ namespace Demo.Domain.Events
 
 ## Define Api Model
 
-Define a model in the following location Examples.Messaging.WebApi/Models if not already defined.
+Define a model in the following location *Examples.Messaging.WebApi/Models* if not already defined.
 
 ``` C#
 using System.ComponentModel.DataAnnotations;
@@ -120,7 +120,7 @@ public class CustomerRegistration
 
 ## Define Api Controller
 
-Add the following method to the MessagingController class:
+Add the following method to the *MessagingController* class:
 
 ```C#
 using Examples.Messaging.Domain.Events;
@@ -176,6 +176,6 @@ http://localhost:5670/api/messaging/print/customer/Yellow
 
 ## Plugin Logs
 
-If the Bootstrap logs are expanded for the Messaging Plugin to display the MessageDispatchModule logs, a child collection lists all the found message Publishers and which ones are configured:
+If the Bootstrap logs are expanded for the Messaging Plugin to display the *MessageDispatchModule* logs, a child collection lists all the found message Publishers and which ones are configured:
 
 [IMAGE]

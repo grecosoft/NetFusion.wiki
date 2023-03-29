@@ -36,19 +36,15 @@
   * [Startup Check](core-monitoring-startup)
   * [Readiness Check](core-monitoring-readiness)
 
-## NetFusion-Messaging
+## NetFusion-Messaging/CQRS
 
-* **CQRS**
-  * ***Messaging*** 
-    * [Messaging Overview](core.messaging.overview)
-    * [Commands](core.messaging.commands)
-    * [Domain Events](core.messaging.domain-events)
-    * [Message Publishers](core.messaging.publishers)
-    * [Message Enrichers](core.messaging.enrichers)
-
-  * ***Queries***
-    * [Queries Overview](core.queries.overview)
-    * [Query Filters](core.queries.filters)
+* [Messaging Overview](messaging-overview)
+* [Commands](messaging-commands)
+* [Queries](messaging-queries)
+* [Domain Events](messaging-domain-events)
+* [Message Publishers](messaging-publishers)
+* [Message Enrichers](messaging-enrichers)
+* [Message Filters](messaging-filters)
 
 ## NetFusion-Integration
 

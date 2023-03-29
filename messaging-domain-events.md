@@ -1,18 +1,10 @@
-# Messaging - Domain Events
+# ![IMAGE](./img/netfusion-nuget.png) Messaging - Domain Events
 
-The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  Domain events are used to notify other components of a change to the state managed by the microservice.
+The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  Domain events are used to notify other components of a change to the state managed by the microservice.  This allows components within the microservice to be loosely coupled.
 
----
+## Define Domain Event
 
-![IMAGE](./img/lightbulb-icon.png)From the publisher's perspective, all domain-events appear to be published asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the message dispatcher.  
-
----
-
-Note that the code examples are a continuation of the examples completed within the *Commands* section.
-
-## Publishing Domain Events
-
-Publishing a domain event is similar to sending a command.  However, a domain event does not have a result type and can have multiple consumer handlers.  
+Publishing a domain event is similar to sending a command.  However, a domain-event does not have a result type and can have multiple consumer handlers.  
 
 ---
 
@@ -20,248 +12,264 @@ Publishing a domain event is similar to sending a command.  However, a domain ev
 
 ---
 
-This example will publish a domain event to notify other application components of valid or invalid auto registrations.  Create the following two domain events within the *Demo.Domain* project:
-
-``` bash
-nano ./src/Components/Demo.Domain/Events/RegistrationPassedEvent.cs
-```
+This example will publish a domain-event to notify other application components when automobile is sold.  Create the following domain-event within the *Events* directory of the *Examples.Messaging.Domain* project:
 
 ```C#
 using NetFusion.Messaging.Types;
 
-namespace Demo.Domain.Events
-{
-    public class RegistrationPassedEvent : DomainEvent
-    {
-        public string ReferenceNumber { get; }
-        public string State { get; }
+namespace Examples.Messaging.Domain.Events;
 
-        public RegistrationPassedEvent(
-            string referenceNumber,
-            string state)
-        {
-            ReferenceNumber = referenceNumber;
-            State = state;
-        }
+public class AutoSoldEvent: DomainEvent
+{
+    public string Make { get; }
+    public string Model { get; }
+    public int Year { get; }
+
+    public AutoSoldEvent(
+        string make,
+        string model,
+        int year)
+    {
+        Make = make;
+        Model = model;
+        Year = year;
     }
 }
 ```
 
-``` bash
-nano ./src/Components/Demo.Domain/Events/RegistrationFailedEvent.cs
-```
+Domain-Events derive from the base DomainEvent class.
 
-```C#
-using NetFusion.Messaging.Types;
+## Define Message Consumer
 
-namespace Demo.Domain.Events
+The following will define two consumers for the above domain-event.  While both methods can be placed within the same handler, two separate handler classes will be created.  The first handler will have a synchronous message handler while the second handler will be asynchronous.  Message consumers typically go within the application project of the microservice solution.
+
+Create the following two classes within the *Handlers* directory of the *Examples.Messaging.App* project:
+
+``` C#
+using Examples.Messaging.Domain.Events;
+using Microsoft.Extensions.Logging;
+
+namespace Examples.Messaging.App.Handlers;
+
+public class AmericanAutoSalesHandler
 {
-    public class RegistrationFailedEvent : DomainEvent
+    private readonly ILogger<GermanAutoSalesHandler> _logger;
+    
+    public AmericanAutoSalesHandler(ILogger<GermanAutoSalesHandler> logger)
     {
-        public string ReferenceNumber { get; }
-        public string Make { get; }
-        public string Model { get; }
-        public int Year { get; set; }
-
-        public RegistrationFailedEvent(
-            string referenceNumber,
-            string make,
-            string model,
-            int year)
-        {
-            ReferenceNumber = referenceNumber;
-            Make = make;
-            Model = model;
-            Year = year;
-        }
+        _logger = logger;
+    }
+    
+    public void OnRegistration(AutoSoldEvent domainEvent)
+    {
+        _logger.LogInformation("Domain Event Received by {handler} for {make} and {model}.", 
+            nameof(AmericanAutoSalesHandler), domainEvent.Make, domainEvent.Model);
     }
 }
 ```
 
-Update the *AutoRegistrationHandler* class to publish a domain-event based on the resulting status.
-
-``` bash
-rm ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
-nano ./src/Components/Demo.App/Handlers/AutoRegistrationHandler.cs
-```
-
-```C#
+``` C#
 using System;
+using System.Threading;
 using System.Threading.Tasks;
-using Demo.Domain.Commands;
-using Demo.Domain.Entities;
-using System.Linq;
-using NetFusion.Messaging;
-using Demo.App.Adapters;
-using Demo.Domain.Events;
+using Examples.Messaging.Domain.Events;
+using Microsoft.Extensions.Logging;
 
-namespace Demo.App.Handlers
+namespace Examples.Messaging.App.Handlers;
+
+public class GermanAutoSalesHandler
 {
-    public class AutoRegistrationHandler : IMessageConsumer
+    private readonly ILogger<GermanAutoSalesHandler> _logger;
+    
+    public GermanAutoSalesHandler(ILogger<GermanAutoSalesHandler> logger)
     {
-        private readonly IMessagingService _messaging;
-        private readonly IRegistrationDataAdapter _adapter;
+        _logger = logger;
+    }
+    
+    public async Task OnRegistration(AutoSoldEvent domainEvent, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
 
-        public AutoRegistrationHandler(
-            IMessagingService messaging,
-            IRegistrationDataAdapter adapter)
-        {
-             _adapter = adapter;
-            _messaging = messaging;
-        }
-
-        [InProcessHandler]
-        public async Task<RegistrationStatus> RegisterAuto(RegisterAutoCommand command)
-        {
-            if (command.Year < 2000)
-            {
-                throw new InvalidOperationException(
-                    "Cars must be newer than the 2000 model year.");
-            }
-
-            AutoInfo[] validModels = await _adapter.GetValidModelsAsync(command.Year);
-
-            var status = new RegistrationStatus {
-                IsSuccess = IsValidMakeAndModel(command, validModels),
-                ReferenceNumber = Guid.NewGuid().ToString(),
-                DateAccountActive = DateTime.UtcNow
-            };
-
-            await NotifyPassedRegistration(status, command);
-            await NotifyFailedRegistration(status, command);
-
-            return status;
-        }
-
-        private static bool IsValidMakeAndModel(RegisterAutoCommand command,
-            AutoInfo[] validModels)
-        {
-            return validModels.Any(
-                m => m.Make == command.Make &&
-                m.Model == command.Model);
-        }
-
-        private Task NotifyPassedRegistration(
-            RegistrationStatus status,
-            RegisterAutoCommand command)
-        {
-            if (status.IsSuccess)
-            {
-                var passedEvent = new RegistrationPassedEvent(
-                    status.ReferenceNumber, command.State);
-
-                return _messaging.PublishAsync(passedEvent);
-            }
-            return Task.CompletedTask;
-        }
-
-        private Task NotifyFailedRegistration(
-            RegistrationStatus status,
-            RegisterAutoCommand command)
-        {
-            if (!status.IsSuccess)
-            {
-                var failedEvent = new RegistrationFailedEvent(
-                    status.ReferenceNumber,
-                    command.Make, command.Model,
-                    command.Year);
-
-                return _messaging.PublishAsync(failedEvent);
-            }
-            return Task.CompletedTask;
-        }
+        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+      
+        _logger.LogInformation("Domain Event Received by {handler} for {make} and {model}.", 
+            nameof(GermanAutoSalesHandler), domainEvent.Make, domainEvent.Model);
     }
 }
 ```
 
-Create two services to subscribe to the above domain-events:
+![IMAGE](./img/lightbulb-icon.png)Notice that the second handler method returns a task and accepts a cancelation token in addition the the domain-event.  The router provides different overrides based on the types of supported messaging patterns.  This includes overrides for synchronous and asynchronous message handlers.  This allows a method handler to be changed without having to refactor any of the calling code.  Also, the consumer uses the *IMessagingService* to send messages which always assumes the call is asynchronous. 
+
+## Define Message Routes
+
+Add the following two lines of code to the *InMemoryRouter* class defined within the *Routers* directory of the *Examples.Messaging.Infra* project:
+
+``` C#
+using System.Linq;
+using Examples.Messaging.App.Handlers;
+using Examples.Messaging.Domain.Events;
+using NetFusion.Messaging.InProcess;
+
+namespace Examples.Messaging.Infra.Routers;
+
+public class InMemoryRouter : MessageRouter
+{
+    protected override void OnConfigureRoutes()
+    {
+        OnDomainEvent<AutoSoldEvent>(route =>
+            route.ToConsumer<GermanAutoSalesHandler>(c => c.OnRegistration, meta =>
+                meta.When(de => new[]
+                {
+                    "BMW",
+                    "Audi",
+                    "Mercedes"
+                }.Contains(de.Make))
+            )
+        );
+        
+        OnDomainEvent<AutoSoldEvent>(route =>
+            route.ToConsumer<AmericanAutoSalesHandler>(c => c.OnRegistration, meta =>
+                meta.When(de => new[]
+                {
+                    "Ford",
+                    "Jeep",
+                    "GMC"
+                }.Contains(de.Make))
+            )
+        );
+    }
+}
+```
+
+The above completes the following:
+
+- Routes the *AutoSoldEvent* to the *OnRegistration* handler of the *GermanRegistrationHandler* when the make of the published domain-event is BMW, Audi, or Mercedes.
+- Routes the *AutoSoldEvent* to the *OnRegistration* handler of the *AmericanRegistrationHandler* when the make of the published domain-event is Ford, Jeep, or GMC.
+
+If all domains events are to be dispatched to a consumer's handler method, then the above code would just be:
+
+``` C#
+OnDomainEvent<AutoSoldEvent>(route =>
+        route.ToConsumer<AmericanAutoSalesHandler>(c => c.OnRegistration)
+    );
+```
+
+## Define Api Model
+
+To test the above domain-event, define the following model used to post data to the controller:
+
+``` C#
+using System.ComponentModel.DataAnnotations;
+
+namespace Examples.Messaging.WebApi.Models;
+
+public class AutoSalesModel
+{
+    [Required] public string Make { get; set; } = string.Empty;
+    [Required] public string Model { get; set; } = string.Empty;
+    public int Year { get; set; } 
+}
+```
+
+## Define Api Controller
+
+Lastly, define the following controller method to create the domain-event from the posted data and publish it using the injected *IMessagingService*.
+
+``` C#
+using Examples.Messaging.Domain.Events;
+using Examples.Messaging.WebApi.Models;
+using Microsoft.AspNetCore.Mvc;
+using NetFusion.Messaging;
+
+namespace Examples.Messaging.WebApi.Controllers;
+
+[ApiController, Route("api/messaging")]
+public class MessageController : ControllerBase
+{
+    private readonly IMessagingService _messaging;
+
+    public MessageController(IMessagingService messaging)
+    {
+        _messaging = messaging;
+    }
+
+    [HttpPost("auto/sales")]
+    public async Task<IActionResult> AutoSalesCompleted([FromBody]AutoSalesModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var domainEvt = new AutoSoldEvent(
+            model.Make, 
+            model.Model,
+            model.Year);
+
+        await _messaging.PublishAsync(domainEvt);
+        return Ok();
+    }
+}
+```
+
+Domain-Events are published by any component by injecting the *IMessagingService* and calling the *PublishAsync* method.
+
+## Execution Example
+
+The above endpoint will be called with different make automobiles so each of the routings can be tested.  Start the microservice at the command line or within the IDE:
 
 ``` bash
-nano ./src/Components/Demo.App/Services/FulfillmentService.cs
+cd ./src/Examples.Messaging.WebApi
+dotnet run
 ```
 
-```C#
-using Demo.Domain.Events;
-using Microsoft.Extensions.Logging;
-using NetFusion.Messaging;
+Post the following messages to http://localhost:5670/api/messaging/auto/sales and view the logs written to the console:
 
-namespace Demo.App.Services
+``` json
 {
-    public class FulfillmentService : IMessageConsumer
-    {
-        private readonly ILogger _logger;
-
-        public FulfillmentService(
-            ILoggerFactory loggerFactory)
-        {
-            _logger = loggerFactory.CreateLogger(
-                "Registration Fulfillment");
-        }
-
-        [InProcessHandler]
-        public void FinishRegistration(RegistrationPassedEvent passedEvent)
-        {
-            _logger.LogDebug("Reference Number: {refNum}",
-                 passedEvent.ReferenceNumber);
-
-            // React to domain-event by calling repositories,
-            // services and domain-entities.
-        }
-    }
+    "make": "BMW",
+    "model": "325es",
+  	"year": 1996
 }
 ```
 
-```bash
-nano ./src/Components/Demo.App/Services/FollowupService.cs
-```
-
-```C#
-using System;
-using System.Linq;
-using System.Threading.Tasks;   
-using Demo.App.Adapters;
-using Demo.Domain.Events;
-using Microsoft.Extensions.Logging;
-using NetFusion.Common.Extensions;
-using NetFusion.Messaging;
-
-namespace Demo.App.Services
+``` json
 {
-    public class FollowupService : IMessageConsumer
-    {
-        private readonly ILogger _logger;
-        private readonly IRegistrationDataAdapter _adapter;
-
-        public FollowupService(
-            ILoggerFactory loggerFactory,
-            IRegistrationDataAdapter adapter)
-        {
-            _logger = loggerFactory.CreateLogger("Registration Followup");
-            _adapter = adapter;
-        }
-
-        [InProcessHandler]
-        public async Task CheckSimilarModel(RegistrationFailedEvent failedEvent)
-        {
-            if (failedEvent.Make == "Yugo")
-            {
-                // Exception used to show resulting log:
-                throw new InvalidOperationException(
-                    "Registration Failed.");
-            }
-
-            var models = await _adapter.GetValidModelsAsync(failedEvent.Year);
-
-            var makeModels = models.Where(m => m.Make == failedEvent.Make)
-                .ToArray();
-
-            // React to domain-event by calling repositories,
-            // services and domain-entities.
-            _logger.LogDebug(makeModels.ToIndentedJson());
-        }
-    }
+    "make": "Honda",
+    "model": "HR-V",
+  	"year": 2023
 }
 ```
+
+``` json
+{
+    "make": "Jeep",
+    "model": "Compas",
+    "year": 2022
+}
+```
+
+[IMAGE]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 As for command handlers, a domain-event handler can be synchronous or asynchronous.  The second event handler shows an example of an asynchronous handler by issuing a HTTP request.
 
