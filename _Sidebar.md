@@ -1,6 +1,6 @@
 ## NetFusion
 
-* **[Quick Start](quick.start)**
+* **[Quick Start](netfusion-quick-start)**
 
 * **Templates**
   * [Microservice](templates-microservice)
@@ -42,6 +42,7 @@
 * [Commands](messaging-commands)
 * [Queries](messaging-queries)
 * [Domain Events](messaging-domain-events)
+* [Message Logs](messaging-logs)
 * [Message Publishers](messaging-publishers)
 * [Message Enrichers](messaging-enrichers)
 * [Message Filters](messaging-filters)

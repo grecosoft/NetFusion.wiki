@@ -4,7 +4,7 @@ Message publishers are responsible for delivering messages to consumers.  There 
 
 ---
 
-![IMAGE](./img/lightbulb-icon.png)By default, the *InProcessMessage* publisher is registered and responsible for delivering messages to subscribers contained within the same process as the publisher.  This is the publisher used by the messaging code examples shown thus far.
+![IMAGE](./img/lightbulb-icon.png)By default, the *InProcessMessage* publisher is registered and responsible for delivering messages to subscribers contained within the same process as the publisher.  This publisher has been used by the messaging code examples shown thus far.
 
 ---
 
@@ -101,7 +101,7 @@ namespace Demo.Domain.Events
 
 ## Define Api Model
 
-Define a model in the following location *Examples.Messaging.WebApi/Models* if not already defined.
+Define a model in the following location *Examples.Messaging.WebApi/Models* if not already defined:
 
 ``` C#
 using System.ComponentModel.DataAnnotations;
@@ -172,10 +172,8 @@ http://localhost:5670/api/messaging/print/customer/Yellow
 
 [IMAGE]
 
-
-
 ## Plugin Logs
 
-If the Bootstrap logs are expanded for the Messaging Plugin to display the *MessageDispatchModule* logs, a child collection lists all the found message Publishers and which ones are configured:
+If the Bootstrap logs are expanded for the Messaging Plugin to display the *MessageDispatchModule* logs, a child collection lists all the configured Message Publishers:
 
 [IMAGE]

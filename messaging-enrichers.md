@@ -196,15 +196,15 @@ When a message is published and logging is configured with the Debug log level, 
 
 ## Builtin Enrichers
 
-NetFusion comes with some builtin enrichers that can be used.  The following enrichers are available:
+NetFusion comes with builtin enrichers that can be used.  The following enrichers are available:
 
 | Enricher             | Description                                                  |
 | -------------------- | ------------------------------------------------------------ |
-| CorrelationEnricher  | Adds a *CorrelationId* and *MessageId* to all published messages.  A *MessageId* is unique for each message.  The *CorrelationId* is unique for a given lifetime-scope.  For example, if multiple messages are published in the same Http request, all messages will have the same *CorrelationId* but each message will have a unique *MessageId* values.  *Note*:  The enricher will only set the *CorrelationId* and *MessageId* if not already set on the message. |
+| CorrelationEnricher  | Adds a *CorrelationId* and *MessageId* to all published messages.  A *MessageId* is unique for each message.  The *CorrelationId* is unique for a given lifetime-scope.  For example, if multiple messages are published in the same Http request, all messages will have the same *CorrelationId* but each message will have an unique *MessageId* values.  *Note*:  The enricher will only set the *CorrelationId* and *MessageId* if not already set on the message. |
 | DateOccurredEnricher | Adds an attribute named *DateOccurred* with the current date and time the message was published if not already present. |
-| HostEnricher         | Adds an attribute named *Microservice* containing the name specified within the host's plugin definition.  Also, an attribute named *MicroserviceId* is added with the unique identity value of the microservice as specified within the host's plugin definition. |
+| HostEnricher         | Adds an attribute named *Microservice* containing the name specified within the host's plugin definition.  Also, an attribute named *MicroserviceId* is added with the unique identity value of the microservice specified within the host's plugin definition. |
 
-These enrichers are contained within the following NuGet:  *NetFusion.Services.Messaging*.  Add all of the above enrichers by completing the following steps:
+These enrichers are contained within the following NuGet:  *NetFusion.Services.Messaging*.  Add all of the above  by completing the following steps:
 
 Install the NuGet package by running the following command:
 
@@ -234,11 +234,13 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
     .Compose();
 ```
 
-Run the microservice again and post another message to the controller.  Find the log entry of the published message and validate that the need message attributes have been added:
+Run the microservice again and post another message to the controller.  Find the log entry of the published message and validate that the new message attributes have been added:
 
 [IMAGE]
 
+## Plugin Logs
 
+If the Bootstrap logs are expanded for the Messaging Plugin to display the *MessageDispatchModule* logs, a child collection lists all the configured Message Enrichers:
 
 
 
