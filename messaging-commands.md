@@ -78,7 +78,7 @@ public class AutoRegistrationHandler
 
 ## Define Message Router
 
-Add an entry the the *InMemoryRouter* class specifying that when *RegisterAutoCommand* with a result of *RegistrationStatus* is sent it should be routed to the *RegisterAuto* method of the *AutoRegistrationHandler* class:
+Add an entry to the *InMemoryRouter* class specifying that when a *RegisterAutoCommand* with a result of *RegistrationStatus* is sent it should be routed to the *RegisterAuto* method of the *AutoRegistrationHandler* class:
 
 ``` C#
 using Examples.Messaging.App.Handlers;

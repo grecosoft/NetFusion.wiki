@@ -1,6 +1,6 @@
 # ![IMAGE](./img/netfusion-nuget.png) Messaging - Domain Events
 
-The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  Domain events are used to notify other components of a change to the state managed by the microservice.  This allows components within the microservice to be loosely coupled.
+The *IMessagingService* interface is used to publish Domain-Events.  For in-process message consumers, the message handler can be either synchronous or asynchronous.  Domain-events are used to notify other components or microservices of changes to the state managed by the microservice.  This allows components within the microservice to be loosely coupled.
 
 ## Define Domain Event
 
@@ -12,7 +12,7 @@ Publishing a domain event is similar to sending a command.  However, a domain-ev
 
 ---
 
-This example will publish a domain-event to notify other application components when automobile is sold.  Create the following domain-event within the *Events* directory of the *Examples.Messaging.Domain* project:
+This example will publish a domain-event to notify other application components when an automobile is sold.  Create the following domain-event within the *Events* directory of the *Examples.Messaging.Domain* project:
 
 ```C#
 using NetFusion.Messaging.Types;
@@ -37,7 +37,7 @@ public class AutoSoldEvent: DomainEvent
 }
 ```
 
-Domain-Events derive from the base DomainEvent class.
+Domain-Events derive from the base *DomainEvent* class.
 
 ## Define Message Consumer
 
@@ -146,7 +146,7 @@ The above completes the following:
 - Routes the *AutoSoldEvent* to the *OnRegistration* handler of the *GermanRegistrationHandler* when the make of the published domain-event is BMW, Audi, or Mercedes.
 - Routes the *AutoSoldEvent* to the *OnRegistration* handler of the *AmericanRegistrationHandler* when the make of the published domain-event is Ford, Jeep, or GMC.
 
-If all domains events are to be dispatched to a consumer's handler method, then the above code would just be:
+If all domains events are to be dispatched to a consumer's handler method, then the above code would be:
 
 ``` C#
 OnDomainEvent<AutoSoldEvent>(route =>
@@ -250,5 +250,4 @@ Post the following messages to http://localhost:5670/api/messaging/auto/sales an
 ```
 
 [IMAGE]
-
 
