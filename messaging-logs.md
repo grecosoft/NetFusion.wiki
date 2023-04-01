@@ -112,8 +112,12 @@ public class TaskReminderHandler
 {
     public void OnSendReminder(ImportantTaskCreated domainEvent)
     {
+        if (domainEvent.NumberDaysTillDue < 0)
+        { 
+            throw new InvalidOperationException("Invalid number of days.");
+        }
+        
         Console.WriteLine(domainEvent.ToIndentedJson());
-        throw new InvalidOperationException("Bad Data");
     }
 }
 ```
@@ -230,3 +234,45 @@ The above log shows the result of the command that was published.  In this case,
 
 ## Dispatch Message Exception Logs
 
+This section will show the information logged when a message consumer's handler method throws an exception.  In this given example, the handler for the domain-event will throw an exception if a DueDate in the past is specified.  
+
+``` JSON
+{
+    "name": "Add new service method",
+    "description": "Add new service method to delete task if not completed.",
+    "dateDue": "2023-02-10",
+    "isBlocked": false 
+}
+```
+
+When the above message is posed, the SEQ log will look as follows:
+
+![IMAGE](./img/messaging/logging-exception-entries.png)
+
+Expanding the fourth entry from the top will show information about the failed domain-event which was the source of the exception.  The below shows the exception within SEQ:
+
+![IMAGE](./img/messaging/logging-event-error.png)
+
+Since the above wraps, the following shows the details property using another JSON viewer found here: https://jsonviewer.stack.hu  Clicking on the details node has an option to copy the JSON:
+
+![IMAGE](./img/messaging/logging-copy-json.png)
+
+The following shows the JSON viewed using the viewer making it easier to navigate:
+
+![IMAGE](./img/messaging/logging-event-json.png)
+
+When an exception occurs, the original exception is augmented with additional details.  For example, in the above log, the dispatch details of the consumer and message handler where the exception occurred are included.  The red arrows indicates that the error originated from the in-process message publisher.  If this exception happened when sending a message to either RabbitMQ or Azure Service Bus, the corresponding publisher would be logged. Above, the blue arrow shows the details of the consumer to which the message was dispatched.  If this was an exception dispatching to RabbitMQ or Azure Service Bus, the details of the queue or topic would be shown.  When a microservice subscribes to a queue or topic and the associated consumer throws an exception, details similar to the above would be shown.
+
+Since the domain-event was published when processing the AddTaskItemCommand, the following shows the details of the third log entry from the top corresponding to the sent command:
+
+![IMAGE](./img/messaging/logging-command-json.png)
+
+Above the log with the blue arrow shows that an exception was raised when the command of type *AddTaskItemCommand* was dispatched to the *TaskItemHandler* consumer's *CreateTask* method.
+
+## Correlated Log Messages
+
+When multiple microserivces send logs to a central log store such as SEQ, it is important to be able to filter message log entries for a specified messaged and/or microservice.
+
+![IMAGE](./img/messaging/logging-message-filter.png)
+
+The above shows a filter baed on CorrelationId and Microservice.  The CorrelationId will limit all log entries to just those messages associated with the same CorrelationId.  If this message was published using either RabbitMQ or Azure Service Bus, then the logs of the published and subscribing microservice would both be included.  To limit the logs to either the publishing or subscribing microservice, the name or id of the microservice can be specified as above.
