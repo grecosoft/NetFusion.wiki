@@ -1,105 +1,58 @@
-# MongoDB Example
+# ![IMAGE](./img/netfusion-nuget.png) MongoDB: Example
 
 This tutorial will show configuring and accessing a MongoDB database.  An application infrastructure component such as a repository can access a MongoDB database by injecting the *IMongoDbClient* service.  The *IMongoDbClient* interface accepts a generic parameter representing the database settings stored in the application's settings.
 
 ## Configuration
 
-Add the *NetFusion.MongoDB* NuGet package to the Demo.Infra project by typing the following:
-
-```bash
-dotnet add ./src/Components/Demo.Infra/Demo.Infra.csproj package NetFusion.MongoDB
-```
-
-Add the *NetFusion.MongoDB* plugin to the composite-container by adding the following code to the *Startup* class:
-
-```bash
-nano ./src/Demo.WebApi/Startup.cs
-```
+Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a *Repositories* directory within the *Examples.MongoDB.Infra* project:
 
 ```C#
-public void ConfigureServices(IServiceCollection services)
+using NetFusion.Core.Settings;
+using NetFusion.Integration.MongoDB.Plugin.Settings;
+
+namespace Examples.MongoDB.Infra.Repositories;
+
+[ConfigurationSection("netfusion:mongoDB:geographicDB")]
+public class GeographicDb : MongoSettings
 {
-    services.CompositeContainer(_configuration, new SerilogExtendedLogger())
 
-        .AddMongoDb()
-
-        .AddPlugin<InfraPlugin>()
-        .AddPlugin<AppPlugin>()
-        .AddPlugin<DomainPlugin>()
-        .AddPlugin<WebApiPlugin>()
-        .Compose();
-
-    services.AddControllers(); 
 }
 ```
 
-Define a MongoSettings derived application settings class representing the database.  Add the following class definition to a "Repositories" directory within the *Demo.Infra* project:
+The *IMongoDbClient* is a generic interface that accepts the database configuration for its parameter.  The database settings parameter derives from the *MongoSettings* class containing the common MongoDB connection properties.  In turn, the *MongoSettings* class derives from  *IAppSettings* so all common implementations contained within *NetFusion.Settings* applies to database settings.  
 
-```bash
-nano ./src/Components/Demo.Infra/Repositories/GeographicDB.cs
-```
-
-```C#
- using NetFusion.MongoDB.Settings;
- using NetFusion.Settings;
-
- namespace Demo.Infra.Repositories
- {
-    [ConfigurationSection("netfusion:mongoDB:geographicDB")]
-    public class GeographicDb : MongoSettings
-    {
-
-    }
- }
-```
-
-As with any other type of application settings, the class definition can be decorated with the *ConfigurationSection* attribute to specify the location of the settings within the configuration store.  
-
-Add the following to the host's appsettings.json file to specify the database connection:
-
-```bash
-nano ./src/Demo.WebApi/appsettings.json
-```
+Within the *Examples.MongoDB.WebApi* project, add the following to the *appsettings.json* file to specify the database connection:
 
 ```JSON
 {
-    "netfusion": {
-        "mongoDB": {
-            "geographicDB": {
-                "MongoUrl": "mongodb://localhost:27027",
-                "DatabaseName": "geographic"
-            }
-        }
+  "netfusion": {
+    "mongoDB": {
+      "geographicDB": {
+        "MongoUrl": "mongodb://localhost:27027",
+        "DatabaseName": "geographic"
+      }
     }
+  }
 }
 ```
 
 ## Data Model
 
-Define a class representing the model stored within the database.  For this example, the class will be placed in the *Demo.Domain* project and mapped directly to a *MongoDB* collection.  Add the following class to directory named "Entities":
-
-```bash
-nano ./src/Components/Demo.Domain/Entities/StateInfo.cs
-```
+Define a class representing the model stored within the database.  For this example, the class will be placed in the *Examples.MongoDB.Domain* project and mapped directly to a *MongoDB* collection.  Add the following class the *Entities* directory:
 
 ```C#
-namespace Demo.Domain.Entities
+namespace Examples.MongoDB.Domain.Entities;
+
+public class StateInfo
 {
-    public class StateInfo
-    {
-        public string Id { get; set; }
-        public string State { get; set; }
-        public string Capital { get; set; }
-        public string ZipCode { get; set; }  
-    }
+    public string Id { get; set; } = string.Empty;
+    public string State { get; set; } = string.Empty;
+    public string Capital { get; set; } = string.Empty;
+    public string ZipCode { get; set; } = string.Empty;
 }
 ```
 
-Next, the above entity needs to be mapped to a *MongoDB* collection.  The mapping class is an infrastructure concern and can be placed in "Repositories" directory of the Demo.Infra project:
-
-```bash
-nano ./src/Components/Demo.Infra/Repositories/StateInfoMap.cs
-```
+Next, the above entity needs to be mapped to a *MongoDB* collection.  The mapping class is an infrastructure concern and can be placed in *Repositories* directory of the *Examples.MongoDB.Infa* project:
 
 ```C#
 using Demo.Domain.Entities;
@@ -119,66 +72,58 @@ namespace Demo.Infra.Repositories
 }
 ```
 
+The *NetFusion.Integration.MongoDB* plug-in will automatically find all mapping classes and register them with the MongoDB driver.  
+
 ## Repository
 
-Add the following repository contract to the "Repositories" directory of the *Demo.App* project:
-
-```bash
-nano ./src/Components/Demo.App/Repositories/IStateInfoRepository.cs
-```
+Add the following repository contract to the *Repositories* directory of the *Examples.MongoDB.App* project:
 
 ```C#
 using System.Threading.Tasks;
-using Demo.Domain.Entities;
+using Examples.MongoDB.Domain.Entities;
 
-namespace Demo.App.Repositories
+namespace Examples.MongoDB.App.Repositories;
+
+public interface IStateInfoRepository
 {
-    public interface IStateInfoRepository
-    {
-        Task<string> Add(StateInfo stateInfo);
-        Task<StateInfo> Read(string state);
-    }
+    Task<string> Add(StateInfo stateInfo);
+    Task<StateInfo?> Read(string state);
 }
 ```
 
-Next, inject the *IMongoDbClient* interface into the repository for the needed database and reference the collection to be updated and queried.  Within the *Repositories* directory of the *Demo.Infra* project, add the following repository implementation:
-
-```bash
-nano ./src/Components/Demo.Infra/Repositories/StateInfoRepository.cs
-```
+Next, inject the *IMongoDbClient* interface into the repository for the needed database and reference the collection to be updated and queried.  Within the *Repositories* directory of the *Examples.MongoDB.Infra* project, add the following repository implementation:
 
 ```C#
 using System.Linq;
 using System.Threading.Tasks;
-using Demo.Domain.Entities;
+using Examples.MongoDB.App.Repositories;
+using Examples.MongoDB.Domain.Entities;
 using MongoDB.Driver;
-using NetFusion.MongoDB;
-using Demo.App.Repositories;
+using NetFusion.Integration.MongoDB;
 
-namespace Demo.Infra.Repositories
+namespace Examples.MongoDB.Infra.Repositories;
+
+public class StateInfoRepository : IStateInfoRepository
 {
-    public class StateInfoRepository : IStateInfoRepository
+    private IMongoCollection<StateInfo> StateInfoColl { get; }
+
+    public StateInfoRepository(IMongoDbClient<GeographicDb> geographicDb)
     {
-        private IMongoCollection<StateInfo> StateInfoColl { get; }
+        this.StateInfoColl = geographicDb.GetCollection<StateInfo>();
+    }
 
-        public StateInfoRepository(IMongoDbClient<GeographicDb> geographicDb)
-        {
-            this.StateInfoColl = geographicDb.GetCollection<StateInfo>();
-        }
+    public async Task<string> Add(StateInfo stateInfo)
+    {
+        await StateInfoColl.InsertOneAsync(stateInfo);
+        return stateInfo.Id;
+    }
 
-        public async Task<string> Add(StateInfo stateInfo)
-        {
-            await StateInfoColl.InsertOneAsync(stateInfo);
-            return stateInfo.Id;
-        }
+    public async Task<StateInfo?> Read(string state) 
+    {
+        var results = await StateInfoColl.Find(i => i.State == state)
+            .ToListAsync();
 
-        public async Task<StateInfo> Read(string state)
-        {
-            var results = await StateInfoColl.Find(i => i.State == state)
-                                             .ToListAsync();
-
-            return results.FirstOrDefault();
-        }
+        return results.FirstOrDefault();
     }
 }
 ```
@@ -186,92 +131,129 @@ namespace Demo.Infra.Repositories
 Since the examples are based on a solution generated using the NetFusion Microservice template, it contains a plug-in module that will register all repositories by convention:
 
 ```C#
-namespace Demo.Infra.Plugin.Modules
+using Microsoft.Extensions.DependencyInjection;
+using NetFusion.Core.Bootstrap.Catalog;
+using NetFusion.Core.Bootstrap.Plugins;
+
+namespace Examples.MongoDB.Infra.Plugin.Modules;
+
+public class RepositoryModule : PluginModule
 {
-    public class RepositoryModule : PluginModule
+    public override void ScanForServices(ITypeCatalog catalog)
     {
-        public override void ScanForServices(ITypeCatalog catalog)
-        {
-            catalog.AsImplementedInterface("Repository", ServiceLifetime.Scoped);
-        }
+        catalog.AsImplementedInterface("Repository", ServiceLifetime.Scoped);
     }
 }
 ```
-
-If your solution was not based on this template, the following module should be created and added to the *InfraPlugin* class as follows:
-
-``` C#
-using NetFusion.Bootstrap.Plugins;
-using Demo.Infra.Plugin.Modules;
-
-namespace Demo.Infra.Plugin
-{
-    public class InfraPlugin : PluginBase
-    {
-        public override string PluginId => "29dcf4db-064a-479b-bac5-a8e5dcced5ac";
-        public override PluginTypes PluginType => PluginTypes.AppPlugin;
-        public override string Name => "Infrastructure Application Component";
-
-        public InfraPlugin() {
-            AddModule<RepositoryModule>();
-
-            Description = "Plugin component containing the application infrastructure.";
-        }
-    }
-}
-```
-
-
 
 ## Consuming Repository
 
-The last step is to inject the repository.  This tutorial will inject the *IStateInfoRepository* interface directly into a controller.  Add the following controller to the WebApiHost project:
-
-```bash
-nano ./src/Demo.WebApi/Controllers/StateInfoController.cs
-```
+The last step is to inject the repository.  This tutorial will inject the *IStateInfoRepository* interface directly into a controller.  Add the following controller to the *Examples.MongoDB.WebApi* project:
 
 ```C#
+using Examples.MongoDB.App.Repositories;
+using Examples.MongoDB.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
-using Demo.Domain.Entities;
-using Demo.App.Repositories;
 
-namespace Demo.WebApi.Controllers
+namespace Examples.MongoDB.WebApi.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class StateInfoController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class StateInfoController : ControllerBase
+    private IStateInfoRepository StateInfoRep { get; }
+
+    public StateInfoController(IStateInfoRepository stateInfoRep)
     {
-        private IStateInfoRepository StateInfoRep { get; }
+        StateInfoRep = stateInfoRep;
+    }
 
-        public StateInfoController(IStateInfoRepository stateInfoRep)
+    [HttpPost]
+    public Task<string> AddStateInfo([FromBody]StateInfo stateInfo)
+    {
+        return StateInfoRep.Add(stateInfo);
+    }
+
+    [HttpGet("{state}")]
+    public async Task<IActionResult> GetStateInfo(string state)
+    {
+        var entity = await StateInfoRep.Read(state);
+        if (entity == null)
         {
-            StateInfoRep = stateInfoRep;
+            return NotFound();
         }
 
-        [HttpPost]
-        public Task<string> AddStateInfo([FromBody]StateInfo stateInfo)
-        {
-            return StateInfoRep.Add(stateInfo);
-        }
-
-        [HttpGet("{state}")]
-        public Task<StateInfo> GetStateInfo(string state)
-        {
-            return StateInfoRep.Read(state);
-        }
+        return Ok(entity);
     }
 }
 ```
+
+The *IMongoDbClient* interface contains the following methods:
+
+```C#
+public interface IMongoDbClient<out TSettings>
+    where TSettings : MongoSettings
+{
+    IMongoCollection<TDocument> GetCollection<TDocument>(string,                  name,MongoCollectionSettings settings = null);
+
+    IMongoCollection<TEntity> GetCollection<TEntity>     
+         (MongoCollectionSettings settings = null) where TEntity : class;
+
+    Task DropCollectionAsync<TEntity>() where TEntity : class;
+}
+```
+
+The above methods allow the referencing to MongoDb collections based on entity type without specifying the name of the corresponding collection's name.  If the collection name is not explicitly specified, the *IMongoDbClient* implementation will check the entity's corresponding mapping to see if the collection name is set. 
+
+This allows the collection to be referenced simply as:
+
+```C#
+_customerColl = _refArchDb.GetCollection<StateInfo>();
+```
+
+and not by the following:
+
+```C#
+_customerColl = _refArchDb.GetCollection<Customer>("info.states");
+```
+
+If the mapping does not provide a collection name, the fully qualified type's name will be used.
+
+## Execute Example
 
 Test the above example by posting and retrieving data to the API controller as follows:
 
 ```bash
-cd ./src/Demo.WebApi
+cd ./src/Examples.MongoDB.WebApi
 dotnet run
 ```
 
-![IMAGE](./img/mongodb/saving.data.png)
+![IMAGE](./img/mongodb/save-data-request.png)
 
-![IMAGE](./img/mongodb/reading.data.png)
+![IMAGE](./img/mongodb/save-data-collection.png)
+
+![IMAGE](./img/mongodb/read-data-request.png)
+
+## Entity Mapping Know-Types
+
+Also, the bootstrap process will call the *AddKnownPluginTypes* method on map instances before they are registered.  This allows plug-in entity mappings to register any types that are derived from the type being mapped.  This is not specific to NetFusion and is how the MongoDB driver knows how to deserialize derived types from a common base class.  The following is an example:
+
+```C#
+public class CustomerMapping : EntityClassMap<Customer>
+{
+    public CustomerMapping()
+    {
+        this.AutoMap();
+        this.MapStringPropertyToObjectId(p => p.CustomerId);
+    }
+
+    public override void AddKnownPluginTypes(IEnumerable<Type> pluginTypes)
+    {
+        var customerTypes = pluginTypes.Where(t =>
+            t.IsDerivedFrom<Customer>() && !t.IsAbstract && !t.IsInterface);
+
+        customerTypes.ForEach(s => this.AddKnownType(s));
+    }
+}
+```
+

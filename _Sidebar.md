@@ -75,8 +75,8 @@
   * [Subscription Service](integration-redis-service)
 
 * **MongoDB**
-  * [Overview](integration.mongodb.overview)
-  * [Example](integration.mongodb.example)
+  * [Setup](integration-mongodb-setup)
+  * [Example](integration-mongodb-example)
 
 
 ## NetFusion-Services
