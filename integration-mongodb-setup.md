@@ -1,12 +1,6 @@
-# MongoDB Overview
+# ![IMAGE](./img/netfusion-nuget.png) MongoDB Setup
 
 The NetFusion.MongoDb plug-in allows an instance of the *IMongoDbClient* implementation to be injected into a component for a given database settings class.  This component is most often a repository.  The *Mongo DB* plugin is implemented by the *NetFusion.MongoDB* NugGet package.  The plugin is added to the composite-container as follows within the applications *Startup* class:
-
-| NuGet Package | NetFusion.Redis                                        |
-| ------------- | ------------------------------------------------------ |
-| Registration  | services.CompositeAppBuilder().AddMongoDb().Compose(); |
-| Types         | IMongoDbClient, EntityClassMap                         |
-| Sample Code   | NetFusion-Examples/Examples/Source/MongoDb             |
 
 ```bash
 dotnet add package NetFusion.MongoDB
