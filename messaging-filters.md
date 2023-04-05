@@ -1,269 +1,211 @@
-# Queries Filters
+# ![IMAGE](./img/netfusion-nuget.png) Message Filters
 
-Query filters provide extension points invoked before a query is dispatched and after the result is returned from the query consumer.  This allows code to be injected for altering the query before it is sent to the consumer or before the result is returned.
 
-| NuGet Packages | NetFusion.Messaging                                      |
-| -------------- | -------------------------------------------------------- |
-| Registration   | services.CompositeAppBuilder().AddMessaging().Compose(); |
-| Types          | QueryDispatchConfig, IPreQueryFilter, IPostQueryFilter   |
-| Sample Code   |  [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/CQRS/src) |
+Message filters provide extension points invoked before and after a message is dispatched to the consumer.  This allows code to be injected for altering the message before it is sent to the consumer or before the result is returned.
 
-A query filter is a class implementing one or both of the below interfaces:
+A message filter is a class implementing one or both of the below interfaces:
 
-* *IPreQueryFilter*:  Provides a method passed the query before the consumer is called.
-* *IPostQueryFilter*:  Provides a method passed the query after the consumer is called but before the result is returned to the caller.
+* *IPreMessageFilter*:  Provides a method passed the message before the consumer is called.
+* *IPostMessageFilter*:  Provides a method passed the message after the consumer is called but before the result is returned to the caller.
 
-![IMAGE](./img/queries/query.filter.png)
+Creating and registering a message filter is similar to adding a message enricher.
 
-## Built-In Filters
+While to example used within this topic is not something that would be needed, it shows how to create and register a filter.  The example filter checks if the message implements the *IScoredMessage* interface and applies pre and post filter logic.
 
-NetFusion provides two filters that can be added to the query pipeline.  The *QueryDispatchConfig*  configuration allows query filters to be enlisted.  Unlike *Message Enrichers*, NetFusion does not automatically configure any filters.  A filter is added by calling the *AddFilter* method provided by *QueryDispatchConfig*.
+## Define Interface
 
-Below are the current filters available within NetFusion:
+Define the following interface used by the filter to determine if the filter applies to the message.  Add the interface to the following location:  *Examples.Messaging.Domain/Commands*.
 
-* *ResultMapQueryFilter* (Post Filter):  If the result type is a single object or an array of objects, this filter checks if the type, returned by the consumer, matches the type expected by the calling code.  If they are different, the filter delegates to the *IObjectMapper* to determine if a mapping is configured to convert between the two types.  For an array, each item will be mapped.  See the mapping section for additional details.
+``` C#
+using System.Collections.Generic;
 
-* *ExpressionQueryFilter* (Post Filter):  If the result of the query, returned from the consumer, implements the *IAttributedEntity* interface, the *IEntityScriptingService* is called to determine if a script named "DynamicQueryReadModel" is registered for the result type.  If so, a dynamic expression can be applied to the result.  This can be used for cases where calculations stored external to the Microservice need to be applied.  See the NetFusion.Roslyn section for additional details.
+namespace Examples.Messaging.Domain.Commands;
 
-## Example Filter
-
-The following shows how to add a filter to the query pipeline.  This filter will test if the query implements the *ITimestamp* interface and will add the current time to the query before it is sent to the consumer.  Likewise, the filter will test if the return type implements the *IAttributedEntity* interface and if so, adds the day of the week as a dynamic property.  Note this is just an example and is of little use.
-
-Start by defining the *ITimestamp* interface within the *Demo.Domain* project:
-
-```bash
-nano ./src/Components/Demo.Domain/Queries/ITimestamp.cs
-```
-
-```C#
-using System;
-
-namespace Demo.Domain.Queries
+public interface IScoredMessage
 {
-    public interface ITimestamp
-    {
-        DateTime CurrentDate { get; set; }
-    }
+    public IEnumerable<int> Scores { get; }
+    public IEnumerable<int> Results { get; }
 }
 ```
 
-Add the following code to the *Demo.Infra* project:
+## Define Command
 
-```bash
-nano ./src/Components/Demo.Infra/TimeQueryFilter.cs
-```
+The following defines a command conforming to the *IScoredMessage* interface:
 
-```C#
+``` C#
 using System;
-using System.Threading.Tasks;
-using Demo.Domain.Queries;
-using NetFusion.Base.Entity;
-using NetFusion.Messaging.Filters;
-using NetFusion.Messaging.Types.Contracts;
-
-namespace Demo.Infra
-{
-    public class TimeQueryFilter :
-        IPreQueryFilter,
-        IPostQueryFilter
-    {
-        public Task OnPreExecuteAsync(IQuery query)
-        {
-            if (query is ITimestamp timestamp)
-            {
-                timestamp.CurrentDate = DateTime.UtcNow;
-            }
-
-            return Task.CompletedTask;
-        }
-
-        public Task OnPostExecuteAsync(IQuery query)
-        {
-            if (query is ITimestamp timestamp && query.Result is IAttributedEntity attributed)
-            {
-                attributed.Attributes.Values.DayOfWeek = timestamp.CurrentDate.DayOfWeek;
-            }
-            
-            return Task.CompletedTask;
-        }
-    }
-}
-```
-
-To test the example, define the following query and result types:
-
-```bash
-nano ./src/Components/Demo.Domain/Queries/QuerySensorData.cs
-```
-
-```C#
-using System;
+using System.Collections.Generic;
+using Examples.Messaging.Domain.Entities;
 using NetFusion.Messaging.Types;
 
-namespace Demo.Domain.Queries
+namespace Examples.Messaging.Domain.Commands;
+
+public class PublishScoresCommand : Command<PublishedScoreResult>,
+    IScoredMessage
 {
-    public class QuerySensorData : Query<SensorReading>,
-        ITimestamp
+    public IEnumerable<int> Scores { get; }
+    
+    public PublishScoresCommand(IEnumerable<int> scores)
     {
-        public string DeviceId { get; }
+        Scores = scores;
+    }
 
-        public QuerySensorData(string deviceId)
-        {
-            DeviceId = deviceId;
-        }
+    public IEnumerable<int> Results => Result?.PublishedScores ?? Array.Empty<int>();
+}
+```
 
-        public DateTime CurrentDate { get; set; }
+## Define Consumer
+
+Add the consumer to the following location:  *Examples.Messaging.App/Handlers*
+
+``` C#
+using System;
+using System.Linq;
+using Examples.Messaging.Domain.Commands;
+using Examples.Messaging.Domain.Entities;
+
+namespace Examples.Messaging.App.Handlers;
+
+public class PublishScoreHandler
+{
+    public PublishedScoreResult OnPublish(PublishScoresCommand command)
+    {
+        var random = new Random();
+
+        var updatedScores = command.Scores.Select(s => s + random.Next(0, 50)).ToArray();
+        return new PublishedScoreResult(updatedScores);
     }
 }
 ```
 
-```bash
-nano ./src/Components/Demo.Domain/Queries/SensorReading.cs 
+Add the following line to the *InMemoryRouter* to route the command to the consumer:
+
+``` C#
+OnCommand<PublishScoresCommand, PublishedScoreResult>(route => 
+    route.ToConsumer<PublishScoreHandler>(c => c.OnPublish));
 ```
 
-```C#
-using System.Collections.Generic;
-using System.Text.Json.Serialization;
-using Destructurama.Attributed;
-using NetFusion.Base.Entity;
+## Define Filter
 
-namespace Demo.Domain.Queries
+At this point in the example, creating and routing the command to a consumer is the same as all prior examples.  The following defines a filter checking if the received message implements the *IScoredMessage* interface and adds additional message attributes.  Define the filter at the following location:  *Examples.Messaging.Infra/ScoreMessageFilter.cs*
+
+``` C#
+using System.Linq;
+using System.Threading.Tasks;
+using Examples.Messaging.Domain.Commands;
+using NetFusion.Messaging.Filters;
+using NetFusion.Messaging.Types.Attributes;
+using NetFusion.Messaging.Types.Contracts;
+
+namespace Examples.Messaging.Infra;
+
+public class ScoreMessageFilter : IPreMessageFilter, IPostMessageFilter
 {
-    public class SensorReading : IAttributedEntity
+    public Task OnPreFilterAsync(IMessage message)
     {
-        public SensorReading()
+        if (message is IScoredMessage scoredMessage)
         {
-            Attributes = new EntityAttributes();
-        }
-
-        public double MinValue { get; set; }
-        public double MaxValue { get; set; }
-
-        [NotLogged, JsonIgnore]
-        public IEntityAttributes Attributes { get; }
-
-        public IDictionary<string, object> AttributeValues
-        {
-            get => Attributes.GetValues();
-            set => Attributes.SetValues(value);
-        }
-    }
-}
-```
-
-Create the following query consumer and WebApi controller to test the execution of the query filter:
-
-```bash
-nano ./src/Components/Demo.App/Handlers/TimestampHandler.cs
-```
-
-```C#
-using Demo.Domain.Queries;
-using Microsoft.Extensions.Logging;
-using NetFusion.Messaging;
-
-namespace Demo.App.Handlers
-{
-    public class TimestampHandler : IQueryConsumer
-    {
-        private readonly ILogger _logger;
-        
-        public TimestampHandler(ILogger<TimestampHandler> logger)
-        {
-            _logger = logger;
+            message.Attributes.SetIntValue("PreMaxScore", scoredMessage.Scores.Max());
         }
         
-        [InProcessHandler]
-        public SensorReading When(QuerySensorData query)
-        {
-            _logger.LogDebug($"Query Time: {query.CurrentDate}");
-
-            return new SensorReading
-            {
-                MinValue = 10,
-                MaxValue = 130
-            };
-        }
+        return Task.CompletedTask;
     }
+
+    public Task OnPostFilterAsync(IMessage message)
+    {
+        if (message is IScoredMessage scoredMessage)
+        {
+            message.Attributes.SetIntValue("PostMaxScore", scoredMessage.Results.Max());
+        }
+        
+        return Task.CompletedTask;
+    }
+    
 }
 ```
 
-```bash
-nano ./src/Demo.WebApi/Controllers/QueryFilterController.cs
+## Register Filter
+
+The filler is registered by adding to the *MessageDispatchConfig* when the microservice is bootstrapped:
+
+``` C#
+// Add Plugins to the Composite-Container:
+    builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
+        .AddSettings()
+        .AddMessaging()
+        .InitPluginConfig<MessageDispatchConfig>(c =>
+        {
+            c.AddFilter<ScoreMessageFilter>();  // <-- Add this line
+        })
+
+        .AddPlugin<InfraPlugin>()
+        .AddPlugin<AppPlugin>()
+        .AddPlugin<DomainPlugin>()
+        .AddPlugin<WebApiPlugin>()
+        .Compose();
 ```
 
-```C#
-using Demo.Domain.Queries;
+## Define WebApi Model
+
+Define the following module to which data is posted:
+
+``` C#
+namespace Examples.Messaging.WebApi.Models;
+
+public class ScoreModel
+{
+    public IEnumerable<int> Scores { get; set; } = Array.Empty<int>();
+}
+```
+
+## Define WebApi Controller
+
+Define the following controller method to create the command from the posed data:
+
+``` C#
+using Examples.Messaging.Domain.Commands;
+using Examples.Messaging.WebApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
-namespace Demo.WebApi.Controllers
+namespace Examples.Messaging.WebApi.Controllers;
+
+[ApiController, Route("api/messaging")]
+public class MessageController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class QueryFilterController : ControllerBase
+    private readonly IMessagingService _messaging;
+
+    public MessageController(IMessagingService messaging)
     {
-        private readonly IMessagingService _messaging;
+        _messaging = messaging;
+    }
+    [HttpPost("score/filter")]
+    public async Task<IActionResult> FilterTest([FromBody]ScoreModel model)
+    {
+        var command = new PublishScoresCommand(model.Scores);
+        var result = await _messaging.SendAsync(command);
 
-        public QueryFilterController(
-            IMessagingService messaging)
-        {
-            _messaging = messaging;
-        }
-
-        [HttpGet("devices/{deviceId}/data")]
-        public async Task<IActionResult> ReadSensorData([FromRoute]string deviceId)
-        {
-            var query = new QuerySensorData(deviceId);
-            var reading = await _messaging.DispatchAsync(query);
-
-            return Ok(new
-            {
-                reading.MinValue,
-                reading.MaxValue,
-                reading.AttributeValues
-            });
-        }
+        return Ok(new { result, command.Attributes});
     }
 }
 ```
 
-Lastly, within the Program class, add the query filter to the *QueryDispatchConfig* as follows:
+## Execute Example
 
-```bash
-nano ./src/Demo.WebApi/Program.cs
+Post the following to http://localhost:5670/api/messaging/score/filter
+
+``` json
+{
+    "scores": [10, 30, 50, 60]
+}
 ```
 
-```C#
-// Add Plugins to the Composite-Container:
-builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
-    .AddMessaging()
+![IMAGE](./img/messaging/filter-request.png)
 
-    .InitPluginConfig<QueryDispatchConfig>(c =>
-    {
-        c.AddFilter<TimeQueryFilter>();
-    })
+## Filter Logs
 
-    .AddPlugin<InfraPlugin>()
-    .AddPlugin<AppPlugin>()
-    .AddPlugin<DomainPlugin>()
-    .AddPlugin<WebApiPlugin>()
-    .Compose();
-```
+![IMAGE](./img/messaging/filter-log1.png)
 
-Test the filter by running the WebApi process and invoking the API:
+The above shows the log entries expanded written by the message pipeline when filters are applied.  Below shows the bootstrap log listing the configure filters:
 
-```bash
-cd ./src/Demo.WebApi
-dotnet run
-```
-
-![IMAGE](./img/messaging/query.filter.result.png)
-
-The following shows the complete log:
-
-![IMAGE](img/messaging/query.filter.log.png)
-
-## Summary
-
-Query filters allow code that applies to a category of queries that is centrality located and eliminates the need to invoke the logic manually before and after the execution of the query.
+![IMAGE](./img/messaging/filter-log2.png)

@@ -369,6 +369,8 @@ dotnet run
 }
 ```
 
+![IMAGE](./img/messaging/command-request1.png)
+
 ``` JSON
 {
     "make": "Subaru",
@@ -378,5 +380,5 @@ dotnet run
 }
 ```
 
-
+![IMAGE](./img/messaging/command-request2.png)
 

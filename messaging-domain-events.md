@@ -233,6 +233,8 @@ Post the following messages to http://localhost:5670/api/messaging/auto/sales an
 }
 ```
 
+![IMAGE](./img/messaging/domain-event-log1.png)
+
 ``` json
 {
     "make": "Honda",
@@ -240,6 +242,8 @@ Post the following messages to http://localhost:5670/api/messaging/auto/sales an
   	"year": 2023
 }
 ```
+
+![IMAGE](./img/messaging/domain-event-log2.png)
 
 ``` json
 {
@@ -249,5 +253,5 @@ Post the following messages to http://localhost:5670/api/messaging/auto/sales an
 }
 ```
 
-[IMAGE]
+![IMAGE](./img/messaging/domain-event-log3.png)
 

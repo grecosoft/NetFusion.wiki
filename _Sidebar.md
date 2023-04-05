@@ -38,7 +38,7 @@
 
 ## NetFusion-Messaging/CQRS
 
-* [Messaging Overview](messaging-overview)
+* [Setup](messaging-setup)
 * [Commands](messaging-commands)
 * [Queries](messaging-queries)
 * [Domain Events](messaging-domain-events)

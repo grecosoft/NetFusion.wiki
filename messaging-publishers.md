@@ -170,10 +170,12 @@ Post the following requests and verity that the log message is printed by the pu
 
 http://localhost:5670/api/messaging/print/customer/Yellow
 
-[IMAGE]
+![IMAGE](./img/messaging/publisher-request.png)
+
+![IMAGE](./img/messaging/publisher-console.png)
 
 ## Plugin Logs
 
 If the Bootstrap logs are expanded for the Messaging Plugin to display the *MessageDispatchModule* logs, a child collection lists all the configured Message Publishers:
 
-[IMAGE]
+![IMAGE](./img/messaging/publisher-log.png)

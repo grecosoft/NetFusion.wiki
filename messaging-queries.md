@@ -1,311 +1,174 @@
-# Query - Overview
-
-The *IMessagingService* interface is used to dispatch Queries.  For in-process consumers, the query handler can be either synchronous or asynchronous.  
-
----
-
-![IMAGE](./img/lightbulb-icon.png)From the publisher's perspective, all queries appear to be dispatched asynchronously.  This completely decouples the publisher from the consumer.  This concern is removed from the publisher and is the responsibility of the query dispatcher.
-
----
-
-| NuGet Packages | NetFusion.Messaging                                          |
-| -------------- | ------------------------------------------------------------ |
-| Registration   | services.CompositeAppBuilder().AddMessaging().Compose();     |
-| Types          | IMessagingService, Query<>, IQueryConsumer, [InProcessHandler] |
-| Sample Source  | [View Code](https://github.com/grecosoft/NetFusion-Examples/tree/master/Examples/Source/CQRS/src) |
-
-## NuGet Packages
-
-The query pattern is implemented within the following NuGet packages:
-
-* NetFusion.Messaging - Contains components responsible for carrying out the dispatching of queries.  The main service contained within this assembly is called: *IMessagingService* and can be injected into application components needing to dispatch Queries.
-
-* NetFusion.Messaging.Types - Contains the base classes from which Queries are derived.
-
-## Queries
+# ![IMAGE](./img/netfusion-nuget.png) Queries
 
 The query implementation is based on the CQRS (Command Query Responsibility Segregation) pattern.  This pattern suggests that it is beneficial to have actions that modify the state of an application separate from querying of the application state.  The rational is the process for updating an application's state is usually more involved and requires steps not necessary for querying.  This allows querying of the application's state to be more efficient and not necessarily dependent on the loading of complete domain-models.  This allows the query implementation to utilize more efficient methods of accessing the data.
 
-## Bootstrap Configuration
-
-For queries to be dispatched, the messaging plug-in must be added to the composite-container.  The following shows adding of the plug-in within the WebApi project's *Program* class:
-
-```C#
-public void ConfigureServices(IServiceCollection services)
-// Add Plugins to the Composite-Container:
-builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLogger())
-    .AddMessaging()
-
-    .AddPlugin<InfraPlugin>()
-    .AddPlugin<AppPlugin>()
-    .AddPlugin<DomainPlugin>()
-    .AddPlugin<WebApiPlugin>()
-    .Compose();
-```
-
-## Example
-
 The following shows an example of declaring and dispatching a query.  When a query is dispatched, it is handled by a query consumer.  The query consumer can be an application service or directly handled by a repository.  Where the query is handled can also change overtime and does not require refactoring the calling code.  The calling code only knows about the *IMessagingService* service it uses to dispatch queries.
 
-As with commands and domain-events, queries are often located within an application's project representing the domain.  Create the following entity to be the return type of the query:
+## Define Query
 
-```bash
-nano ./src/Components/Demo.Domain/Entities/Car.cs
-```
+As with commands and domain-events, queries are often located within an application's project representing the domain.  Create the following entity to be the return type of the query in the following location:  *Examples.Messaging.Domain/Entities*
 
 ```C#
-namespace Demo.Domain.Entities
+namespace Examples.Messaging.Domain.Entities;
+
+public class Car
 {
-    public class Car
-    {
-        public string Make { get; set; }
-        public string Model { get; set; }
-        public decimal Price { get; set; }
-        public string Color { get; set; }
-        public int Year { get; set;}
-    }
+    public string Make { get; set; } = string.Empty;
+    public string Model { get; set; } = string.Empty;
+    public string Color { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public int Year { get; set;}
 }
 ```
 
-Then create a query named *QueryCarsOnSale* by deriving from the based *Query* class:
-
-```bash
-nano ./src/Components/Demo.Domain/Queries/QueryCarsOnSale.cs
-```
+Then create a query named *CarSalesQuery* by deriving from the based *Query* class in the following location:  *Examples.Messaging.Domain/Queries*
 
 ```C#
-using Demo.Domain.Entities;
+using Examples.Messaging.Domain.Entities;
 using NetFusion.Messaging.Types;
 
-namespace Demo.Domain.Queries
-{
-    public class QueryCarsOnSale : Query<Car[]>
-    {
-        public string Make { get; }
-        public int Year { get; }
+namespace Examples.Messaging.Domain.Queries;
 
-        public QueryCarsOnSale(
-            string make,
-            int year)
-        {
-            Make = make;
-            Year = year;
-        }
+public class CarSalesQuery : Query<Car[]>
+{
+    public string Make { get; }
+    public int Year { get; }
+
+    public CarSalesQuery(
+        string make,
+        int year)
+    {
+        Make = make;
+        Year = year;
     }
 }
 ```
 
-This example will download the data to be queried from the Internet.  Create the following adapter to download the data:
+This example will download the data to be queried from the Internet. 
 
-```bash
-nano ./src/Components/Demo.Domain/Entities/AutoSalesInfo.cs
-```
+## Define Query Consumer
 
-```C#
-namespace Demo.Domain.Entities
-{
-    public class AutoSalesInfo
-    {
-        public string Make { get; set; }
-        public string Model { get; set; }
-        public decimal Price { get; set; }
-        public string Color { get; set; }
-        public int Year { get; set;}
-    }
-}
-```
-
-The following contract represents a call to an external data-source:
-
-```bash
-nano ./src/Components/Demo.App/Adapters/ISalesDataAdapter.cs
-```
+The following repository defines the consumer for the query and is located here:  *Examples.Messaging.Infra/Repositories*
 
 ```C#
-using System.Threading.Tasks;
-using Demo.Domain.Entities;
-
-namespace Demo.App.Adapters
-{
-    public interface ISalesDataAdapter
-    {
-        Task<AutoSalesInfo[]> GetInventory(string make, int year);
-    }
-}
-```
-
-The following adapter class implements the adapter interface by invoking an external URL and converts the response into the *AutoSalesInfo* class contained within the domain:
-
-``` bash
-nano ./src/Components/Demo.Infra/Adapters/SalesDataAdapter.cs
-```
-
-```C#
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices.JavaScript;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Demo.App.Adapters;
-using Demo.Domain.Entities;
+using Examples.Messaging.Domain.Entities;
+using Examples.Messaging.Domain.Queries;
 using Microsoft.Extensions.Logging;
 
-namespace Demo.Infra.Adapters
+namespace Examples.Messaging.Infra.Repositories;
+
+public class AutoSalesRepository
 {
-    public class SalesDataAdapter : ISalesDataAdapter
+    private readonly ILogger _logger;
+
+    public AutoSalesRepository(
+        ILoggerFactory loggerFactory)
     {
-        private readonly ILogger _logger;
+        _logger = loggerFactory.CreateLogger("Auto Sales Repository");
+    }
 
-        public SalesDataAdapter(
-            ILoggerFactory loggerFactory)
-        {
-            _logger = loggerFactory.CreateLogger("Registration Adapter");
-        }
+    public async Task<Car[]> OnQuery(CarSalesQuery query)
+    {
+        _logger.LogDebug("Attempting to download data...");
 
-        public async Task<AutoSalesInfo[]> GetInventory(string make, int year)
-        {
-            _logger.LogDebug("Attempting to download data...");
+        var httpClient = new HttpClient();
 
-            var httpClient = new HttpClient();
+        HttpResponseMessage response = await httpClient.GetAsync(
+            @"https://raw.githubusercontent.com/grecosoft/NetFusion-Examples/master/Examples/Data/inventory.json");
 
-            HttpResponseMessage response = await httpClient.GetAsync(
-                @"https://raw.githubusercontent.com/grecosoft/NetFusion-Examples/master/Examples/Data/inventory.json");
+        response.EnsureSuccessStatusCode();
+        string responseBody = await response.Content.ReadAsStringAsync();
 
-            response.EnsureSuccessStatusCode();
-            string responseBody = await response.Content.ReadAsStringAsync();
+        var data = JsonSerializer.Deserialize<InventoryResponse>(responseBody, 
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
 
-            _logger.LogDebug(responseBody);
-
-            var data = JsonSerializer.Deserialize<InventoryResponse>(responseBody, 
-                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase 			  });
+        if (data == null) return Array.Empty<Car>();
             
-            return data.SalesInfo.Where(s => s.Make == make && s.Year == year).ToArray();
-        }
-
-        private class InventoryResponse
-        {
-            public AutoSalesInfo[] SalesInfo { get; set; }
-        }
+        return data.SalesInfo 
+            .Where(s => s.Make == query.Make && s.Year == query.Year)
+            .Where(s => 
+                !string.IsNullOrWhiteSpace(s.Make) &&
+                !string.IsNullOrWhiteSpace(s.Make) && 
+                !string.IsNullOrWhiteSpace(s.Color))
+            .Select(s => new Car(s.Make!, s.Model!, s.Color!, s.Price, s.Year))
+            .ToArray();
+    }
+    
+    private class InventoryResponse
+    {
+        public AutoSalesInfo[] SalesInfo { get; set; } = Array.Empty<AutoSalesInfo>();
+    }
+    
+    private class AutoSalesInfo
+    {
+        public string? Make { get; set; }
+        public string? Model { get; set; }
+        public string? Color { get; set; }
+        public decimal Price { get; set; }
+        public int Year { get; set;}
     }
 }
 ```
 
 The following data is returned from the above web request:
 
-![IMAGE](./img/messaging/query.async.data.png)
+![IMAGE](./img/messaging/query-json-data.png)
 
-Update the *AdapterModule* to the following:
+## Define Message Route
 
-```bash
-nano ./src/Components/Demo.Infra/Plugin/Modules/AdapterModule.cs
-```
+Add the following to the InMemoryRouter class to route the query to the repository:
 
-```C#
-using Demo.App.Adapters;
-using Demo.Infra.Adapters;
-using Microsoft.Extensions.DependencyInjection;
-using NetFusion.Bootstrap.Plugins;
+``` C#
+using Examples.Messaging.Domain.Entities;
+using Examples.Messaging.Domain.Queries;
+using Examples.Messaging.Infra.Repositories;
+using NetFusion.Messaging.InProcess;
 
-namespace Demo.Infra.Plugin.Modules
+namespace Examples.Messaging.Infra.Routers;
+
+public class InMemoryRouter : MessageRouter
 {
-    public class AdapterModule : PluginModule
+    protected override void OnConfigureRoutes()
     {
-        public override void RegisterServices(IServiceCollection services)
-        {
-            services.AddSingleton<IRegistrationDataAdapter, RegistrationDataAdapter>();
-            services.AddSingleton<ISalesDataAdapter, SalesDataAdapter>();
-        }
+        OnQuery<CarSalesQuery, Car[]>(route => route.ToConsumer<AutoSalesRepository>(c => c.OnQuery));
     }
 }
 ```
 
-This example will define a handler component named *AutoSalesHandler* as the query consumer.  Define this class as follows within the *Demo.App* project:
+## Define WebApi Controller
 
-```bash
-nano ./src/Components/Demo.App/Handlers/AutoSalesHandler.cs
-```
+Define the following controller to create and dispatch the query:
 
 ```C#
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-using Demo.App.Adapters;
-using Demo.Domain.Entities;
-using Demo.Domain.Queries;
-using NetFusion.Messaging;
-
-namespace Demo.App.Handlers
-{
-    public class AutoSalesHandler : IQueryConsumer
-    {
-        private readonly ISalesDataAdapter _adapter;
-
-        public AutoSalesHandler(ISalesDataAdapter adapter)
-        {
-            _adapter = adapter;
-        }
-
-        [InProcessHandler]
-        public async Task<Car[]> Search(QueryCarsOnSale query)
-        {
-            var results = await _adapter.GetInventory(query.Make, query.Year);
-
-            if (query.Make == "Yugo")
-            {
-                throw new InvalidOperationException(
-                    "Make is not allowed to be sold in US.");
-            }
-
-            return results.Select(
-                d => new Car {
-                    Make = d.Make,
-                    Model = d.Model,
-                    Year = d.Year,
-                    Color = d.Color,
-                    Price = d.Price
-                }).ToArray();
-        }
-    }
-}
-```
-
----
-
-![IMAGE](./img/lightbulb-icon.png)*Notice that query consumer handlers are any component implementing the IQueryConsumer maker interface with a method accepting a parameter of the query's type.  The handler method is also decorated with the InProcessHandler attribute.*
-
----
-
-The *NetFusion.Messaging* plug-in automatically registers all query consumers with the Service Collection as scoped lifetime components.  There can only be one query-handler for a query.  Add the following WebApi controller method to dispatch the query:
-
-```bash
-nano ./src/Demo.WebApi/Controllers/InventoryController.cs
-```
-
-```C#
-using Demo.Domain.Entities;
-using Demo.Domain.Queries;
+using Examples.Messaging.Domain.Entities;
+using Examples.Messaging.Domain.Queries;
 using Microsoft.AspNetCore.Mvc;
 using NetFusion.Messaging;
 
-namespace Demo.WebApi.Controllers
+namespace Examples.Messaging.WebApi.Controllers;
+
+[ApiController, Route("api/messaging")]
+public class MessageController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class InventoryController : ControllerBase
+    private readonly IMessagingService _messaging;
+
+    public MessageController(IMessagingService messaging)
     {
-        private readonly IMessagingService _messagingSrv;
+        _messaging = messaging;
+    }
 
-        public InventoryController(
-            IMessagingService messagingSrv)
-        {
-            _messagingSrv = messagingSrv;
-        }
-
-        [HttpGet("auto/sales/{make}/{year}")]
-        public Task<Car[]> GetAutoSales(string make, int year)
-        {
-            var query = new QueryCarsOnSale(make, year);
-            return _messagingSrv.DispatchAsync(query);
-        }
+    [HttpGet("auto/sales/{make}/{year}")]
+    public Task<Car[]> GetAutoSales(string make, int year)
+    {
+        var query = new CarSalesQuery(make, year);
+        return _messaging.DispatchAsync(query);
     }
 }
 ```
@@ -318,18 +181,14 @@ dotnet run
 ```
 
 Test the dispatching of the query by invoking the WebApi method as follows:
-![image](./img/messaging/query.request.png)
+![image](./img/messaging/query-request.png)
 
 The following shows the debug log written when a query is dispatched:
 
-![image](./img/messaging/query.log.png)
+![image](./img/messaging/query-log1.png)
+
+![image](./img/messaging/query-log2.png)
 
 After the query is dispatched, a log entry is also written displaying its corresponding result:
 
-![image](./img/messaging/query.log.result.png)
-
-The next example sends a request that will result in a server side exception.  The details of the log are also shown:
-
-![image](./img/messaging/query.error.request.png)
-
-![image](./img/messaging/query.error.log.png)
+![image](./img/messaging/query-log3.png)

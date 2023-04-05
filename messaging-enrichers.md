@@ -188,11 +188,11 @@ cd ./src/Examples.Messaging.WebApi
 dotnet run
 ```
 
-[IMAGE]
+![IMAGE](./img/messaging/enrichers-request.png)
 
 When a message is published and logging is configured with the Debug log level, the messaging pipeline logs the complete message.  The following log entry shows that the computer name has been added to the published message:
 
-[IMAGE]
+![IMAGE](./img/messaging/enrichers-log1.png)
 
 ## Builtin Enrichers
 
@@ -236,11 +236,13 @@ builder.Services.CompositeContainer(builder.Configuration, new SerilogExtendedLo
 
 Run the microservice again and post another message to the controller.  Find the log entry of the published message and validate that the new message attributes have been added:
 
-[IMAGE]
+![IMAGE](./img/messaging/enrichers-multiple-log.png)
 
 ## Plugin Logs
 
 If the Bootstrap logs are expanded for the Messaging Plugin to display the *MessageDispatchModule* logs, a child collection lists all the configured Message Enrichers:
+
+![IMAGE](./img/messaging/enricher-log2.png)
 
 
 
