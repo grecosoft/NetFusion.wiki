@@ -1,4 +1,4 @@
-# Mapping Example
+# ![IMAGE](./img/netfusion-nuget.png) Mapping Example
 
 The following will show examples of mapping domain entities to models.  These examples will use manual mappings with *Linq* and the *TinyMapper* open source mapping library for demonstration purposes.  While *Linq* is not mapping specific, it can be useful for coding mappings.
 
@@ -602,14 +602,10 @@ http://localhost:5010/api/examples/dependency-mapping
 The following shows an example of how to delegate mapping to an open-source mapping library.  For mappings where the target type is a subset of the source type and only a simple one-to-one mapping is needed, the following method can be used to reduce the number of mapping classes. This example uses the open-source TinyMapper library as an example.
 
 ```bash
-dotnet add ./src/Demo.WebApi/Demo.WebApi.csproj package TinyMapper
+dotnet add ./src/Examples.Mapping.WebApi/Examples.Mapping.WebApi.csproj package TinyMapper
 ```
 
-### Create Example Models
-
-```bash
-nano ./src/Demo.WebApi/Models/CarSummary.cs
-```
+### Create WebApi Models
 
 ```C#
 namespace Demo.WebApi.Models
@@ -624,65 +620,61 @@ namespace Demo.WebApi.Models
 }
 ```
 
-Update the Car entity to the following:
-
-```bash
-nano ./src/Components/Demo.Domain/Entities/Car.cs
-```
+Add the following entity to the *Examples.Mapping.Domain* project:
 
 ```C#
-namespace Demo.Domain.Entities
-{
-    public class Car
-    {
-        public string Make { get; set; }
-        public string Model { get; set; }
-        public decimal Price { get; set; }
-        public string Color { get; set; }
-        public int Year { get; set;}
+namespace Examples.Mapping.Domain.Entities;
 
-        // Don't expose theses on the model :)
-        public bool HasSalvageTitle { get; set; }
-        public bool WasSmokerCar { get; set;}
+public class Car
+{
+    public string Make { get; }
+    public string Model { get; }
+    public decimal Price { get; }
+    public string Color { get; }
+    public int Year { get;}
+
+    public Car(string make, string model, decimal price, string color, int year)
+    {
+        Make = make;
+        Model = model;
+        Price = price;
+        Color = color;
+        Year = year;
     }
-}
+
+    // Don't expose theses on the model :)
+    public bool HasSalvageTitle { get; init; }
+    public bool WasSmokerCar { get; init;}
+}	
 ```
 
 ### Create Mapping Factory/Strategy
 
-```bash
-nano ./src/Demo.WebApi/Mappings/EntityMappingStrategyFactory.cs
-```
+Add the below mapping class to the mappings directory:
 
 ```C#
-using System.Collections.Generic;
-using Demo.Domain.Entities;
-using Demo.WebApi.Models;
+using Examples.Mapping.Domain.Entities;
+using Examples.Mapping.WebApi.Models;
 using Nelibur.ObjectMapper;
-using NetFusion.Mapping;
+using NetFusion.Services.Mapping;
 
-namespace Demo.WebApi.Mappings
+namespace Examples.Mapping.WebApi.Mappings;
+
+public class EntityMappingStrategyFactory : IMappingStrategyFactory
 {
-    public class EntityMappingStrategyFactory : IMappingStrategyFactory
+    static EntityMappingStrategyFactory()
     {
-        static EntityMappingStrategyFactory()
-        {
-            TinyMapper.Bind<Car, CarSummary>();
-        }
+        TinyMapper.Bind<Car, CarSummary>();
+    }
 
-        public IEnumerable<IMappingStrategy> GetStrategies()
-        {
-            yield return DelegateMap.Map((Car c) => TinyMapper.Map<CarSummary>(c));
-        }
+    public IEnumerable<IMappingStrategy> GetStrategies()
+    {
+        yield return DelegateMap.Map((Car c) => TinyMapper.Map<CarSummary>(c));
     }
 }
 ```
 
 Add the following method to the *SampleEntityService* that was created above:
-
-```bash
-nano ./src/Components/Demo.App/Services/SampleEntityService.cs
-```
 
 ```C#
 public Car GetCar()
@@ -698,11 +690,7 @@ public Car GetCar()
 }
 ```
 
-Add the following method to the *MappingController* created above:
-
-```bash
-nano ./src/Demo.WebApi/Controllers/MappingController.cs
-```
+Add the following method to the *ExamplesController* created above:
 
 ```C#
 [HttpGet("opensource-mapping")]
@@ -716,68 +704,114 @@ public CarSummary GetStudentCalcSummary()
 Run Web Api service and Test by calling the following URL:
 
 ```bash
-cd ./src/Demo.WebApi
+cd ./src/Examples.Mapping.WebApi
 dotnet run
-curl http://localhost:5000/api/mapping/opensource-mapping
 ```
 
-![image](./img/mapping/mapping.library.results.png)
+http://localhost:5010/api/examples/opensource-mapping
 
-The advantage of implementing *IMappingStrategyFactory* over deriving from *MappingStrategy* is that multiple mappings can be specified within a single file.  The following shows an example:
+![image](./img/mapping/request-3.png)
+
+Another advantage of implementing *IMappingStrategyFactory* over deriving from *MappingStrategy* is that multiple mappings can be specified within a single file.  
+
+Create the following two entities:
+
+``` C#
+using System;
+
+namespace Examples.Mapping.Domain.Entities;
+
+public class Computer
+{
+    public string Make { get; }
+    public string Model { get; }
+    public int Ram { get; }
+    public DateTime DateBuilt { get; }
+    
+    public Computer(string make, string model, int ram, DateTime dateBuilt)
+    {
+        Make = make;
+        Model = model;
+        Ram = ram;
+        DateBuilt = dateBuilt;
+    }
+}
+```
+
+``` C#
+namespace Examples.Mapping.Domain.Entities;
+
+public class Printer
+{
+    public string Make { get; }
+    public string Model { get; }
+    public string Description { get; }
+    public decimal Price { get; }
+    public bool IsColor { get; init; }
+    
+    public Printer(string make, string model, string description, decimal price)
+    {
+        Make = make;
+        Model = model;
+        Description = description;
+        Price = price;
+    }
+}
+```
+
+Create the following WebApi model:
+
+``` C#
+namespace Examples.Mapping.WebApi.Models;
+
+public class ProductSummary
+{
+    public string? Make { get; set; }
+    public string? Model { get; set; }
+    public string? Description { get; set; }
+}
+```
+
+The create the following mapping to convert each entity to the common *ProductSummary* model:
 
 ```C#
-public class ExampleMappingStrategyFactory : IMappingStrategyFactory
+using Examples.Mapping.Domain.Entities;
+using Examples.Mapping.WebApi.Models;
+using NetFusion.Services.Mapping;
+
+namespace Examples.Mapping.WebApi.Mappings;
+
+public class ProductMappings : IMappingStrategyFactory
 {
     public IEnumerable<IMappingStrategy> GetStrategies()
     {
-        yield return DelegateMap.Map((Car entity) => new CarModel
+        yield return DelegateMap.Map((Computer entity) => new ProductSummary
         {
-            DisplayName = $"{entity.Make} {entity.Model}"
+            Make = entity.Make,
+            Model = entity.Model,
+            Description = $"Ram: {entity.Ram}, Date Built: {entity.DateBuilt}"
         });
-
-        yield return DelegateMap.Transform(
-            (Note entity) => new NoteModel
-            {
-                DisplayAs = $"{entity.Title}-{entity.DateCreated}"
-            },
-            model => new Note
-            {
-                Title = model.DisplayAs.Split('-').First(),
-                DateCreated = DateTime.Parse(model.DisplayAs.Split('-').Last())
-            });
+        
+        yield return DelegateMap.Map((Printer entity) => new ProductSummary
+        {
+            Make = entity.Make,
+            Model = entity.Model,
+            Description = $"Color: {entity.IsColor}, Price: {entity.Price}"
+        });
     }
-}
-
-public class Car
-{
-    public string Make { get; set; }
-    public string Model { get; set; }
-}
-
-public class CarModel
-{
-    public string DisplayName { get; set; }
-}
-
-public class Note
-{
-    public string Title { get; set; }
-    public DateTime DateCreated{ get; set; }
-}
-
-public class NoteModel
-{
-    public string DisplayAs { get; set; }
 }
 ```
 
 The *DelegateMap* is a small helper class that will return instances based on the source and target types inferred from the provided mapping delegates.  *DelegateMap* provides the following two methods:
 
-* ***Map***:   Used to provide a one-way mapping between types.
-* ***Transform***:  Used to provided a two-way mapping between types.
+* ***Map***:   Used to provide a one-way mapping between types.  There is also an override passed the IObjectMapper that can be referenced to map child classes referenced by the class being mapped.
 
 ---
 
 ![IMAGE](./img/lightbulb-icon.png)**Note**:  One difference between implementing *IMappingStrategyFactory* and deriving from *MappingStrategy* is that a single cached instance of the *IMappingStrategy* is returned from the factory and not created per-request.  Therefore they cannot have services injected.
 
 ---
+
+The following shows a request being made to the following URL: http://localhost:5010/api/examples/factory-mapping
+
+![image](./img/mapping/request-4.png)

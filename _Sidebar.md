@@ -76,7 +76,7 @@
 
 * **MongoDB**
   * [Setup](integration-mongodb-setup)
-  * [Example](integration-mongodb-example)
+  * [Examples](integration-mongodb-examples)
 
 
 ## NetFusion-Services
@@ -85,8 +85,9 @@
   * [Overview](integration.serialization.overview)
 
 * **Mappings**
-  * [Overview](base.mapping.overview)
-
+  * [Setup](services-mapping-setup)
+  * [Examples](services-mapping-examples)
+  
 * **Roslyn**
   * [Scripting](integration.scripting.roslyn)
 

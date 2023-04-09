@@ -1,16 +1,18 @@
-# Serialization Overview
+# ![IMAGE](./img/netfusion-nuget.png) Serialization Setup
 
-NetFusion abstracts out the process of serialization so various implementations can be used.  The *ISerializationManager* service manages a set of serializer classes and determines the one used based on context-type and encoding-type. By default, the *SerializationManager* registers serializers for JSON and Message Pack.  The host application can override, remove, and add serializers.  The main use of the serialization manager is when messages(commands and domain-events) are published out of process.  This is the case when the RabbitMQ, Redis, and AMQP plugins are used. 
+NetFusion abstracts out the process of serialization so various implementations can be used.  The *ISerializationManager* service manages a set of serializer classes and determines the one used based on context-type and encoding-type. By default, the *SerializationManager* registers serializers for JSON and Message Pack.  The host application can override, remove, and add serializers.  The main use of the serialization manager is when messages(commands and domain-events) are published out of process.  This is the case when the *Azure Service Bus, RabbitMQ*, and *Redis* plugins are used. 
 
-| nuget    | NetFusion.Serialization                                      |
-| -------- | ------------------------------------------------------------ |
-| types    | ISerializationManager, IMessageSerializer|
+---
+
+![IMAGE](./img/lightbulb-icon.png)**Note**:  Based on the serializer used may required the messages to confirm to the requirements of the serializer.  The JSON serializer uses Microsoft's System.Text.Json serializer.  
+
+---
 
 ## Serialization Manager
 
 The class implementing the *ISerializationManager* interface registers the following *IMessageSerializer* implementations:
 
-* **:  Delegates to the Newtonsoft opensource JSON serializer.  The implementation modifies the default configuration by allowing the serialization of private properties that are writable.  This allows messages to remain immutable which is a best practice.
+* *JsonMessageSerializer*:  Delegates to the *Microsoft's System.Test.Json* serializer.  
 
 * *MessagePackSerializer*:  Delegates to an open source message pack serializer.
 
@@ -22,7 +24,7 @@ The serialization manager determines the serializer based on a requested Content
 
 ## Configuration
 
-By default, NetFusion automatically registers a default implementation of the *ISerializationManager* service.  The default implementation is provided by the *SerializationManager* class.  The host can override the default implementation completely, or simply alter the default configuration.  Most often, an existing serializer will be overridden or a new one added.  This is completed by instantiating the *SerializationManager* class and taking a combination of the following actions:
+By default, NetFusion does not register a default implementation of the *ISerializationManager* service.  The default implementation is provided by the *SerializationManager* class.  The host can override the default implementation completely, or simply alter the default configuration.  Most often, an existing serializer will be overridden or a new one added.  This is completed by instantiating the *SerializationManager* class and taking a combination of the following actions:
 
 * Clear all default registered serializers.
 * Override an existing registered serializer.
